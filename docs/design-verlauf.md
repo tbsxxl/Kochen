@@ -474,3 +474,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Skill-Runde über alle Skins – Retro, Terminal, Diner, Bauhaus, Boxengasse bleiben wie sie sind; Bildband bekommt Entwurf E „Spaltensatz“ (Heftseite, Spalten, Fraunces 800, Etiketten ohne Versalien).
 - Dez. 2026: Blauraum bekommt Entwurf J „Dünn und fett“ (Satz mit Host Grotesk 200/800 nach dem 3D-Raum, Rezeptname + Untertitel als ein Satz, Kochmodus angepasst).
 - Dez. 2026: Bilderbuch bekommt Entwurf B „Farbwechsel“ (dunkel, Buchfarben nur als Schriftfarbe, Handschrift; Karten ohne Farbfläche/Schräglage; Kochmodus angepasst).
+- Dez. 2026: Tiefsee bekommt Entwurf I „Abtauchen“ (fünf Tiefenstufen, je tiefer desto dunkler; Heute-Teil nach dem Raum, Kochmodus angepasst).

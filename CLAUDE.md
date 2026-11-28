@@ -281,6 +281,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Bilderbuch, dritte Fassung (Dez. 2026, Entwurf B „Farbwechsel“, `docs/skins/bilderbuch-b.md`, letzter Block in `wortwelt.css`):** dunkel,
     Buchfarben nur als Schriftfarbe (`--pw`, `WORD`), Handschrift für Großes; nach dem 3D-Buch `.wwB` (Gericht + Kategorien je in eigener Farbe);
     Karten dunkel ohne Farbfläche und ohne Schräglage; Kochmodus dunkel, Überschriften in Handschrift, Weiter rosa.
+    **Tiefsee, dritte Fassung (Dez. 2026, Entwurf I „Abtauchen“, `docs/skins/tiefsee-i.md`, letzter Block in `tiefsee.css`):** fünf
+    Tiefenstufen `tsD0`–`tsD4` (je tiefer, desto dunkler); nach dem stehenden Raum `.tsI` (Gericht + Kategorien in Bebas); Kochmodus Lavendel,
+    Mono-Beschriftungen, Weiter Tinte.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und
