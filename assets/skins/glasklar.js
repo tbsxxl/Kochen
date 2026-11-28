@@ -3,6 +3,8 @@
 // Die Seite des Vorbilds blieb im Container beim Ladebild stehen; Aufbau und Wortlaut stammen aus ihrem Text.
 // Startseite: Vollbild mit Leitsatz, den ein Eisbrocken aus echtem 3D-Glas bricht (glasklar-3d.js, folgt dem Finger); andere Feld-Seiten:
 // Glas über dem Seitentitel. „(01) Heute“ füllt sich beim Scrollen Wort für Wort. Ohne echte Grafikkarte bleibt die Schrift ohne Glas.
+// Dritte Fassung (Dez. 2026, Entwurf I „Graustufen“ aus bencium-innovative, docs/skins/glasklar-i.md): kein Eisblau mehr – Weiß für
+// das Wichtige, drei Grautöne für den Rest; auf der Startseite nach „(01) Heute“ die Kategorien `.gkCats`.
 (()=>{
   "use strict";
   const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -80,11 +82,25 @@
     fill();
   }
 
+  // „(02) Kategorien“ (Entwurf I, Dez. 2026): die vier größten Kategorien in Versalien, Anzahl grau
+  function cats(api, after){
+    if(!after) return;
+    let counts = {}, total = 0;
+    const cc = document.getElementById("homeCatCount");
+    try{ counts = JSON.parse(cc?.textContent || "{}"); total = Number(cc?.dataset.total) || 0; }catch{}
+    const list = Object.entries(counts).sort((a, b)=> b[1] - a[1]).slice(0, 4);
+    if(!list.length) return;
+    const el = api.bit("gkCats", "glasklar", "section");
+    el.innerHTML = `<p class="gkNo">(02) Kategorien</p>${list.map((c)=> `<a class="gkCat" href="/rezeptindex/?kategorie=${encodeURIComponent(c[0])}">${esc(c[0])}<span>${c[1]}</span></a>`).join("")}<a class="gkAll" href="/rezeptindex/">(03) Alle ${total || ""} Rezepte</a>`;
+    after.after(el); api.add(()=> el.remove());
+    document.body.classList.add("gkIHome"); api.add(()=> document.body.classList.remove("gkIHome"));
+  }
+
   // Abschnittstitel nummerieren: „(02) Favoriten“
   function numbers(api){
-    let n = api.home() ? 1 : 0;
+    let n = api.home() ? 3 : 0;
     document.querySelectorAll(".homeSectionTitle, .pageContent .h2, .catGroupTitle").forEach((h)=>{
-      if(h.querySelector(".gkN")) return;
+      if(h.querySelector(".gkN") || h.closest(".homeToday")) return;
       n++; const s = document.createElement("span"); s.className = "gkN"; s.setAttribute("aria-hidden", "true"); s.textContent = `(${String(n).padStart(2, "0")}) `;
       h.prepend(s); api.add(()=> s.remove());
     });
@@ -95,7 +111,7 @@
       numbers(api);
       if(api.home()){
         const h = hero(api);
-        if(h){ about(api, document.querySelector(".homeGreeting")); if(api.gpu()) glass(api, h, h.querySelector(".gkLine"), { center: true, parts: ".gkA, .gkB" }).catch((e)=> console.warn("Glasklar 3D:", e)); }
+        if(h){ about(api, document.querySelector(".homeGreeting")); cats(api, document.querySelector(".gkAbout")); if(api.gpu()) glass(api, h, h.querySelector(".gkLine"), { center: true, parts: ".gkA, .gkB" }).catch((e)=> console.warn("Glasklar 3D:", e)); }
         return;
       }
       const sc = api.scene(), t = api.title();
