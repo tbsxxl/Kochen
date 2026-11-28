@@ -149,3 +149,62 @@ html.skin-tiefsee:not(#_x#_y) .bbFootText a{background:#FFFFFF;color:#0B0B0F}
 html.skin-tiefsee:not(#_x#_y) .bxRv{opacity:1;transform:none}
 .tsHold{transition:none}
 }
+
+/* ===== Dritte Fassung (Dez. 2026): Entwurf I „Abtauchen“ (bencium-innovative, docs/skins/tiefsee-i.md) =====
+   Fünf Tiefenstufen von Graulila zu Tinte (tsD0–tsD4, alle ≥ 4,5 : 1 auch auf dem dunkelsten Lavendel #C9CFF4). Je tiefer etwas auf der
+   Seite steht, desto dunkler. Bebas für Großes, „Retro Mono“ versal für Kleines. Keine Kartenflächen im Heute-Teil. */
+.tsD0{color:#4F4C66 !important}.tsD1{color:#3F3D54 !important}.tsD2{color:#2E2C3E !important}.tsD3{color:#1E1D29 !important}.tsD4{color:#0B0B0F !important}
+.tsI{padding:40px 0 34px}
+.tsI p{margin:0}
+.tsIM{display:block;font:500 .75rem/1.5 "Retro Mono", ui-monospace, monospace;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.tsITop{display:flex !important;justify-content:space-between;gap:12px;margin-bottom:56px !important}
+.tsIToday{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tsIToday b{display:block;margin:6px 0 10px;font:400 min(clamp(5rem,30vw,10rem),30vw)/.82 "Skin Zwei", "Bebas Neue", sans-serif;text-transform:uppercase;overflow-wrap:break-word}
+.tsIGap{margin-top:48px !important;margin-bottom:6px !important}
+.tsICat{display:flex;align-items:baseline;min-height:44px;font:400 3rem/.95 "Skin Zwei", "Bebas Neue", sans-serif;text-transform:uppercase;text-decoration:none}
+.tsICat span{font:500 .75rem "Retro Mono", ui-monospace, monospace;margin-left:.5rem;vertical-align:top}
+.tsIAll{display:inline-flex !important;align-items:center;min-height:44px;margin-top:16px}
+@media (hover:hover) and (pointer:fine){ .tsIToday:hover b,.tsICat:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.08em} }
+html.skin-tiefsee:not(#_x#_y#_z#_w) body.tsIHome .homeToday{display:none !important}
+
+/* Rezeptseite: die Schritte werden nach unten dunkler, Untertitel als Mono-Zeile in der ersten Stufe */
+html.skin-tiefsee:not(#_x#_y#_z#_w) .recipeBody ol > li:nth-child(1){color:#3F3D54}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .recipeBody ol > li:nth-child(2){color:#2E2C3E}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .recipeBody ol > li:nth-child(3){color:#1E1D29}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .recipeBody ol > li:nth-child(n+4){color:#0B0B0F}
+
+/* Kochmodus: Lavendel, Schritt in Tinte, Beschriftungen Mono in der ersten Stufe, je weiter der Fortschritt, desto tiefer die Leiste */
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay{--cBg:#E9E7F3;--cCard:#E9E7F3;--cFill:rgba(11,11,15,.06);--cLine:rgba(11,11,15,.14);--cText:#0B0B0F;--cSub:#4F4C66;--cLeaf:#0B0B0F;--cOnLeaf:#E9E7F3;background:#E9E7F3 !important;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTop{background:#E9E7F3 !important;box-shadow:inset 0 -1px 0 rgba(11,11,15,.14) !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTitle{font:400 1.75rem/1 "Skin Zwei", "Bebas Neue", sans-serif !important;text-transform:uppercase;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay :is(.cookPill,.cookTab,.cookNavBtn,.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead,.prepCount){font-family:"Retro Mono", ui-monospace, monospace !important;text-transform:uppercase !important;letter-spacing:.04em !important;font-size:.75rem !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookPill{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(11,11,15,.3) !important;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .navIconBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(11,11,15,.3) !important;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookProgress{background:rgba(11,11,15,.1) !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookProgressBar{background:linear-gradient(90deg,#4F4C66,#0B0B0F) !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTabs{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(11,11,15,.3) !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTab{color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTab.active{background:#0B0B0F !important;color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStep,.prepGroup,.prepHead,.cookIngs,.cookStepIngsList,.cookNextPreview){background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookStep{color:#0B0B0F !important;font-size:clamp(1.375rem,5.8vw,2rem) !important;line-height:1.3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookNextPreview{color:#4F4C66 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTime{background:#0B0B0F !important;color:#E9E7F3 !important;font-weight:600 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTime :is(.ico,.uiIcon){color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead,.prepCount){color:#4F4C66 !important;background:transparent !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .prepTitle{font:400 3.6rem/.85 "Skin Zwei", "Bebas Neue", sans-serif !important;text-transform:uppercase;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow,.cookIngRow,.cookStepIng){color:#0B0B0F !important;background:transparent !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow + .prepRow,.cookIngRow + .cookIngRow,.cookStepIng + .cookStepIng){box-shadow:inset 0 1px 0 rgba(11,11,15,.14) !important;border-top:0 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookIngQty{font-family:"Retro Mono", ui-monospace, monospace;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .prepBox{box-shadow:inset 0 0 0 1.5px #0B0B0F !important;background:transparent !important;color:transparent !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .prepRow.isDone .prepBox{background:#0B0B0F !important;color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .prepRow.isDone{color:#4F4C66 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookIngRow.isStep{background:rgba(11,11,15,.06) !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookChk{border:1.5px solid #0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookChk:checked{background:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookNav{background:#E9E7F3 !important;box-shadow:inset 0 1px 0 rgba(11,11,15,.14)}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(11,11,15,.3) !important;color:#0B0B0F !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn.primary{background:#0B0B0F !important;color:#E9E7F3 !important;box-shadow:none !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimer{background:#0B0B0F !important;color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(233,231,243,.14) !important;color:#E9E7F3 !important}
+html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#E9E7F3 !important}

@@ -2,8 +2,34 @@
 // stehender Raum: riesiger Schriftzug, davor eine Kugel aus Spiegelscherben mit rosa Qualle (tiefsee-3d.js). Scrollen (der Raum bleibt
 // stehen, `.tsPin`) und Gedrückthalten sprengen die Kugel, unten füllt sich der Balken „Bereit für den Herd?“. Weißer Kreis mit
 // Eckklammern in der Mitte. Ohne echte Grafikkarte bleibt der Schriftzug ohne Kugel.
+// Dritte Fassung (Dez. 2026, Entwurf I „Abtauchen“ aus bencium-innovative, docs/skins/tiefsee-i.md): nach dem stehenden Raum `.tsI` –
+// Gericht des Tages und Kategorien; jede Zeile eine Stufe dunkler, je tiefer sie steht (alle Stufen ≥ 4,5 : 1 auf dem Lavendel).
 (()=>{
   "use strict";
+  const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function dive(api){
+    const host = document.querySelector(".homeGreeting"); if(!host || document.querySelector(".tsI")) return;
+    let counts = {}, total = 0;
+    const cc = document.getElementById("homeCatCount");
+    try{ counts = JSON.parse(cc?.textContent || "{}"); total = Number(cc?.dataset.total) || 0; }catch{}
+    const cats = Object.entries(counts).sort((a, b)=> b[1] - a[1]).slice(0, 4);
+    const link = document.getElementById("todayLink");
+    const path = link ? new URL(link.href, location.href).pathname : "";
+    const r = api.recipes().find((x)=> x.u === path) || {};
+    const title = document.getElementById("todayTitle")?.textContent.trim() || r.t || "";
+    if(!title) return;
+    const date = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const el = api.bit("tsI", "tiefsee", "section");
+    el.setAttribute("aria-label", "Heute für dich");
+    el.innerHTML = `<p class="tsIM tsD0 tsITop"><span>Tobis Kochbuch</span><span>${esc(date)}</span></p>
+      <a class="tsIToday" href="${esc(path)}"><span class="tsIM tsD0">Heute für dich</span><b class="tsD1">${esc(title)}</b>${r.s ? `<span class="tsIM tsD2">${esc(r.s)}</span>` : ""}${r.z ? `<span class="tsIM tsD2">${esc(r.z)}</span>` : ""}</a>
+      <p class="tsIM tsD3 tsIGap">Kategorien</p>
+      ${cats.map((c, i)=> `<a class="tsICat tsD${Math.min(4, i + 1)}" href="/rezeptindex/?kategorie=${encodeURIComponent(c[0])}">${esc(c[0])}<span>${c[1]}</span></a>`).join("")}
+      <a class="tsIM tsD4 tsIAll" href="/rezeptindex/">Alle ${total || ""} Rezepte</a>`;
+    host.after(el); api.add(()=> el.remove());
+    document.body.classList.add("tsIHome"); api.add(()=> document.body.classList.remove("tsIHome"));
+  }
   async function hero(api){
     const host = document.querySelector(".homeGreeting");
     if(!host) return;
@@ -77,6 +103,7 @@
   window.KOCHBUCH_FX.tiefsee = {
     start(api){
       pill(api);
+      if(api.home()) dive(api);
       if(api.home()) hero(api).catch((e)=> console.warn("Tiefsee 3D:", e));
     },
   };
