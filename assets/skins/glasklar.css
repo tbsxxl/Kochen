@@ -128,3 +128,55 @@ html.skin-glasklar:not(#_x#_y) .bxRv{opacity:1;transform:none}
 .skIntro-glasklar .ivWord,.skIntro-glasklar .ivGlass{animation:none}
 .gkW{transition:none}
 }
+
+/* ===== Dritte Fassung (Dez. 2026): Entwurf I „Graustufen“ (bencium-innovative, docs/skins/glasklar-i.md) =====
+   Kein Eisblau mehr: Weiß #F2F2F0 für das Wichtige, Hellgrau #C7C7CC für Zweites, Grau #8E8E93 für Beschriftungen (5,9 : 1 auf #0B0B0C).
+   Archivo versal für Großes, Fraunces kursiv in Hellgrau. Das 3D-Glas bleibt. */
+html.skin-glasklar:not(#_x#_y#_z#_w),html.skin-glasklar:not(#_x#_y#_z#_w) body{--accent:#F2F2F0;--accentSoft:rgba(242,242,240,.12)}
+html.skin-glasklar:not(#_x#_y#_z#_w) ::selection{background:#C7C7CC;color:#0B0B0C}
+html.skin-glasklar:not(#_x#_y#_z#_w) :is(.gkN,.gkNo){color:#8E8E93 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .homeQuickBtn .uiIcon{color:#C7C7CC !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .gkEm.on{color:#C7C7CC !important}
+.gkCats{padding:8px 0 48px}
+.gkCat{display:flex;align-items:baseline;min-height:44px;font:700 1.75rem/1.15 "Skin Glas", -apple-system, sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#C7C7CC;text-decoration:none}
+.gkCat span{font:600 .6875rem "Skin Glas", -apple-system, sans-serif;letter-spacing:.06em;color:#8E8E93;margin-left:.5rem}
+.gkAll{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font:600 .75rem "Skin Glas", -apple-system, sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F2F2F0;text-decoration:none}
+@media (hover:hover) and (pointer:fine){ .gkCat:hover{color:#F2F2F0} }
+html.skin-glasklar:not(#_x#_y#_z#_w) body.gkIHome .homeToday{display:none !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .recipeHeroText .recipeSubtitle{color:#C7C7CC !important}
+
+/* Kochmodus: Schwarz, Schritt weiß, Beschriftungen grau versal, Zeiten hellgrau, Weiter weiß */
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay{--cBg:#0B0B0C;--cCard:#0B0B0C;--cFill:rgba(242,242,240,.08);--cLine:rgba(242,242,240,.16);--cText:#F2F2F0;--cSub:#8E8E93;--cLeaf:#F2F2F0;--cOnLeaf:#0B0B0C;background:#0B0B0C !important;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTop{background:#0B0B0C !important;box-shadow:inset 0 -1px 0 rgba(242,242,240,.16) !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTitle{font:800 1.125rem/1.1 "Skin Glas", -apple-system, sans-serif !important;text-transform:uppercase;letter-spacing:.01em;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay :is(.cookPill,.cookTab,.cookNavBtn,.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead,.prepCount){font-family:"Skin Glas", -apple-system, sans-serif !important;text-transform:uppercase !important;letter-spacing:.06em !important;font-size:.75rem !important;font-weight:600 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookPill{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(242,242,240,.35) !important;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .navIconBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(242,242,240,.35) !important;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookProgress{background:rgba(242,242,240,.14) !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookProgressBar{background:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTabs{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(242,242,240,.35) !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTab{color:#C7C7CC !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTab.active{background:#F2F2F0 !important;color:#0B0B0C !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStep,.prepGroup,.prepHead,.cookIngs,.cookStepIngsList,.cookNextPreview){background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookStep{color:#F2F2F0 !important;font-size:clamp(1.375rem,5.8vw,2rem) !important;line-height:1.3 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookNextPreview{color:#8E8E93 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTime{background:rgba(242,242,240,.1) !important;color:#F2F2F0 !important;font-weight:700 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTime :is(.ico,.uiIcon){color:#C7C7CC !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead,.prepCount){color:#8E8E93 !important;background:transparent !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .prepTitle{font:800 2.6rem/.9 "Skin Glas", -apple-system, sans-serif !important;text-transform:uppercase;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow,.cookIngRow,.cookStepIng){color:#C7C7CC !important;background:transparent !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow + .prepRow,.cookIngRow + .cookIngRow,.cookStepIng + .cookStepIng){box-shadow:inset 0 1px 0 rgba(242,242,240,.12) !important;border-top:0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookIngQty{color:#F2F2F0 !important;font-weight:700}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookIngRow.isStep{background:rgba(242,242,240,.07) !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookIngRow.isStep *{color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .prepBox{box-shadow:inset 0 0 0 1.5px #C7C7CC !important;background:transparent !important;color:transparent !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .prepRow.isDone .prepBox{background:#F2F2F0 !important;color:#0B0B0C !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookChk{border:1.5px solid #C7C7CC !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookChk:checked{background:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookNav{background:#0B0B0C !important;box-shadow:inset 0 1px 0 rgba(242,242,240,.16)}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(242,242,240,.35) !important;color:#F2F2F0 !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn.primary{background:#F2F2F0 !important;color:#0B0B0C !important;box-shadow:none !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimer{background:#F2F2F0 !important;color:#0B0B0C !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#0B0B0C !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(11,11,12,.1) !important;color:#0B0B0C !important}
+html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#0B0B0C !important}
