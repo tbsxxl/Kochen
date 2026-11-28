@@ -164,3 +164,66 @@ html.skin-formlabor:not(#_x#_y) .bxRv{opacity:1;transform:none}
 .skIntro-formlabor path{animation:none;stroke-dashoffset:0}
 .flRow,.flW{transition:none}
 }
+
+/* ===== Dritte Fassung (Dez. 2026): Entwurf I „Steckbrief“ (bencium-innovative, docs/skins/formlabor-i.md) =====
+   Datenblatt-Raster: links „[ Etikett ]“ klein in Graubraun #5E4A40, rechts der Wert in Host Grotesk 300; großes Gericht mit kursivem
+   letztem Wort in Fraunces. Keine Linien, Abstand trennt. Gleiches Raster auf der Rezeptseite und im Kochmodus. */
+.flSheet{padding:44px 0 40px;color:#2A1912}
+.flSheet dl{margin:0}
+.flSRow{display:grid;grid-template-columns:7.2rem 1fr;gap:12px;align-items:baseline;padding:10px 0}
+.flSRow dt{font:400 .8125rem/1.4 "Skin Raum", -apple-system, sans-serif;color:#5E4A40}
+.flSRow dd{margin:0;font:300 1.25rem/1.3 "Skin Raum", -apple-system, sans-serif;letter-spacing:-.02em}
+.flSRow em{font-family:"Fraunces", Georgia, serif;font-style:italic;font-weight:300}
+.flSBig{margin:28px 0 8px}
+.flSTitle{display:block;color:#2A1912;text-decoration:none;font:300 min(clamp(2.8rem,14vw,4.6rem),14vw)/.92 "Skin Raum", -apple-system, sans-serif;letter-spacing:-.04em;-webkit-tap-highlight-color:transparent}
+.flSGap{margin-top:22px}
+.flSCats dd a{display:flex;align-items:baseline;gap:.4em;min-height:44px;align-items:center}
+.flSRow dd a{color:#2A1912;text-decoration:none}
+.flSRow dd a em{font-size:.85em;color:#5E4A40}
+.flSRow:last-child dd a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine){ .flSRow dd a:hover{background:#C9C3FF} }
+@media (min-width:768px){ .flSRow{grid-template-columns:11rem 1fr} }
+html.skin-formlabor:not(#_x#_y#_z#_w) body.flSHome .homeToday{display:none !important}
+
+/* Rezeptseite: Steckbrief im selben Raster, ohne Linien */
+html.skin-formlabor:not(#_x#_y#_z#_w) .flFacts dl div{display:grid !important;grid-template-columns:7.2rem 1fr;gap:12px;border:0 !important;padding:8px 0 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .flFacts dt{font-size:.8125rem}
+html.skin-formlabor:not(#_x#_y#_z#_w) .flFacts dt::before{content:"[ "}
+html.skin-formlabor:not(#_x#_y#_z#_w) .flFacts dt::after{content:" ]"}
+html.skin-formlabor:not(#_x#_y#_z#_w) .flFacts dd{text-align:left !important;font:300 1.125rem/1.3 "Skin Raum", -apple-system, sans-serif !important;letter-spacing:-.01em}
+
+/* Kochmodus: Creme, Beschriftungen in Klammern, Schritt dünn, Zeiten lavendel, Weiter braun */
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay{--cBg:#F5F3EE;--cCard:#F5F3EE;--cFill:rgba(42,25,18,.06);--cLine:rgba(42,25,18,.14);--cText:#2A1912;--cSub:#5E4A40;--cLeaf:#2A1912;--cOnLeaf:#F5F3EE;background:#F5F3EE !important;color:#2A1912 !important;font-family:"Skin Raum", -apple-system, sans-serif}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTop{background:#F5F3EE !important;box-shadow:inset 0 -1px 0 rgba(42,25,18,.14) !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTitle{font-weight:300 !important;letter-spacing:-.02em;color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookPill{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,25,18,.3) !important;color:#2A1912 !important;font-weight:400 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .navIconBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,25,18,.3) !important;color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookProgress{background:rgba(42,25,18,.1) !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookProgressBar{background:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTabs{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,25,18,.3) !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTab{color:#2A1912 !important;font-weight:400 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTab.active{background:#C9C3FF !important;color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStep,.prepGroup,.prepHead,.cookIngs,.cookStepIngsList,.cookNextPreview){background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding-left:0 !important;padding-right:0 !important;color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookStep{font-weight:300 !important;font-size:clamp(1.5rem,6.4vw,2.25rem) !important;line-height:1.2 !important;letter-spacing:-.03em}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTime{background:#C9C3FF !important;color:#2A1912 !important;font-weight:500 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTime :is(.ico,.uiIcon){color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead){color:#5E4A40 !important;font:400 .8125rem/1.4 "Skin Raum", -apple-system, sans-serif !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle)::before{content:"[ "}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle)::after{content:" ]"}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .prepCount{color:#5E4A40 !important;background:transparent !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .prepTitle{font-weight:300 !important;font-size:3rem !important;letter-spacing:-.04em !important;color:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow,.cookIngRow,.cookStepIng){color:#2A1912 !important;background:transparent !important;padding-left:0 !important;padding-right:0 !important;font-weight:300}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay :is(.prepRow + .prepRow,.cookIngRow + .cookIngRow,.cookStepIng + .cookStepIng){box-shadow:none !important;border-top:0 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookIngQty{color:#2A1912 !important;font-weight:500 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .prepBox{box-shadow:inset 0 0 0 1.5px #2A1912 !important;background:transparent !important;color:transparent !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .prepRow.isDone .prepBox{background:#2A1912 !important;color:#F5F3EE !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookIngRow.isStep{background:#C9C3FF !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookChk{border:1.5px solid #2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookChk:checked{background:#2A1912 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookNav{background:#F5F3EE !important;box-shadow:inset 0 1px 0 rgba(42,25,18,.14)}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,25,18,.3) !important;color:#2A1912 !important;font-weight:400 !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn.primary{background:#2A1912 !important;color:#F5F3EE !important;box-shadow:none !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTimer{background:#2A1912 !important;color:#F5F3EE !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#F5F3EE !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(245,243,238,.14) !important;color:#F5F3EE !important}
+html.skin-formlabor:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#C9C3FF !important}
