@@ -289,6 +289,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     im selben Raster; Kochmodus Creme, Beschriftungen in Klammern, Zeiten lavendel, Weiter braun.
     **Glasklar, dritte Fassung (Dez. 2026, Entwurf I „Graustufen“, `docs/skins/glasklar-i.md`, letzter Block in `glasklar.css`):** kein
     Eisblau mehr, nur Weiß + drei Grautöne; Startseite nach „(01) Heute“ `.gkCats` „(02) Kategorien“, „(03) Alle Rezepte“; Kochmodus schwarz, Weiter weiß.
+    **Galerie, vierte Fassung (Dez. 2026, Entwurf A „Museumsschild“, `docs/skins/galerie-a.md`, letzter Block in `galerie.css`):** Schild
+    aus reiner Schrift `.gaShield` (Werk des Tages + „Die Sammlung“) nach dem Kapitel „Heute“; Rezeptschild ohne Fläche; Kochmodus ohne Karten.
+    Damit hat die Skill-Runde alle Skins durch.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und

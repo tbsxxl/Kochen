@@ -4,6 +4,8 @@
 // Inhaltsverzeichnis (römische Zahlen); beim Scrollen schrumpft der Rahmen, ein Funkelring öffnet sich. Kapitel „Heute“ auf Arcimboldos
 // Gemüse-Gesicht mit riesigem weißem Wort und Satz mit verziertem Anfangsbuchstaben, eingerissener Papierrand. Andere Feld-Seiten: Kopf
 // mit eigenem Stillleben und riesigem weißem Titel. Am Rechner links festes Inhaltsverzeichnis.
+// Vierte Fassung (Dez. 2026, Entwurf A „Museumsschild“ aus bencium-innovative, docs/skins/galerie-a.md): nach dem Kapitel „Heute“ ein
+// Werkschild aus reiner Schrift `.gaShield` (Werk des Tages + Sammlung); Rezeptschild ohne Fläche, Kochmodus wie Schilder beschriftet.
 (()=>{
   "use strict";
   const TAU = Math.PI * 2;
@@ -98,6 +100,31 @@
     art(api, el, "arcimboldo-vertumnus", "50% 22%");
   }
 
+  // Werkschild des Tages (Entwurf A „Museumsschild“, Dez. 2026): Titel, Untertitel kursiv, Angaben klein, darunter die Sammlung
+  function shield(api, after){
+    const link = document.getElementById("todayLink");
+    const path = link ? new URL(link.href, location.href).pathname : "";
+    const r = api.recipes().find((x)=> x.u === path) || {};
+    const title = document.getElementById("todayTitle")?.textContent.trim() || r.t || "";
+    if(!title || !after) return null;
+    let counts = {}, total = 0;
+    const cc = document.getElementById("homeCatCount");
+    try{ counts = JSON.parse(cc?.textContent || "{}"); total = Number(cc?.dataset.total) || 0; }catch{}
+    const top = Object.entries(counts).sort((a, b)=> b[1] - a[1]).slice(0, 4);
+    const meta = [...(link?.querySelectorAll(".recipeMeta .metaItem") || [])].map((m)=> m.textContent.trim()).filter(Boolean).join(" · ");
+    const date = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const el = api.bit("gaShield", "galerie", "section");
+    el.setAttribute("aria-label", "Werk des Tages");
+    el.innerHTML = `<p class="gaShTop"><span>Tobis Kochbuch</span><span>${esc(date)}</span></p>
+      <a class="gaShWork" href="${esc(path)}"><b>${esc(title)}</b>${r.s ? `<i>${esc(r.s)}</i>` : ""}<small>Werk des Tages${meta ? " · " + esc(meta) : ""}</small></a>
+      <p class="gaShSmall">Die Sammlung</p>
+      ${top.map((c)=> `<a class="gaShCat" href="/rezeptindex/?kategorie=${encodeURIComponent(c[0])}">${esc(c[0])}<i>${c[1]} Werke</i></a>`).join("")}
+      <a class="gaShAll" href="/rezeptindex/">Alle ${total || ""} Werke ansehen</a>`;
+    after.after(el); api.add(()=> el.remove());
+    document.body.classList.add("gaAHome"); api.add(()=> document.body.classList.remove("gaAHome"));
+    return el;
+  }
+
   // andere Feld-Seiten: Kopf mit eigenem Gemälde
   function pageHead(api){
     const t = document.querySelector("body.fieldPage:not(.layout-home) .pageTitleBlock");
@@ -167,7 +194,7 @@
       pageHead(api);
       if(!api.home()) return;
       const h = hero(api);
-      if(h){ chapter(api, document.querySelector(".homeGreeting")); const ch = document.querySelector(".gaChapter"); if(ch) halls(api, ch); }
+      if(h){ chapter(api, document.querySelector(".homeGreeting")); const ch = document.querySelector(".gaChapter"); const sh = shield(api, ch); if(sh || ch) halls(api, sh || ch); }
       dispatchEvent(new Event("kochbuch:sceneresize"));
     },
   };
