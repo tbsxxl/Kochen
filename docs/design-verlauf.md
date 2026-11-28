@@ -477,3 +477,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Tiefsee bekommt Entwurf I „Abtauchen“ (fünf Tiefenstufen, je tiefer desto dunkler; Heute-Teil nach dem Raum, Kochmodus angepasst).
 - Dez. 2026: Formlabor bekommt Entwurf I „Steckbrief“ (Startseite als Datenblatt statt Kategorienliste/Wort-für-Wort-Text, Rezept-Steckbrief ohne Linien, Kochmodus angepasst).
 - Dez. 2026: Glasklar bekommt Entwurf I „Graustufen“ (kein Eisblau, Weiß + drei Grautöne; Kategorien nach „(01) Heute“; Kochmodus angepasst).
+- Dez. 2026: Galerie bekommt Entwurf A „Museumsschild“ (Werkschild aus Schrift nach „Heute“, Rezeptschild ohne Fläche, Kochmodus ohne Karten). Skill-Runde über alle Skins abgeschlossen.

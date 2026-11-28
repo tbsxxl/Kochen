@@ -231,3 +231,33 @@ html.skin-galerie:not(#_x#_y#_z) .cookOverlay .prepGroup{background:#F4F2EC !imp
 html.skin-galerie:not(#_x#_y#_z) .recipePageBody .recipeAuthor{display:none !important}
 html.skin-galerie:not(#_x#_y#_z) .recipeFacts .kv:not(.kvRating):not(.kvFav):not(.kvFreezer){display:none !important}
 @media (max-width:699px){.gaWall{grid-template-columns:repeat(3, 60%);padding:28px 20px 10px;scroll-padding-left:20px}.gaMat img{aspect-ratio:1/1}}
+
+/* ===== Vierte Fassung (Dez. 2026): Entwurf A „Museumsschild“ (bencium-innovative, docs/skins/galerie-a.md) =====
+   Alles wie ein Schild neben einem Bild: Titel Fraunces 400, Untertitel Garamond kursiv, Angaben klein in Inter Graubraun #55524B
+   (5,5 : 1 auf #DCDAD1). Keine Flächen für Schilder, nur Schrift und Abstand. Gemälde, Säle und Rahmen bleiben. */
+.gaShield{padding:44px 0 40px;color:#1A1917}
+.gaShield p{margin:0}
+.gaShTop{display:flex;justify-content:space-between;gap:12px;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:#55524B}
+.gaShWork{display:block;margin-top:48px;color:#1A1917;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.gaShWork b{display:block;font:400 min(clamp(3rem,15vw,4.6rem),15vw)/.95 "Fraunces", Georgia, serif;letter-spacing:-.02em}
+.gaShWork i{display:block;margin-top:8px;font:italic 500 1.25rem/1.3 "Skin Garamond", "Fraunces", Georgia, serif}
+.gaShWork small{display:block;margin-top:8px;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:#55524B}
+.gaShSmall{margin-top:44px !important;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:#55524B}
+.gaShCat{display:flex;align-items:baseline;min-height:44px;align-items:center;font:400 1.25rem/1.3 "Fraunces", Georgia, serif;color:#1A1917;text-decoration:none}
+.gaShCat i{font:italic 500 1.0625rem "Skin Garamond", "Fraunces", Georgia, serif;color:#55524B;margin-left:.5rem}
+.gaShAll{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font:600 .8125rem "Inter", -apple-system, sans-serif;color:#1A1917;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+@media (hover:hover) and (pointer:fine){ .gaShWork:hover b,.gaShCat:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em} }
+html.skin-galerie:not(#_x#_y#_z#_w) body.gaAHome .homeToday{display:none !important}
+
+/* Rezeptseite: Schild ohne Fläche */
+html.skin-galerie:not(#_x#_y#_z#_w) .gaRecLabel{background:transparent !important;box-shadow:none !important;padding:0 !important;display:flex}
+html.skin-galerie:not(#_x#_y#_z#_w) .gaRecLabel span{font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:#55524B}
+
+/* Kochmodus: Beschriftungen wie Schilder (Inter klein), Zeiten kursiv in Garamond, Weiter schwarz */
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.prepCount){font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif !important;color:#55524B !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .prepGroup{background:transparent !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookStep{font-weight:400 !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookTime{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(26,25,23,.35) !important;color:#1A1917 !important;font:italic 500 1em "Skin Garamond", "Fraunces", Georgia, serif !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookIngQty{font-family:"Inter", -apple-system, sans-serif;color:#55524B !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn.primary{background:#1A1917 !important;color:#F4F2EC !important}
+html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStep,.cookIngs,.cookStepIngsList,.cookNextPreview,.prepHead){background:transparent !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important}
