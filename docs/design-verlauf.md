@@ -475,3 +475,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Blauraum bekommt Entwurf J „Dünn und fett“ (Satz mit Host Grotesk 200/800 nach dem 3D-Raum, Rezeptname + Untertitel als ein Satz, Kochmodus angepasst).
 - Dez. 2026: Bilderbuch bekommt Entwurf B „Farbwechsel“ (dunkel, Buchfarben nur als Schriftfarbe, Handschrift; Karten ohne Farbfläche/Schräglage; Kochmodus angepasst).
 - Dez. 2026: Tiefsee bekommt Entwurf I „Abtauchen“ (fünf Tiefenstufen, je tiefer desto dunkler; Heute-Teil nach dem Raum, Kochmodus angepasst).
+- Dez. 2026: Formlabor bekommt Entwurf I „Steckbrief“ (Startseite als Datenblatt statt Kategorienliste/Wort-für-Wort-Text, Rezept-Steckbrief ohne Linien, Kochmodus angepasst).

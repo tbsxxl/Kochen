@@ -2,6 +2,8 @@
 // und Dingen, die beim Scrollen auseinanderfliegen; große Leistungsliste, deren aktive Zeile leuchtet; danach Creme mit Text, der sich
 // beim Scrollen Wort für Wort füllt, tanzenden orangen Punkten, Titeln aus dünner Grotesk + kursivem Serifenwort, „[ … ]“-Beschriftungen
 // und Steckbrief-Tabellen). Ohne echte Grafikkarte bleibt der Kopf ohne 3D, alles andere gilt trotzdem.
+// Dritte Fassung (Dez. 2026, Entwurf I „Steckbrief“ aus bencium-innovative, docs/skins/formlabor-i.md): die Startseite nach dem 3D-Kopf
+// ist ein Datenblatt `.flSheet` – links „[ Etikett ]“, rechts der Wert; dasselbe Raster für den Steckbrief der Rezeptseite.
 (()=>{
   "use strict";
   const PICK = ["Schnell", "Pasta", "Curry", "Schmorgerichte", "Burger & Sandwiches", "Süßes & Backen"];
@@ -125,6 +127,34 @@
     fill();
   }
 
+  // ---------- Startseite: Steckbrief (Entwurf I, Dez. 2026) – links [ Etikett ], rechts der Wert ----------
+  function sheet(api, after){
+    const link = document.getElementById("todayLink");
+    const path = link ? new URL(link.href, location.href).pathname : "";
+    const r = api.recipes().find((x)=> x.u === path) || {};
+    const title = document.getElementById("todayTitle")?.textContent.trim() || r.t || "";
+    if(!title) return;
+    let counts = {}, total = 0;
+    const cc = document.getElementById("homeCatCount");
+    try{ counts = JSON.parse(cc?.textContent || "{}"); total = Number(cc?.dataset.total) || 0; }catch{}
+    const cats = Object.entries(counts).sort((a, b)=> b[1] - a[1]).slice(0, 4);
+    const meta = [...(link?.querySelectorAll(".recipeMeta .metaItem") || [])].map((m)=> m.textContent.trim()).filter(Boolean);
+    const words = title.split(/\s+/), last = words.pop();
+    const date = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const row = (k, v, cls = "")=> `<div class="flSRow ${cls}"><dt>[ ${k} ]</dt><dd>${v}</dd></div>`;
+    const el = api.bit("flSheet", "formlabor", "section");
+    el.setAttribute("aria-label", "Heute für dich");
+    el.innerHTML = `<dl>
+      ${row("Buch", "Tobis Kochbuch")}${row("Datum", esc(date))}
+      ${row("Heute", `<a class="flSTitle" href="${esc(path)}">${esc(words.join(" "))}${words.length ? " " : ""}<em>${esc(last)}</em></a>`, "flSBig")}
+      ${r.s ? row("Was", esc(r.s)) : ""}${meta[0] ? row("Zeit", esc(meta[0])) : ""}${meta[1] ? row("Für", esc(meta[1])) : ""}
+      ${row("Kategorien", cats.map((c)=> `<a href="/rezeptindex/?kategorie=${encodeURIComponent(c[0])}">${esc(c[0])} <em>${c[1]}</em></a>`).join(""), "flSCats flSGap")}
+      ${row("Alle", `<a href="/rezeptindex/">${total || ""} Rezepte</a>`)}
+    </dl>`;
+    after.after(el); api.add(()=> el.remove());
+    document.body.classList.add("flSHome"); api.add(()=> document.body.classList.remove("flSHome"));
+  }
+
   // ---------- Kopfzeile mit Klammern unter Seitentiteln (Rezeptliste, Kategorien …) ----------
   function kicker(api){
     const t = document.querySelector("body.fieldPage:not(.layout-home) .pageTitleBlock");
@@ -156,7 +186,8 @@
       if(!api.home()) return;
       hero(api).catch((e)=> console.warn("Formlabor 3D:", e));
       const host = document.querySelector(".homeGreeting");
-      if(host){ const list = catList(api, host); today(api, list); }
+      // Entwurf I: Steckbrief statt Kategorienliste und Wort-für-Wort-Text (catList/today bleiben als Funktionen für spätere Ideen)
+      if(host) sheet(api, host);
       dispatchEvent(new Event("kochbuch:sceneresize"));
     },
   };

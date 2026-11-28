@@ -284,6 +284,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Tiefsee, dritte Fassung (Dez. 2026, Entwurf I „Abtauchen“, `docs/skins/tiefsee-i.md`, letzter Block in `tiefsee.css`):** fünf
     Tiefenstufen `tsD0`–`tsD4` (je tiefer, desto dunkler); nach dem stehenden Raum `.tsI` (Gericht + Kategorien in Bebas); Kochmodus Lavendel,
     Mono-Beschriftungen, Weiter Tinte.
+    **Formlabor, dritte Fassung (Dez. 2026, Entwurf I „Steckbrief“, `docs/skins/formlabor-i.md`, letzter Block in `formlabor.css`):**
+    Datenblatt-Raster „[ Etikett ] Wert“; nach dem 3D-Kopf `.flSheet` (`sheet()`) statt Kategorienliste/Wort-für-Wort-Text; Rezept-Steckbrief
+    im selben Raster; Kochmodus Creme, Beschriftungen in Klammern, Zeiten lavendel, Weiter braun.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und
