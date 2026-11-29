@@ -342,6 +342,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Wie iOS 26: beim Runterscrollen kleiner ohne Beschriftung (`html.tabbarMin`), beim Hochscrollen/oben/unten wieder groß.
 - Startseite: läuft ein Kochmodus, steht „Weiterkochen“ ganz oben (`#homeContinue`, solange sichtbar keine
   „Kochen läuft“-Kapsel, `body.continueVisible`). Leere Zustände ohne Rahmen und ohne Logo, keine Gesten-Erklärtexte.
+- **Startseite M1 (Dez. 2026, Entwurfsrunde für den Standard-Look, Mischung aus C + G, `docs/standard-m1.md`, Abschnitt 49 in `styles.css`):**
+  im Feld der Tag als Satz („Sonntag. Heute gibt es *Short Ribs*.“, Gericht in Salbei), darunter Zeilen Heute/Morgen aus dem Wochenplan
+  (`.stdPlan`, ohne Plan „Noch nichts geplant – wie wär’s mit …?“ bzw. „Planen“); auf dem Blatt nach der Heute-Karte die vier größten
+  Kategorien (`.stdCats`). Nur im Standard-Look; Datums-`h1` bleibt fürs Vorlesen.
 - Startseite wie der „Heute“-Tab im App Store: Datum über der Begrüßung, „Heute für dich“ als Bildkarte mit Titel auf dem
   Foto. Rezeptfoto mit Parallaxe/Dehnen beim Scrollen (Skript in `_layouts/recipe.html`, aus bei „Bewegung reduzieren“).
   Aktiver Tab: Kapsel, Grün, Symbol gefüllt (`fill-opacity`).
