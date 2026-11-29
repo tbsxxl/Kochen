@@ -40,7 +40,14 @@
       if (dark) document.documentElement.setAttribute('data-theme', 'dark');
       // Seiten mit grünem Farbfeld oben (Abschnitt 39): Statusleiste im Feld-Grün
       window.KOCHBUCH_FIELD = {{ field_page }};
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? '#123120' : '#1D4A33') : (dark ? '#000000' : '#FFFFFF'));
+      // Farbwelt des Standard-Looks (Abschnitt 51 in styles.css): [Feld hell, Feld dunkel, Zweitfarbe]
+      window.KOCHBUCH_STD_COLORS = { basilikum:['#1D4A33','#123120','#BFE8CB'], bordeaux:['#5A1A26','#3A1018','#F2C4CB'], mokka:['#4A3328','#2E1F18','#E9CDB4'],
+        mitternacht:['#1F2A44','#121A2C','#F3D27A'], wada27:['#34454C','#212D32','#F8B6BA'], wada42:['#4F4086','#2F2652','#E2B540'],
+        wada151:['#064F6E','#043246','#F5ECC2'], wada16:['#82241F','#521612','#A7D4E4'] };
+      window.KOCHBUCH_STD = function(){ var c = 'basilikum'; try { c = JSON.parse(localStorage.getItem('kochbuch.ui.stdColor')) || c; } catch(e){} return window.KOCHBUCH_STD_COLORS[c] ? c : 'basilikum'; };
+      document.documentElement.setAttribute('data-std', window.KOCHBUCH_STD());
+      var stdC = window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()];
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? stdC[1] : stdC[0]) : (dark ? '#000000' : '#FFFFFF'));
     })();
     // Rezeptliste: Raster (Standard) oder große Karten (Einstellung unter „Mehr“)
     try {
@@ -221,6 +228,13 @@
       <button class="navIconBtn pressable" id="skinClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="sheetBody">
+      <div class="stdColors" id="stdColors" role="radiogroup" aria-labelledby="stdColorsTitle" hidden>
+        <div class="stdColorsHead"><span id="stdColorsTitle">Farbe</span><small>nur im Standard-Look</small></div>
+        <div class="stdColorGroup">Klassisch und Trend</div>
+        <div class="stdColorRow"><button class="stdSw" type="button" role="radio" data-std-opt="basilikum" aria-checked="false" style="--a:#1D4A33;--b:#BFE8CB"><i aria-hidden="true"></i>Basilikum</button><button class="stdSw" type="button" role="radio" data-std-opt="bordeaux" aria-checked="false" style="--a:#5A1A26;--b:#F2C4CB"><i aria-hidden="true"></i>Bordeaux</button><button class="stdSw" type="button" role="radio" data-std-opt="mokka" aria-checked="false" style="--a:#4A3328;--b:#E9CDB4"><i aria-hidden="true"></i>Mokka</button><button class="stdSw" type="button" role="radio" data-std-opt="mitternacht" aria-checked="false" style="--a:#1F2A44;--b:#F3D27A"><i aria-hidden="true"></i>Mitternacht</button></div>
+        <div class="stdColorGroup">Aus Sanzo Wadas Farbbuch</div>
+        <div class="stdColorRow"><button class="stdSw" type="button" role="radio" data-std-opt="wada27" aria-checked="false" style="--a:#34454C;--b:#F8B6BA"><i aria-hidden="true"></i>Schiefer &amp; Rosa</button><button class="stdSw" type="button" role="radio" data-std-opt="wada42" aria-checked="false" style="--a:#4F4086;--b:#E2B540"><i aria-hidden="true"></i>Violett &amp; Ocker</button><button class="stdSw" type="button" role="radio" data-std-opt="wada151" aria-checked="false" style="--a:#064F6E;--b:#F5ECC2"><i aria-hidden="true"></i>Petrol &amp; Schwefel</button><button class="stdSw" type="button" role="radio" data-std-opt="wada16" aria-checked="false" style="--a:#82241F;--b:#A7D4E4"><i aria-hidden="true"></i>Ziegel &amp; Hellblau</button></div>
+      </div>
       <div class="skinGrid" role="radiogroup" aria-label="Skin">
         <button class="skinTile pressable" type="button" role="radio" data-skin-opt="standard" style="--swField:#1D4A33;--swBg:#FFFFFF;--swAcc:#1D4A33"><span class="skinSwatch skinShot" aria-hidden="true"><img src="{{ '/assets/skins/standard.jpg' | relative_url }}?v=2" alt="" loading="lazy" decoding="async" width="300" height="400"></span><span class="skinName">Standard</span></button>
         <button class="skinTile pressable" type="button" role="radio" data-skin-opt="retro" style="--swField:#000080;--swBg:#C3C3C3;--swAcc:#FFFF00"><span class="skinSwatch skinShot" aria-hidden="true"><img src="{{ '/assets/skins/retro.jpg' | relative_url }}?v=2" alt="" loading="lazy" decoding="async" width="300" height="400"></span><span class="skinName">Retro</span></button>
@@ -355,7 +369,10 @@
       if (dark) document.documentElement.setAttribute('data-theme','dark');
       else document.documentElement.removeAttribute('data-theme');
       const skin = window.KOCHBUCH_APPLY_SKIN ? window.KOCHBUCH_APPLY_SKIN() : 'standard';
-      if (skin === 'standard') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? '#123120' : '#1D4A33') : dark ? '#000000' : '#FFFFFF');
+      document.documentElement.setAttribute('data-std', window.KOCHBUCH_STD());
+      if (skin === 'standard') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()][1] : window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()][0]) : dark ? '#000000' : '#FFFFFF');
+      document.getElementById('stdColors')?.toggleAttribute('hidden', skin !== 'standard');
+      document.querySelectorAll('[data-std-opt]').forEach(b=> b.setAttribute('aria-checked', String(b.dataset.stdOpt === window.KOCHBUCH_STD())));
       skinOpts.forEach(b=>{ const on = b.dataset.skinOpt === skin; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
       const val = document.getElementById('skinRowValue');
       if (val) val.textContent = document.querySelector(`[data-skin-opt="${skin}"] .skinName`)?.textContent || '';
@@ -395,6 +412,7 @@
     });
     skinOverlay?.addEventListener('click', closeSkin);
     document.getElementById('skinClose')?.addEventListener('click', closeSkin);
+    document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ set('kochbuch.ui.stdColor', b.dataset.stdOpt); apply(); }));
     skinOpts.forEach(b=> b.addEventListener('click', ()=>{
       if (b.dataset.skinOpt === 'standard') { try{ localStorage.removeItem(skinKey); }catch{} } else set(skinKey, b.dataset.skinOpt);
       apply();

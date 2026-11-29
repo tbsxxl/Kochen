@@ -93,7 +93,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `frontend-design` aus dem Anthropic-Marktplatz ist schon eingebaut; dessen übrige Plugins sind Entwickler-Werkzeuge.
   `swiftui-expert-skill` und `shadcn` passen nicht zu dieser Web-App. Dateien in `.agents/skills/`, Verweise in `.claude/skills/`;
   ein beim Installieren angelegter Ordner `agent/` muss gelöscht werden (Jekyll bricht sonst ab).
-- **Standard-Look „Markthalle“:** Feld-Seiten (`body.fieldPage`: Start, Listen) haben oben ein Basilikum-Farbfeld `--field`
+- **Standard-Look „Markthalle“** (Grundfarbe Basilikum; weitere Farbwelten siehe „Farbwelten“ unten): Feld-Seiten (`body.fieldPage`: Start, Listen) haben oben ein Basilikum-Farbfeld `--field`
   (hell `#1D4A33`, dunkel `#123120`), der Inhalt liegt auf einem Blatt `--bg`. Ein Grün für alles Antippbare
   (hell Feld-Grün, dunkel `#7EC48A`), dunkel Apples neutrales Schwarz/Grau. Titel in Systemschrift (SF, sonst Inter), 600, normal
   geschrieben. **Nicht:** Creme/Sand, Terrakotta/Orange als Akzent, Versal-Etiketten, schmale Schrift, Linien im Feld.
@@ -366,6 +366,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, im Menü „Mehr“; Dezember bis 15. Januar Hinweis `.yrTeaser` auf der Startseite):
   Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
   Monate als Balken, bestbewertet, Teilen.
+- **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
+  (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
+  Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
+  `var(--sF,#1D4A33)`, `var(--sFD,#123120)`, `var(--sA,#BFE8CB)`, `var(--sLD,#7EC48A)` (bzw. `--field`/`--leaf`).
 - Startseite wie der „Heute“-Tab im App Store: Datum über der Begrüßung, „Heute für dich“ als Bildkarte mit Titel auf dem
   Foto. Rezeptfoto mit Parallaxe/Dehnen beim Scrollen (Skript in `_layouts/recipe.html`, aus bei „Bewegung reduzieren“).
   Aktiver Tab: Kapsel, Grün, Symbol gefüllt (`fill-opacity`).
