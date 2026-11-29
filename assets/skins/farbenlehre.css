@@ -1,0 +1,114 @@
+/* Skin „farbenlehre“ – wird nur geladen, wenn dieser Skin aktiv ist (Dez. 2026, neu; docs/skins/farbenlehre.md).
+   Farben aus Sanzo Wadas „A Dictionary of Color Combinations“, Kombination 190: Elfenbein #EBD3A2, Schwarz #111314 (12,8 : 1),
+   Englischrot – abgedunkelt auf #A4441A (4,3 : 1, darum nur für große, fette Schrift: Titel, Rezeptnamen, Kategorien).
+   Fraunces 800 für Titel, Inter für alles Kleine. Aktives = schwarze Fläche mit Elfenbein-Schrift. Keine Kartenflächen. Neue Regeln ans Ende. */
+html.skin-farbenlehre:not(#_x#_y),html.skin-farbenlehre:not(#_x#_y) body{
+  --fbIv:#EBD3A2;--fbInk:#111314;--fbRed:#A4441A;--fbLine:rgba(17,19,20,.22);
+  --field:#EBD3A2;--onField:#111314;--onField2:#111314;--fieldFill:rgba(17,19,20,.08);
+  --bg:#EBD3A2;--surface:#EBD3A2;--surface2:#E3C993;--fill:rgba(17,19,20,.08);--line:rgba(17,19,20,.22);--lineStrong:#111314;
+  --text:#111314;--sub:#111314;--sub2:#2E2A22;--muted:#2E2A22;
+  --brand:#111314;--onBrand:#EBD3A2;--leaf:#111314;--onLeaf:#EBD3A2;--brandSoft:rgba(17,19,20,.08);--leafSoft:rgba(17,19,20,.08);
+  --sel:#111314;--onSel:#EBD3A2;--accent:#111314;--accentSoft:rgba(17,19,20,.08);--onAccent:#EBD3A2;--herb:#111314;--coffee:#EBD3A2;
+  --glass:rgba(235,211,162,.96);--glassLine:rgba(17,19,20,.22);--glassShadow:none;
+  --fontUi:"Inter", -apple-system, sans-serif;--fontDisplay:"Fraunces", Georgia, serif;
+  color-scheme:light}
+html.skin-farbenlehre{background:#EBD3A2}
+html.skin-farbenlehre:not(#_x#_y) body{background:#EBD3A2 !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) body .pageContent{background:transparent !important;box-shadow:none !important}
+html.skin-farbenlehre:not(#_x#_y) .skinScene{display:none !important}
+html.skin-farbenlehre:not(#_x#_y) ::selection{background:#111314;color:#EBD3A2}
+/* Titel: Fraunces 800 in Englischrot, eng */
+html.skin-farbenlehre:not(#_x#_y) :is(.pageTitleBlock .h1,.recipeHeroText .recipeName,.homeSectionTitle,.h2,.recipeTitle,.catTileName,.prepTitle,.homeFeaturedTitle){font-family:"Fraunces", Georgia, serif !important;font-weight:800 !important;letter-spacing:-.025em !important;color:#A4441A !important;text-transform:none !important}
+html.skin-farbenlehre:not(#_x#_y) .pageTitleBlock .h1{font-size:min(clamp(3rem,15vw,5.4rem),15vw) !important;line-height:.9 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(.homeSectionTitle,.h2){font-size:1.75rem !important;line-height:1 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(.sheetTitle,.navCompact,.catGroupTitle,.continueTitle,.cookTitle){font-family:"Fraunces", Georgia, serif !important;font-weight:700 !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(.recipeMeta,.metaItem,.resultCount,.homeAllLink,.catTileCount,.pageTitleBlock .sub,.homeGreetingSub,.ingSection){color:#111314 !important;font-family:"Inter", -apple-system, sans-serif !important;text-transform:none !important;letter-spacing:0 !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeMeta .ico{color:#111314 !important}
+/* Felder und Knöpfe: Haarlinie, Aktives schwarz */
+html.skin-farbenlehre:not(#_x#_y) :is(.searchRow,.homeQuickBtn,.recipeActBtn,.segmented,.profileBadge,.navIconBtn,.recipeBack){background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeBack{background:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .searchRow input{color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .searchRow input::placeholder{color:#2E2A22 !important;opacity:1}
+html.skin-farbenlehre:not(#_x#_y) :is(.filterChip,.chip,.pillToggle){background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(.filterChip.active,.filterChip[aria-pressed="true"],.pillToggle.active,.pillToggle[aria-pressed="true"],.chipMainCat,.segBtn.active,.btn.action,.recipeCookBtn,.btnPrimary,.continuePlay){background:#111314 !important;color:#EBD3A2 !important;box-shadow:none !important}
+html.skin-farbenlehre:not(#_x#_y) .segBtn{color:#111314 !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .bottomRail{background:rgba(235,211,162,.96) !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.22) !important;border:0 !important}
+html.skin-farbenlehre:not(#_x#_y) .tabItem{color:#111314 !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .tabItem.active{background:#111314 !important;color:#EBD3A2 !important}
+/* Flächen: keine Karten, Haarlinien */
+html.skin-farbenlehre:not(#_x#_y) :is(.recipeCard,.catTile,.homeEmpty,.uEmpty,.homeTimer,.continueCard,.recipeInnerCard,.notesCard,#ingredientsGroup,.listGroup.compactList,.planDayCard,.listGroup,.recipePageCard){background:transparent !important;box-shadow:none !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(#ingredientsGroup,.listGroup.compactList,.planDayCard,.homeEmpty,.uEmpty,.notesCard,.continueCard,.homeTimer){border-top:1px solid rgba(17,19,20,.35) !important;border-radius:0 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(#ingredientsGroup,.listGroup,.planDayCard,.notesCard,.homeEmpty,.uEmpty,.continueCard,.homeTimer) :is(span,div,a:not(.btn),p,b,strong,.uName,.uQty,.ingQty,.num,.uSub){color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .uRow + .uRow{border-top:1px solid rgba(17,19,20,.18) !important}
+html.skin-farbenlehre:not(#_x#_y) .uLead{border:1.5px solid #111314 !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .uRow.checked .uLead{background:#111314 !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) :is(.recipeCard .rcImg,.homeFeatured .rcImg,.recipePageHero,.catTile){border-radius:2px !important;box-shadow:none !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeCard .rcBody{padding:10px 0 4px !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeCard .recipeTitle{font-size:1.375rem !important;line-height:1.02 !important}
+html.skin-farbenlehre:not(#_x#_y) .catTile .catTileName,html.skin-farbenlehre:not(#_x#_y) .catTile .catTileCount{color:#FFFFFF !important;text-shadow:0 1px 10px rgba(0,0,0,.6) !important}
+/* Rezeptseite: Foto, darunter der Name groß in Englischrot */
+html.skin-farbenlehre:not(#_x#_y) .recipePageHero::after{background:none !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeHeroText{position:static !important;padding:18px 32px 4px !important;background:transparent !important;text-align:left}
+html.skin-farbenlehre:not(#_x#_y) .recipeHeroText .recipeName{text-shadow:none !important;font-size:min(clamp(3rem,15vw,5.4rem),15vw) !important;line-height:.9 !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeHeroText .recipeSubtitle{color:#111314 !important;text-shadow:none !important;font:400 1.1875rem/1.35 "Inter", -apple-system, sans-serif !important;display:block !important;-webkit-line-clamp:unset !important;margin-top:.5rem}
+html.skin-farbenlehre:not(#_x#_y) .recipePageBody{margin-top:0 !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeSegWrap.isStuck{background:#EBD3A2 !important;box-shadow:inset 0 -1px 0 rgba(17,19,20,.22) !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeBody{color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeBody ol > li::before{background:transparent !important;color:#A4441A !important;box-shadow:none !important;font:800 1.375rem/1.1 "Fraunces", Georgia, serif !important}
+html.skin-farbenlehre:not(#_x#_y) .cookTime{background:#111314 !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) a{color:#111314}
+html.skin-farbenlehre:not(#_x#_y) :focus-visible{outline:2px solid #111314 !important;outline-offset:3px}
+@media (min-width:900px){ html.skin-farbenlehre:not(#_x#_y) .recipeHeroText{padding:22px 16px 4px !important} }
+/* Startseite: die Lehrbuchseite */
+html.skin-farbenlehre:not(#_x#_y) body.fbHome :is(.homeGreetingTitle,.homeGreetingSub){position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.skin-farbenlehre:not(#_x#_y) body.fbHome :is(.brandWordmark,.homeToday){display:none !important}
+.fbHero{margin:4px 0 36px;color:#111314}
+.fbHero p{margin:0}
+.fbHero a{color:#111314;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.fbTop{display:flex;justify-content:space-between;gap:12px;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif}
+.fbSmall{display:block;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:#111314}
+.fbToday{display:block;margin-top:9vh}
+.fbToday b{display:block;margin:4px 0 10px;font:800 min(clamp(3.4rem,17vw,6rem),17vw)/.9 "Fraunces", Georgia, serif;letter-spacing:-.03em;color:#A4441A;overflow-wrap:break-word;hyphens:auto}
+.fbSub{display:block;font:400 1.125rem/1.35 "Inter", -apple-system, sans-serif;margin-bottom:4px}
+.fbKat{display:inline-flex !important;align-items:center;min-height:44px;margin-top:40px}
+.fbCat{display:flex !important;align-items:baseline;min-height:44px;align-items:center;font:700 1.75rem/1.1 "Fraunces", Georgia, serif;color:#A4441A !important;letter-spacing:-.015em}
+.fbCat span{font:400 .875rem "Inter", -apple-system, sans-serif;color:#111314;margin-left:.5rem}
+.fbAll{display:inline-flex !important;align-items:center;min-height:44px;margin-top:16px;font:600 .875rem "Inter", -apple-system, sans-serif;text-decoration:underline !important;text-underline-offset:.2em;text-decoration-thickness:1px !important}
+@media (hover:hover) and (pointer:fine){ .fbToday:hover b,.fbCat:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.1em} }
+html.skin-farbenlehre:not(#_x#_y) body.fbHome .homeBrand{justify-content:flex-end;margin-bottom:0;min-height:44px}
+
+/* Kochmodus: Elfenbein, Schritt schwarz in Fraunces, Etiketten Inter, Weiter schwarz */
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay{--cBg:#EBD3A2;--cCard:#EBD3A2;--cFill:rgba(17,19,20,.08);--cLine:rgba(17,19,20,.22);--cText:#111314;--cSub:#2E2A22;--cLeaf:#111314;--cOnLeaf:#EBD3A2;background:#EBD3A2 !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTop{background:#EBD3A2 !important;box-shadow:inset 0 -1px 0 rgba(17,19,20,.22) !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookPill{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .navIconBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookProgress{background:rgba(17,19,20,.12) !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookProgressBar{background:#A4441A !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTabs{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTab{color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTab.active{background:#111314 !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay :is(.cookStep,.prepGroup,.prepHead,.cookIngs,.cookStepIngsList,.cookNextPreview){background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding-left:0 !important;padding-right:0 !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookStep{font:400 clamp(1.375rem,5.8vw,2rem)/1.3 "Fraunces", Georgia, serif !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTime{background:#111314 !important;color:#EBD3A2 !important;font-weight:600 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTime :is(.ico,.uiIcon){color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead,.prepCount){color:#111314 !important;font:600 .8125rem/1.4 "Inter", -apple-system, sans-serif !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .prepTitle{font-size:3rem !important;line-height:.9 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay :is(.prepRow,.cookIngRow,.cookStepIng){color:#111314 !important;background:transparent !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay :is(.prepRow + .prepRow,.cookIngRow + .cookIngRow,.cookStepIng + .cookStepIng){box-shadow:inset 0 1px 0 rgba(17,19,20,.18) !important;border-top:0 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookIngQty{color:#111314 !important;font-weight:600}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .prepBox{box-shadow:inset 0 0 0 1.5px #111314 !important;background:transparent !important;color:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .prepRow.isDone .prepBox{background:#111314 !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookIngRow.isStep{background:rgba(17,19,20,.07) !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookChk{border:1.5px solid #111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookChk:checked{background:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookChk::after{color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookNav{background:#EBD3A2 !important;box-shadow:inset 0 1px 0 rgba(17,19,20,.22)}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookNavBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(17,19,20,.45) !important;color:#111314 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookNavBtn.primary{background:#111314 !important;color:#EBD3A2 !important;box-shadow:none !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTimer{background:#111314 !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTimerBtn{background:rgba(235,211,162,.16) !important;color:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTimerBar{background:#EBD3A2 !important}
+html.skin-farbenlehre:not(#_x#_y) .recipePageHero{background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) .recipeSeg{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:transparent !important}
+html.skin-farbenlehre:not(#_x#_y) #recipeGrid .recipeCard .rcBody{padding:10px 16px 4px !important}
