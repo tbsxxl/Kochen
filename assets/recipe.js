@@ -528,6 +528,21 @@ const cookOverlay = $("#cookOverlay");
     return `${String(i.qty||"").trim().replace(/^n\.?\s*b\.?$/i, "nach Bedarf")} ${unit}`.trim() || noQty(i);
   }
   const escHtml = (x)=>String(x??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  // Schon verwendete Zutaten (Dez. 2026, Wunsch des Besitzers): im Schritt („Für diesen Schritt“) und im Zutaten-Reiter antippen =
+  // durchstreichen; beide zeigen denselben Stand. Gilt 12 Std je Rezept, nach „Fertig“ zurückgesetzt (`kochbuch.ui.ingUsed`).
+  const USED_KEY = "kochbuch.ui.ingUsed";
+  function usedSet(){ const e = (ls.get(USED_KEY, {}) || {})[data.id]; return e && Date.now() - e.t < 12 * 3600e3 ? new Set(e.idx || []) : new Set(); }
+  function saveUsed(set){ const all = ls.get(USED_KEY, {}) || {}; if(set.size) all[data.id] = { t: Date.now(), idx: [...set] }; else delete all[data.id]; ls.set(USED_KEY, all); }
+  function toggleUsed(idx){ const u = usedSet(); u.has(idx) ? u.delete(idx) : u.add(idx); saveUsed(u); paintUsed(); lightTap(); }
+  function paintUsed(){
+    const u = usedSet();
+    document.querySelectorAll("#cookOverlay [data-used-idx]").forEach((el)=>{
+      const on = u.has(Number(el.dataset.usedIdx));
+      el.classList.toggle("isUsed", on);
+      if(el.matches("button")) el.setAttribute("aria-pressed", String(on));
+      const cb = el.querySelector(".cookChk"); if(cb) cb.checked = on;
+    });
+  }
 
   let steps = [];
   let stepIdx = 0;
@@ -726,8 +741,10 @@ const cookOverlay = $("#cookOverlay");
     // Zutaten dieses Schritts als ruhige Liste (wie die Zutatenliste der Rezeptseite); ohne Zutaten keine Karte
     ckBonWrap.hidden = !hits.length;
     ckBon.innerHTML = hits.length ? `<div class="ckBonHead"><span class="ckBonName">Für diesen Schritt</span><span class="ckBonMeta">${sv} ${sv === 1 ? "Portion" : "Portionen"}</span></div>
-      <ul class="ckBonRows">${hits.map((i)=> `<li><span>${escHtml(i.item)}</span><span>${escHtml(fmtQty(i) || "")}</span></li>`).join("")}</ul>` : "";
+      <ul class="ckBonRows">${hits.map((i)=> `<li><button type="button" class="ckIngBtn" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span>${escHtml(fmtQty(i) || "")}</span></button></li>`).join("")}</ul>` : "";
+    paintUsed();
   }
+  ckBon?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-used-idx]"); if(b) toggleUsed(Number(b.dataset.usedIdx)); });
   ckHead?.addEventListener("click", (e)=>{
     const d = e.target.closest(".ckDot"); if(!d) return;
     stepIdx = Number(d.dataset.step); renderCookStep(); lightTap();
@@ -763,7 +780,8 @@ const cookOverlay = $("#cookOverlay");
     if(cookStepIngs && cookStepIngsList){
       const hits = ingredientsForStep(steps[stepIdx]);
       cookStepIngs.hidden = !hits.length;
-      cookStepIngsList.innerHTML = hits.map(i=>`<div class="cookStepIng"><span>${escHtml(i.item)}</span><span class="num">${escHtml(fmtQty(i))}</span></div>`).join('');
+      cookStepIngsList.innerHTML = hits.map(i=>`<button type="button" class="cookStepIng" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span class="num">${escHtml(fmtQty(i))}</span></button>`).join('');
+      paintUsed();
     }
     markStepIngredients();
     if(ckOn()) ckRender();
@@ -796,11 +814,15 @@ const cookOverlay = $("#cookOverlay");
       const row = document.createElement('label');
       row.className = 'cookIngRow';
       row.dataset.item = i.item || '';
+      row.dataset.usedIdx = i.idx;
       row.innerHTML = `<input class="cookChk" type="checkbox" /><span class="cookIngName">${escHtml(i.item||'—')}</span><span class="cookIngQty">${escHtml(qty)}</span>`;
       cookIngredients.appendChild(row);
     }
     markStepIngredients();
+    paintUsed();
   }
+  cookIngredients?.addEventListener("change", (e)=>{ const r = e.target.closest("[data-used-idx]"); if(r && e.target.matches(".cookChk")) toggleUsed(Number(r.dataset.usedIdx)); });
+  cookStepIngsList?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-used-idx]"); if(b) toggleUsed(Number(b.dataset.usedIdx)); });
 
   // Zutaten des aktuellen Schritts in der Gesamtliste hervorheben (Tablet: Liste steht rechts daneben)
   function markStepIngredients(){
@@ -942,7 +964,7 @@ const cookOverlay = $("#cookOverlay");
   cookPrev?.addEventListener('click', ()=>{ if(stepIdx === 0){ showPrep(true); lightTap(); return; } stepIdx--; renderCookStep(); lightTap(); });
   cookNext?.addEventListener('click', ()=>{
     if(prepMode){ showPrep(false); saveCookProgress(true); lightTap(); return; }
-    if(cookNext.dataset.last){ try{ localStorage.removeItem(COOK_KEY); }catch{} markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
+    if(cookNext.dataset.last){ try{ localStorage.removeItem(COOK_KEY); }catch{} saveUsed(new Set()); markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
       if(cookDone){ showDone(); return; }
       closeCook(); setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280);
       UI.toast?.('Als gekocht gespeichert', { label: 'Bewerten', run: ()=> document.getElementById('notesCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }); return; }
