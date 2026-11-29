@@ -3791,3 +3791,18 @@ html:not(.skin):not(.retro) .stdDay .sdStar svg{width:26px;height:26px;opacity:.
 html:not(.skin):not(.retro) .stdDay .sdStar:focus-visible,html:not(.skin):not(.retro) .stdDay .sdGo:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 html:not(.skin):not(.retro) .stdDay .sdGo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FFFFFF;color:#1D4A33;font-weight:700;text-decoration:none}
 html:is(.skin,.retro) .stdDay{display:none !important}
+/* Verwendete Zutaten im Kochmodus (recipe.js `toggleUsed`): Zeilen sind Knöpfe, antippen = durchstreichen */
+.ckIngBtn,.cookStepIngs button.cookStepIng{-webkit-appearance:none;appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;
+  width:100%;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ckNew .ckBonRows li:has(> .ckIngBtn){display:block;padding:0;border-bottom:0}
+.ckNew .ckBonRows .ckIngBtn{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--cLine)}
+.ckNew .ckBonRows li:last-child .ckIngBtn{border-bottom:0}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckBonRows{gap:0}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckBonRows .ckIngBtn{display:grid;grid-template-columns:minmax(4.25rem,auto) 1fr;column-gap:1.1rem;
+  align-items:center;border:0;padding:2px 0;font-size:1.125rem;line-height:1.35}
+.cookStepIngs button.cookStepIng{min-height:44px;align-items:center}
+.ckIngBtn span,.cookStepIng span{transition:opacity .2s ease}
+.ckIngBtn.isUsed span,.cookStepIng.isUsed span{opacity:.42}
+.ckIngBtn.isUsed span:first-child,.cookStepIng.isUsed span:first-child{text-decoration:line-through;text-decoration-thickness:1.5px}
+.cookIngRow.isUsed .cookIngName{text-decoration:line-through;opacity:.5}
+.ckIngBtn:focus-visible,.cookStepIng:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px;border-radius:6px}

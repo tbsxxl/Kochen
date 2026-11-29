@@ -357,6 +357,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `kochbuch.ui.pantry`), Mengen als Brüche (`roundSmart()`, leere Menge ≠ 0), Kurzbefehle im Manifest, Tageszeit-Zeile auf der Startseite
   (`home-day.js`, `#stdDay`, „Wie war …?“), Wochenplan per langem Druck ziehen (`plan.js`), Fotofarbe unter dem Rezeptfoto (nur Farbton,
   `--photo`), Abschluss „Guten Appetit!“ mit Sternen im Kochmodus (`#cookDone`), Sprachsteuerung im Kochmodus (`#cookVoice`).
+  Verwendete Zutaten im Kochmodus antippen = durchstreichen (Schritt-Liste und Zutaten-Reiter teilen den Stand, `kochbuch.ui.ingUsed`, 12 Std,
+  nach „Fertig“ geleert; `toggleUsed()`/`paintUsed()` in recipe.js, Zeilen tragen `data-used-idx`). Zutaten ohne Menge zeigen „nach Bedarf“.
 - Startseite wie der „Heute“-Tab im App Store: Datum über der Begrüßung, „Heute für dich“ als Bildkarte mit Titel auf dem
   Foto. Rezeptfoto mit Parallaxe/Dehnen beim Scrollen (Skript in `_layouts/recipe.html`, aus bei „Bewegung reduzieren“).
   Aktiver Tab: Kapsel, Grün, Symbol gefüllt (`fill-opacity`).
