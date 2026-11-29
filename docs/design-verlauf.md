@@ -480,3 +480,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Galerie bekommt Entwurf A „Museumsschild“ (Werkschild aus Schrift nach „Heute“, Rezeptschild ohne Fläche, Kochmodus ohne Karten). Skill-Runde über alle Skins abgeschlossen.
 - Dez. 2026: Neuer Skin „Farbenlehre“ mit Farben aus Sanzo Wadas „A Dictionary of Color Combinations“ (Kombination 190, Entwurf C „Lehrbuch“: Elfenbein, Schwarz, Englischrot).
 - Dez. 2026: Standard-Look, Startseite M1 (aus C „Heute und Morgen“ + G „Ein Satz“): Satz mit Gericht in Salbei, Heute/Morgen aus dem Wochenplan im Feld, Kategorien auf dem Blatt.
+- Dez. 2026: Neuer Skin „Bordeaux“ (Weinrot/Creme, Serifen-Versalien) nach einem Bildschirmvideo des Besitzers; Scroll-Sequenz mit Zutaten-Ballett zuerst nur für Pasta al Tartufo (docs/skins/bordeaux.md).

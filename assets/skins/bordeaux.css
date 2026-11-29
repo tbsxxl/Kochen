@@ -1,0 +1,109 @@
+/* Skin „bordeaux“ – wird nur geladen, wenn dieser Skin aktiv ist (Dez. 2026, neu; docs/skins/bordeaux.md).
+   Weinrot #5A1520 und Creme #F3EADB, Tinte #2A1414, Gedämpft #6B524D (5,9 : 1 auf Creme). Titel Fraunces 300 in Versalien, eng;
+   Beschriftungen „Skin Garamond“ kursiv; Kleines in Inter. Aktives = Weinrot mit Creme-Schrift. Neue Regeln ans Ende. */
+html.skin-bordeaux:not(#_x#_y),html.skin-bordeaux:not(#_x#_y) body{
+  --boWine:#5A1520;--boCream:#F3EADB;--boInk:#2A1414;--boMute:#6B524D;
+  --field:#5A1520;--onField:#F3EADB;--onField2:rgba(243,234,219,.82);--fieldFill:rgba(243,234,219,.12);
+  --bg:#F3EADB;--surface:#F3EADB;--surface2:#EBDFCC;--fill:rgba(42,20,20,.07);--line:rgba(42,20,20,.18);--lineStrong:#2A1414;
+  --text:#2A1414;--sub:#6B524D;--sub2:#6B524D;--muted:#6B524D;
+  --brand:#5A1520;--onBrand:#F3EADB;--leaf:#5A1520;--onLeaf:#F3EADB;--brandSoft:rgba(90,21,32,.1);--leafSoft:rgba(90,21,32,.1);
+  --sel:#5A1520;--onSel:#F3EADB;--accent:#5A1520;--accentSoft:rgba(90,21,32,.1);--onAccent:#F3EADB;--herb:#5A1520;--coffee:#F3EADB;
+  --glass:rgba(243,234,219,.95);--glassLine:rgba(42,20,20,.16);--glassShadow:none;
+  --fontUi:"Inter", -apple-system, sans-serif;--fontDisplay:"Fraunces", Georgia, serif;
+  color-scheme:light}
+html.skin-bordeaux:not(:has(body.fieldPage)){background:#F3EADB}
+html.skin-bordeaux:not(#_x#_y) body:not(.fieldPage){background:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) body{color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .skinScene{display:none !important}
+html.skin-bordeaux:not(#_x#_y) ::selection{background:#5A1520;color:#F3EADB}
+html.skin-bordeaux:not(#_x#_y) :is(.pageTitleBlock .h1,.homeSectionTitle,.h2,.recipeHeroText .recipeName,.prepTitle){font-family:"Fraunces", Georgia, serif !important;font-weight:300 !important;text-transform:uppercase;letter-spacing:-.01em !important;font-variation-settings:"opsz" 144}
+html.skin-bordeaux:not(#_x#_y) .pageTitleBlock .h1{font-size:min(clamp(2.8rem,14vw,5rem),14vw) !important;line-height:.9 !important}
+html.skin-bordeaux:not(#_x#_y) :is(.homeSectionTitle,.h2){font-size:1.75rem !important;line-height:1 !important;color:#5A1520 !important}
+html.skin-bordeaux:not(#_x#_y) .recipeCard .recipeTitle{font-family:"Fraunces", Georgia, serif !important;font-weight:400 !important;letter-spacing:-.01em !important}
+html.skin-bordeaux:not(#_x#_y) :is(.homeAllLink,.resultCount,.ingSection){font-family:"Skin Garamond", Georgia, serif !important;font-style:italic;font-weight:500 !important;text-transform:none !important;letter-spacing:0 !important;color:#5A1520 !important;font-size:1.0625rem !important}
+html.skin-bordeaux:not(#_x#_y) :is(.recipeCard,.catTile,.homeEmpty,.uEmpty,.continueCard,.notesCard,#ingredientsGroup,.listGroup,.planDayCard,.recipePageCard){background:transparent !important;box-shadow:none !important}
+html.skin-bordeaux:not(#_x#_y) :is(#ingredientsGroup,.listGroup.compactList,.planDayCard,.notesCard){border-top:1px solid rgba(42,20,20,.22) !important;border-radius:0 !important}
+html.skin-bordeaux:not(#_x#_y) :is(.recipeCard .rcImg,.homeFeatured .rcImg){border-radius:2px !important}
+html.skin-bordeaux:not(#_x#_y) :is(.filterChip.active,.filterChip[aria-pressed="true"],.pillToggle.active,.chipMainCat,.segBtn.active,.recipeCookBtn,.btnPrimary,.continuePlay,.tabItem.active){background:#5A1520 !important;color:#F3EADB !important;box-shadow:none !important}
+html.skin-bordeaux:not(#_x#_y) :is(.filterChip,.chip,.pillToggle,.recipeActBtn,.navIconBtn,.searchRow,.segmented,.homeQuickBtn){background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,20,20,.35) !important;color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .bottomRail{background:rgba(243,234,219,.95) !important;box-shadow:inset 0 0 0 1px rgba(42,20,20,.16) !important;border:0 !important}
+html.skin-bordeaux:not(#_x#_y) .tabItem{color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .recipeSeg{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:transparent !important}
+html.skin-bordeaux:not(#_x#_y) .recipeBody ol > li::before{background:transparent !important;box-shadow:none !important;color:#5A1520 !important;font:300 1.5rem/1 "Fraunces", Georgia, serif !important}
+html.skin-bordeaux:not(#_x#_y) .cookTime{background:#5A1520 !important;color:#F3EADB !important}
+
+/* Feld (Startseite, Listen): Weinrot, Schrift Creme */
+html.skin-bordeaux:not(#_x#_y) body.fieldPage .pageTitleBlock .h1{color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) body.fieldPage :is(.searchRow,.homeQuickBtn){box-shadow:inset 0 0 0 1px rgba(243,234,219,.45) !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) body.fieldPage .searchRow input{color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) body.fieldPage .searchRow input::placeholder{color:rgba(243,234,219,.8) !important}
+html.skin-bordeaux:not(#_x#_y) body.boHomeOn :is(.homeGreetingTitle,.homeGreetingSub,.brandWordmark,.stdPlan){position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.boHome{margin:6px 0 26px;color:#F3EADB}
+.boHome p{margin:0}
+.boTop{display:flex;justify-content:space-between;gap:12px;font:400 .8125rem/1.4 "Inter", -apple-system, sans-serif;color:rgba(243,234,219,.86)}
+.boToday{display:block;margin-top:7vh;color:#F3EADB;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.boHome .boKick,.boSeq .boKick{display:block;font:italic 500 1.125rem/1.3 "Skin Garamond", Georgia, serif;letter-spacing:0;margin:0}
+.boToday b{display:block;margin:6px 0 10px;font:300 min(clamp(3rem,15vw,5.6rem),15vw)/.9 "Fraunces", Georgia, serif;text-transform:uppercase;letter-spacing:-.01em;font-variation-settings:"opsz" 144;overflow-wrap:break-word}
+.boHome .boSub{display:block;font:400 1.0625rem/1.35 "Inter", -apple-system, sans-serif;color:rgba(243,234,219,.86)}
+
+/* ---------- Rezeptseite: die Sequenz ---------- */
+html.skin-bordeaux.boSeqOn:not(#_x#_y) .recipePageHero{position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;margin:0 !important;padding:0 !important}
+html.skin-bordeaux.boSeqOn:not(#_x#_y) .recipePageBody{margin-top:0 !important}
+html.skin-bordeaux.boSeqOn:not(#_x#_y) .recipePageCard{overflow:visible !important}
+html.skin-bordeaux.boSeqOn:not(#_x#_y) #recipeBack{background:rgba(243,234,219,.9) !important}
+.boSeq{position:relative;height:340svh;margin:calc(-1 * env(safe-area-inset-top)) calc(50% - 50vw) 24px;width:100vw}
+.boStage{position:sticky;top:0;height:100svh;overflow:hidden;background:#5A1520;color:#F3EADB}
+.boCream{position:absolute;inset:0;background:#F3EADB;opacity:0}
+.boLayer{position:absolute;left:0;right:0;padding:0 max(20px, 6vw);will-change:transform,opacity}
+.boWine{top:calc(env(safe-area-inset-top) + 76px)}
+.boTitle{margin:8px 0 12px;max-width:46vw;font:300 min(clamp(3.4rem,17vw,8rem),17vw)/.86 "Fraunces", Georgia, serif;text-transform:uppercase;letter-spacing:-.015em;font-variation-settings:"opsz" 144}
+.boSeq .boSub{margin:0;max-width:22rem;font:400 1.0625rem/1.4 "Inter", -apple-system, sans-serif;color:rgba(243,234,219,.86)}
+.boBallet{top:calc(env(safe-area-inset-top) + 76px);color:#5A1520;opacity:0;text-align:center}
+.boHead{margin:6px 0 0;font:300 min(clamp(2.4rem,11vw,4.6rem),11vw)/.92 "Fraunces", Georgia, serif;text-transform:uppercase;letter-spacing:-.01em;font-variation-settings:"opsz" 144}
+.boPlate{position:absolute;left:50%;top:50%;border-radius:50%;overflow:hidden;will-change:transform;box-shadow:0 24px 50px -24px rgba(42,20,20,.45)}
+.boPlate img{position:absolute;max-width:none;display:block}
+.boIngs{list-style:none;margin:0;padding:0}
+.boIng{position:absolute;display:flex;align-items:center;gap:8px;transform-origin:center;opacity:0;white-space:nowrap;will-change:transform,opacity;translate:0 -50%}
+.boIng.boL{flex-direction:row-reverse}
+.boLine{display:block;width:clamp(18px,6vw,56px);height:1px;background:#5A1520;transform:scaleX(0)}
+.boL .boLine{transform-origin:right center}.boR .boLine{transform-origin:left center}
+.boTxt{font:italic 500 clamp(1rem,3.8vw,1.25rem)/1.2 "Skin Garamond", Georgia, serif;color:#2A1414;max-width:34vw;white-space:normal}
+.boL .boTxt{text-align:right}
+.boEnd{color:#5A1520;text-align:center;opacity:0;visibility:hidden}
+.boCook{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:180px;margin-top:18px;padding:0 28px;border:0;border-radius:999px;background:#5A1520;color:#F3EADB;font:600 1.0625rem "Inter", -apple-system, sans-serif;cursor:pointer}
+.boMore{display:block;width:max-content;margin:10px auto 0;min-height:44px;line-height:44px;font:italic 500 1.0625rem "Skin Garamond", Georgia, serif;color:#5A1520}
+.boCook:focus-visible,.boMore:focus-visible{outline:2px solid #2A1414;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){ .boCook:hover{background:#6E1D29} }
+@media (max-width:639px){ .boTitle{max-width:none} }
+@media (min-width:640px){ .boTitle{font-size:min(8rem,7.6vw)} }
+@media (min-width:900px){ .boTxt{max-width:22vw} }
+
+/* Kochmodus: Creme, Titel Fraunces, Weiter weinrot */
+html.skin-bordeaux:not(#_x#_y) .cookOverlay{--cBg:#F3EADB;--cCard:#F3EADB;--cFill:rgba(42,20,20,.07);--cLine:rgba(42,20,20,.18);--cText:#2A1414;--cSub:#6B524D;--cLeaf:#5A1520;--cOnLeaf:#F3EADB;background:#F3EADB !important;color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTop{background:#5A1520 !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTop :is(.cookTitle,.cookPill,.navIconBtn){color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTitle{font:300 1.25rem/1.1 "Fraunces", Georgia, serif !important;text-transform:uppercase}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.cookPill,.navIconBtn){background:rgba(243,234,219,.14) !important;box-shadow:none !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookProgressBar{background:#5A1520 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTabs{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,20,20,.3) !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTab{color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTab.active{background:#5A1520 !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.cookStep,.prepGroup,.prepHead,.cookIngs,.cookStepIngsList,.cookNextPreview){background:transparent !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important;color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookStep{font:400 clamp(1.375rem,5.8vw,2rem)/1.3 "Fraunces", Georgia, serif !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTime{background:#5A1520 !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTime :is(.ico,.uiIcon){color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.cookStepIngsLabel,.cookIngSection,.prepGroupTitle,.cookIngsHead){font:italic 500 1.125rem/1.3 "Skin Garamond", Georgia, serif !important;color:#5A1520 !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .prepTitle{font-size:2.8rem !important;line-height:.9 !important;color:#5A1520 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.prepRow,.cookIngRow,.cookStepIng){background:transparent !important;color:#2A1414 !important;padding-left:0 !important;padding-right:0 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.prepRow + .prepRow,.cookIngRow + .cookIngRow){box-shadow:inset 0 1px 0 rgba(42,20,20,.16) !important;border-top:0 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookIngRow.isStep{background:rgba(90,21,32,.08) !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.prepRow.isDone .prepBox,.cookChk:checked){background:#5A1520 !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay :is(.prepBox){box-shadow:inset 0 0 0 1.5px #5A1520 !important;background:transparent !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookChk{border:1.5px solid #5A1520 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookNav{background:#F3EADB !important;box-shadow:inset 0 1px 0 rgba(42,20,20,.16)}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookNavBtn{background:transparent !important;box-shadow:inset 0 0 0 1px rgba(42,20,20,.35) !important;color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookNavBtn.primary{background:#5A1520 !important;color:#F3EADB !important;box-shadow:none !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimer{background:#5A1520 !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimerBtn{background:rgba(243,234,219,.16) !important;color:#F3EADB !important}
+html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimerBar{background:#F3EADB !important}

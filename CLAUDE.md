@@ -103,7 +103,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `(hover:hover) and (pointer:fine)`. Bewegung nur über `transform`/`opacity` mit den Kurven-Tokens; „Bewegung reduzieren“ lässt
   Bewegung weg. Rezeptkarten gibt es zweimal (`_includes/recipe-card.html`, `assets/cards.js`) – Änderungen in beiden.
   Blätter sind echte Dialoge (`bindDialogs()`), lassen sich wegziehen (`bindSheetDrag()`).
-- **Skins:** „Mehr“ → „Skin“ (`kochbuch.ui.skin`, pro Gerät). 22 Stück (dazu Brandbrief, Farbenlehre, Boxengasse, Bildband und die sechs Effekt-Skins, siehe unten): Standard, Retro (`html.retro`, bleibt in `styles.css`),
+- **Skins:** „Mehr“ → „Skin“ (`kochbuch.ui.skin`, pro Gerät). 23 Stück (dazu Brandbrief, Farbenlehre, Bordeaux, Boxengasse, Bildband und die sechs Effekt-Skins, siehe unten): Standard, Retro (`html.retro`, bleibt in `styles.css`),
   Terminal, Diner, Bauhaus (diese fünf „sollen gleich bleiben“) und sieben Serien-Welten mit eigenen Namen: Nordwall, Zauberschule,
   Jahr 3000, Zwei Städte, Die Insel, Akte, Brigade. **Keine Logos, Figuren, Namen, Zitate oder Original-Schriften der Serien;
   Fotos unverfälscht; Tab-Symbole überall gleich; jedes Detail soll beim Kochen nützen.**
@@ -296,6 +296,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Farbenlehre (neuer Skin, Dez. 2026, Farben aus Sanzo Wadas „A Dictionary of Color Combinations“, Kombination 190; Entwurf C,
     `docs/skins/farbenlehre.md`, `farbenlehre.css/.js`):** Elfenbein `#EBD3A2`, Schwarz, Englischrot abgedunkelt `#A4441A` nur für große Schrift;
     Fraunces 800 + Inter; Startseite `.fbHero`; Aktives schwarz; in `PURE` und `FX_JS`.
+    **Bordeaux (neuer Skin, Dez. 2026, nach einem Bildschirmvideo einer Restaurant-Seite, `docs/skins/bordeaux.md`, `bordeaux.css/.js`):**
+    Weinrot `#5A1520`, Creme `#F3EADB`, Fraunces 300 versal + Garamond kursiv; Startseite `.boHome`. Rezeptseite mit Scroll-Sequenz `.boSeq`
+    (Teller als elliptischer Ausschnitt des Fotos zoomt, Grund wird Creme, „Zutaten-Ballett“ mit Haarlinien, „Dein Tisch wartet.“ + Kochen) –
+    nur für Rezepte in `CUT` (Lage der Schale je Foto von Hand), vorerst nur Pasta al Tartufo; bei „Bewegung reduzieren“ keine Sequenz.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und
