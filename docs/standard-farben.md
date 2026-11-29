@@ -23,3 +23,4 @@ Wada-Werte aus dem freien Datensatz (github.com/mattdesl/dictionary-of-colour-co
 das ist Basilikum, kein Weinrot – das ist Bordeaux). Kontrolle: Feld/Weiß ≥ 8,7 : 1, Zweitfarbe/Feld ≥ 4,5 : 1 (Violett & Ocker genau 4,5),
 Dunkel-antippbar/Schwarz ≥ 10 : 1. Feld-Farben = Wadas Originalwerte; „Feld dunkel“ und „Dunkel antippbar“ sind davon abgeleitet.
 Kategorie-Farben (Kapseln wie „Schmorgerichte“) und das Logo bleiben unverändert.
+Blätter (Schlussseite, Wirbel bei „Gekocht“, leere Zustände) folgen der Farbwelt: `leafCols()` in skins.js mischt Zweitfarbe/Feld; leere Zustände per Maske + Verlauf.
