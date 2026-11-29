@@ -2134,10 +2134,10 @@ body.highContrast{--line:#CFC7BA;--lineStrong:#8C877E;--text:#000000;--sub:#3A37
 :root[data-theme="dark"]{--sel:var(--brand);--onSel:var(--onBrand)}
 /* Dunkelmodus: Kräutergrün kräftiger (Sättigung verdoppelt, gleiche Helligkeit, 10 : 1 auf Schwarz) */
 :root[data-theme="dark"]{
-  --brand:#7EC48A; --leaf:#7EC48A; --brandSoft:#1D3524; --leafSoft:#1D3524;
+  --brand:var(--sLD,#7EC48A); --leaf:var(--sLD,#7EC48A); --brandSoft:var(--sSoftD,#1D3524); --leafSoft:var(--sSoftD,#1D3524);
 }
-.cookOverlay{--cLeaf:#7EC48A}
-.cookIngRow.isStep{background:rgba(126,196,138,.16)}
+.cookOverlay{--cLeaf:var(--sLD,#7EC48A)}
+.cookIngRow.isStep{background:color-mix(in srgb, var(--sLD,#7EC48A) 16%, transparent)}
 
 /* ---------- 23. Rezeptseite nach Apples Regeln (Design-Prüfung Okt. 2026) ----------
    Die Tab-Leiste bleibt auch auf der Rezeptseite stehen (Navigation, keine Aktionen). Die Aktionen stehen wie
@@ -2225,7 +2225,7 @@ p,.recipeBody li,.cookStepText,.uEmptyText,.fieldHint{text-wrap:pretty}
 /* Überschriften der Startseite sind jetzt h1/h2 – Aussehen bleibt */
 h1.homeGreetingTitle,h2.homeSectionTitle{margin:0}
 /* Timer-Hinweis im Grün der App statt Orange, Karte in Apples neutralem Dunkel */
-.timerAlertIcon{background:var(--cLeaf, #7EC48A);color:#0B0D0B}
+.timerAlertIcon{background:var(--cLeaf, var(--sLD,#7EC48A));color:#0B0D0B}
 .timerAlertCard{background:#1C1C1E;color:#F5F5F7}
 /* Datensicherung bei großer Schrift: Knöpfe brechen um statt aus dem Bild zu laufen */
 .fieldRow{flex-wrap:wrap}
@@ -2529,13 +2529,13 @@ html.retro .homeFeatured .homeFeaturedTitle,html.retro .homeFeatured .recipeMeta
   --bg:#000000; --surface:#1C1C1E; --surface2:#2C2C2E; --fill:rgba(118,118,128,.24);
   --line:#38383A; --lineStrong:#48484A;
   --text:#F5F5F7; --sub:#AEAEB2; --sub2:#AEAEB2; --muted:#8E8E93;
-  --brand:#7EC48A; --onBrand:#0E1A12; --leaf:#7EC48A; --onLeaf:#0E1A12; --brandSoft:#1D3524; --leafSoft:#1D3524;
-  --sel:#7EC48A; --onSel:#0E1A12; --accent:#7EC48A; --accentSoft:#1D3524; --onAccent:#0E1A12;
+  --brand:var(--sLD,#7EC48A); --onBrand:#0E1A12; --leaf:var(--sLD,#7EC48A); --onLeaf:#0E1A12; --brandSoft:var(--sSoftD,#1D3524); --leafSoft:var(--sSoftD,#1D3524);
+  --sel:var(--sLD,#7EC48A); --onSel:#0E1A12; --accent:var(--sLD,#7EC48A); --accentSoft:var(--sSoftD,#1D3524); --onAccent:#0E1A12;
   --glass:rgba(28,28,30,.78); --glassLine:rgba(255,255,255,.08);
 }
 :root[data-theme="dark"] .bottomRail,:root[data-theme="dark"] .nowCooking{background:rgba(22,22,24,.84)}
-.cookOverlay{--cLeaf:#7EC48A}
-.cookIngRow.isStep{background:rgba(126,196,138,.16)}
+.cookOverlay{--cLeaf:var(--sLD,#7EC48A)}
+.cookIngRow.isStep{background:color-mix(in srgb, var(--sLD,#7EC48A) 16%, transparent)}
 .recipeFacts .kvIcon,.recipeMeta .metaIcon{color:var(--sub)}
 .recipeFacts .kvRating .ico{color:var(--sub)}
 .authorAvatar{background:var(--fill);color:var(--text)}
@@ -2573,9 +2573,9 @@ html.listCards .grid .recipeTitle{text-transform:none;font-weight:800;font-stret
    auf einem Blatt (--bg) mit runden Ecken, das sich darüberschiebt. Rezeptseite bleibt Foto oben.
    Hauptaktionen (Kochen usw.) im Feld-Grün. Retro-Modus unberührt.
    ========================================================================== */
-:root:not(.retro){--field:#1D4A33;--onField:#FFFFFF;--onField2:rgba(255,255,255,.80);--fieldFill:rgba(255,255,255,.14);
-  --brand:#1D4A33;--sel:#1D4A33;--accent:#1D4A33;--herb:#1D4A33}
-:root:not(.retro)[data-theme="dark"]{--field:#123120;--brand:#7EC48A;--sel:#7EC48A;--accent:#7EC48A}
+:root:not(.retro){--field:var(--sF,#1D4A33);--onField:#FFFFFF;--onField2:rgba(255,255,255,.80);--fieldFill:rgba(255,255,255,.14);
+  --brand:var(--sF,#1D4A33);--sel:var(--sF,#1D4A33);--accent:var(--sF,#1D4A33);--herb:var(--sF,#1D4A33)}
+:root:not(.retro)[data-theme="dark"]{--field:var(--sFD,#123120);--brand:var(--sLD,#7EC48A);--sel:var(--sLD,#7EC48A);--accent:var(--sLD,#7EC48A)}
 :root:not(.retro):has(body.fieldPage){background:var(--field)}
 :root:not(.retro) body.fieldPage{background:transparent}
 :root:not(.retro) body.fieldPage .appMain{padding-bottom:0}
@@ -2601,7 +2601,7 @@ html.listCards .grid .recipeTitle{text-transform:none;font-weight:800;font-stret
 :root:not(.retro) body.layout-home .searchRowCompact input{color:var(--onField)}
 :root:not(.retro) body.layout-home .searchRowCompact input::placeholder{color:var(--onField2)}
 :root:not(.retro) body.layout-home .homeQuickBtn{background:var(--fieldFill);color:var(--onField);box-shadow:none}
-:root:not(.retro) body.layout-home .homeQuickBtn svg{color:#BFE8CB}
+:root:not(.retro) body.layout-home .homeQuickBtn svg{color:var(--sA,#BFE8CB)}
 :root:not(.retro) body.layout-home #homeSearchResults{background:var(--bg);border-radius:16px;padding:8px}
 :root:not(.retro) body.layout-home .homeToday{position:relative;background:var(--bg);border-radius:28px 28px 0 0;
   margin:28px calc(-16px - env(safe-area-inset-right)) 0 calc(-16px - env(safe-area-inset-left));
@@ -2637,7 +2637,7 @@ html.retro body::before{background:#000080}
    3) Suchfelder im Feld etwas deutlicher (Füllung 20 %).
    4) Schriftzug bei großer Schrift begrenzt.  5) Dunkel: Blatt minimal heller mit feiner Oberkante.
    ========================================================================== */
-:root:not(.retro):not([data-theme="dark"]){--leaf:#1D4A33;--accent:#1D4A33;--brandSoft:#DCE8E0;--leafSoft:#DCE8E0;--accentSoft:#DCE8E0}
+:root:not(.retro):not([data-theme="dark"]){--leaf:var(--sF,#1D4A33);--accent:var(--sF,#1D4A33);--brandSoft:var(--sSoft,#DCE8E0);--leafSoft:var(--sSoft,#DCE8E0);--accentSoft:var(--sSoft,#DCE8E0)}
 :root:not(.retro){--fieldFill:rgba(255,255,255,.20)}
 :root:not(.retro) body.fieldPage .fieldExtra{margin-top:16px}
 :root:not(.retro) body.fieldPage .fieldExtra .searchRow{background:var(--fieldFill);color:var(--onField);box-shadow:none;border:0}
@@ -2654,7 +2654,7 @@ html.retro body::before{background:#000080}
    „Weiter“ und Haken im Feld-Grün mit Weiß. Retro-Modus unberührt.
    ========================================================================== */
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay{
-  --cBg:#F2F4F2;--cCard:#FFFFFF;--cFill:rgba(16,21,17,.06);--cLine:#E2E7E3;--cText:#101511;--cSub:#4A534D;--cLeaf:#1D4A33;
+  --cBg:#F2F4F2;--cCard:#FFFFFF;--cFill:rgba(16,21,17,.06);--cLine:#E2E7E3;--cText:#101511;--cSub:#4A534D;--cLeaf:var(--sF,#1D4A33);
   background:var(--cBg);color:var(--cText)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTop{background:var(--field);color:#fff;margin-bottom:12px}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTop .cookTitle{color:#fff}
@@ -3548,7 +3548,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew{--ckMono:var(--fontUi)}
 /* 27d. Unslop-Runde Kochmodus (Nov. 2026, vom Besitzer bestätigt): Grün bleibt der einzige Akzent – die antippbaren Zeiten im Text
    waren im Dunkelmodus orange (im Standard-Look ausgeschlossen); „Timer starten“ leise statt zweiter gleich lauter grüner Knopf neben
    „Weiter“; Überschrift 600 wie alle Titel; Abstände auf dem 4-px-Raster. */
-:root[data-theme="dark"]:not(.skin):not(.retro) .cookTime{background:rgba(126,196,138,.16);color:#7EC48A}
+:root[data-theme="dark"]:not(.skin):not(.retro) .cookTime{background:color-mix(in srgb, var(--sLD,#7EC48A) 16%, transparent);color:var(--sLD,#7EC48A)}
 :root[data-theme="dark"]:not(.skin):not(.retro) .cookOverlay .cookTime{background:rgba(157,187,163,.16);color:var(--cLeaf)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTBtn.primary{background:rgba(29,74,51,.10);background:color-mix(in srgb, var(--cLeaf) 14%, transparent);border-color:transparent;color:var(--cLeaf)}
 .ckNew .ckTitle{font-weight:600}
@@ -3574,11 +3574,11 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTimer:not([hidden]){padding:16
 @font-face{font-family:"Koch Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/inter.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 html:not(.skin):not(.retro) .cookOverlay.ckNew{
-  --a2Bg:#1D4A33;--a2Sage:#BFE8CB;
+  --a2Bg:var(--sF,#1D4A33);--a2Sage:var(--sA,#BFE8CB);
   --cBg:var(--a2Bg);--cCard:rgba(255,255,255,.08);--cFill:rgba(255,255,255,.12);--cLine:rgba(191,232,203,.18);
   --cText:#FFFFFF;--cSub:var(--a2Sage);--cLeaf:#FFFFFF;
   background:var(--a2Bg);color:#FFFFFF;font-family:"Koch Inter",var(--fontUi)}
-html[data-theme="dark"]:not(.skin):not(.retro) .cookOverlay.ckNew{--a2Bg:#123120}
+html[data-theme="dark"]:not(.skin):not(.retro) .cookOverlay.ckNew{--a2Bg:var(--sFD,#123120)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop{background:transparent;color:#FFFFFF;margin-bottom:4px}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookTitle{color:#FFFFFF;font-weight:600}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .navIconBtn{background:rgba(255,255,255,.14);color:#FFFFFF}
@@ -3587,7 +3587,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookProgress{background:rgba(191
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookProgressBar{background:#FFFFFF}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTabs{background:rgba(255,255,255,.10)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTab{color:var(--a2Sage)}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTab.active{background:#FFFFFF;color:#1D4A33;box-shadow:none}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTab.active{background:#FFFFFF;color:var(--sF,#1D4A33);box-shadow:none}
 /* Schritt */
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckDots{display:none}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckHead{padding-top:12px}
@@ -3628,9 +3628,9 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNavBtn{flex:0 0 auto;width:a
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookChk{border-color:rgba(255,255,255,.55)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookChk::after{color:var(--a2Bg)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookIngRow.isStep{background:rgba(255,255,255,.12)}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone{background:#FFFFFF;color:#1D4A33}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone .cookTimerLabel{color:#1D4A33}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone .cookTimerBtn{background:rgba(29,74,51,.12);color:#1D4A33}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone{background:#FFFFFF;color:var(--sF,#1D4A33)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone .cookTimerLabel{color:var(--sF,#1D4A33)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimer.isDone .cookTimerBtn{background:color-mix(in srgb, var(--sF,#1D4A33) 12%, transparent);color:var(--sF,#1D4A33)}
 @media (min-width:768px){
   html:not(.skin):not(.retro) .cookOverlay.ckNew .cookIngsHead{background:var(--a2Bg);color:var(--a2Sage)}
   html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle{font-size:clamp(3.5rem,6.4vw,6.5rem)}
@@ -3695,18 +3695,18 @@ html:not(.skin):not(.retro) .stdPlan:not([hidden]){display:block;margin:6px 0 4p
 html:not(.skin):not(.retro) .stdCats:not([hidden]){display:block}
 html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .stdSay{margin:22px 0 22px;font-weight:600;font-size:min(clamp(2.2rem,11vw,3.2rem),11vw);line-height:1.08;letter-spacing:-.02em;color:var(--onField);overflow-wrap:break-word;hyphens:auto}
-.stdSay em{font-style:normal;color:#BFE8CB}
+.stdSay em{font-style:normal;color:var(--sA,#BFE8CB)}
 .stdRow{display:grid;grid-template-columns:5.2rem 1fr;gap:10px;align-items:baseline;min-height:44px;padding:6px 0;color:var(--onField);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .stdK{font-size:var(--fs15, .9375rem);font-weight:500;color:var(--onField2)}
 .stdV b{display:block;font-weight:600;font-size:1.25rem;line-height:1.2}
 .stdV small{display:block;font-size:var(--fs15, .9375rem);color:var(--onField2);margin-top:2px}
-.stdRow.isFree b{font-weight:500;color:#BFE8CB}
+.stdRow.isFree b{font-weight:500;color:var(--sA,#BFE8CB)}
 .stdRow.isFree small{color:var(--onField);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (hover:hover) and (pointer:fine){ .stdRow:hover b{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px} }
 .stdCatList{display:flex;flex-direction:column}
 .stdCat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.125rem;font-weight:500;color:var(--brand);text-decoration:none}
 .stdCat small{font-size:var(--fs15, .9375rem);font-weight:400;color:var(--sub)}
-html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:#7EC48A}
+html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:var(--sLD,#7EC48A)}
 
 /* ==========================================================================
    50. Standard-Ausbau (Dez. 2026, Besitzer: „mach alle Vorschläge“): Zeitplan „Wann anfangen?“ (assets/start-plan.js),
@@ -3761,7 +3761,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookDone{background:var(--cBg)}
 /* Sprachsteuerung im Kochmodus: eingeschaltet = gefüllt in der Kochmodus-Farbe */
 .cookTop .cookVoice{margin-left:auto}
 .cookTop .cookVoice[aria-pressed="true"]{background:var(--cLeaf, var(--leaf)) !important;color:var(--cOnLeaf, var(--onLeaf, #fff)) !important}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookVoice[aria-pressed="true"]{background:#FFFFFF !important;color:#1D4A33 !important}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookVoice[aria-pressed="true"]{background:#FFFFFF !important;color:var(--sF,#1D4A33) !important}
 /* Wochenplan ziehen: Gericht hebt sich ab, Ziel-Tag leuchtet; Original bleibt als blasser Platzhalter */
 .planEntry{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .planEntry a,.planEntry img{-webkit-user-drag:none}
@@ -3785,11 +3785,11 @@ html:not(.skin):not(.retro) .stdDay{display:flex;flex-wrap:wrap;align-items:cent
 html:not(.skin):not(.retro) .stdDay[hidden]{display:none}
 html:not(.skin):not(.retro) .stdDay b{font-weight:700}
 html:not(.skin):not(.retro) .stdDay .sdStars{display:flex;gap:0;margin-left:-10px}
-html:not(.skin):not(.retro) .stdDay .sdStar{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#BFE8CB;cursor:pointer;border-radius:50%}
+html:not(.skin):not(.retro) .stdDay .sdStar{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--sA,#BFE8CB);cursor:pointer;border-radius:50%}
 html:not(.skin):not(.retro) .stdDay .sdStar svg{width:26px;height:26px;opacity:.85}
 @media (hover:hover) and (pointer:fine){ html:not(.skin):not(.retro) .stdDay .sdStar:hover svg{opacity:1} }
 html:not(.skin):not(.retro) .stdDay .sdStar:focus-visible,html:not(.skin):not(.retro) .stdDay .sdGo:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
-html:not(.skin):not(.retro) .stdDay .sdGo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FFFFFF;color:#1D4A33;font-weight:700;text-decoration:none}
+html:not(.skin):not(.retro) .stdDay .sdGo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FFFFFF;color:var(--sF,#1D4A33);font-weight:700;text-decoration:none}
 html:is(.skin,.retro) .stdDay{display:none !important}
 /* Verwendete Zutaten im Kochmodus (recipe.js `toggleUsed`): Zeilen sind Knöpfe, antippen = durchstreichen */
 .ckIngBtn,.cookStepIngs button.cookStepIng{-webkit-appearance:none;appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;
@@ -3823,7 +3823,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckBonRows .ckIngBtn{display:grid
 .yrCard.yrIn{opacity:1;transform:none}
 .yrField{background:var(--field);color:var(--onField)}
 .yrKick{margin:0 0 6px;font-weight:600;font-size:.9375rem;color:var(--leaf)}
-.yrField .yrKick{color:#BFE8CB}
+.yrField .yrKick{color:var(--sA,#BFE8CB)}
 html.skin .yrField .yrKick,html.retro .yrField .yrKick{color:var(--onField2, var(--onField))}
 .yrYear{margin:0;font-size:min(clamp(5rem,30vw,10rem),30vw);line-height:.85;font-weight:200;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .yrBig{margin:0;font-size:clamp(2.2rem,10vw,3.6rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;overflow-wrap:break-word;hyphens:auto}
@@ -3869,3 +3869,34 @@ html.skin .yrField .yrKick,html.retro .yrField .yrKick{color:var(--onField2, var
 .yrTeaser b{display:block;font-size:1.125rem}
 .yrTeaser small{display:block;color:var(--onField2, rgba(255,255,255,.82));font-size:.9375rem}
 .yrTeaser .yrTY{margin-left:auto;font-size:2rem;font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   51. Farbwelten im Standard-Look (Dez. 2026, Wunsch des Besitzers): drei Trendfarben + vier Kombinationen aus Sanzo Wadas
+   „A Dictionary of Color Combinations“ (Werte aus dem freien Datensatz, docs/standard-farben.md). Gewählt unter „Mehr“ → „Skin“ →
+   Farbe (`kochbuch.ui.stdColor`, `html[data-std]`). Alle Grüntöne des Standard-Looks laufen über diese Variablen (Rückfall = Basilikum):
+   --sF Feld hell · --sFD Feld dunkel · --sA helle Zweitfarbe auf dem Feld (sonst Salbei) · --sLD Antippbares im Dunkelmodus.
+   Kontraste geprüft: Feld/Weiß ≥ 8,7 : 1, Zweitfarbe/Feld ≥ 4,5 : 1, --sLD/Schwarz ≥ 10 : 1.
+   ========================================================================== */
+html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro){--sSoft:color-mix(in srgb, var(--sF) 14%, #FFFFFF);--sSoftD:color-mix(in srgb, var(--sLD) 16%, #000000)}
+html[data-std="bordeaux"]:not(.skin):not(.retro){--sF:#5A1A26;--sFD:#3A1018;--sA:#F2C4CB;--sLD:#F0A7B3}
+html[data-std="mokka"]:not(.skin):not(.retro){--sF:#4A3328;--sFD:#2E1F18;--sA:#E9CDB4;--sLD:#D9B08E}
+html[data-std="mitternacht"]:not(.skin):not(.retro){--sF:#1F2A44;--sFD:#121A2C;--sA:#F3D27A;--sLD:#9FB5E0}
+html[data-std="wada27"]:not(.skin):not(.retro){--sF:#34454C;--sFD:#212D32;--sA:#F8B6BA;--sLD:#F8B6BA}
+html[data-std="wada42"]:not(.skin):not(.retro){--sF:#4F4086;--sFD:#2F2652;--sA:#E2B540;--sLD:#E2B540}
+html[data-std="wada151"]:not(.skin):not(.retro){--sF:#064F6E;--sFD:#043246;--sA:#F5ECC2;--sLD:#8FC9E0}
+html[data-std="wada16"]:not(.skin):not(.retro){--sF:#82241F;--sFD:#521612;--sA:#A7D4E4;--sLD:#A7D4E4}
+/* Auswahl im Skin-Blatt (nur sichtbar, wenn Standard gewählt ist) */
+.stdColors{margin:2px 0 18px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.stdColors[hidden]{display:none}
+.stdColorsHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 4px 8px;font-weight:600;color:var(--text)}
+.stdColorsHead small{font-weight:500;color:var(--sub)}
+.stdColorGroup{margin:0 4px 6px;font-size:.8125rem;color:var(--sub)}
+.stdColorRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stdSw{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 2px;border:0;border-radius:14px;background:none;color:var(--text);
+  font:500 .75rem/1.2 var(--fontUi, system-ui);text-align:center;cursor:pointer}
+.stdSw i{display:block;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg, var(--a) 0 58%, var(--b) 58% 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.stdSw[aria-checked="true"] i{box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--text)}
+.stdSw[aria-checked="true"]{font-weight:700}
+@media (hover:hover) and (pointer:fine){ .stdSw:hover i{transform:scale(1.05)} }
+.stdSw:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
