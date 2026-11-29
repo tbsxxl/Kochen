@@ -356,11 +356,43 @@ function renderGroup(container, items, checks){
 
   // Shopping add
   const addBtn = $("#addToShopping");
-  addBtn?.addEventListener("click", ()=>{
-    U.mergeIntoShopping(scaledIngredients(), data.title || "");
-    UI.toast?.("Zutaten auf der Einkaufsliste");
-    successTap();
-    pop(addBtn);
+  // Vorratscheck (Dez. 2026): erst abhaken, was schon da ist – nur der Rest kommt auf die Liste. Grundzutaten (Salz, Pfeffer, Öl,
+  // Wasser) und was auf diesem Gerät zweimal als „da“ abgehakt wurde, sind vorab abgehakt (`kochbuch.ui.pantry` = { name: Anzahl }).
+  const pantryOverlay = $("#pantrySheetOverlay"), pantrySheet = $("#pantrySheet"), pantryList = $("#pantryList"), pantryAdd = $("#pantryAdd");
+  const STAPLE = /^(salz|pfeffer|schwarzer pfeffer|salz und pfeffer|salz & pfeffer|öl|olivenöl|neutrales öl|pflanzenöl|sonnenblumenöl|rapsöl|wasser)$/i;
+  const pKey = (i)=> U.shopName(i.item).toLowerCase();
+  let pantryHave = new Set();
+  function pantryItems(){ return scaledIngredients().filter((i)=> !i.section && String(i.item || "").trim()); }
+  function renderPantry(){
+    const items = pantryItems();
+    U.renderToggleList(pantryList, items, {
+      emptyText: "Keine Zutaten.",
+      getId: (it)=> String(it.idx), getLabel: (it)=> it.item, getSub: ()=> "",
+      getRightText: (it)=> fmtQty(it),
+      isChecked: (it)=> pantryHave.has(it.idx),
+      onToggle: (it, _i, now)=>{ if(now) pantryHave.add(it.idx); else pantryHave.delete(it.idx); lightTap(); renderPantry(); }
+    });
+    const need = items.length - items.filter((i)=> pantryHave.has(i.idx)).length;
+    pantryAdd.textContent = need ? `${need} ${need === 1 ? "Zutat" : "Zutaten"} auf die Liste` : "Alles da";
+  }
+  function openPantry(){
+    const mem = ls.get("kochbuch.ui.pantry", {});
+    pantryHave = new Set(pantryItems().filter((i)=> STAPLE.test(pKey(i)) || (mem[pKey(i)] || 0) >= 2).map((i)=> i.idx));
+    renderPantry();
+    pantryOverlay?.classList.add("open"); pantrySheet?.classList.add("open"); pantrySheet?.setAttribute("aria-hidden", "false");
+  }
+  function closePantry(){ pantryOverlay?.classList.remove("open"); pantrySheet?.classList.remove("open"); pantrySheet?.setAttribute("aria-hidden", "true"); }
+  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste"); } });
+  $("#pantrySheetClose")?.addEventListener("click", closePantry);
+  pantryOverlay?.addEventListener("click", closePantry);
+  pantryAdd?.addEventListener("click", ()=>{
+    const items = pantryItems(), need = items.filter((i)=> !pantryHave.has(i.idx));
+    const mem = ls.get("kochbuch.ui.pantry", {});
+    items.forEach((i)=>{ const k = pKey(i); if(pantryHave.has(i.idx)) mem[k] = (mem[k] || 0) + 1; else if(mem[k]) mem[k] = Math.max(0, mem[k] - 1); });
+    ls.set("kochbuch.ui.pantry", mem);
+    closePantry();
+    if(need.length){ U.mergeIntoShopping(need, data.title || ""); UI.toast?.(`${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste`); successTap(); pop(addBtn); }
+    else UI.toast?.("Alles da – nichts auf die Liste");
   });
 
   // Wochenplan: Tag wählen (nächste 10 Tage)
@@ -810,6 +842,7 @@ const cookOverlay = $("#cookOverlay");
 
   function openCook(){
     if(!cookOverlay) return;
+    hideDone();
     // close recipe sheet if open
     document.getElementById('recipeSheetOverlay')?.classList.remove('open');
     const rs = document.getElementById('recipeSheet');
@@ -832,6 +865,7 @@ const cookOverlay = $("#cookOverlay");
   }
   window.KOCHBUCH_OPENCOOK = openCook;
   function closeCook(){
+    try{ voiceStop(); }catch{}
     cookOverlay?.classList.remove('open');
     cookOverlay?.setAttribute('aria-hidden','true');
     document.body.classList.remove('noScroll');
@@ -850,15 +884,64 @@ const cookOverlay = $("#cookOverlay");
     ckSyncBar();
   }
 
+  // Abschluss (Dez. 2026): nach „Fertig“ bleibt der Kochmodus offen und zeigt Foto, „Guten Appetit“ und Sterne – bewerten,
+  // solange es noch auf dem Teller ist. „Schließen“ geht zurück zur Rezeptseite.
+  const cookDone = $("#cookDone");
+  function paintDoneStars(){ const r = noteEntry().rating || 0; cookDone?.querySelectorAll(".cdStar").forEach((b)=>{ const n = Number(b.dataset.star); b.classList.toggle("on", n <= r); b.setAttribute("aria-checked", String(n === r)); }); }
+  function showDone(){
+    paintDoneStars();
+    cookDone.hidden = false; cookOverlay.classList.add("isDone");
+    requestAnimationFrame(()=> requestAnimationFrame(()=> cookDone.classList.add("in")));
+    setTimeout(()=> cookDone.querySelector(".cdTitle")?.focus({ preventScroll: true }), 60);
+  }
+  function hideDone(){ if(!cookDone) return; cookDone.hidden = true; cookDone.classList.remove("in"); cookOverlay?.classList.remove("isDone"); }
+  cookDone?.addEventListener("click", (ev)=>{
+    const b = ev.target.closest(".cdStar"); if(!b) return;
+    const n = Number(b.dataset.star);
+    saveNote({ rating: noteEntry().rating === n ? 0 : n }); renderNotes(); paintDoneStars(); lightTap(); pop(b);
+  });
+  $("#cookDoneClose")?.addEventListener("click", ()=>{ closeCook(); hideDone(); setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280); UI.toast?.("Als gekocht gespeichert"); });
+  // Sprachsteuerung (Dez. 2026, „ohne Hände“): mit nassen Händen „weiter“, „zurück“, „Timer“ oder „vorlesen“ sagen.
+  // Nur wo der Browser Spracherkennung hat; läuft nur bei offenem Kochmodus und eingeschaltetem Knopf.
+  const voiceBtn = $("#cookVoice"), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, voiceOn = false;
+  function speak(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; speechSynthesis.speak(u); }catch{} }
+  function voiceCmd(raw){
+    const t = raw.toLowerCase();
+    if(!cookOverlay?.classList.contains("open")) return;
+    if(/\b(weiter|nächste[rs]?|next)\b/.test(t)){ cookNext?.click(); }
+    else if(/\b(zurück|vorherige[rs]?)\b/.test(t)){ cookPrev?.click(); }
+    else if(/\btimer\b/.test(t)){ const go = document.querySelector('#ckTimer [data-ck="go"]') || cookStepText?.querySelector(".cookTime"); go ? go.click() : speak("Kein Timer in diesem Schritt"); }
+    else if(/\b(vorlesen|wiederholen|nochmal|lies)\b/.test(t)){ speak(steps[stepIdx] || ""); }
+    else return;
+    lightTap();
+  }
+  function voiceStart(){
+    if(!SR || rec) return;
+    rec = new SR(); rec.lang = "de-DE"; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (e)=>{ for(let i = e.resultIndex; i < e.results.length; i++) if(e.results[i].isFinal) voiceCmd(e.results[i][0].transcript); };
+    rec.onend = ()=>{ rec = null; if(voiceOn && cookOverlay?.classList.contains("open")) setTimeout(voiceStart, 300); };
+    rec.onerror = (e)=>{ if(e.error === "not-allowed" || e.error === "service-not-allowed"){ voiceOn = false; voiceBtn?.setAttribute("aria-pressed", "false"); UI.toast?.("Mikrofon ist nicht erlaubt"); } };
+    try{ rec.start(); }catch{ rec = null; }
+  }
+  function voiceStop(){ voiceOn = false; voiceBtn?.setAttribute("aria-pressed", "false"); try{ rec?.stop(); }catch{} rec = null; }
+  if(SR && voiceBtn){
+    voiceBtn.hidden = false;
+    voiceBtn.addEventListener("click", ()=>{
+      if(voiceOn){ voiceStop(); UI.toast?.("Sprachsteuerung aus"); return; }
+      voiceOn = true; voiceBtn.setAttribute("aria-pressed", "true"); voiceStart(); successTap();
+      UI.toast?.("Sag „weiter“, „zurück“, „Timer“ oder „vorlesen“");
+    });
+  }
   cookingQuick?.addEventListener('click', openCook);
   cookClose?.addEventListener('click', closeCook);
   cookOverlay?.addEventListener('click', (e)=>{ if(e.target === cookOverlay) closeCook(); });
   cookPrev?.addEventListener('click', ()=>{ if(stepIdx === 0){ showPrep(true); lightTap(); return; } stepIdx--; renderCookStep(); lightTap(); });
   cookNext?.addEventListener('click', ()=>{
     if(prepMode){ showPrep(false); saveCookProgress(true); lightTap(); return; }
-    if(cookNext.dataset.last){ try{ localStorage.removeItem(COOK_KEY); }catch{} closeCook(); markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
-      // kleiner Abschluss: der „Kochen“-Knopf poppt kurz auf, die Gekocht-Zeile blinkt einmal
-      setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280);
+    if(cookNext.dataset.last){ try{ localStorage.removeItem(COOK_KEY); }catch{} markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
+      if(cookDone){ showDone(); return; }
+      closeCook(); setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280);
       UI.toast?.('Als gekocht gespeichert', { label: 'Bewerten', run: ()=> document.getElementById('notesCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }); return; }
     stepIdx++; renderCookStep(); lightTap();
   });
@@ -956,4 +1039,40 @@ const cookOverlay = $("#cookOverlay");
   renderIngredients();
   renderFreezer();
   renderStats();
+})();
+// Fotofarbe (Dez. 2026, Standard-Look): die kräftigste Farbe des Rezeptfotos färbt den Grund unter dem Foto ganz leicht
+// (wie Apple Music unter einem Album). Antippbares bleibt grün; Text unverändert. Nur Standard-Look, Ergebnis je Rezept gemerkt.
+(()=>{
+  const root = document.documentElement;
+  if(root.classList.contains("skin") || root.classList.contains("retro")) return;
+  const img = document.querySelector(".recipeHeroImg"), D = window.RECIPE_DATA;
+  if(!img || !D) return;
+  const KEY = "kochbuch.ui.photoTint2";
+  let memo = {}; try{ memo = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch{}
+  const apply = (c)=>{ if(!c) return; document.body.style.setProperty("--photo", c); document.body.classList.add("hasPhotoTint"); };
+  if(memo[D.id]){ apply(memo[D.id]); return; }
+  function pick(){
+    try{
+      const c = document.createElement("canvas"), n = 28; c.width = n; c.height = n;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, n, n);
+      const px = x.getImageData(0, 0, n, n).data;
+      let r = 0, g = 0, b = 0, w = 0;
+      for(let i = 0; i < px.length; i += 4){
+        const R = px[i] / 255, G = px[i + 1] / 255, B = px[i + 2] / 255;
+        const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+        if(l < .18 || l > .85 || d < .15) continue;                       // Teller, Tisch, Schatten zählen nicht
+        const s = d / (1 - Math.abs(2 * l - 1)); if(s < .4) continue;
+        const wt = s * s * s;
+        r += R * wt; g += G * wt; b += B * wt; w += wt;
+      }
+      if(w < .5) return;
+      // nur den Farbton übernehmen, Sättigung/Helligkeit fest – sonst wird aus jedem Foto ein blasses Beige
+      const R = r / w, G = g / w, B = b / w, mx = Math.max(R, G, B), mn = Math.min(R, G, B), dd = mx - mn || 1e-6;
+      let h = mx === R ? ((G - B) / dd) % 6 : mx === G ? (B - R) / dd + 2 : (R - G) / dd + 4; h = (h * 60 + 360) % 360;
+      const hex = `hsl(${Math.round(h)} 62% 44%)`;
+      memo[D.id] = hex; try{ localStorage.setItem(KEY, JSON.stringify(memo)); }catch{}
+      apply(hex);
+    }catch{}
+  }
+  if(img.complete && img.naturalWidth) pick(); else img.addEventListener("load", pick, { once: true });
 })();

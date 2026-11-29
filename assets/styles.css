@@ -3707,3 +3707,87 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 .stdCat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.125rem;font-weight:500;color:var(--brand);text-decoration:none}
 .stdCat small{font-size:var(--fs15, .9375rem);font-weight:400;color:var(--sub)}
 html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:#7EC48A}
+
+/* ==========================================================================
+   50. Standard-Ausbau (Dez. 2026, Besitzer: „mach alle Vorschläge“): Zeitplan „Wann anfangen?“ (assets/start-plan.js),
+   Vorratscheck, Fertig-Moment, Wochenplan ziehen, Fotofarbe, Startseite nach Tageszeit. Gilt in allen Skins über die Tokens;
+   die Skins können es am Ende ihrer Datei umfärben.
+   ========================================================================== */
+.startPlan{margin:16px 0 4px;padding:12px 14px;border-radius:16px;background:var(--fill);max-width:560px}
+.startPlan .spHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.startPlan .spLbl{font-weight:600;color:var(--text)}
+.startPlan .spEat{font:600 1rem/1 var(--fontUi, system-ui);font-variant-numeric:tabular-nums;color:var(--leaf);background:var(--bg);
+  border:0;border-radius:999px;min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.startPlan .spList{list-style:none;margin:8px 0 0;padding:0}
+.startPlan .spList li{display:flex;gap:14px;align-items:baseline;min-height:32px;padding:4px 0;color:var(--sub)}
+.startPlan .spTime{min-width:4.6em;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.startPlan .spMain .spTime,.startPlan .spMain .spWhat{color:var(--leaf);font-weight:700}
+.startPlan .spCal{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 -6px -2px;padding:0 4px;border:0;background:none;
+  color:var(--leaf);font:600 .9375rem var(--fontUi, system-ui);cursor:pointer}
+.startPlan .spCal .ico{width:20px;height:20px}
+/* Vorratscheck-Blatt: Liste scrollt, Knopf bleibt sichtbar */
+.pantrySheetBody #pantryList{max-height:min(58vh,520px);overflow:auto;overscroll-behavior:contain}
+.pantrySheetBody .pantryAdd{margin-top:14px}
+/* Abschluss im Kochmodus (#cookDone): Farben aus den Kochmodus-Tokens, damit jeder Skin passt */
+.cookDone{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--cBg, var(--bg));color:var(--cText, var(--text));
+  overflow:auto;opacity:0;transition:opacity .3s cubic-bezier(.23,1,.32,1)}
+.cookDone[hidden]{display:none}
+.cookDone.in{opacity:1}
+.cookDone .cdPhoto{width:min(78vw,420px);aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:18px;background:var(--cFill, var(--fill));
+  box-shadow:0 24px 60px -28px rgba(0,0,0,.45)}
+.cookDone .cdPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.cookDone .cdKick{margin:0;font-weight:600;color:var(--cLeaf, var(--leaf));font-size:.9375rem}
+.cookDone .cdTitle{margin:0;font-size:clamp(2rem,9vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;outline:none}
+.cookDone .cdName{margin:2px 0 14px;color:var(--cSub, var(--sub));font-size:1.0625rem}
+.cookDone .cdStars{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:22px}
+.cookDone .cdAsk{font-size:.9375rem;color:var(--cSub, var(--sub))}
+.cookDone .cdStarRow{display:flex;gap:2px}
+.cookDone .cdStar{width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--cLine, var(--line));cursor:pointer;border-radius:50%}
+.cookDone .cdStar svg{width:30px;height:30px}
+.cookDone .cdStar.on{color:var(--cLeaf, var(--leaf))}
+.cookDone .cdStar:focus-visible,.cookDone .cdClose:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px}
+.cookDone .cdClose{flex:0 0 auto !important;height:auto !important;min-height:52px;min-width:200px;justify-content:center;border-radius:999px !important}
+.cookOverlay.isDone .cookNav{visibility:hidden}
+/* rare Moment → darf sich zeigen: Foto steigt auf, Texte folgen versetzt (nur transform/opacity) */
+.cookDone > *{opacity:0;transform:translateY(14px);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .55s cubic-bezier(.23,1,.32,1)}
+.cookDone .cdPhoto{transform:translateY(18px) scale(.94)}
+.cookDone.in > *{opacity:1;transform:none}
+.cookDone.in > :nth-child(2){transition-delay:.08s}.cookDone.in > :nth-child(3){transition-delay:.12s}
+.cookDone.in > :nth-child(4){transition-delay:.16s}.cookDone.in > :nth-child(5){transition-delay:.22s}.cookDone.in > :nth-child(6){transition-delay:.28s}
+@media (prefers-reduced-motion:reduce){ .cookDone > *,.cookDone .cdPhoto{transform:none !important} }
+/* Standard-Look: Kochmodus A2 (Feld-Grün) – Weiß für Wichtiges, Salbei für Nebensächliches */
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookDone{background:var(--cBg)}
+/* Sprachsteuerung im Kochmodus: eingeschaltet = gefüllt in der Kochmodus-Farbe */
+.cookTop .cookVoice{margin-left:auto}
+.cookTop .cookVoice[aria-pressed="true"]{background:var(--cLeaf, var(--leaf)) !important;color:var(--cOnLeaf, var(--onLeaf, #fff)) !important}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookVoice[aria-pressed="true"]{background:#FFFFFF !important;color:#1D4A33 !important}
+/* Wochenplan ziehen: Gericht hebt sich ab, Ziel-Tag leuchtet; Original bleibt als blasser Platzhalter */
+.planEntry{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.planEntry a,.planEntry img{-webkit-user-drag:none}
+.planEntry.isDragging{opacity:.35}
+.planGhost{position:fixed;z-index:2000;margin:0;pointer-events:none;background:var(--surface, var(--bg));border-radius:14px;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.35);transition:box-shadow .2s cubic-bezier(.23,1,.32,1);will-change:transform}
+.planGhost.lift{box-shadow:0 24px 50px -14px rgba(0,0,0,.42)}
+.planGhost .planEntryLink{transform:scale(1.02);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.planDayCard{transition:box-shadow .15s ease}
+.planDayCard.isDrop{box-shadow:inset 0 0 0 2px var(--leaf) !important}
+body.planDragging{-webkit-user-select:none;user-select:none}
+/* Fotofarbe unter dem Rezeptfoto (recipe.js setzt --photo): ersetzt im Standard-Look den Kategorie-Hauch, oben stärker */
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{background:color-mix(in srgb, var(--photo) 9%, var(--bg))}
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--photo) 11%, var(--surface)) 0, color-mix(in srgb, var(--photo) 4%, var(--surface)) 420px, var(--surface) 900px)}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{background:color-mix(in srgb, var(--photo) 14%, #000)}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--photo) 16%, var(--surface)) 0, color-mix(in srgb, var(--photo) 6%, var(--surface)) 420px, var(--surface) 900px)}
+/* Startseite nach Tageszeit (#stdDay, assets/home-day.js): eine Zeile im Feld unter dem Satz – Weiß, Wichtiges fett, Sterne in Salbei */
+html:not(.skin):not(.retro) .stdDay{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 0 14px;color:var(--onField);font-size:1.0625rem;line-height:1.35}
+html:not(.skin):not(.retro) .stdDay[hidden]{display:none}
+html:not(.skin):not(.retro) .stdDay b{font-weight:700}
+html:not(.skin):not(.retro) .stdDay .sdStars{display:flex;gap:0;margin-left:-10px}
+html:not(.skin):not(.retro) .stdDay .sdStar{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#BFE8CB;cursor:pointer;border-radius:50%}
+html:not(.skin):not(.retro) .stdDay .sdStar svg{width:26px;height:26px;opacity:.85}
+@media (hover:hover) and (pointer:fine){ html:not(.skin):not(.retro) .stdDay .sdStar:hover svg{opacity:1} }
+html:not(.skin):not(.retro) .stdDay .sdStar:focus-visible,html:not(.skin):not(.retro) .stdDay .sdGo:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+html:not(.skin):not(.retro) .stdDay .sdGo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FFFFFF;color:#1D4A33;font-weight:700;text-decoration:none}
+html:is(.skin,.retro) .stdDay{display:none !important}

@@ -70,7 +70,9 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   check(await page.evaluate(() => document.querySelector('.nowCooking')?.hidden === true), '„Kochen läuft“-Kapsel verdeckt die eigene Rezeptseite');
   check(await page.evaluate(() => JSON.parse(localStorage.getItem('kochbuch.ui.cooking') || 'null')?.step === 1), 'Kochmodus: Fortschritt wird nach dem Schließen nicht gemerkt');
 
-  await page.tap('#addToShopping'); await page.waitForTimeout(150);
+  await page.tap('#addToShopping'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.querySelector('#pantrySheet')?.classList.contains('open')), '„Zur Liste“ öffnet den Vorratscheck nicht');
+  await page.tap('#pantryAdd'); await page.waitForTimeout(300);
   const shop = await page.evaluate(() => JSON.parse(localStorage.getItem('kochbuch.shopping') || '[]'));
   check(shop.length > 0, '„Zur Liste“ legt nichts auf die Einkaufsliste');
   check(!shop.some(i => /^fett für die form$/i.test(i.item)), '„Fett für die Form“ landet auf der Liste');
