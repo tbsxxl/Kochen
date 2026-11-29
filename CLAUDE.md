@@ -102,7 +102,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `(hover:hover) and (pointer:fine)`. Bewegung nur über `transform`/`opacity` mit den Kurven-Tokens; „Bewegung reduzieren“ lässt
   Bewegung weg. Rezeptkarten gibt es zweimal (`_includes/recipe-card.html`, `assets/cards.js`) – Änderungen in beiden.
   Blätter sind echte Dialoge (`bindDialogs()`), lassen sich wegziehen (`bindSheetDrag()`).
-- **Skins:** „Mehr“ → „Skin“ (`kochbuch.ui.skin`, pro Gerät). 21 Stück (dazu Brandbrief, Boxengasse, Bildband und die sechs Effekt-Skins, siehe unten): Standard, Retro (`html.retro`, bleibt in `styles.css`),
+- **Skins:** „Mehr“ → „Skin“ (`kochbuch.ui.skin`, pro Gerät). 22 Stück (dazu Brandbrief, Farbenlehre, Boxengasse, Bildband und die sechs Effekt-Skins, siehe unten): Standard, Retro (`html.retro`, bleibt in `styles.css`),
   Terminal, Diner, Bauhaus (diese fünf „sollen gleich bleiben“) und sieben Serien-Welten mit eigenen Namen: Nordwall, Zauberschule,
   Jahr 3000, Zwei Städte, Die Insel, Akte, Brigade. **Keine Logos, Figuren, Namen, Zitate oder Original-Schriften der Serien;
   Fotos unverfälscht; Tab-Symbole überall gleich; jedes Detail soll beim Kochen nützen.**
@@ -292,6 +292,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Galerie, vierte Fassung (Dez. 2026, Entwurf A „Museumsschild“, `docs/skins/galerie-a.md`, letzter Block in `galerie.css`):** Schild
     aus reiner Schrift `.gaShield` (Werk des Tages + „Die Sammlung“) nach dem Kapitel „Heute“; Rezeptschild ohne Fläche; Kochmodus ohne Karten.
     Damit hat die Skill-Runde alle Skins durch.
+    **Farbenlehre (neuer Skin, Dez. 2026, Farben aus Sanzo Wadas „A Dictionary of Color Combinations“, Kombination 190; Entwurf C,
+    `docs/skins/farbenlehre.md`, `farbenlehre.css/.js`):** Elfenbein `#EBD3A2`, Schwarz, Englischrot abgedunkelt `#A4441A` nur für große Schrift;
+    Fraunces 800 + Inter; Startseite `.fbHero`; Aktives schwarz; in `PURE` und `FX_JS`.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und
