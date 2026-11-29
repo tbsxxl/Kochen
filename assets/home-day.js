@@ -70,6 +70,22 @@
   });
   render();
   setInterval(render, 60000);
+
+  // Dezember bis Mitte Januar: Hinweis auf „Dein Kochjahr“ vor den Kategorien (nur mit mindestens drei Mal gekocht im Jahr)
+  (function teaser(){
+    const now = new Date(), m = now.getMonth(), d = now.getDate();
+    if(!(m === 11 || (m === 0 && d <= 15))) return;
+    if(document.documentElement.matches(".skin, .retro")) return;
+    const year = m === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const stats = read("kochbuch.stats", {}) || {};
+    const n = Object.values(stats).reduce((s, e)=> s + (Array.isArray(e?.history) ? e.history.filter((iso)=> new Date(iso).getFullYear() === year).length : 0), 0);
+    const anchor = document.getElementById("stdCats");
+    if(n < 3 || !anchor) return;
+    const a = document.createElement("a");
+    a.className = "yrTeaser section"; a.href = "/rueckblick/";
+    a.innerHTML = `<span><b>Dein Kochjahr</b><small>${n}-mal gekocht – sieh dir den Rückblick an</small></span><span class="yrTY" aria-hidden="true">${year}</span>`;
+    anchor.before(a);
+  })();
   window.addEventListener("kochbuch:plan", render);
   window.addEventListener("kochbuch:synced", render);
 })();

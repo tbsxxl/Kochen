@@ -359,6 +359,13 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `--photo`), Abschluss „Guten Appetit!“ mit Sternen im Kochmodus (`#cookDone`), Sprachsteuerung im Kochmodus (`#cookVoice`).
   Verwendete Zutaten im Kochmodus antippen = durchstreichen (Schritt-Liste und Zutaten-Reiter teilen den Stand, `kochbuch.ui.ingUsed`, 12 Std,
   nach „Fertig“ geleert; `toggleUsed()`/`paintUsed()` in recipe.js, Zeilen tragen `data-used-idx`). Zutaten ohne Menge zeigen „nach Bedarf“.
+- **Dez. 2026, Wunsch des Besitzers (4–7 der zweiten Ideenliste):** Fotos der geplanten Gerichte (heute + 7 Tage) offline – utils.js meldet
+  sie dem Service Worker (`postMessage({type:"planned"})`), der sie im eigenen Speicher `…-planned` hält (Bildliste in `offline.json` unter
+  `images`). Einkaufsliste „Teilen“ (`#shopShare`, Text nach Abteilung, sonst Zwischenablage). Wochenplan „Aus der Kühltruhe“ (`#freezerSuggest`
+  in plan.js: bis 3 ungeplante Gerichte, älteste zuerst, „Für Mi“ = nächster freier Tag, Eintrag `leftover`+`freezer`, im Plan „Kühltruhe“).
+  „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, im Menü „Mehr“; Dezember bis 15. Januar Hinweis `.yrTeaser` auf der Startseite):
+  Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
+  Monate als Balken, bestbewertet, Teilen.
 - Startseite wie der „Heute“-Tab im App Store: Datum über der Begrüßung, „Heute für dich“ als Bildkarte mit Titel auf dem
   Foto. Rezeptfoto mit Parallaxe/Dehnen beim Scrollen (Skript in `_layouts/recipe.html`, aus bei „Bewegung reduzieren“).
   Aktiver Tab: Kapsel, Grün, Symbol gefüllt (`fill-opacity`).

@@ -1,18 +1,19 @@
 /* Tobis Kochbuch — Service Worker
    Offline: Seiten „netzwerk-zuerst“, aber nach 3 s Warten (schlechter Empfang im Supermarkt) aus dem Cache.
    CSS/JS/Bilder „Cache zuerst“, im Hintergrund aktualisieren. /api/ nie cachen. */
-const VERSION = 'kochbuch-v185';
+const VERSION = 'kochbuch-v187';
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
 const PAGE_CACHE = `${VERSION}-pages`;
+const PLANNED_CACHE = `${VERSION}-planned`;   // Fotos der geplanten Gerichte – nicht gekürzt, bei jeder Planänderung abgeglichen
 const MAX_IMAGES = 150;
 const PAGE_TIMEOUT = 3000;
 
 // Grundausstattung für unterwegs: wichtigste Seiten und Skripte
-const PRECACHE_PAGES = ['/', '/rezeptindex/', '/shopping/', '/wochenplan/', '/was-koche-ich/', '/kuehltruhe/', '/kategorien/', '/backup/', '/konto/', '/offline/'];
+const PRECACHE_PAGES = ['/', '/rezeptindex/', '/shopping/', '/wochenplan/', '/was-koche-ich/', '/kuehltruhe/', '/kategorien/', '/backup/', '/konto/', '/offline/', '/rueckblick/'];
 const PRECACHE_ASSETS = [
   '/assets/styles.css', '/assets/utils.js', '/assets/account.js', '/assets/shopping.js', '/assets/plan.js',
-  '/assets/recipe.js', '/assets/cook-timer.js', '/assets/now-cooking.js', '/assets/skins.js', '/assets/logos/terminal.svg', '/assets/logos/diner.svg', '/assets/logos/bauhaus.svg', '/assets/logos/boxengasse.svg', '/assets/logos/bildband.svg', '/assets/logos/wortwelt.svg', '/assets/logos/blauraum.svg', '/assets/logos/glasklar.svg', '/assets/logos/tiefsee.svg', '/assets/logos/formlabor.svg', '/assets/logos/galerie.svg', '/assets/logos/nordwall.svg', '/assets/logos/zauberschule.svg', '/assets/logos/jahr3000.svg', '/assets/logos/zweistaedte.svg', '/assets/logos/insel.svg', '/assets/logos/akte.svg', '/assets/logos/brigade.svg', '/assets/home-reco.js', '/assets/home-day.js', '/assets/start-plan.js', '/assets/cards.js', '/assets/what-to-cook.js', '/assets/freezer.js',
+  '/assets/recipe.js', '/assets/cook-timer.js', '/assets/now-cooking.js', '/assets/skins.js', '/assets/logos/terminal.svg', '/assets/logos/diner.svg', '/assets/logos/bauhaus.svg', '/assets/logos/boxengasse.svg', '/assets/logos/bildband.svg', '/assets/logos/wortwelt.svg', '/assets/logos/blauraum.svg', '/assets/logos/glasklar.svg', '/assets/logos/tiefsee.svg', '/assets/logos/formlabor.svg', '/assets/logos/galerie.svg', '/assets/logos/nordwall.svg', '/assets/logos/zauberschule.svg', '/assets/logos/jahr3000.svg', '/assets/logos/zweistaedte.svg', '/assets/logos/insel.svg', '/assets/logos/akte.svg', '/assets/logos/brigade.svg', '/assets/home-reco.js', '/assets/home-day.js', '/assets/start-plan.js', '/assets/year.js', '/assets/cards.js', '/assets/what-to-cook.js', '/assets/freezer.js',
   '/assets/logo.svg?v=9', '/assets/logo-dark.svg?v=11', '/assets/fonts/inter.woff2', '/assets/fonts/fraunces.woff2'
 ];
 
@@ -100,6 +101,29 @@ self.addEventListener('fetch', (e) => {
     if (hit) { e.waitUntil(net); return hit; }
     // nicht gespeicherte Seite offline: eigene Hinweisseite statt der Startseite unter falscher Adresse
     return (await net) || (await caches.match('/offline/')) || (await caches.match('/')) || Response.error();
+  })());
+});
+
+// ---------- Fotos geplanter Gerichte offline (Dez. 2026) ----------
+// Die Seite schickt bei jeder Planänderung die Rezepte von heute bis in 7 Tagen; ihre Fotos (960/480 WebP, sonst JPG)
+// liegen dann im eigenen Speicher – in der Küche oder im Supermarkt ohne Netz fehlt kein Bild. Nicht mehr Geplantes fliegt raus.
+self.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.type !== 'planned' || !Array.isArray(m.ids)) return;
+  e.waitUntil((async () => {
+    try{
+      const res = (await fetch('/offline.json').catch(() => null)) || (await caches.match('/offline.json'));
+      if (!res) return;
+      const { images = {} } = await res.clone().json();
+      caches.open(PAGE_CACHE).then(c => c.put('/offline.json', res)).catch(() => {});
+      const want = new Set(m.ids.flatMap(id => images[id] || []));
+      const c = await caches.open(PLANNED_CACHE);
+      for (const k of await c.keys()) if (!want.has(new URL(k.url).pathname)) await c.delete(k);
+      for (const u of want) {
+        if (await c.match(u)) continue;
+        try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch { return; }
+      }
+    }catch{}
   })());
 });
 
