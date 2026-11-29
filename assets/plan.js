@@ -65,7 +65,7 @@
             ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
             <span class="planEntryTitle">${esc(r.title)}</span>
           </a>
-          ${e.leftover ? `<span class="planLeftoverTag" title="Wird an einem früheren Tag gekocht">Reste</span>` : `<div class="planServ" aria-label="Portionen">
+          ${e.leftover ? `<span class="planLeftoverTag" title="${e.freezer ? "Aus der Kühltruhe – nur auftauen" : "Wird an einem früheren Tag gekocht"}">${e.freezer ? "Kühltruhe" : "Reste"}</span>` : `<div class="planServ" aria-label="Portionen">
             <button type="button" class="planServBtn" data-act="minus" aria-label="Weniger Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
             <span class="planServVal">${s}</span>
             <button type="button" class="planServBtn" data-act="plus" aria-label="Mehr Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -185,6 +185,42 @@
     wrap.addEventListener("click", (e)=>{ if(justDragged && e.target.closest(".planEntryLink")){ e.preventDefault(); e.stopPropagation(); } }, true);
   })();
 
+  // Resteverwertung (Dez. 2026): Gerichte aus der Kühltruhe, die noch nicht geplant sind, mit „Für Mi einplanen“ (nächster
+  // freie Tag ab heute). Eingeplant wird als Reste (`leftover` + `freezer`): nicht einkaufen, im Plan als „Kühltruhe“ markiert.
+  const trimId = (x)=> String(x || "").replace(/^https?:\/\/[^/]+/i, "").replace(/\/+$/, "") + "/";
+  function renderFreezer(){
+    const box = $("#freezerSuggest"), list = $("#fsList"); if(!box || !list) return;
+    let fz = {}; try{ fz = JSON.parse(localStorage.getItem("kochbuch.freezer") || "{}") || {}; }catch{}
+    const plan = U.plan.get();
+    const plannedIds = new Set(Object.keys(plan).filter((k)=> k >= todayKey).flatMap((k)=> (plan[k] || []).map((e)=> e && e.id)));
+    const items = Object.entries(fz).map(([id, e])=> ({ id: trimId(id), e, r: byId.get(trimId(id)) }))
+      .filter((x)=> x.r && Number(x.e?.portions) > 0 && !plannedIds.has(x.r.id))
+      .sort((a, b)=> String(a.e.added || "").localeCompare(String(b.e.added || ""))).slice(0, 3);
+    box.hidden = !items.length; if(!items.length){ list.innerHTML = ""; return; }
+    let free = null;
+    for(let i = 0; i < 14 && !free; i++){ const d = new Date(Date.now() + i * DAY); if(!(plan[U.plan.key(d)] || []).length) free = d; }
+    free = free || new Date(Date.now() + DAY);
+    const fk = U.plan.key(free), label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
+    const since = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "seit heute" : d < 14 ? `seit ${d} Tag${d === 1 ? "" : "en"}` : d < 60 ? `seit ${Math.round(d / 7)} Wochen` : `seit ${Math.round(d / 30)} Monaten`; };
+    list.innerHTML = items.map(({ r, e })=> `<div class="fsRow">
+      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}</span></span>
+      <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-day="${fk}" data-portions="${Number(e.portions)}">${label === "Heute" || label === "Morgen" ? label : "Für " + label}</button>
+    </div>`).join("");
+  }
+  $("#fsList")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-fs]"); if(!b) return;
+    const plan = U.plan.get(), k = b.dataset.day, r = byId.get(b.dataset.fs); if(!r) return;
+    plan[k] = Array.isArray(plan[k]) ? plan[k] : [];
+    if(!plan[k].some((x)=> x.id === r.id)) plan[k].push({ id: r.id, servings: Math.min(Number(b.dataset.portions) || 1, Number(r.servings) || 2), leftover: true, freezer: true });
+    U.plan.set(plan); render();
+    const d = new Date(k + "T12:00:00");
+    UI.toast?.(`${r.title} für ${k === todayKey ? "heute" : WD[d.getDay()]} eingeplant – denk ans Auftauen`);
+    try{ UI.haptic?.("success"); }catch{}
+  });
+  window.addEventListener("kochbuch:plan", renderFreezer);
+  window.addEventListener("kochbuch:synced", renderFreezer);
+
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });
 
@@ -240,5 +276,5 @@
   });
 
   window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.plan") render(); });
-  render();
+  render(); renderFreezer();
 })();

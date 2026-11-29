@@ -484,3 +484,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Bordeaux-Sequenz für alle Rezepte (Lage der Schale je Foto in `CUT`, Titel passt sich an, Zutaten ohne Überlappung).
 - Dez. 2026: Standard-Ausbau – alle neun Vorschläge ohne Entwurfsrunde umgesetzt (docs/standard-ausbau.md); Fotofarbe nur als Farbton, weil der Mittelwert Beige/Sand ergab.
 - Dez. 2026: Kochmodus – verwendete Zutaten antippen und durchstreichen (Wunsch des Besitzers per Screenshot), Schritt und Zutaten-Reiter synchron.
+- Dez. 2026: Fotos geplanter Gerichte offline, Einkaufsliste teilen, Kühltruhe-Vorschläge im Wochenplan, „Dein Kochjahr“ (/rueckblick/).

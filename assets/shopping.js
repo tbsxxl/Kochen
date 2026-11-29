@@ -318,6 +318,22 @@
     rPos++;
     reweShow();
   }
+  // Teilen (Dez. 2026): offene Artikel als Text nach Abteilung – für alle ohne eigenes Profil (WhatsApp, Nachrichten …)
+  document.querySelector("#shopShare")?.addEventListener("click", async ()=>{
+    const open = getList().filter((it)=> !it.checked);
+    if(!open.length) return;
+    const lines = [`Einkaufsliste (${open.length})`];
+    SECTIONS.forEach((sec)=>{
+      const its = open.filter((it)=> sectionOf(it.item) === sec).sort((a, b)=> String(a.item).localeCompare(String(b.item), "de"));
+      if(!its.length) return;
+      lines.push("", sec, ...its.map((it)=> `• ${[qtyText(it), it.item].filter(Boolean).join(" ")}`));
+    });
+    const text = lines.join("\n");
+    try{
+      if(navigator.share){ await navigator.share({ text }); return; }
+      await navigator.clipboard.writeText(text); UI.toast?.("Liste kopiert – zum Einfügen bereit");
+    }catch(e){ if(e && e.name !== "AbortError"){ try{ await navigator.clipboard.writeText(text); UI.toast?.("Liste kopiert"); }catch{} } }
+  });
   document.querySelector("#reweStart")?.addEventListener("click", reweOpen);
   document.querySelector("#reweClose")?.addEventListener("click", reweClose);
   rOverlay?.addEventListener("click", reweClose);

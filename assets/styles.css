@@ -3806,3 +3806,66 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckBonRows .ckIngBtn{display:grid
 .ckIngBtn.isUsed span:first-child,.cookStepIng.isUsed span:first-child{text-decoration:line-through;text-decoration-thickness:1.5px}
 .cookIngRow.isUsed .cookIngName{text-decoration:line-through;opacity:.5}
 .ckIngBtn:focus-visible,.cookStepIng:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px;border-radius:6px}
+/* Einkaufsliste: Teilen neben „Bei REWE bestellen“ */
+.shopToolbarBtns{display:flex;gap:8px;flex:none}
+/* Wochenplan: Vorschläge aus der Kühltruhe */
+.freezerSuggest .fsRow{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:64px}
+.freezerSuggest .fsRow + .fsRow{border-top:1px solid var(--line)}
+.freezerSuggest .fsInfo{flex:1;min-width:0;display:flex;flex-direction:column}
+.freezerSuggest .fsTitle{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.freezerSuggest .fsMeta{font-size:.875rem;color:var(--sub)}
+.freezerSuggest .fsPlan{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--leafSoft, var(--fill));color:var(--leaf);font:600 .9375rem var(--fontUi, system-ui);cursor:pointer}
+/* Dein Kochjahr (/rueckblick/, assets/year.js): Kapitel als große Karten; Feld-Karten in --field mit Salbei, sonst Blatt-Karten.
+   Zahlen riesig und dünn gegen fette Wörter; blenden beim Scrollen ein (nur transform/opacity). */
+.yrWrap{display:grid;gap:14px}
+.yrCard{position:relative;border-radius:24px;padding:26px 22px;background:var(--surface);color:var(--text);overflow:hidden;
+  opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .7s cubic-bezier(.23,1,.32,1)}
+.yrCard.yrIn{opacity:1;transform:none}
+.yrField{background:var(--field);color:var(--onField)}
+.yrKick{margin:0 0 6px;font-weight:600;font-size:.9375rem;color:var(--leaf)}
+.yrField .yrKick{color:#BFE8CB}
+html.skin .yrField .yrKick,html.retro .yrField .yrKick{color:var(--onField2, var(--onField))}
+.yrYear{margin:0;font-size:min(clamp(5rem,30vw,10rem),30vw);line-height:.85;font-weight:200;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.yrBig{margin:0;font-size:clamp(2.2rem,10vw,3.6rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;overflow-wrap:break-word;hyphens:auto}
+.yrNum{font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.yrWord{font-weight:800}
+.yrText{margin:12px 0 0;font-size:1.0625rem;line-height:1.45;color:var(--sub)}
+.yrField .yrText{color:var(--onField2, rgba(255,255,255,.82))}
+.yrText b{color:var(--text);font-weight:700}
+.yrField .yrText b{color:var(--onField)}
+.yrLead{margin-top:0}
+.yrHero{position:relative;display:block;margin:12px -22px 0;color:#fff;text-decoration:none}
+.yrHeroImg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.yrNoImg{display:block;aspect-ratio:4/3;background:var(--fill)}
+.yrHeroText{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:48px 22px 18px;
+  background:linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0))}
+.yrHeroText b{font-size:clamp(1.6rem,7vw,2.4rem);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.yrHeroText span{font-weight:600;color:rgba(255,255,255,.9)}
+.yrStars{display:flex;gap:2px}.yrStars svg{width:22px;height:22px}
+.yrList{list-style:none;margin:14px 0 0;padding:0;counter-reset:yr 1}
+.yrList li{counter-increment:yr}
+.yrList a{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;color:var(--text);text-decoration:none;border-top:1px solid var(--line)}
+.yrList a::before{content:counter(yr);width:1.4em;font-weight:200;font-size:1.6rem;color:var(--leaf);font-variant-numeric:tabular-nums}
+.yrThumb{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
+.yrLiT{flex:1;min-width:0;font-weight:600}
+.yrLiN{font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub)}
+.yrBars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px;margin-top:18px}
+.yrBar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.yrBarV{display:block;width:100%;height:100%;border-radius:6px;background:var(--fill);transform-origin:bottom;transform:scaleY(max(var(--h), .03));
+  transition:transform .8s cubic-bezier(.23,1,.32,1)}
+.yrCard:not(.yrIn) .yrBarV{transform:scaleY(.03)}
+.yrBar:not(.isFuture) .yrBarV{background:color-mix(in srgb, var(--leaf) 35%, var(--surface))}
+.yrBar.isMax .yrBarV{background:var(--leaf)}
+.yrBarL{font-size:.75rem;color:var(--sub);flex:none}
+.yrBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.yrBtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#FFFFFF;color:var(--field);
+  font:700 1rem var(--fontUi, system-ui);text-decoration:none;cursor:pointer}
+.yrBtnGhost{background:transparent;color:var(--onField);box-shadow:inset 0 0 0 1.5px var(--onField2, rgba(255,255,255,.6))}
+.yrBtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){ .yrCard{transform:none;transition:opacity .2s ease} .yrBarV{transition:none} }
+@media (min-width:700px){ .yrWrap{max-width:680px;margin-inline:auto} }
+/* Hinweis auf der Startseite im Dezember */
+.yrTeaser{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px 18px;border-radius:20px;background:var(--field);color:var(--onField);text-decoration:none;min-height:44px}
+.yrTeaser b{display:block;font-size:1.125rem}
+.yrTeaser small{display:block;color:var(--onField2, rgba(255,255,255,.82));font-size:.9375rem}
+.yrTeaser .yrTY{margin-left:auto;font-size:2rem;font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums}

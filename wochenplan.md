@@ -13,6 +13,11 @@ permalink: /wochenplan/
   </div>
 </div>
 
+<div class="section freezerSuggest" id="freezerSuggest" hidden aria-labelledby="fsTitle">
+  <div class="homeSectionHead"><h2 class="homeSectionTitle" id="fsTitle">Aus der Kühltruhe</h2><a class="homeAllLink" href="{{ '/kuehltruhe/' | relative_url }}">Kühltruhe</a></div>
+  <div class="listGroup" id="fsList"></div>
+</div>
+
 <div class="section">
   <div class="stack" id="weekDays"></div>
 </div>

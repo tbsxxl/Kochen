@@ -3,4 +3,5 @@ permalink: /offline.json
 layout: null
 sitemap: false
 ---
-{"pages":[{% for r in site.recipes %}{{ r.url | relative_url | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+{"pages":[{% for r in site.recipes %}{{ r.url | relative_url | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+"images":{ {%- for r in site.recipes %}{% if r.image %}{% assign _stem = r.image | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' %}{% assign _w = _stem | append: '-960.webp' %}{% assign _hit = site.static_files | where: 'path', _w | first %}{{ r.url | relative_url | jsonify }}:[{% if _hit %}{{ _w | relative_url | jsonify }},{{ _stem | append: '-480.webp' | relative_url | jsonify }}{% else %}{{ r.image | relative_url | jsonify }}{% endif %}]{% unless forloop.last %},{% endunless %}{% endif %}{%- endfor %} }}

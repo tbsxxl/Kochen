@@ -716,7 +716,21 @@
     document.getElementById('moreBtn')?.setAttribute('aria-haspopup', 'dialog');
   }
 
-  function init(){ bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); }
+  // Fotos der geplanten Gerichte (heute + 7 Tage) dem Service Worker melden, damit sie offline da sind (sw.js, „planned“)
+  function syncPlannedPhotos(){
+    try{
+      const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if(!sw) return;
+      const p = window.KOCHBUCH_UTILS.plan, all = p.get(), today = p.key(new Date()), end = p.key(new Date(Date.now() + 7 * 86400000));
+      const ids = [...new Set(Object.keys(all).filter((k)=> k >= today && k <= end).flatMap((k)=> (all[k] || []).map((e)=> e && e.id)).filter(Boolean))].sort();
+      const sig = ids.join("|") + "@" + today;
+      if(sessionStorage.getItem("kochbuch.plannedPhotos") === sig) return;
+      sessionStorage.setItem("kochbuch.plannedPhotos", sig);
+      sw.postMessage({ type: "planned", ids });
+    }catch{}
+  }
+  function init(){ bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs();
+    syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
+    navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
