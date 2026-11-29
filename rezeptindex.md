@@ -123,6 +123,8 @@ field_include: recipe-search.html
   fbar?.addEventListener('scroll', fadeEdges, { passive:true });
   window.addEventListener('resize', fadeEdges);
   fadeEdges();
+  // Kurzbefehl am App-Symbol („Rezept suchen“, manifest.json): Suchfeld gleich aktiv
+  if(new URLSearchParams(location.search).get('fokus') === 'suche' && q) setTimeout(()=> q.focus(), 60);
   const catSheet = document.querySelector('#catSheet');
   const catOverlay = document.querySelector('#catSheetOverlay');
   function openCatSheet(){ catOverlay.classList.add('open'); catSheet.classList.add('open','half'); catSheet.setAttribute('aria-hidden','false'); document.body.classList.add('noScroll'); }

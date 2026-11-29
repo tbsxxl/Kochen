@@ -23,5 +23,55 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Einkaufsliste",
+      "short_name": "Liste",
+      "url": "/shopping/",
+      "icons": [
+        {
+          "src": "/assets/icon-512-v10.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Wochenplan",
+      "short_name": "Plan",
+      "url": "/wochenplan/",
+      "icons": [
+        {
+          "src": "/assets/icon-512-v10.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Was koche ich heute?",
+      "short_name": "Was koche ich?",
+      "url": "/was-koche-ich/",
+      "icons": [
+        {
+          "src": "/assets/icon-512-v10.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Rezept suchen",
+      "short_name": "Suchen",
+      "url": "/rezeptindex/?fokus=suche",
+      "icons": [
+        {
+          "src": "/assets/icon-512-v10.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

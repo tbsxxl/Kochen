@@ -61,8 +61,8 @@
         const r = byId.get(e.id);
         const s = servingsOf(e, r);
         return `<div class="planEntry" data-day="${k}" data-id="${esc(e.id)}" data-kind="${kindOf(r)}" data-serv="${s}" data-base="${Number(r.servings) || 1}"${e.leftover ? ' data-leftover' : ''}>
-          <a class="planEntryLink" href="${esc(r.id)}">
-            ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+          <a class="planEntryLink" href="${esc(r.id)}" draggable="false">
+            ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
             <span class="planEntryTitle">${esc(r.title)}</span>
           </a>
           ${e.leftover ? `<span class="planLeftoverTag" title="Wird an einem früheren Tag gekocht">Reste</span>` : `<div class="planServ" aria-label="Portionen">
@@ -73,7 +73,7 @@
           <button type="button" class="planRemove" data-act="remove" aria-label="${esc(r.title)} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>`;
       }).join("");
-      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}">
+      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}" data-drop="${k}">
         <div class="planDayHead">
           <div><span class="planDayWd">${k === todayKey ? "Heute" : WD[d.getDay()]}</span> <span class="planDayNum">${d.getDate()}. ${MON[d.getMonth()]}</span></div>
           <button type="button" class="planAdd pressable" data-add="${k}" aria-label="Gericht für ${WD[d.getDay()]} hinzufügen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Gericht</button>
@@ -121,6 +121,69 @@
     try{ UI.haptic?.("light"); }catch{}
     render();
   });
+
+  // Ziehen (Dez. 2026): Gericht lange drücken (350 ms), auf einen anderen Tag ziehen, loslassen. Kurzes Wischen scrollt wie
+  // gewohnt; nach dem Ziehen öffnet der Klick nicht das Rezept. Nur transform/opacity, Fortschritt folgt dem Finger.
+  (function(){
+    const wrap = $("#weekDays"); let hold = null, drag = null, sx = 0, sy = 0, lastY = 0, raf = 0, justDragged = false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function dropAt(x, y){ const el = document.elementFromPoint(x, y); return el?.closest("[data-drop]"); }
+    function begin(row, x, y){
+      const r = row.getBoundingClientRect();
+      const ghost = row.cloneNode(true); ghost.classList.add("planGhost"); ghost.setAttribute("aria-hidden", "true");
+      ghost.style.width = `${r.width}px`; ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`;
+      document.body.appendChild(ghost); row.classList.add("isDragging"); document.body.classList.add("planDragging");
+      drag = { row, ghost, dx: x - r.left, dy: y - r.top, left: r.left, top: r.top, over: null };
+      move(x, y); try{ UI.haptic?.("medium"); }catch{}
+      if(!reduce) requestAnimationFrame(()=> ghost.classList.add("lift"));
+    }
+    function move(x, y){
+      if(!drag) return;
+      lastY = y;
+      drag.ghost.style.transform = `translate3d(${x - drag.dx - drag.left}px,${y - drag.dy - drag.top}px,0)`;
+      const over = dropAt(x, y);
+      if(over !== drag.over){ drag.over?.classList.remove("isDrop"); over?.classList.add("isDrop"); drag.over = over; if(over) try{ UI.haptic?.("light"); }catch{} }
+      if(!raf) raf = requestAnimationFrame(autoScroll);
+    }
+    function autoScroll(){
+      raf = 0; if(!drag) return;
+      const edge = 90, h = innerHeight; let v = 0;
+      if(lastY < edge) v = -Math.ceil((edge - lastY) / 6); else if(lastY > h - edge - 80) v = Math.ceil((lastY - (h - edge - 80)) / 6);
+      if(v){ scrollBy(0, v); raf = requestAnimationFrame(autoScroll); }
+    }
+    function end(commit){
+      clearTimeout(hold); hold = null;
+      if(!drag) return;
+      const { row, ghost, over } = drag; drag = null;
+      ghost.remove(); row.classList.remove("isDragging"); document.body.classList.remove("planDragging"); over?.classList.remove("isDrop");
+      justDragged = true; setTimeout(()=> justDragged = false, 50);
+      const from = row.dataset.day, to = over?.dataset.drop, id = row.dataset.id;
+      if(!commit || !to || to === from) return;
+      const plan = U.plan.get(), src = plan[from] || [], e = src.find((x)=> x.id === id); if(!e) return;
+      plan[from] = src.filter((x)=> x !== e);
+      plan[to] = Array.isArray(plan[to]) ? plan[to] : [];
+      if(!plan[to].some((x)=> x.id === id)) plan[to].push(e);
+      U.plan.set(plan); render();
+      try{ UI.haptic?.("success"); }catch{}
+      const d = new Date(to + "T12:00:00");
+      UI.toast?.(`Verschoben auf ${to === todayKey ? "heute" : WD[d.getDay()]}`);
+    }
+    wrap.addEventListener("pointerdown", (e)=>{
+      const row = e.target.closest(".planEntry"); if(!row || e.target.closest("button") || e.button > 0) return;
+      sx = e.clientX; sy = e.clientY;
+      hold = setTimeout(()=>{ hold = null; begin(row, sx, sy); }, 350);
+    });
+    window.addEventListener("pointermove", (e)=>{
+      if(hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){ clearTimeout(hold); hold = null; }
+      if(drag){ e.preventDefault(); move(e.clientX, e.clientY); }
+    }, { passive: false });
+    window.addEventListener("pointerup", ()=> end(true));
+    window.addEventListener("pointercancel", ()=> end(false));
+    // iOS: während des Ziehens nicht scrollen, langes Drücken öffnet kein Bild-Menü
+    window.addEventListener("touchmove", (e)=>{ if(drag) e.preventDefault(); }, { passive: false });
+    wrap.addEventListener("contextmenu", (e)=>{ if(e.target.closest(".planEntry")) e.preventDefault(); });
+    wrap.addEventListener("click", (e)=>{ if(justDragged && e.target.closest(".planEntryLink")){ e.preventDefault(); e.stopPropagation(); } }, true);
+  })();
 
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });

@@ -12,6 +12,7 @@ layout: default
     baseServings: {{ page.servings | default: 1 | jsonify }},
     ingredients: {{ page.ingredients | jsonify }},
     category: {{ page.category | default: "" | jsonify }},
+    time: {{ page.time | default: "" | jsonify }},
     prep: {{ page.prep | default: nil | jsonify }},
     mealPrep: {% if page.category == "Meal Prep" or page.categories contains "Meal Prep" %}true{% else %}false{% endif %}
   };
@@ -65,6 +66,7 @@ layout: default
         <span class="kv kvRating" id="ratingPill" hidden></span>
         <span class="kv kvFreezer" data-freezer-badge data-freezer-format="long" data-recipe-id="{{ page.url | relative_url }}" hidden><span class="kvIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><polyline points="8 4 12 7 16 4"/><polyline points="8 20 12 17 16 20"/><polyline points="4 8 7 12 4 16"/><polyline points="20 8 17 12 20 16"/></svg></span><span data-count></span></span>
       </div>
+      {%- if page.time %}<section class="startPlan" id="startPlan" aria-label="Zeitplan"></section>{% endif %}
 
       {% if page.category or page.tags or page.categories %}
       {%- assign cat_lc = page.category | downcase -%}
@@ -264,11 +266,26 @@ layout: default
   </div>
 </section>
 
+<!-- Vorratscheck: was schon da ist, kommt nicht auf die Liste -->
+<div class="sheetOverlay" id="pantrySheetOverlay"></div>
+<section class="sheet" id="pantrySheet" aria-label="Zur Einkaufsliste" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <div class="sheetTitle">Was hast du schon da?</div>
+    <button class="navIconBtn pressable" id="pantrySheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody pantrySheetBody">
+    <div class="listGroup" id="pantryList"></div>
+    <button class="btn action planDone pantryAdd" id="pantryAdd" type="button">Auf die Liste</button>
+  </div>
+</section>
+
 <!-- Cooking Mode Overlay -->
 <div class="cookOverlay" id="cookOverlay" aria-hidden="true">
   <div class="cookTop">
     <button class="navIconBtn pressable" id="cookClose" type="button" aria-label="Kochmodus schließen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cookTitle" id="cookTitle">Kochmodus</div>
+    <button class="navIconBtn pressable cookVoice" id="cookVoice" type="button" aria-pressed="false" aria-label="Sprachsteuerung: weiter, zurück, Timer, vorlesen" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <div class="cookPill" id="cookStepPill">1/1</div>
   </div>
   <div class="cookProgress" aria-hidden="true"><div class="cookProgressBar" id="cookProgressBar"></div></div>
@@ -308,6 +325,18 @@ layout: default
       <div class="cookIngs" id="cookIngredients"></div>
     </div>
   </div>
+  <!-- Abschluss nach dem letzten Schritt: Foto, „Guten Appetit“, gleich bewerten -->
+  <div class="cookDone" id="cookDone" hidden>
+    <div class="cdPhoto">{% if page.image %}<img alt="" decoding="async" src="{{ page.image | replace: '.jpg', '-960.webp' | relative_url }}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='{{ page.image | relative_url }}'}">{% endif %}</div>
+    <p class="cdKick">Fertig</p>
+    <h2 class="cdTitle" tabindex="-1">Guten Appetit!</h2>
+    <p class="cdName">{{ page.title }}</p>
+    <div class="cdStars" role="radiogroup" aria-label="Wie war’s?">
+      <span class="cdAsk">Wie war’s?</span>
+      <div class="cdStarRow">{% for n in (1..5) %}<button class="cdStar pressable" type="button" role="radio" aria-checked="false" data-star="{{ n }}" aria-label="{{ n }} von 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>{% endfor %}</div>
+    </div>
+    <button class="cookNavBtn primary cdClose" id="cookDoneClose" type="button">Schließen</button>
+  </div>
 </div>
 
 
@@ -315,6 +344,7 @@ layout: default
 <script defer src="{{ '/assets/cook-scene.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe-pdf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/start-plan.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script>
 (function(){

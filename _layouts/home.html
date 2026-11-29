@@ -14,6 +14,7 @@ layout: default
        In Skins ausgeblendet (styles.css, Abschnitt „Startseite M1“ am Ende); gefüllt vom Heute-Skript unten. -->
   <div class="stdPlan" id="stdPlan" hidden>
     <p class="stdSay" id="stdSay"></p>
+    <div class="stdDay" id="stdDay" aria-live="polite" hidden></div>
     <a class="stdRow" id="stdToday" href="#"><span class="stdK">Heute</span><span class="stdV"><b></b><small></small></span></a>
     <a class="stdRow" id="stdTomorrow" href="{{ '/wochenplan/' | relative_url }}"><span class="stdK">Morgen</span><span class="stdV"><b></b><small></small></span></a>
   </div>
@@ -179,6 +180,7 @@ layout: default
 
 <script defer src="{{ '/assets/cards.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/home-reco.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/home-day.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <!-- Tägliche deterministische Heute-Auswahl -->
 <script>

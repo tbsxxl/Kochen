@@ -352,6 +352,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   im Feld der Tag als Satz („Sonntag. Heute gibt es *Short Ribs*.“, Gericht in Salbei), darunter Zeilen Heute/Morgen aus dem Wochenplan
   (`.stdPlan`, ohne Plan „Noch nichts geplant – wie wär’s mit …?“ bzw. „Planen“); auf dem Blatt nach der Heute-Karte die vier größten
   Kategorien (`.stdCats`). Nur im Standard-Look; Datums-`h1` bleibt fürs Vorlesen.
+- **Standard-Ausbau (Dez. 2026, alle neun Vorschläge, `docs/standard-ausbau.md`, Abschnitt 50 in `styles.css`):** Zeitplan „Essen um … →
+  anfangen um …“ auf der Rezeptseite (`start-plan.js`, `timeParts()` in utils.js, .ics), Vorratscheck vor „Zur Liste“ (`#pantrySheet`,
+  `kochbuch.ui.pantry`), Mengen als Brüche (`roundSmart()`, leere Menge ≠ 0), Kurzbefehle im Manifest, Tageszeit-Zeile auf der Startseite
+  (`home-day.js`, `#stdDay`, „Wie war …?“), Wochenplan per langem Druck ziehen (`plan.js`), Fotofarbe unter dem Rezeptfoto (nur Farbton,
+  `--photo`), Abschluss „Guten Appetit!“ mit Sternen im Kochmodus (`#cookDone`), Sprachsteuerung im Kochmodus (`#cookVoice`).
 - Startseite wie der „Heute“-Tab im App Store: Datum über der Begrüßung, „Heute für dich“ als Bildkarte mit Titel auf dem
   Foto. Rezeptfoto mit Parallaxe/Dehnen beim Scrollen (Skript in `_layouts/recipe.html`, aus bei „Bewegung reduzieren“).
   Aktiver Tab: Kapsel, Grün, Symbol gefüllt (`fill-opacity`).

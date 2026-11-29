@@ -16,7 +16,11 @@
 
   function tryNum(x){
     if(typeof x === "number" && isFinite(x)) return x;
-    const s = String(x||"").trim().replace(",", ".");
+    const s = String(x ?? "").trim().replace(",", ".");
+    if(s === "") return null;                      // leere Menge („Salz“) ist keine 0
+    const fr = { "½": .5, "¼": .25, "¾": .75, "⅓": 1/3, "⅔": 2/3 };
+    const m = s.match(/^(\d*)\s*([½¼¾⅓⅔])$/);      // „1½“, „½“
+    if(m) return (m[1] ? Number(m[1]) : 0) + fr[m[2]];
     const n = Number(s);
     return (isFinite(n) ? n : null);
   }
@@ -47,8 +51,14 @@
     }else{
       r = n >= 10 ? Math.round(n) : Math.round(n * 4) / 4;   // Stück, EL, TL: auf Viertel
     }
-    const s = (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : String(r);
-    return s.replace(".", ",");
+    if(Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+    // Stück, EL, TL: Viertel als Bruch („½ Zwiebel“, „1¼ TL“) – liest sich beim Kochen schneller als „0,5“
+    if(!(u === "g" || u === "ml" || u === "kg" || u === "l")){
+      const whole = Math.floor(r), frac = Math.round((r - whole) * 4);
+      const ch = { 1: "¼", 2: "½", 3: "¾" }[frac];
+      if(ch) return (whole ? String(whole) : "") + ch;
+    }
+    return String(r).replace(".", ",");
   }
 
 
@@ -296,6 +306,27 @@
     }
   };
 
+  // Zeitangabe eines Rezepts zerlegen: „25–35 Min“, „ca. 1 Std 30 Min“, „ca. 45 Min + über Nacht marinieren“,
+  // „24 Std Teigreife + ca. 30 Min“, „ca. 20 Min aktiv + 1–2 Tage Vorlauf“ → { active, wait, waitLabel } in Minuten
+  // (bei Spannen zählt der obere Wert – lieber zu früh anfangen)
+  function timeParts(str){
+    const out = { active: 0, wait: 0, waitLabel: "" };
+    String(str || "").split("+").forEach((part)=>{
+      const t = part.toLowerCase().replace(/\s+/g, " ").trim();
+      if(!t) return;
+      const up = (re)=>{ const m = t.match(re); if(!m) return 0; return Number(String(m[2] || m[1]).replace(",", ".")); };
+      let min = 0;
+      min += up(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*tag/) * 1440;
+      min += up(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*std/) * 60;
+      min += up(/(\d+)(?:\s*[–-]\s*(\d+))?\s*min/);
+      if(/über nacht/.test(t)) min = Math.max(min, 20 * 60);   // über Nacht = am Vorabend anfangen
+      const w = t.match(/marinieren|kühlen|ruhen|vorlauf|teigreife|gehen lassen|über nacht/);
+      if(w){ out.wait += min; out.waitLabel = out.waitLabel || (w[0] === "über nacht" ? "marinieren" : w[0]); }
+      else out.active += min;
+    });
+    return out;
+  }
+
   // Zwischenüberschrift in der Zutatenliste: { section: "Knusperpanade" }
   // (ältere Einträge „*Knusperpanade*“ ohne Menge werden ebenfalls erkannt)
   function sectionOf(i){
@@ -305,7 +336,7 @@
     if(!String(i.qty ?? "").trim() && !String(i.unit || "").trim() && /^\*+[^*].*\*+$/.test(t)) return t.replace(/^\*+|\*+$/g, "").trim();
     return "";
   }
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)
