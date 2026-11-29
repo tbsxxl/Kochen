@@ -10,6 +10,13 @@ layout: default
   <div class="homeBrand"><img class="logoLight" src="{{ '/assets/logo.svg' | relative_url }}?v=9" alt="" width="28" height="28"><img class="logoDark" src="{{ '/assets/logo-dark.svg' | relative_url }}?v=11" alt="" width="28" height="28"><img class="logoRetro" src="{{ '/assets/logo-retro.svg' | relative_url }}?v=1" alt="" width="28" height="28"><img class="logoSkin" alt="" width="28" height="28" hidden><span class="brandWordmark">{{ site.title }}</span><a class="profileBadge pressable" data-profile-badge href="{{ '/konto/' | relative_url }}" aria-label="Anmelden"></a></div>
   <h1 class="homeGreetingTitle" id="homeGreeting">Heute</h1>
   <div class="homeGreetingSub">Was kochst du heute?</div>
+  <!-- Standard-Look (Dez. 2026, Entwurf M1 aus C + G, docs/standard-m1.md): der Tag als Satz, darunter Heute und Morgen aus dem Wochenplan.
+       In Skins ausgeblendet (styles.css, Abschnitt „Startseite M1“ am Ende); gefüllt vom Heute-Skript unten. -->
+  <div class="stdPlan" id="stdPlan" hidden>
+    <p class="stdSay" id="stdSay"></p>
+    <a class="stdRow" id="stdToday" href="#"><span class="stdK">Heute</span><span class="stdV"><b></b><small></small></span></a>
+    <a class="stdRow" id="stdTomorrow" href="{{ '/wochenplan/' | relative_url }}"><span class="stdK">Morgen</span><span class="stdV"><b></b><small></small></span></a>
+  </div>
 </div>
 <script>
 (function(){
@@ -99,6 +106,12 @@ layout: default
   </a>
 </div>
 
+<!-- Kategorien (nur Standard-Look, Entwurf M1): die vier größten mit Anzahl -->
+<div class="section stdCats" id="stdCats" hidden>
+  <div class="homeSectionHead"><h2 class="homeSectionTitle">Kategorien</h2><a class="homeAllLink" href="{{ '/kategorien/' | relative_url }}">Alle</a></div>
+  <div class="stdCatList" id="stdCatList"></div>
+</div>
+
 <!-- Favoriten -->
 <div class="section" id="favoritesSection">
   <div class="homeSectionHead">
@@ -184,13 +197,18 @@ layout: default
   }
   // Steht für heute etwas im Wochenplan, wird das gezeigt, sonst ein Tagesvorschlag
   // (utils.js ist hier noch nicht geladen, daher direkt aus dem Speicher lesen)
-  let planned = [], nextLabel = '';
+  let planned = [], nextLabel = '', todayPlanned = false, tomorrow = null;
   const CAT_COLORS = {{ site.data.category_colors | jsonify }};
   try{
     const n = new Date();
     const k = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
     const plan = JSON.parse(localStorage.getItem('kochbuch.plan') || '{}');
     planned = (plan[k] || []).map(e=>recipes.find(x=>x.id===e.id)).filter(Boolean);
+    todayPlanned = planned.length > 0;
+    const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+    const mk = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}-${String(m.getDate()).padStart(2,'0')}`;
+    const me = (plan[mk] || [])[0];
+    if(me){ const mr = recipes.find(x=>x.id===me.id); if(mr) tomorrow = { r: mr, leftover: !!me.leftover }; }
     // Heute nichts geplant: das nächste geplante Gericht der kommenden 6 Tage (Woche vor Zufall)
     if(!planned.length){
       const WD = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -236,6 +254,37 @@ layout: default
   if(imgW && img){
     r.image ? (img.srcset = r.srcset || '', img.src = r.image, img.alt = r.title||'', imgW.style.removeProperty('display')) : (imgW.style.display='none');
   }
+  // Standard-Look: Satz + Heute/Morgen im Feld
+  try{
+    const sp = el('stdPlan');
+    if(sp && r){
+      const esc = (t)=> String(t || '').replace(/[&<>"]/g, (c)=> ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+      const wd = new Date().toLocaleDateString('de-DE', { weekday:'long' });
+      const meta = (x)=> [x.time, x.servings ? x.servings + (Number(x.servings) === 1 ? ' Portion' : ' Portionen') : ''].filter(Boolean).join(' · ');
+      el('stdSay').innerHTML = todayPlanned
+        ? `${esc(wd)}. Heute gibt es <em>${esc(r.title)}</em>.`
+        : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <em>${esc(r.title)}</em>?`;
+      const td = el('stdToday');
+      td.href = r.url; td.querySelector('b').textContent = r.title; td.querySelector('small').textContent = meta(r);
+      if(!todayPlanned) td.querySelector('.stdK').textContent = planned.length ? (nextLabel || 'Geplant') : 'Vorschlag';
+      const tm = el('stdTomorrow');
+      if(tomorrow){
+        tm.href = tomorrow.r.url; tm.querySelector('b').textContent = (tomorrow.leftover ? 'Reste: ' : '') + tomorrow.r.title;
+        tm.querySelector('small').textContent = meta(tomorrow.r); tm.classList.remove('isFree');
+      } else {
+        tm.querySelector('b').textContent = 'Noch nichts geplant'; tm.querySelector('small').textContent = 'Planen'; tm.classList.add('isFree');
+      }
+      sp.hidden = false; document.body.classList.add('stdPlanOn');
+    }
+    // Kategorien: die vier größten
+    const cc = el('homeCatCount'), box = el('stdCatList');
+    if(cc && box){
+      const counts = JSON.parse(cc.textContent || '{}');
+      box.innerHTML = Object.entries(counts).sort((a, b)=> b[1] - a[1]).slice(0, 4)
+        .map(([c, n])=> `<a class="stdCat" href="{{ '/rezeptindex/' | relative_url }}?kategorie=${encodeURIComponent(c)}"><span>${c.replace(/[&<>"]/g, '')}</span><small>${n}</small></a>`).join('');
+      el('stdCats').hidden = false;
+    }
+  }catch(e){}
   window.dispatchEvent(new Event('storage'));
 })();
 </script>

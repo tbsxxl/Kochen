@@ -3682,3 +3682,28 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTimer:has([data-ck="stop"]){al
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTimer:has([data-ck="stop"]) .ckTimerBtns{flex-direction:column;align-items:flex-end;gap:0}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTimer:has([data-ck="stop"]) .ckTBtn{font-size:1.1875rem;white-space:nowrap}
 html:not(.skin):not(.retro) .cookOverlay.ckNew #cookPanelSteps{padding-bottom:8px}
+
+/* ==========================================================================
+   49. Startseite M1 (Dez. 2026, Entwurf M1 = Mischung aus C „Heute und Morgen“ und G „Ein Satz“, vom Besitzer gewählt;
+       docs/standard-m1.md). Nur Standard-Look: im Feld der Tag als Satz („Samstag. Heute gibt es Short Ribs.“, Gericht in
+       Salbei), darunter zwei ruhige Zeilen Heute/Morgen aus dem Wochenplan. Ohne Plan: „Noch nichts geplant – wie wär’s mit …?“
+       (Tagesvorschlag), Morgen „Noch nichts geplant · Planen“. Datum-Überschrift bleibt fürs Vorlesen. Auf dem Blatt nach der
+       Heute-Karte die vier größten Kategorien. In Skins ist beides ausgeblendet.
+   ========================================================================== */
+.stdPlan,.stdCats{display:none}
+html:not(.skin):not(.retro) .stdPlan:not([hidden]){display:block;margin:6px 0 4px}
+html:not(.skin):not(.retro) .stdCats:not([hidden]){display:block}
+html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stdSay{margin:22px 0 22px;font-weight:600;font-size:min(clamp(2.2rem,11vw,3.2rem),11vw);line-height:1.08;letter-spacing:-.02em;color:var(--onField);overflow-wrap:break-word;hyphens:auto}
+.stdSay em{font-style:normal;color:#BFE8CB}
+.stdRow{display:grid;grid-template-columns:5.2rem 1fr;gap:10px;align-items:baseline;min-height:44px;padding:6px 0;color:var(--onField);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.stdK{font-size:var(--fs15, .9375rem);font-weight:500;color:var(--onField2)}
+.stdV b{display:block;font-weight:600;font-size:1.25rem;line-height:1.2}
+.stdV small{display:block;font-size:var(--fs15, .9375rem);color:var(--onField2);margin-top:2px}
+.stdRow.isFree b{font-weight:500;color:#BFE8CB}
+.stdRow.isFree small{color:var(--onField);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+@media (hover:hover) and (pointer:fine){ .stdRow:hover b{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px} }
+.stdCatList{display:flex;flex-direction:column}
+.stdCat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.125rem;font-weight:500;color:var(--brand);text-decoration:none}
+.stdCat small{font-size:var(--fs15, .9375rem);font-weight:400;color:var(--sub)}
+html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:#7EC48A}
