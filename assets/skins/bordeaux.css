@@ -107,3 +107,9 @@ html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimer{background:#5A1520 !impor
 html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#F3EADB !important}
 html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimerBtn{background:rgba(243,234,219,.16) !important;color:#F3EADB !important}
 html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimerBar{background:#F3EADB !important}
+
+/* Alle Rezepte: lange Namen kleiner; zu breite Wörter verkleinert layout() in bordeaux.js (keine Trennung mitten im Wort) */
+.boTitle{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}
+.boTitle.boMid{font-size:min(clamp(2.6rem,12.5vw,6rem),12.5vw)}
+.boTitle.boLong{font-size:min(clamp(2.2rem,10vw,5rem),10vw);line-height:.92}
+@media (min-width:640px){ .boTitle.boMid{font-size:min(6.4rem,6.2vw)} .boTitle.boLong{font-size:min(5.2rem,5vw)} }

@@ -299,7 +299,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Bordeaux (neuer Skin, Dez. 2026, nach einem Bildschirmvideo einer Restaurant-Seite, `docs/skins/bordeaux.md`, `bordeaux.css/.js`):**
     Weinrot `#5A1520`, Creme `#F3EADB`, Fraunces 300 versal + Garamond kursiv; Startseite `.boHome`. Rezeptseite mit Scroll-Sequenz `.boSeq`
     (Teller als elliptischer Ausschnitt des Fotos zoomt, Grund wird Creme, „Zutaten-Ballett“ mit Haarlinien, „Dein Tisch wartet.“ + Kochen) –
-    nur für Rezepte in `CUT` (Lage der Schale je Foto von Hand), vorerst nur Pasta al Tartufo; bei „Bewegung reduzieren“ keine Sequenz.
+    für alle Rezepte mit Eintrag in `CUT` (Lage der Schale je Foto von Hand in Prozent; **bei neuen Rezepten ergänzen**, sonst normales Foto);
+    Titel wird verkleinert, bis jedes Wort passt; Zutaten-Beschriftungen nach echter Höhe verteilt; bei „Bewegung reduzieren“ keine Sequenz.
     Retro, Terminal, Diner, Bauhaus und Boxengasse bleiben in dieser Runde unverändert (Wunsch des Besitzers).
     Reihenfolge der Skill-Runden: ein Skin nach dem anderen (Wunsch des Besitzers), Arbeitsstand der Entwürfe nicht im Repo.
     **Zauberschule:** hohe Halle mit Sternenhimmel als Decke, ~260 schwebende Kerzen, vier lange Tafeln mit goldenen Kelchen und

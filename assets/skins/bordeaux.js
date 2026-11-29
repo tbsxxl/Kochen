@@ -1,6 +1,6 @@
 // Skin „Bordeaux“ (Dez. 2026, neu; Wunsch des Besitzers nach einem Bildschirmvideo einer Restaurant-Seite: Weinrot, Creme, große
 // Serifen-Versalien, beim Scrollen „tanzen“ die Zutaten um das Gericht; docs/skins/bordeaux.md).
-// Rezeptseite mit Sequenz (vorerst nur Rezepte in CUT, zuerst Pasta al Tartufo): ein stehender Raum `.boSeq` (sticky Bühne).
+// Rezeptseite mit Sequenz (alle Rezepte mit Eintrag in CUT): ein stehender Raum `.boSeq` (sticky Bühne).
 //   0.00–0.25  Weinrot, Name riesig, Teller ganz nah (freigestellt durch einen elliptischen Ausschnitt der Schale – das Foto selbst bleibt unverändert)
 //   0.20–0.45  Teller zoomt auf, der Grund wird Creme, „Das Zutaten-Ballett“
 //   0.40–0.78  die echten Zutaten schweben nacheinander mit Haarlinie an ihren Platz
@@ -9,9 +9,84 @@
 (()=>{
   "use strict";
   const esc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  // Lage der Schale im Foto in Prozent (Mitte x/y, Halbachsen rx/ry) – je Rezept von Hand bestimmt
+  // Lage der Schale im Foto in Prozent (Mitte x/y, Halbachsen rx/ry) – je Rezept von Hand bestimmt (neue Rezepte hier ergänzen)
   const CUT = {
+    "altbaerlis-kaiserschmarrn-ofen": { x: 55.5, y: 53.0, rx: 26.5, ry: 37.0 },
+    "american-cookies-wie-bei-subway": { x: 52.0, y: 53.5, rx: 28.0, ry: 36.5 },
+    "american-double-smash-burger": { x: 54.0, y: 50.5, rx: 28.0, ry: 38.5 },
+    "aprikosen-haehnchen-mit-piri-piri-gemuese-blumenkohl-vom-ble": { x: 50.0, y: 56.0, rx: 24.0, ry: 36.0 },
+    "biergulasch": { x: 50.5, y: 53.0, rx: 25.5, ry: 35.0 },
+    "brioche-burger-buns-10-stueck": { x: 50.0, y: 51.0, rx: 36.0, ry: 45.0 },
+    "buttriges-haehnchen-korma": { x: 48.0, y: 55.0, rx: 27.0, ry: 37.0 },
+    "chef-style-ragu": { x: 49.5, y: 55.0, rx: 27.5, ry: 37.0 },
+    "chicken-wings-mit-cola-butter-glasur": { x: 50.0, y: 54.5, rx: 29.0, ry: 36.5 },
+    "chipotle-honig-haehnchen": { x: 52.0, y: 55.5, rx: 26.0, ry: 37.5 },
+    "cremige-gnocchi-pfanne-brokkoli": { x: 50.0, y: 54.0, rx: 28.0, ry: 36.0 },
+    "cremiger-nudelauflauf-mit-tomaten-und-mozzarella": { x: 47.5, y: 47.0, rx: 34.5, ry: 35.0 },
+    "crispy-chicken-tenders": { x: 52.0, y: 56.5, rx: 33.0, ry: 36.5 },
+    "currywurstsosse-mit-cola": { x: 51.5, y: 60.0, rx: 32.5, ry: 32.0 },
+    "dal-curry-geroesteter-blumenkohl": { x: 50.0, y: 52.5, rx: 27.0, ry: 37.5 },
+    "doppelt-fischfilet-in-mango-sahne-sosse-mit-butter-reis-und": { x: 50.0, y: 53.5, rx: 24.0, ry: 38.5 },
+    "entenbrust-in-suess-salziger-harissa-sosse-mit-drillingen-un": { x: 50.0, y: 54.5, rx: 27.0, ry: 37.5 },
+    "fettuccine-dandan-style": { x: 50.0, y: 55.0, rx: 27.0, ry: 37.0 },
+    "fischfilet-mit-curry-chili-butter-auf-reis-dazu-stir-fry-gem": { x: 50.0, y: 54.5, rx: 27.0, ry: 37.5 },
+    "fish": { x: 50.5, y: 54.0, rx: 28.5, ry: 38.0 },
+    "franzoesische-haehnchenbrust-pfefferrahmsosse": { x: 50.5, y: 52.5, rx: 32.5, ry: 35.5 },
+    "grilled-beef-cheese-sandwich": { x: 51.0, y: 56.0, rx: 32.0, ry: 36.0 },
+    "hackbaellchen-toscana": { x: 50.0, y: 53.5, rx: 28.0, ry: 38.5 },
+    "hackfleisch-tacos": { x: 51.0, y: 52.5, rx: 29.0, ry: 37.5 },
+    "haehnchen-mit-parmaschinken-mozzarella-in-tomaten-sahne-sauce-mit-pesto-fries": { x: 52.0, y: 54.5, rx: 30.0, ry: 32.5 },
+    "haehnchen-quesadilla-mit-karotten-brokkoli": { x: 51.0, y: 51.5, rx: 29.0, ry: 36.5 },
+    "haehnchenfilets-in-sticky-orangen-zwiebelsosse-mit-brokkoli": { x: 49.5, y: 52.5, rx: 26.5, ry: 32.5 },
+    "haehnchengeschnetzeltes-tomaten-sahnesosse": { x: 51.5, y: 54.0, rx: 28.5, ry: 36.0 },
+    "haehnchenkeule-kraeutermarinade-gnocchi": { x: 51.0, y: 54.0, rx: 29.0, ry: 36.0 },
+    "haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe": { x: 49.0, y: 51.5, rx: 26.0, ry: 33.5 },
+    "haehnchenstreifen-sahniges-curry": { x: 49.5, y: 55.0, rx: 28.5, ry: 35.0 },
+    "hot-honey-chicken-bao-buns-knusprigen-kartoffelwedges-und-br": { x: 50.0, y: 54.5, rx: 27.0, ry: 37.5 },
+    "indisches-butter-chicken-aus-dem-ofen": { x: 52.0, y: 53.5, rx: 30.0, ry: 38.5 },
+    "indisches-naan-brot": { x: 52.0, y: 55.0, rx: 30.0, ry: 37.0 },
+    "interstellar-pfirsich-pork-belly": { x: 51.5, y: 58.0, rx: 36.5, ry: 30.0 },
+    "kantonesisches-pork-belly-siu-yuk": { x: 50.0, y: 56.5, rx: 38.0, ry: 31.5 },
+    "karibischer-haehnchensalat": { x: 50.0, y: 55.0, rx: 27.0, ry: 37.0 },
+    "keema-matar-curry-haehnchen": { x: 51.5, y: 55.0, rx: 26.5, ry: 37.0 },
+    "keto-bowl-chipotle-hackfleisch": { x: 50.0, y: 56.0, rx: 27.0, ry: 36.0 },
+    "klassisches-rindergulasch": { x: 49.5, y: 53.5, rx: 27.5, ry: 36.5 },
+    "korean-fried-chicken-gochujang": { x: 49.5, y: 53.0, rx: 26.5, ry: 35.0 },
+    "kuerbissuppe-aus-hokkaido-mit-kuerbiskernoel-drizzle-servier": { x: 50.0, y: 54.0, rx: 25.0, ry: 36.0 },
+    "lasagne-wie-beim-italiener": { x: 50.0, y: 51.0, rx: 28.0, ry: 39.0 },
+    "marry-me-chicken": { x: 50.0, y: 54.0, rx: 29.0, ry: 34.0 },
+    "marry-me-pueree-mit-geschmorten-rinder-short-ribs": { x: 52.0, y: 55.0, rx: 30.0, ry: 37.0 },
+    "mezze-hackpfanne-weiderind": { x: 50.0, y: 54.0, rx: 28.0, ry: 36.0 },
+    "mozzarella-haehnchen-in-basilikum-sahnesauce": { x: 56.5, y: 53.5, rx: 36.5, ry: 38.5 },
+    "nashville-hot-chicken": { x: 55.0, y: 52.5, rx: 30.0, ry: 37.5 },
+    "nigerianischer-jollof-reis-mit-haehnchenkeulen-in-wuerziger": { x: 50.5, y: 53.0, rx: 24.5, ry: 35.0 },
+    "one-pan-jambalaya-haehnchen": { x: 48.5, y: 51.5, rx: 26.5, ry: 33.5 },
+    "one-pot-haehnchen-auf-cremiger-pasta-alfredo-mit-brokkoli-un": { x: 50.0, y: 53.0, rx: 26.0, ry: 35.0 },
+    "one-pot-paccheri-pesto-creme": { x: 50.0, y: 50.0, rx: 36.0, ry: 42.0 },
+    "oyakodon-japanische-haehnchen-bowl-mit-ei-auf-reis-in-wuerzi": { x: 50.0, y: 51.5, rx: 25.0, ry: 33.5 },
+    "pad-kra-pao-mit-ente-kross": { x: 50.0, y: 52.0, rx: 36.0, ry: 40.0 },
+    "pasta-al-pomodoro-haehnchen": { x: 48.5, y: 51.0, rx: 33.5, ry: 41.0 },
+    "pasta-alla-vodka": { x: 52.0, y: 46.5, rx: 22.0, ry: 31.5 },
+    "pesto-ligurisch": { x: 50.0, y: 53.5, rx: 24.0, ry: 38.5 },
+    "philly-cheesesteak-sandwich": { x: 50.0, y: 55.0, rx: 30.0, ry: 37.0 },
+    "pikanter-blumenkohl-dalsosse": { x: 50.0, y: 55.0, rx: 28.0, ry: 37.0 },
+    "pizza-mit-24h-teig-san-marzano-sauce-parmaschinken-rucola": { x: 50.0, y: 54.5, rx: 38.0, ry: 42.5 },
+    "ragu-di-manzo-paccheri": { x: 47.5, y: 52.5, rx: 34.5, ry: 42.5 },
+    "reis-bowl-schweinefilet": { x: 51.0, y: 52.0, rx: 31.0, ry: 40.0 },
+    "rinderhueftsteak-mit-bouillonkartoffeln-und-kraeuterbutter-d": { x: 50.0, y: 51.5, rx: 26.0, ry: 36.5 },
+    "rindersteak-rigatoni-kampot-pfeffer": { x: 50.0, y: 52.5, rx: 28.0, ry: 37.5 },
+    "schaschlik-mit-selbstgemachter-schaschliksosse": { x: 50.5, y: 53.5, rx: 24.5, ry: 31.5 },
+    "souvlaki-griechische-fleischspiesse": { x: 51.0, y: 52.5, rx: 25.0, ry: 32.5 },
+    "spaghetti-aglio-e-olio": { x: 49.5, y: 48.5, rx: 23.5, ry: 33.5 },
+    "spaghetti-bolognese-ofen-bolognese-mit-rosmarin": { x: 50.0, y: 53.5, rx: 25.0, ry: 31.5 },
+    "spicy-sambal-chicken-bowl": { x: 50.5, y: 54.0, rx: 25.5, ry: 36.0 },
+    "tandoori-blumenkohl-dalsosse": { x: 50.5, y: 54.0, rx: 26.5, ry: 36.0 },
+    "thai-erdnuss-curry-haehnchen": { x: 49.5, y: 54.0, rx: 26.5, ry: 36.0 },
+    "tiramisu": { x: 50.0, y: 55.0, rx: 24.0, ry: 35.0 },
     "trueffel-pasta": { x: 49.8, y: 52, rx: 24.6, ry: 31.4 },
+    "tuerkische-rinderhackfleisch-pasta": { x: 50.0, y: 54.0, rx: 25.0, ry: 36.0 },
+    "waffelteig-basisrezept": { x: 51.0, y: 55.0, rx: 26.0, ry: 35.0 },
+    "yangnyeom-tongdak-korean-fried-chicken-doppelt-frittiert": { x: 51.5, y: 53.5, rx: 26.5, ry: 38.5 },
   };
   const clamp = (v, a = 0, b = 1)=> Math.min(b, Math.max(a, v));
   const seg = (p, a, b)=> clamp((p - a) / (b - a));
@@ -20,7 +95,8 @@
   function ingLabel(i){
     if(!i || i.section) return "";
     const q = [i.qty, i.unit].filter((x)=> x !== "" && x != null).join(" ");
-    return (q ? q + " " : "") + String(i.item || "").trim();
+    const name = String(i.item || "").split(/[,(]|\s[–-]\s|\s(?:oder|ohne|zum|für|nach)\s/)[0].trim();   // ohne Zubereitung, Klammern, Alternativen
+    return name ? (q ? q + " " : "") + name : "";
   }
 
   function sequence(api){
@@ -30,15 +106,15 @@
     const cut = CUT[key]; if(!cut) return;
     if(api.reduce()) return;                                  // „Bewegung reduzieren“: normales Rezeptfoto mit Name
     const ings = (D.ingredients || []).map(ingLabel).filter(Boolean).slice(0, 7);
-    const words = String(D.title || "").split(/\s+/);
-    const img960 = D.image.replace(/\.jpg(\?|$)/, "-960.webp$1");
+    const len = String(D.title || "").length;
+    const img960 = D.image.replace(/\.jpg(\?|$)/, "-960.webp$1"), imgJpg = D.image;
     const el = api.bit("boSeq", "bordeaux", "section");
     el.setAttribute("aria-label", "Vorstellung des Gerichts");
     el.innerHTML = `<div class="boStage">
         <div class="boCream" aria-hidden="true"></div>
         <div class="boLayer boWine" aria-hidden="true">
           <p class="boKick">${esc(D.category || "Heute")}</p>
-          <p class="boTitle">${words.map(esc).join("<br>")}</p>
+          <p class="boTitle${len > 26 ? " boLong" : len > 15 ? " boMid" : ""}" lang="de">${esc(D.title)}</p>
           <p class="boSub">${esc(D.subtitle || "")}</p>
         </div>
         <div class="boLayer boBallet" aria-hidden="true"><p class="boKick">Was hineinkommt</p><p class="boHead">Das Zutaten-<br>Ballett</p></div>
@@ -65,7 +141,7 @@
       W = stage.clientWidth; H = stage.clientHeight;
       R = Math.min(W * 0.36, H * 0.24);                      // Halbmesser der Schale im Mittelbild
       const iw = (R * 2) / (cut.rx * 2 / 100);               // Bildbreite, damit die Ellipse 2R breit ist
-      const ih = iw * (536 / 960);
+      const ih = iw * ((img.naturalHeight / img.naturalWidth) || (9 / 16));
       const ry = ih * cut.ry / 100;
       plate.style.width = `${R * 2}px`; plate.style.height = `${ry * 2}px`;
       plate.style.marginLeft = `${-R}px`; plate.style.marginTop = `${-ry}px`;
@@ -75,20 +151,35 @@
       // die Zutaten stehen rechts untereinander (sonst bleibt neben der Schale zu wenig Platz für die Namen)
       side = W < 640;
       const cx = side ? W * 0.5 + shiftX() : W * 0.5;
-      const n = items.length, top = H * 0.5 - ry - 30, span = ry * 2 + 60;
-      slots = items.map((_, i)=>{
-        const s = side ? 1 : (i % 2 ? 1 : -1);
-        const y = top + span * ((i + .5) / n);
-        const dy = (y - H * 0.5) / (ry + 30);
-        const edge = R * Math.sqrt(Math.max(0, 1 - Math.min(1, dy * dy)));
-        return { side: s, y, x: cx + s * (edge + 14) };
-      });
+      const edgeAt = (y)=>{ const dy = (y - H * 0.5) / (ry + 30); return R * Math.sqrt(Math.max(0, 1 - Math.min(1, dy * dy))); };
+      // 1. Seite und Breite festlegen, dann die echte Höhe jeder Beschriftung messen
       items.forEach((it, i)=>{
-        const sl = slots[i];
-        it.classList.toggle("boL", sl.side < 0); it.classList.toggle("boR", sl.side > 0);
-        it.style.top = `${sl.y}px`; it.style.left = sl.side > 0 ? `${sl.x}px` : ""; it.style.right = sl.side < 0 ? `${W - sl.x}px` : "";
-        it.querySelector(".boTxt").style.maxWidth = side ? `${Math.max(90, W - sl.x - 20 - 30)}px` : "";
+        const s = side ? 1 : (i % 2 ? 1 : -1);
+        it.classList.toggle("boL", s < 0); it.classList.toggle("boR", s > 0);
+        it.querySelector(".boTxt").style.maxWidth = side ? `${Math.max(90, W - (cx + R + 14) - 20 - 34)}px` : "";
+        it.style.left = it.style.right = ""; it._s = s;
       });
+      // 2. je Spalte untereinander verteilen (nie überlappend, nie über der Überschrift), x folgt dem Schalenrand
+      const headBottom = ballet.offsetTop + ballet.offsetHeight + 14;
+      const cols = side ? [items] : [items.filter((it)=> it._s < 0), items.filter((it)=> it._s > 0)];
+      slots = [];
+      cols.forEach((col)=>{
+        if(!col.length) return;
+        const hs = col.map((it)=> it.offsetHeight), sum = hs.reduce((x, y)=> x + y, 0);
+        const gap = col.length > 1 ? Math.min(28, Math.max(8, (ry * 2 + 60 - sum) / (col.length - 1))) : 0;
+        let y = Math.max(headBottom, H * 0.5 - (sum + gap * (col.length - 1)) / 2);
+        col.forEach((it, j)=>{
+          const cy = y + hs[j] / 2, s = it._s, x = cx + s * (edgeAt(cy) + 14);
+          it.style.top = `${cy}px`;
+          if(s > 0) it.style.left = `${x}px`; else it.style.right = `${W - x}px`;
+          slots[items.indexOf(it)] = { side: s, y: cy, x };
+          y += hs[j] + gap;
+        });
+      });
+      // Titel: so groß wie möglich, aber kein Wort breiter als die Spalte (keine Trennung mitten im Wort)
+      const tt = wine.querySelector(".boTitle"); tt.style.fontSize = "";
+      let fs = parseFloat(getComputedStyle(tt).fontSize);
+      while(tt.scrollWidth > tt.clientWidth + 1 && fs > 26){ fs *= 0.94; tt.style.fontSize = `${fs}px`; }
       // Anfang (Handy): Teller beginnt erst unter Titel und Untertitel
       RY = ry; lift0 = side ? Math.max(H * 0.12, wine.offsetTop + wine.offsetHeight + 16 - (H * 0.5 - ry * 2.6)) : H * 0.12;
       // Schluss: Text unter dem kleiner gewordenen, angehobenen Teller
@@ -127,7 +218,8 @@
     const req = ()=>{ if(!raf) raf = requestAnimationFrame(draw); };
     api.on(window, "scroll", req, { passive: true });
     api.on(window, "resize", ()=> requestAnimationFrame(layout));
-    if(img.complete) layout(); else img.addEventListener("load", layout, { once: true });
+    img.addEventListener("error", ()=>{ if(img.getAttribute("src") !== imgJpg) img.src = imgJpg; }, { once: true });   // nicht jedes Foto hat WebP
+    if(img.complete && img.naturalWidth) layout(); else img.addEventListener("load", layout);
     layout();
     document.fonts?.ready.then(()=>{ if(el.isConnected) layout(); });   // Titelhöhe erst mit geladener Schrift richtig
     api.add(()=> cancelAnimationFrame(raf));
