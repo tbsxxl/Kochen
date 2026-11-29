@@ -16,6 +16,7 @@ https://kochbuch.tobis.workers.dev/ — Cloudflare baut jeden Push auf `main` au
   Ende Oktober 2026 meldete Cloudflare „failure“, obwohl die Änderungen live waren (Screenshot vom Besitzer) – bei Rot
   also erst auf der Seite nachsehen (aus dem Container nicht erreichbar, ggf. den Besitzer fragen).
   Im November 2026 meldete Cloudflare viermal hintereinander „failure“ (PR #105–#108), alles war trotzdem live.
+  Im Dezember 2026 meldete Cloudflare neunmal hintereinander sofort „failure“ ohne Log (PR #217–#225) – laut Screenshot des Besitzers war alles live.
 
 ## Bauen und prüfen
 

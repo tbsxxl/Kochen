@@ -261,16 +261,26 @@ layout: default
       const esc = (t)=> String(t || '').replace(/[&<>"]/g, (c)=> ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
       const wd = new Date().toLocaleDateString('de-DE', { weekday:'long' });
       const meta = (x)=> [x.time, x.servings ? x.servings + (Number(x.servings) === 1 ? ' Portion' : ' Portionen') : ''].filter(Boolean).join(' · ');
+      // Ohne Plan für heute: Tagesvorschlag (nicht das Gericht von morgen), nie dasselbe wie in der zweiten Zeile
+      let next = tomorrow ? { r: tomorrow.r, k: 'Morgen', leftover: tomorrow.leftover }
+        : (!todayPlanned && planned.length ? { r: planned[0], k: (nextLabel || '').replace(/ geplant$/, '') || 'Geplant' } : null);
+      let today = r;
+      if(!todayPlanned){
+        let i = hashStr(dayKey) % list.length;
+        today = list[i];
+        if(next && today && today.id === next.r.id && list.length > 1) today = list[(i + 1) % list.length];
+      }
       el('stdSay').innerHTML = todayPlanned
-        ? `${esc(wd)}. Heute gibt es <em>${esc(r.title)}</em>.`
-        : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <em>${esc(r.title)}</em>?`;
+        ? `${esc(wd)}. Heute gibt es <em>${esc(today.title)}</em>.`
+        : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <em>${esc(today.title)}</em>?`;
       const td = el('stdToday');
-      td.href = r.url; td.querySelector('b').textContent = r.title; td.querySelector('small').textContent = meta(r);
-      if(!todayPlanned) td.querySelector('.stdK').textContent = planned.length ? (nextLabel || 'Geplant') : 'Vorschlag';
+      td.href = today.url; td.querySelector('b').textContent = today.title; td.querySelector('small').textContent = meta(today);
+      td.querySelector('.stdK').textContent = todayPlanned ? 'Heute' : 'Vorschlag';
       const tm = el('stdTomorrow');
-      if(tomorrow){
-        tm.href = tomorrow.r.url; tm.querySelector('b').textContent = (tomorrow.leftover ? 'Reste: ' : '') + tomorrow.r.title;
-        tm.querySelector('small').textContent = meta(tomorrow.r); tm.classList.remove('isFree');
+      if(next){
+        tm.href = next.r.url; tm.querySelector('.stdK').textContent = next.k;
+        tm.querySelector('b').textContent = (next.leftover ? 'Reste: ' : '') + next.r.title;
+        tm.querySelector('small').textContent = meta(next.r); tm.classList.remove('isFree');
       } else {
         tm.querySelector('b').textContent = 'Noch nichts geplant'; tm.querySelector('small').textContent = 'Planen'; tm.classList.add('isFree');
       }
