@@ -973,9 +973,19 @@
     wortwelt: ["#EDB9B1", "#F2BE93", "#B8D6A8", "#B5C6EC", "#F3CF85", "#F4EEE8"], blauraum: ["#FFFFFF", "#BFD0FF", "#FFD8E4", "#8FA8FF", "#E8EEFF"],
     glasklar: ["#FFFFFF", "#CFE3F0", "#9FD8FF", "#E8F2F8"], tiefsee: ["#FFFFFF", "#D9CCFF", "#B9B4D6", "#8F89B5", "#E6E1FF"],
     formlabor: ["#F2541B", "#F3EDE4", "#C9B8FF", "#FF8A4C", "#E9DCC8"], galerie: ["#E9E2D3", "#C9B48A", "#9FB0C2", "#FFFFFF", "#7C8E86"] };
+  // Farbwelten des Standard-Looks (Abschnitt 51): Blätter in den Farben der gewählten Welt statt Basilikum-Grün
+  function leafCols(sk){
+    if(sk !== "standard") return FOOT_LEAVES[sk];
+    const id = window.KOCHBUCH_STD ? window.KOCHBUCH_STD() : "basilikum", c = (window.KOCHBUCH_STD_COLORS || {})[id];
+    if(!c || id === "basilikum") return FOOT_LEAVES.standard;
+    const ld = getComputedStyle(document.documentElement).getPropertyValue("--sLD").trim() || c[2];
+    const mix = (a, b, t)=>{ const h = (x)=> [1, 3, 5].map((i)=> parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+      return "#" + A.map((v, i)=> Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    return [c[2], ld, mix(c[2], c[0], .35), mix(c[2], "#ffffff", .45), mix(ld, c[0], .25)];
+  }
   // „Gekocht“ feiern: ein kurzer Wirbel derselben Blätter über den ganzen Bildschirm (recipe.js ruft KOCHBUCH_LEAVES() in markCooked())
   window.KOCHBUCH_LEAVES = function(){
-    const COL = FOOT_LEAVES[skin()];
+    const COL = leafCols(skin());
     if(!COL || reduce() || $(".leafBurst")) return;
     const cv = document.createElement("canvas"); cv.className = "leafBurst"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
@@ -1007,7 +1017,7 @@
     main.appendChild(el);
     const cv = el.querySelector("canvas"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
     let w = 0, h = 0, raf = 0, on = false, px = -999, py = -999;
-    const COL = FOOT_LEAVES[sk];
+    const COL = leafCols(sk);
     const P = Array.from({ length: Math.round(Math.min(110, Math.max(46, innerWidth / 14))) }, (_, i)=> ({ x: Math.random(), y: Math.random(), vx: 0, vy: 0, r: 4 + Math.random() * 7, a: Math.random() * 6.3, s: (Math.random() - .5) * .012, c: COL[i % COL.length], ph: Math.random() * 6.3 }));
     const size = ()=>{ const r = el.getBoundingClientRect(); w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
     const draw = (t)=>{
