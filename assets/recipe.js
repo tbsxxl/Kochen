@@ -82,6 +82,9 @@ function getIngChecks(){ return ls.get(ingCheckKey, {}); }
 function setIngChecks(v){ ls.set(ingCheckKey, v); }
 
 
+// Ohne Menge („Salz“) wie „n. B.“ anzeigen – außer der Name sagt es schon („nach Geschmack Salz“, „zum Garnieren“)
+function noQty(it){ return /\b(nach|zum|zur|für)\b/i.test(String(it.item || "")) ? "" : "nach Bedarf"; }
+
 function renderIngredients(){
   if(!listEl) return;
   const all = scaledIngredients();
@@ -122,7 +125,7 @@ function renderGroup(container, items, checks){
         return `${U.roundSmart(conv.qty, conv.unit)} ${conv.unit}`.trim();
       }
       // „n. B.“ ausgeschrieben (wurde in der Kritik als unverständliche Abkürzung genannt)
-      return `${String(it.qty||"").trim().replace(/^n\.?\s*b\.?$/i, "nach Bedarf")} ${unit}`.trim();
+      return `${String(it.qty||"").trim().replace(/^n\.?\s*b\.?$/i, "nach Bedarf")} ${unit}`.trim() || noQty(it);
     },
     isChecked: (it)=>!!checks[it.idx],
     onToggle: (it, _idx, now)=>{
@@ -522,7 +525,7 @@ const cookOverlay = $("#cookOverlay");
     const unit = U.normUnit(i.unit||"");
     const qn = num(i.qty);
     if(qn !== null){ const conv = U.autoConvert(qn, unit); return `${U.roundSmart(conv.qty, conv.unit)} ${conv.unit}`.trim(); }
-    return `${String(i.qty||"").trim().replace(/^n\.?\s*b\.?$/i, "nach Bedarf")} ${unit}`.trim();
+    return `${String(i.qty||"").trim().replace(/^n\.?\s*b\.?$/i, "nach Bedarf")} ${unit}`.trim() || noQty(i);
   }
   const escHtml = (x)=>String(x??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
