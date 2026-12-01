@@ -6,7 +6,8 @@
     "kochbuch.plan",
     "kochbuch.notes",
     "kochbuch.shopsections",
-    "kochbuch.ui.pantry"
+    "kochbuch.ui.pantry",
+    "kochbuch.spices"
   ];
 
   const $ = (s)=>document.querySelector(s);

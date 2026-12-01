@@ -380,7 +380,7 @@ function renderGroup(container, items, checks){
   }
   function openPantry(){
     const mem = ls.get("kochbuch.ui.pantry", {});
-    pantryHave = new Set(pantryItems().filter((i)=> STAPLE.test(pKey(i)) || (mem[pKey(i)] || 0) >= 2).map((i)=> i.idx));
+    pantryHave = new Set(pantryItems().filter((i)=> STAPLE.test(pKey(i)) || (mem[pKey(i)] || 0) >= 2 || U.spices.has(i.item)).map((i)=> i.idx));
     renderPantry();
     pantryOverlay?.classList.add("open"); pantrySheet?.classList.add("open"); pantrySheet?.setAttribute("aria-hidden", "false");
   }
@@ -394,7 +394,7 @@ function renderGroup(container, items, checks){
     items.forEach((i)=>{ const k = pKey(i); if(pantryHave.has(i.idx)) mem[k] = (mem[k] || 0) + 1; else if(mem[k]) mem[k] = Math.max(0, mem[k] - 1); });
     ls.set("kochbuch.ui.pantry", mem);
     closePantry();
-    if(need.length){ U.mergeIntoShopping(need, data.title || ""); UI.toast?.(`${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste`); successTap(); pop(addBtn); }
+    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); UI.toast?.(`${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste`); successTap(); pop(addBtn); }
     else UI.toast?.("Alles da – nichts auf die Liste");
   });
 

@@ -174,7 +174,31 @@
   }
   const mainWord = (s)=> String(s || "").toLowerCase().replace(/\(.*?\)/g, " ").split(/[^a-zäöüß]+/).filter(w=>w.length >= 2).pop() || "";
 
-  function mergeIntoShopping(ings, from){
+  // Gewürzschrank (Dez. 2026, /gewuerzschrank/): was immer da ist, kommt nicht auf die Einkaufsliste.
+  // Schlüssel vereinheitlicht „Schwarzer Pfeffer, frisch gemahlen“ / „Pfeffer“ / „Feines Salz“ → „pfeffer“ / „salz“;
+  // bei Zutaten, die es frisch und gemahlen gibt (Chili, Koriander, Ingwer, Knoblauch), bleibt „gemahlen“/„getrocknet“ erhalten.
+  const SPICE_KEY = "kochbuch.spices";
+  function spiceKey(name){
+    let t = shopName(name).toLowerCase().replace(/\(.*?\)/g, " ");
+    const both = /chili|koriander|ingwer|knoblauch|petersilie|basilikum|thymian|rosmarin|dill|minze|salbei/.test(t)
+      && !/pulver|granulat|flocken/.test(t);
+    if(/,[^,]*\soder\s/.test(t)) t = t.split(",")[0];          // „Zimt, Kakaopulver oder Kokosraspeln“ → Zimt
+    t = t.split(/\s(?:zum|zur|für|oder|und|aus der)\s/)[0].replace(/,?\s*aufgeteilt\b/, "");
+    t = t.replace(/^[\d\s,.½¼¾–-]+/, "").replace(/(^|\s)(eine?|prise|etwas|esslöffel|teelöffel|el|tl|frisch(e[rsn]?)?|fein(e[rsn]?)?|grob(e[rsn]?)?|schwarze?[rsn]?|bunte[rsn]?|ganze[rsn]?|hochwertige[rsn]?|neutrale[rsn]?|hoch erhitzbare[rsn]?|native[rsn]?|extra (nativ|vergine)|nach (bedarf|geschmack))(?=\s|,|$)/g, " ");
+    t = t.replace(/geräucherte[rsn]? paprikapulver/, "paprikapulver geräuchert").replace(/(^|\s)gerebelt(?=\s|,|$)/, " getrocknet");
+    if(!both) t = t.replace(/(^|\s)(gemahlen(e[rsn]?)?|getrocknet(e[rsn]?)?|geröstet(e[rsn]?)?)(?=\s|,|$)/g, " ");
+    t = t.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim();
+    return t.replace(/^(kumin|kreuzkümmelpulver)$/, "kreuzkümmel").replace(/^muskatnuss$/, "muskat").replace(/^korianderpulver$/, "koriander gemahlen").replace(/^sesamsamen$/, "sesam");
+  }
+  const spices = {
+    key: spiceKey,
+    get(){ try{ const v = JSON.parse(localStorage.getItem(SPICE_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(SPICE_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:spices")); },
+    has(name){ const k = spiceKey(name); return !!(k && spices.get()[k]); },
+    toggle(name, on){ const k = spiceKey(name); if(!k) return; const v = spices.get(); if(on) v[k] = { n: shopName(name), t: Date.now() }; else delete v[k]; spices.set(v); }
+  };
+
+  function mergeIntoShopping(ings, from, opts){
     // „Zusätzlicher Schuss Milch – zum Fertigstellen“: Menge ist nur ein Verwendungszweck → wie „Öl zum Braten“
     ings = (ings || []).filter(i=> !sectionOf(i)).map(i=>{
       const q = String(i.qty ?? "").trim();
@@ -182,6 +206,8 @@
       if(/^(zum|für)\s/i.test(q)) return { ...i, qty:"", usage:true, item: item.replace(/^(?:zusätzliche[rsn]?|etwas|ein|eine|einen|kalte[rsn]?)\s+(?:(?:schuss|prise|spritzer|handvoll)\s+)?/i, "") };
       return { ...i, item };
     });
+    // Gewürzschrank: was immer da ist, weglassen – außer jemand hat es im Vorratscheck ausdrücklich als „fehlt“ gelassen
+    if(!(opts && opts.keepSpices)){ const sp = spices.get(); ings = ings.filter((i)=> !sp[spiceKey(i.item)]); }
     const key = "kochbuch.shopping";
     let list = [];
     try{ list = JSON.parse(localStorage.getItem(key) || "[]"); }catch{}
@@ -336,7 +362,7 @@
     if(!String(i.qty ?? "").trim() && !String(i.unit || "").trim() && /^\*+[^*].*\*+$/.test(t)) return t.replace(/^\*+|\*+$/g, "").trim();
     return "";
   }
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

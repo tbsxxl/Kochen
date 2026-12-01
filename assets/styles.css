@@ -3909,3 +3909,9 @@ html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro) .homeEmpty::af
 html:not(.listCards) .grid .metaItem + .metaItem.metaDiet{display:inline-flex}
 html:not(.listCards) .grid .metaDiet > span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html:not(.listCards) .grid .metaDiet[data-diet="vegan"]::after{content:"V";font-size:.6875rem;font-weight:800;line-height:1}
+/* Gewürzschrank (/gewuerzschrank/, assets/spices.js): wie die Einkaufsliste – Abteilungen mit Zähler, Zeilen zum Abhaken */
+.spiceAdd{display:flex;gap:8px;align-items:center;margin-top:10px}
+.spiceAdd input{flex:1;min-width:0;font-size:1rem}
+.spiceGroup + .spiceGroup{margin-top:18px}
+/* Gewürzschrank: abgehakt = vorhanden, nicht „erledigt“ → nicht durchstreichen */
+.spiceGroup .uRow.checked .uName{text-decoration:none;color:inherit}
