@@ -1,12 +1,13 @@
 ---
 title: "Spareribs-Spirale"
 subtitle: "Aus dem Bräter, auf Zwiebeln und Bacon geschmort, mit BBQ-Soße glasiert"
+source: "Viktor Kocht"
 date: 2026-12-01
 category: "Schmorgerichte"
 categories: ["Schwein", "Amerikanisch", "Wochenendprojekt"]
 tags: ["ofen"]
 time: "ca. 3 Std 15 Min"
-source: "Viktor Kocht"
+image: /recipes/images/spareribs-spirale-mx572fme.jpg
 servings: 4
 ingredients:
   - { qty: 4, unit: "Leitern", item: "Spareribs" }
