@@ -95,6 +95,10 @@
     return sec;
   }
 
+  // Auch auf anderen Seiten nutzbar (Gewürzschrank): Abteilung ermitteln, den Rest nur auf der Einkaufsliste
+  window.KOCHBUCH_SHOP = { sectionOf, autoSection };
+  if(!listEl) return;
+
   // ---------- REWE: Suche öffnen (keine offizielle Schnittstelle für den Warenkorb) ----------
   const REWE_SEARCH = "https://www.rewe.de/shop/productList?search=";
   function reweTerm(name){
@@ -441,7 +445,7 @@
   addInput?.addEventListener("input", renderSuggest);
   addInput?.addEventListener("keydown", (ev)=>{ if(ev.key==="Enter") addItem(); });
 
-  window.KOCHBUCH_SHOP = { sectionOf };
+  window.KOCHBUCH_SHOP = { sectionOf, autoSection };
   // Ältere Einträge („Knoblauch, gehackt“ neben „Knoblauch, in Scheiben“) einmal zusammenführen
   if(U?.compactShopping){
     const before = getList(), after = U.compactShopping(before);

@@ -36,7 +36,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections` pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices` pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.
@@ -366,6 +366,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, nur im Menü „Mehr“ – einen Hinweis auf der Startseite hat der Besitzer abgelehnt):
   Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
   Monate als Balken, bestbewertet, Teilen.
+- **Gewürzschrank (Dez. 2026, Wunsch des Besitzers, `/gewuerzschrank/`, „Mehr“ → „Gewürzschrank“, `assets/spices.js`):** abhaken, was immer
+  da ist (Gewürze & Öle, Backzutaten, Würzsoßen aus allen Rezepten, häufigste zuerst; Eigenes per Eingabefeld). Gespeichert in `kochbuch.spices`
+  (synchronisiert, in der Datensicherung), Schlüssel `KOCHBUCH_UTILS.spices.key()` vereinheitlicht („Schwarzer Pfeffer, frisch gemahlen“ → pfeffer;
+  Chili/Koriander/Ingwer/Knoblauch behalten „gemahlen“). Wirkung: Vorratscheck hakt es vorab ab, `mergeIntoShopping` lässt es weg (außer mit
+  `{ keepSpices: true }`, so beim Vorratscheck, der schon gefragt hat). Abgehakt wird hier nicht durchgestrichen (= vorhanden).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
