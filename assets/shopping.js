@@ -33,7 +33,7 @@
       "kardamom", "aroma"],
     "Kühlregal": ["milch", "sahne", "schmand", "crème", "creme", "joghurt", "quark", "butter", "käse", "cheese",
       "mozzarella", "parmesan", "pecorino", "grana", "feta", "halloumi", "cheddar", "provolone", "gouda", "leicester",
-      "emmentaler", "mascarpone", "ricotta", "burrata", "=ei", "=eier", "eigelb", "eiweiß", "speck", "pancetta",
+      "emmentaler", "mascarpone", "ricotta", "burrata", "=ei", "=eier", "eigelb", "eiweiß", "speck", "bacon", "pancetta",
       "guanciale", "schinken", "prosciutto", "frische hefe", "frischhefe", "gnocchi", "tofu", "margarine"],
     "Fleisch & Fisch": ["^hack", "rinderhack", "schweinehack", "rind", "schwein", "hähnchen", "huhn", "hühner",
       "chicken", "pute", "ente", "lamm", "steak", "filet", "bauch", "wurst", "chorizo", "lachs", "fisch", "kabeljau",
@@ -88,7 +88,11 @@
     if(/passiert|stückig|\(dose\)|aus der dose|in öl|essiggurke|gewürzgurke|dillgurke|cornichon|einlegegurke/.test(raw)) return "Konserven & Saucen";
     const noNotes = raw.replace(/\(.*?\)/g, " ");
     const head = noNotes.split(",")[0];
-    return classify(head) || classify(noNotes) || "Sonstiges";
+    const sec = classify(head) || classify(noNotes) || "Sonstiges";
+    // „Chili, gemahlen“, „Koriander, gemahlen“, „Oregano, getrocknet“: Gewürz statt frischer Ware (nur außerhalb von Klammern;
+    // „Spaghetti, getrocknet“ und gemahlene Nüsse bleiben, wo sie sind)
+    if(sec === "Obst & Gemüse" && /\bgemahlen|granulat|getrocknet/.test(noNotes)) return "Gewürze & Öle";
+    return sec;
   }
 
   // ---------- REWE: Suche öffnen (keine offizielle Schnittstelle für den Warenkorb) ----------
