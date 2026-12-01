@@ -486,3 +486,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Kochmodus – verwendete Zutaten antippen und durchstreichen (Wunsch des Besitzers per Screenshot), Schritt und Zutaten-Reiter synchron.
 - Dez. 2026: Fotos geplanter Gerichte offline, Einkaufsliste teilen, Kühltruhe-Vorschläge im Wochenplan, „Dein Kochjahr“ (/rueckblick/).
 - Dez. 2026: Farbwelten für den Standard-Look – Basilikum, Bordeaux, Mokka, Mitternacht + Wada Nr. 27/42/151/16 (docs/standard-farben.md).
+- Dez. 2026: Hinweis „Dein Kochjahr“ war unsichtbar (weiß auf Weiß, weil `.homeToday ~ .section` den Blatt-Grund setzt) – jetzt in eigener Hülle `.yrTeaserWrap`.

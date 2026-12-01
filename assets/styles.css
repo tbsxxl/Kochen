@@ -3865,7 +3865,7 @@ html.skin .yrField .yrKick,html.retro .yrField .yrKick{color:var(--onField2, var
 @media (prefers-reduced-motion:reduce){ .yrCard{transform:none;transition:opacity .2s ease} .yrBarV{transition:none} }
 @media (min-width:700px){ .yrWrap{max-width:680px;margin-inline:auto} }
 /* Hinweis auf der Startseite im Dezember */
-.yrTeaser{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px 18px;border-radius:20px;background:var(--field);color:var(--onField);text-decoration:none;min-height:44px}
+.yrTeaser{display:flex;align-items:center;gap:14px;margin-top:0;padding:16px 18px;border-radius:20px;background:var(--field);color:var(--onField);text-decoration:none;min-height:44px}
 .yrTeaser b{display:block;font-size:1.125rem}
 .yrTeaser small{display:block;color:var(--onField2, rgba(255,255,255,.82));font-size:.9375rem}
 .yrTeaser .yrTY{margin-left:auto;font-size:2rem;font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
