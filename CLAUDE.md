@@ -369,7 +369,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 - **Gewürzschrank (Dez. 2026, Wunsch des Besitzers, `/gewuerzschrank/`, „Mehr“ → „Gewürzschrank“, `assets/spices.js`):** abhaken, was immer
   da ist (Gewürze & Öle, Backzutaten, Würzsoßen aus allen Rezepten, häufigste zuerst; Eigenes per Eingabefeld). Gespeichert in `kochbuch.spices`
   (synchronisiert, in der Datensicherung), Schlüssel `KOCHBUCH_UTILS.spices.key()` vereinheitlicht („Schwarzer Pfeffer, frisch gemahlen“ → pfeffer;
-  Chili/Koriander/Ingwer/Knoblauch behalten „gemahlen“). Wirkung: Vorratscheck hakt es vorab ab, `mergeIntoShopping` lässt es weg (außer mit
+  Chili/Koriander/Ingwer/Knoblauch behalten „gemahlen“; Gleiches über `SPICE_ALIAS` in utils.js, z. B. Pflanzenöl/Bratöl → Öl, Paprikapulver → edelsüß; gespeicherte ältere Schlüssel stellt `spices.get()` um). Wirkung: Vorratscheck hakt es vorab ab, `mergeIntoShopping` lässt es weg (außer mit
   `{ keepSpices: true }`, so beim Vorratscheck, der schon gefragt hat). Abgehakt wird hier nicht durchgestrichen (= vorhanden).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
