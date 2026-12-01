@@ -23,14 +23,16 @@
     (items || []).forEach((raw)=>{
       const name = U.shopName(raw), sec = SHOP.autoSection(name), low = name.toLowerCase();
       if(sec === "Backen & Süßes" && !BAKE.test(low)) return;
-      if(sec === "Konserven & Saucen" && !JAR.test(low)) return;
+      if(sec === "Konserven & Saucen" && (!JAR.test(low) || /gurke/.test(low))) return;
       if(!GROUPS.some((g)=> g[1] === sec)) return;
       const k = U.spices.key(name); if(!k || k.length < 2 || seen.has(k)) return;
       seen.add(k);
       // Anzeige: kürzester Originalname ohne Zusätze („Schwarzer Pfeffer“ statt „pfeffer“)
       const nice = cap((/,[^,]*\soder\s/.test(name) ? name.split(",")[0] : name).replace(/,?\s*aufgeteilt\b/, "").replace(/\(.*?\)/g, " ").split(/\s(?:zum|zur|für|oder|und|aus der)\s/)[0].replace(/,/g, " ").replace(/\s+/g, " ").trim());
       const e = found.get(k) || { label: U.spices.key(nice) === k ? nice : cap(k), sec, n: 0 }; e.n++;
-      if(nice.length < e.label.length && U.spices.key(nice) === k) e.label = nice;
+      // Name, der genau dem Schlüssel entspricht („Brauner Zucker“), schlägt den kürzesten („Zucker braun“)
+      const exact = (t)=> t.toLowerCase() === k;
+      if(U.spices.key(nice) === k && (exact(nice) && !exact(e.label) || nice.length < e.label.length && !exact(e.label))) e.label = nice;
       found.set(k, e);
     });
   });

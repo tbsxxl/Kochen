@@ -178,21 +178,43 @@
   // Schlüssel vereinheitlicht „Schwarzer Pfeffer, frisch gemahlen“ / „Pfeffer“ / „Feines Salz“ → „pfeffer“ / „salz“;
   // bei Zutaten, die es frisch und gemahlen gibt (Chili, Koriander, Ingwer, Knoblauch), bleibt „gemahlen“/„getrocknet“ erhalten.
   const SPICE_KEY = "kochbuch.spices";
+  // Was im Schrank dasselbe ist (Dez. 2026, Besitzer: „Dopplung von Sachen“)
+  const SPICE_ALIAS = [
+    [/^(kumin|kreuzkümmelpulver)$/, "kreuzkümmel"], [/^muskatnuss$/, "muskat"], [/^sesamsamen$/, "sesam"],
+    [/^(korianderpulver|koriander gemahlen)$/, "koriander gemahlen"], [/^(chilipulver|chili gemahlen)$/, "chili gemahlen"],
+    [/^paprikapulver( edelsüß| mild| süß)?$/, "paprikapulver edelsüß"], [/^(knoblauchpulver|knoblauchgranulat)$/, "knoblauchpulver"],
+    [/^(meersalz|meersalz|speisesalz|salz)$/, "salz"], [/^(pflanzenöl|bratöl|rapsöl|sonnenblumenöl|öl)$/, "öl"],
+    [/^(currygewürzmischung|currypulver)$/, "currypulver"], [/^(reisweinessig|weißer reisessig|reisessig)$/, "reisessig"],
+    [/^(weizenmehl|mehl|weizenmehl type 405|weizenmehl type 550)$/, "mehl"], [/^(maisstärke|kartoffelstärke|speisestärke|stärke)$/, "speisestärke"],
+    [/^(brauner zucker|zucker braun|dunkler brauner zucker)$/, "brauner zucker"], [/^(mayo|mayonnaise)$/, "mayonnaise"],
+    [/^sriracha( soße| chilisoße)?$/, "sriracha"], [/^worcester(shire)?sauce$/, "worcestersauce"], [/^(mittelscharfer )?senf$/, "senf"]
+  ];
   function spiceKey(name){
     let t = shopName(name).toLowerCase().replace(/\(.*?\)/g, " ");
     const both = /chili|koriander|ingwer|knoblauch|petersilie|basilikum|thymian|rosmarin|dill|minze|salbei/.test(t)
       && !/pulver|granulat|flocken/.test(t);
+    t = t.replace(/(\S+)-\s+(?:oder|und)\s+\S*?(brühe|fond|öl|essig|mehl|zucker|soße)\b/, "$1$2");   // „Hühner- oder Rinderfond“ → hühnerfond
     if(/,[^,]*\soder\s/.test(t)) t = t.split(",")[0];          // „Zimt, Kakaopulver oder Kokosraspeln“ → Zimt
     t = t.split(/\s(?:zum|zur|für|oder|und|aus der)\s/)[0].replace(/,?\s*aufgeteilt\b/, "");
     t = t.replace(/^[\d\s,.½¼¾–-]+/, "").replace(/(^|\s)(eine?|prise|etwas|esslöffel|teelöffel|el|tl|frisch(e[rsn]?)?|fein(e[rsn]?)?|grob(e[rsn]?)?|schwarze?[rsn]?|bunte[rsn]?|ganze[rsn]?|hochwertige[rsn]?|neutrale[rsn]?|hoch erhitzbare[rsn]?|native[rsn]?|extra (nativ|vergine)|nach (bedarf|geschmack))(?=\s|,|$)/g, " ");
     t = t.replace(/geräucherte[rsn]? paprikapulver/, "paprikapulver geräuchert").replace(/(^|\s)gerebelt(?=\s|,|$)/, " getrocknet");
     if(!both) t = t.replace(/(^|\s)(gemahlen(e[rsn]?)?|getrocknet(e[rsn]?)?|geröstet(e[rsn]?)?)(?=\s|,|$)/g, " ");
     t = t.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim();
-    return t.replace(/^(kumin|kreuzkümmelpulver)$/, "kreuzkümmel").replace(/^muskatnuss$/, "muskat").replace(/^korianderpulver$/, "koriander gemahlen").replace(/^sesamsamen$/, "sesam");
+    t = t.replace(/(\p{L})-(\p{L})/gu, "$1$2").replace(/^gewürzmischung (\S+)$/, "$1gewürzmischung").replace(/(^|\s)extra(?=\s|$)/g, " ").trim();
+    for(const [re, to] of SPICE_ALIAS) if(re.test(t)){ t = to; break; }
+    return t;
   }
   const spices = {
     key: spiceKey,
-    get(){ try{ const v = JSON.parse(localStorage.getItem(SPICE_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    get(){
+      let v; try{ v = JSON.parse(localStorage.getItem(SPICE_KEY) || "{}"); }catch{ v = {}; }
+      if(!v || typeof v !== "object" || Array.isArray(v)) return {};
+      // ältere Schlüssel auf die heutigen Regeln umstellen (z. B. „paprikapulver“ → „paprikapulver edelsüß“)
+      let moved = false; const out = {};
+      Object.keys(v).forEach((k)=>{ const nk = (v[k] && v[k].n && spiceKey(v[k].n)) || k; if(nk !== k) moved = true; if(!out[nk] || (v[k].t || 0) > (out[nk].t || 0)) out[nk] = v[k]; });
+      if(moved){ try{ localStorage.setItem(SPICE_KEY, JSON.stringify(out)); }catch{} }
+      return out;
+    },
     set(v){ try{ localStorage.setItem(SPICE_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:spices")); },
     has(name){ const k = spiceKey(name); return !!(k && spices.get()[k]); },
     toggle(name, on){ const k = spiceKey(name); if(!k) return; const v = spices.get(); if(on) v[k] = { n: shopName(name), t: Date.now() }; else delete v[k]; spices.set(v); }
