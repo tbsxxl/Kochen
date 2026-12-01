@@ -508,17 +508,31 @@ const cookOverlay = $("#cookOverlay");
   const STOP = new Set(("oder und mit ohne etwas sehr fein grob klein groß große frisch frische frischer "+
     "dann nach alles alle kurz lang gut bis zum zur vom beim dazu hitze topf pfanne ofen minuten minute "+
     "stunde stunden hälfte teil zugeben geben lassen rühren unter einer eine einen dem den der die das").split(" "));
+  // Allgemeine Wörter zählen nur, wenn die Zutat kein eigenes hat – sonst passt „Sriracha Soße“ auf „Dalsoße“
+  const GENERIC = new Set(["soße", "sauce", "paste", "pulver"]);
   function ingKeywords(item){
     const head = String(item||"").toLowerCase().replace(/\(.*?\)/g," ").split(",")[0];
-    return head.split(/[^a-zäöüß]+/).filter(w=>w.length>=4 && !STOP.has(w));
+    const ws = head.split(/[^a-zäöüß]+/).filter(w=>w.length>=4 && !STOP.has(w));
+    const own = ws.filter(w=>!GENERIC.has(w));
+    return own.length ? own : ws;
   }
+  // „Wasser, für den Reis“ / „Wasser, für die Soße“: nennt der Schritt den Zweck, nur diese Zeile
+  function forWhat(item){ const m = String(item||"").toLowerCase().match(/,\s*(?:für|zum|zur)\s+(?:den|die|das|dem)?\s*([a-zäöüß]{3,})/); return m ? m[1] : ""; }
   function ingredientsForStep(text){
     const lower = String(text||"").toLowerCase();
     const tokens = lower.split(/[^a-zäöüß]+/).filter(t=>t.length>=4 && !STOP.has(t));
-    return scaledIngredients().filter(i=>{
+    const hits = scaledIngredients().filter(i=>{
       if(i.section) return false;
       const keys = ingKeywords(i.item);
       return keys.some(k => lower.includes(k) || tokens.some(t => k.includes(t)));
+    });
+    const headOf = (i)=> String(i.item).toLowerCase().split(",")[0].trim();
+    return hits.filter((i)=>{
+      const twins = hits.filter((x)=> headOf(x) === headOf(i) && forWhat(x.item));
+      if(twins.length < 2) return true;
+      let named = twins.filter((x)=> lower.includes(forWhat(x.item)));
+      if(!named.length) named = twins.filter((x)=> x.qty && new RegExp(`(^|[^0-9,])${String(x.qty).replace(".", ",")}\\s*${x.unit || ""}\\b`).test(lower));
+      return !named.length || named.includes(i);
     });
   }
   function fmtQty(i){
