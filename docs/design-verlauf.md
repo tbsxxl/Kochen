@@ -488,3 +488,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Farbwelten für den Standard-Look – Basilikum, Bordeaux, Mokka, Mitternacht + Wada Nr. 27/42/151/16 (docs/standard-farben.md).
 - Dez. 2026: Hinweis „Dein Kochjahr“ war unsichtbar (weiß auf Weiß, weil `.homeToday ~ .section` den Blatt-Grund setzt) – jetzt in eigener Hülle `.yrTeaserWrap`.
 - Dez. 2026: Hinweis auf „Dein Kochjahr“ auf der Startseite wieder entfernt (Besitzer: „nicht mit dem Rückblick“); Rückblick nur über „Mehr“.
+- Dez. 2026: Vegetarisch/Vegan sichtbar (Blatt + Wort auf Karten und Rezeptseite, im Raster nur Blatt bzw. Blatt + V), Filter „Vegan“; Pizza Napoletana (Parmaschinken) nicht mehr „Vegetarisch“.

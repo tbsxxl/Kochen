@@ -12,7 +12,7 @@
 {%- capture tags %}{% if r.tags %}{{ r.tags | join: " " }}{% endif %}{% endcapture -%}
 {%- capture ings %}{% for i in r.ingredients %}{{ i.item }} {% endfor %}{% endcapture -%}
 {%- capture hay %}{{ r.title }} {{ r.subtitle }} {{ r.source }} {{ r.category }} {{ r.categories | join: " " }} {{ r.time }} {{ r.servings }} {{ tags }} {{ author }} {{ ings }}{% endcapture -%}
-{%- capture flags %}{% if r.category == "Schnell" or r.categories contains "Schnell" %} schnell{% endif %}{% assign tagsDown = tags | downcase %}{% if r.category == "Vegetarisch" or r.categories contains "Vegetarisch" or tagsDown contains "vegetarisch" or tagsDown contains "vegan" %} veg{% endif %}{% endcapture -%}
+{%- capture flags %}{% if r.category == "Schnell" or r.categories contains "Schnell" %} schnell{% endif %}{% assign tagsDown = tags | downcase %}{% if r.category == "Vegetarisch" or r.categories contains "Vegetarisch" or tagsDown contains "vegetarisch" or tagsDown contains "vegan" %} veg{% endif %}{% if tagsDown contains "vegan" %} vegan{% endif %}{% endcapture -%}
 {%- endif -%}
 {%- comment -%} Hauptzutat als Art (Skin „Bauhaus“: Kantinen-Farbcode Rot = Fleisch, Gelb = vegetarisch, Blau = Fisch) {%- endcomment -%}
 {%- capture allcats %}|{{ r.category }}|{{ r.categories | join: "|" }}|{% endcapture -%}
@@ -22,6 +22,8 @@
 {%- elsif allcats contains "|Hähnchen|" or allcats contains "|Rind|" or allcats contains "|Hackfleisch|" or allcats contains "|Schwein|" or allcats contains "|Ente|" -%}{%- assign kind = "fleisch" -%}
 {%- elsif allcats contains "|Vegetarisch|" or kTags contains "vegetarisch" or kTags contains "vegan" -%}{%- assign kind = "veg" -%}
 {%- endif -%}
+{%- comment -%} Ernährung (Dez. 2026): vegan = Tag „vegan“, vegetarisch = Kategorie/Tag, aber nur ohne Fleisch-/Fisch-Kategorie {%- endcomment -%}
+{%- assign diet = "" -%}{%- if kind == "veg" -%}{%- if kTags contains "vegan" -%}{%- assign diet = "vegan" -%}{%- else -%}{%- assign diet = "vegetarisch" -%}{%- endif -%}{%- endif -%}
 {%- assign protein = "" -%}
 {%- if allcats contains "|Fisch|" -%}{%- assign protein = "fisch" -%}{%- elsif allcats contains "|Rind|" -%}{%- assign protein = "rind" -%}{%- elsif allcats contains "|Hackfleisch|" -%}{%- assign protein = "hack" -%}{%- elsif allcats contains "|Schwein|" -%}{%- assign protein = "schwein" -%}{%- elsif allcats contains "|Hähnchen|" -%}{%- assign protein = "haehnchen" -%}{%- elsif allcats contains "|Ente|" -%}{%- assign protein = "ente" -%}{%- elsif kind == "veg" -%}{%- assign protein = "veg" -%}{%- endif -%}
 {%- assign level = "" -%}{%- if allcats contains "|Wochenendprojekt|" -%}{%- assign level = "oben" -%}{%- elsif allcats contains "|Schnell|" -%}{%- assign level = "unten" -%}{%- endif -%}
@@ -40,7 +42,7 @@
       <div class="recipeMeta">
         {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15.5a6.5 6.5 0 0 0 13 0c0-4.5-3-9-6.5-9s-6.5 4.5-6.5 9z"/><path d="M12 6.5V4M10.5 4h3"/><path d="M12 15l2.5-2"/></svg></span><span>{{ r.time }}</span></span>{% endif %}
         {%- if r.servings %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>{{ r.servings }}<span class="srOnly"> Portionen</span></span></span>{% endif %}
-        <span class="metaRating" data-rating-badge data-recipe-id="{{ rid }}" hidden></span><span class="favBadge rcFavBadge metaFav" data-fav-badge data-recipe-id="{{ rid }}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg></span>
+        {%- if diet != "" %}<span class="metaItem metaDiet" data-diet="{{ diet }}"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>{% if diet == "vegan" %}Vegan{% else %}Vegetarisch{% endif %}</span></span>{% endif %}<span class="metaRating" data-rating-badge data-recipe-id="{{ rid }}" hidden></span><span class="favBadge rcFavBadge metaFav" data-fav-badge data-recipe-id="{{ rid }}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg></span>
       </div>
     </div>
   </div>

@@ -3900,3 +3900,12 @@ html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro) .uEmpty::befor
 html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro) .homeEmpty::after{
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 56'%3E%3Cg%3E%3Cpath d='M-11 0Q0 -7 11 0Q0 7 -11 0Z' fill='%234F8F62' transform='translate(30 34) rotate(-38)'/%3E%3Cpath d='M-13 0Q0 -8 13 0Q0 8 -13 0Z' fill='%237EC48A' transform='translate(50 22) rotate(-72)'/%3E%3Cpath d='M-10 0Q0 -6 10 0Q0 6 -10 0Z' fill='%23A9D8A0' transform='translate(68 36) rotate(-128)'/%3E%3Cpath d='M-6 0Q0 -4 6 0Q0 4 -6 0Z' fill='%237EC48A' transform='translate(14 16) rotate(20)'/%3E%3Cpath d='M-5 0Q0 -3.5 5 0Q0 3.5 -5 0Z' fill='%234F8F62' transform='translate(84 14) rotate(-20)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 56'%3E%3Cg%3E%3Cpath d='M-11 0Q0 -7 11 0Q0 7 -11 0Z' fill='%234F8F62' transform='translate(30 34) rotate(-38)'/%3E%3Cpath d='M-13 0Q0 -8 13 0Q0 8 -13 0Z' fill='%237EC48A' transform='translate(50 22) rotate(-72)'/%3E%3Cpath d='M-10 0Q0 -6 10 0Q0 6 -10 0Z' fill='%23A9D8A0' transform='translate(68 36) rotate(-128)'/%3E%3Cpath d='M-6 0Q0 -4 6 0Q0 4 -6 0Z' fill='%237EC48A' transform='translate(14 16) rotate(20)'/%3E%3Cpath d='M-5 0Q0 -3.5 5 0Q0 3.5 -5 0Z' fill='%234F8F62' transform='translate(84 14) rotate(-20)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
   background:linear-gradient(135deg, var(--sF) 0%, var(--sLD) 55%, var(--sA) 100%)}
+
+/* Vegetarisch/Vegan auf Karten und Rezeptseite (Dez. 2026): Blatt + Wort in der Farbe für Antippbares; vegan zusätzlich fett */
+.metaDiet,.kvDiet{color:var(--leaf)}
+.metaDiet[data-diet="vegan"],.kvDiet[data-diet="vegan"]{font-weight:700}
+.metaDiet .metaIcon svg,.kvDiet .kvIcon svg{width:1em;height:1em}
+/* Raster: nur das Blatt neben der Zeit (Wort bleibt fürs Vorlesen); vegan mit kleinem „V“-Punkt unterscheidbar */
+html:not(.listCards) .grid .metaItem + .metaItem.metaDiet{display:inline-flex}
+html:not(.listCards) .grid .metaDiet > span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.listCards) .grid .metaDiet[data-diet="vegan"]::after{content:"V";font-size:.6875rem;font-weight:800;line-height:1}

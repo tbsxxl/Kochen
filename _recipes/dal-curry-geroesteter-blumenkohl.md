@@ -5,7 +5,7 @@ source: "HelloFresh"
 date: 2026-09-04
 category: "Curry"
 categories: ["Vegetarisch", "Indisch", "Suppen & Eintöpfe", "Meal Prep"]
-tags: ["ofen"]
+tags: ["ofen", "vegan"]
 time: "35–45 Min"
 image: /recipes/images/dal-mvuzsmpw.jpg
 servings: 2

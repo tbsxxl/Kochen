@@ -33,6 +33,7 @@ field_include: recipe-search.html
       </button>
       <button class="filterChip" type="button" data-quick="schnell" aria-pressed="false">Schnell</button>
       <button class="filterChip" type="button" data-quick="veg" aria-pressed="false">Vegetarisch</button>
+      <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
     </div>
     <div class="sortMenuWrap">
@@ -168,6 +169,7 @@ field_include: recipe-search.html
       const flags = ' ' + (c.getAttribute('data-flags') || '') + ' ';
       const matchesQuick = (!quick.has('schnell') || flags.includes(' schnell '))
         && (!quick.has('veg') || flags.includes(' veg '))
+        && (!quick.has('vegan') || flags.includes(' vegan '))
         && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
