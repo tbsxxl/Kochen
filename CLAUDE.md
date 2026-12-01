@@ -363,7 +363,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   sie dem Service Worker (`postMessage({type:"planned"})`), der sie im eigenen Speicher `…-planned` hält (Bildliste in `offline.json` unter
   `images`). Einkaufsliste „Teilen“ (`#shopShare`, Text nach Abteilung, sonst Zwischenablage). Wochenplan „Aus der Kühltruhe“ (`#freezerSuggest`
   in plan.js: bis 3 ungeplante Gerichte, älteste zuerst, „Für Mi“ = nächster freier Tag, Eintrag `leftover`+`freezer`, im Plan „Kühltruhe“).
-  „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, im Menü „Mehr“; Dezember bis 15. Januar Hinweis `.yrTeaser` auf der Startseite):
+  „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, nur im Menü „Mehr“ – einen Hinweis auf der Startseite hat der Besitzer abgelehnt):
   Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
   Monate als Balken, bestbewertet, Teilen.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
