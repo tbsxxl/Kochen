@@ -5,7 +5,7 @@ source: "HelloFresh"
 date: 2026-10-02
 category: "Curry"
 categories: ["Vegetarisch", "Indisch"]
-tags: ["ofen"]
+tags: ["ofen", "vegan"]
 time: "30–40 Min"
 image: /recipes/images/tandoori-gobi-mvwdvamt.jpg
 servings: 2

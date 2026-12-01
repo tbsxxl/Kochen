@@ -21,6 +21,11 @@
     return "";
   }
 
+  // Ernährung: vegan (Tag) / vegetarisch – gleiche Regel wie _includes/recipe-card.html
+  const SVG_LEAF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+  function dietOf(r){ if(kindOf(r) !== "veg") return ""; return /\bvegan\b/.test((r.tags || []).join(" ").toLowerCase()) ? "vegan" : "vegetarisch"; }
+  function dietBadge(r){ const d = dietOf(r); return d ? `<span class="metaItem metaDiet" data-diet="${d}"><span class="metaIcon" aria-hidden="true">${SVG_LEAF}</span><span>${d === "vegan" ? "Vegan" : "Vegetarisch"}</span></span>` : ""; }
+
   // Hauptzutat genauer (Skin „Nordwall“: Wappen je Zutat), gleiche Regel wie _includes/recipe-card.html
   function proteinOf(r){
     const cats = [r.category, ...(r.categories || [])];
@@ -50,7 +55,7 @@
           ${img}
           <div class="rcBody">
             <${opts.hLevel || "h2"} class="recipeTitle">${esc(r.title)}</${opts.hLevel || "h2"}>
-            <div class="recipeMeta">${opts.meta != null ? opts.meta : metaLine(r)}<span class="metaRating" data-rating-badge data-recipe-id="${esc(id)}" hidden></span><span class="favBadge rcFavBadge metaFav${opts.fav ? " isFav" : ""}" data-fav-badge data-recipe-id="${esc(id)}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg></span></div>
+            <div class="recipeMeta">${opts.meta != null ? opts.meta : metaLine(r) + dietBadge(r)}<span class="metaRating" data-rating-badge data-recipe-id="${esc(id)}" hidden></span><span class="favBadge rcFavBadge metaFav${opts.fav ? " isFav" : ""}" data-fav-badge data-recipe-id="${esc(id)}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg></span></div>
           </div>
         </div>
       </a>`;

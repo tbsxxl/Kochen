@@ -551,7 +551,9 @@ keine Quellen-Links im Text. Zeitangaben: Spanne „25–35 Min“ (Halbgevierts
 schon so auf (`tidyStep()`, `sourceName()` in `worker/index.js`).
 **Tags:** nur aus `_data/tags.yml` (schönerer Anzeigename optional in `_data/tag_labels.yml`) (klein, Deutsch: Hauptzutat, Küche ohne eigene Kategorie, Eigenschaft); nichts,
 was schon `category`/`categories` sagt, keine Gerichtsnamen. „vegetarisch“ als Tag nur, wenn die Kategorie
-„Vegetarisch“ nicht passt (z. B. Süßes, Brot); der Schnellfilter „Vegetarisch“ wertet beides aus.
+„Vegetarisch“ nicht passt (z. B. Süßes, Brot); der Schnellfilter „Vegetarisch“ wertet beides aus. **Rein pflanzliche Rezepte bekommen
+zusätzlich den Tag „vegan“** (kein Ei, Milch, Butter, Käse, Sahne, Joghurt, Honig …; Dez. 2026: Dal, Tandoori Gobi). Karten und Rezeptseite zeigen
+dann Blatt + „Vegan“ bzw. „Vegetarisch“ (`metaDiet`/`kvDiet`, nur ohne Fleisch-/Fisch-Kategorie), die Rezeptliste hat den Filter „Vegan“.
 Titel ändern ändert die Adresse nicht (kommt aus dem Dateinamen); danach PDFs neu erzeugen.
 Hauptkategorie (`category:`) und optionale weitere (`categories: ["Italienisch", …]`) immer aus
 `_data/categories.yml` wählen (25 Kategorien in fünf Gruppen, Zwischenüberschriften aus `_data/category_groups.yml`):
