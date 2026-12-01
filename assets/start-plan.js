@@ -38,8 +38,21 @@
     const steps = [...document.querySelectorAll(".recipeBody ol > li")].map((li)=> li.textContent.toLowerCase());
     if(!steps.length || !steps.some((t)=> /ofen/.test(t))) return null;
     const k = steps.findIndex((t)=> /(im|in den) (back)?ofen|backen|blech|auflaufform|überbacken|gratinieren/.test(t) && !/^\s*(den )?(back)?ofen[^.]*vorheizen\.?\s*$/.test(t));
-    const frac = k < 0 ? 0 : k / steps.length;
-    return Math.max(0, frac * tp.active - 15);   // ~15 Min Vorheizen
+    if(k < 0) return 0;
+    // Zeiten aus den Schritten („ca. 2 Std 30 Min schmoren“): Ofen an = was ab diesem Schritt noch dauert + 15 Min Vorheizen,
+    // von hinten gerechnet. Schritte ohne Zeitangabe zählen 5 Min. Ohne jede Angabe: nach Anteil der Schritte (alt).
+    const mins = steps.map(stepMin);
+    if(mins.some((m)=> m > 0)){
+      const rest = mins.slice(k).reduce((a, m)=> a + (m || 5), 0);
+      return Math.min(tp.active, Math.max(0, tp.active - rest - 15));
+    }
+    return Math.max(0, k / steps.length * tp.active - 15);
+  }
+  function stepMin(t){
+    let m = 0;
+    const num = (x)=> Number(String(x).replace(",", ".").replace(/(\d)?([½¼¾])/, (_, d, f)=> (d || "0") + ({ "½": ".5", "¼": ".25", "¾": ".75" })[f]));
+    t.replace(/(\d*[½¼¾]|\d+(?:,\d+)?)(?:\s*[–-]\s*(\d*[½¼¾]|\d+(?:,\d+)?))?\s*(std|stunden?|min)/g, (_, a, b, u)=>{ const v = num(b || a); m += /^s/.test(u) ? v * 60 : v; return _; });
+    return m;
   }
 
   function timeline(){
