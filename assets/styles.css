@@ -3915,3 +3915,9 @@ html:not(.listCards) .grid .metaDiet[data-diet="vegan"]::after{content:"V";font-
 .spiceGroup + .spiceGroup{margin-top:18px}
 /* Gewürzschrank: abgehakt = vorhanden, nicht „erledigt“ → nicht durchstreichen */
 .spiceGroup .uRow.checked .uName{text-decoration:none;color:inherit}
+/* Vorratscheck: „Auf die Liste“ steht immer unten im Blatt, nur die Zutaten scrollen
+   (Dez. 2026, Besitzer: „es kommt nur das Fenster und dann?“ – der Knopf lag am iPhone unter dem sichtbaren Teil). */
+.pantrySheetBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pantrySheetBody #pantryList{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+.pantrySheetBody .pantryAdd{flex:none;margin-top:12px}
+#pantrySheet{height:auto;max-height:calc(100% - 64px - env(safe-area-inset-top))}
