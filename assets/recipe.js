@@ -28,7 +28,9 @@
   // Zuletzt gewählte Portionen pro Rezept merken
   const SERV_KEY = "kochbuch.ui.servings";
   const savedServ = Number((ls.get(SERV_KEY, {}) || {})[data.id]) || 0;
-  if(servingsInput) servingsInput.value = String(savedServ > 0 ? savedServ : baseServings);
+  // ?portionen=8 (aus einem Menü für Gäste) gilt nur für diesen Besuch und wird nicht gemerkt
+  const askedServ = Math.min(99, Math.max(0, Math.round(Number(new URLSearchParams(location.search).get("portionen")) || 0)));
+  if(servingsInput) servingsInput.value = String(askedServ > 0 ? askedServ : savedServ > 0 ? savedServ : baseServings);
   function rememberServings(n){
     const all = ls.get(SERV_KEY, {}) || {};
     if(n === baseServings) delete all[data.id]; else all[data.id] = n;

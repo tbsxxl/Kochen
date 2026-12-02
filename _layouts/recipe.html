@@ -157,6 +157,12 @@ layout: default
         <!-- Eigene Änderungen (Dez. 2026): stehen direkt bei der Zutat bzw. dem Schritt, auch im Kochmodus und im PDF -->
         <div class="twList" id="twList"></div>
         <button class="twAdd pressable" id="twAdd" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Änderung an Zutat oder Schritt</span></button>
+        <!-- Eigene Fotos (Dez. 2026): nur auf diesem Gerät, assets/my-photos.js -->
+        <div class="myPhotos" id="myPhotos">
+          <h3 class="myPhotosTitle">So sah’s bei mir aus</h3>
+          <div class="myPhotoGrid" id="myPhotoGrid"></div>
+          <label class="twAdd myPhotoAdd pressable"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto von deinem Gericht</span><input class="myPhotoInput srOnly" type="file" accept="image/*"></label>
+        </div>
       </section>
     </div>
   </div>
@@ -222,6 +228,7 @@ layout: default
     <button class="sheetRow" id="sheetCookedBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="20 6 9 17 4 12"/></svg></span><span>Gekocht</span></button>
     <button class="sheetRow" id="sheetFreezerBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M4 10.3l3.4.9-.9-3.4M20 13.7l-3.4-.9.9 3.4M17.5 7.8l-.9 3.4 3.4-.9M6.5 16.2l.9-3.4-3.4.9"/></svg></span><span>Kühltruhe</span></button>
     <a class="sheetRow" id="sheetTogetherBtn" href="{{ '/zusammen-kochen/' | relative_url }}?r={{ page.url | relative_url | uri_escape }}&amp;pick=1"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="3" y="4" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><path d="M11 8h4a2 2 0 012 2v2M13 16H9a2 2 0 01-2-2v-2"/></svg></span><span>Mit einem anderen Rezept zusammen kochen</span></a>
+    <a class="sheetRow" id="sheetMenuBtn" href="{{ '/menues/' | relative_url }}?add={{ page.url | relative_url | uri_escape }}"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M5 3v18M5 3h11a3 3 0 013 3v12a3 3 0 01-3 3H5M9 8h6M9 12h6M9 16h3"/></svg></span><span>Zu einem Menü hinzufügen</span></a>
     <button class="sheetRow" id="undoCookedBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></span><span>„Gekocht“ zurücknehmen</span></button>
     {%- assign pdf_name = page.url | slugify | remove_first: "rezepte-" | append: ".pdf" -%}
     {%- assign pdf_path = "/assets/pdf/" | append: pdf_name -%}
@@ -292,6 +299,20 @@ layout: default
     <input class="fieldInput" id="twText" type="text" maxlength="160" placeholder="z. B. 30 g weniger Zucker · 20 Min länger" autocomplete="off">
     <button class="btn action" id="twSave" type="button">Speichern</button>
     <button class="btn btnGhost twDel" id="twDel" type="button" hidden>Änderung entfernen</button>
+  </div>
+</section>
+
+<!-- Eigenes Foto ansehen -->
+<div class="sheetOverlay" id="myPhotoOverlay"></div>
+<section class="sheet myPhotoSheet" id="myPhotoSheet" aria-label="Dein Foto" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <div class="sheetTitle" id="myPhotoDate">Dein Foto</div>
+    <button class="navIconBtn pressable" id="myPhotoClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody">
+    <img class="myPhotoBig" id="myPhotoBig" alt="Dein Foto von diesem Gericht">
+    <button class="btn myPhotoDel pressable" id="myPhotoDelete" type="button">Foto löschen</button>
   </div>
 </section>
 
@@ -380,6 +401,7 @@ layout: default
         </div>
       </div>
     </div>
+    <label class="cdLeftBtn cdShot pressable"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto von deinem Teller</span><input class="myPhotoInput srOnly" type="file" accept="image/*" capture="environment"></label>
     <button class="cookNavBtn primary cdClose" id="cookDoneClose" type="button">Schließen</button>
   </div>
 </div>
@@ -390,6 +412,7 @@ layout: default
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe-pdf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/share-image.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/my-photos.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/start-plan.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script>

@@ -113,3 +113,6 @@ html.skin-bordeaux:not(#_x#_y) .cookOverlay .cookTimerBar{background:#F3EADB !im
 .boTitle.boMid{font-size:min(clamp(2.6rem,12.5vw,6rem),12.5vw)}
 .boTitle.boLong{font-size:min(clamp(2.2rem,10vw,5rem),10vw);line-height:.92}
 @media (min-width:640px){ .boTitle.boMid{font-size:min(6.4rem,6.2vw)} .boTitle.boLong{font-size:min(5.2rem,5vw)} }
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Gewürzschrank-Zeile „in n Rezepten“ in der Zeilenfarbe */
+html.skin-bordeaux:not(#_x#_y#_z#_w#_v) .spiceGroup .uSub{color:inherit !important;opacity:1 !important}

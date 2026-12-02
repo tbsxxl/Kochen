@@ -495,3 +495,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Woche füllen, Kühltruhe mit Datum, Timer-Ansage, Haushalt teilt Plan + Timer, Zusammen kochen (/zusammen-kochen/), Rezept aus Foto.
 - Dez. 2026: Reste nach dem Kochen, eigene Änderungen im Rezept, Einkaufsmodus mit Laden-Reihenfolge, Saison, Rezept als Bild teilen.
 - Dez. 2026: Erinnerungen aus dem Wochenplan (Auftauen, Vorlauf, 30 Min vor dem Anfangen) per Mitteilung.
+- Dez. 2026: Prüfrunde aller neuen Funktionen in allen 23 Skins (Kontrast: Akte-Zeiten in der Liste, Einkaufsmodus-Knopf in Zauberschule/Akte/Nordwall, Jahr 3000 dunkleres Orange für kleine Schrift, Brigade „Heute“, Retro-Kochjahr), „Mehr“ in drei Gruppen, Barrierefreiheits-Prüfung `tools/a11y.js`, Menüs mit Gästezahl (/menues/), eigene Fotos vom Ergebnis.

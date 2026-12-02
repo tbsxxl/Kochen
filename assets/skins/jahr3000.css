@@ -311,3 +311,7 @@ html.skin-jahr3000:not(#_x#_y#_z#_w) .recipeHeroText{padding-left:calc(32px + en
 .j3Block .j3Kat,.j3Block .j3Heute{color:#C04A28}
 .j3Block .j3Title{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;max-width:100%;overflow:hidden}
 @media (min-width:900px){ html.skin-jahr3000:not(#_x#_y#_z#_w) .recipeHeroText{padding-left:16px !important;padding-right:16px !important} }
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Orange für kleine Schrift dunkler (≥ 4,5 : 1 auf Creme) */
+html.skin-jahr3000:not(#_x#_y#_z#_w#_v) :is(.reweChip,.tgAdd,.weekFill,.yrKick,.cookTweak,.cookStepIngsLabel,.cdKick):not([aria-pressed="true"]){color:#A33B1D !important}
+html.skin-jahr3000:not(#_x#_y#_z#_w#_v) .shopModeBtn[aria-pressed="true"]{background:#A33B1D !important;color:#FBEBD1 !important}

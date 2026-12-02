@@ -317,3 +317,6 @@ html.skin-zauberschule:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#
 html.skin-zauberschule:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#C9A94A !important;color:#0D1530 !important}
 html.skin-zauberschule:not(#_x#_y#_z#_w) .recipeBack{background:rgba(13,21,48,.62) !important;color:#E9DDB8 !important}
 html.skin-zauberschule:not(#_x#_y#_z#_w) .recipePageBody{margin-top:0 !important}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Einkaufsmodus-Knopf aktiv = Gold mit Nachtblau */
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .shopModeBtn[aria-pressed="true"]{background:#C9A94A !important;color:#0D1530 !important;border-color:#C9A94A !important}

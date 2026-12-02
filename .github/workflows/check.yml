@@ -41,3 +41,4 @@ jobs:
           node tools/smoke.js http://localhost:8411
           node tools/flows.js http://localhost:8411
           node tools/layout.js http://localhost:8411
+          node tools/a11y.js http://localhost:8411

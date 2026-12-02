@@ -368,6 +368,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 
 ## Bedienhilfen (nur im Browser gespeichert, `kochbuch.ui.*`)
 
+- **„Mehr“ in Gruppen (Dez. 2026):** Küche (Was koche ich?, Kategorien, Kühltruhe, Gewürzschrank, Zusammen kochen, Menüs) · Für dich (Kochjahr, Profil &
+  Sync, Vorschläge, Hochladen, Datensicherung) · Einstellungen (Skin, Darstellung, Rezeptliste, Kompakt, Kontrast, Timer ansagen); Überschriften
+  `.sheetGroupTitle` (h3, normal geschrieben).
 - Haupt-Leiste unten (5 Tabs, `_layouts/default.html`): Start · Rezepte · Plan (Wochenplan) · Liste · Mehr.
   Wie iOS 26: beim Runterscrollen kleiner ohne Beschriftung (`html.tabbarMin`), beim Hochscrollen/oben/unten wieder groß.
 - Startseite: läuft ein Kochmodus, steht „Weiterkochen“ ganz oben (`#homeContinue`, solange sichtbar keine
@@ -425,6 +428,15 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   geholt) mit ihren Zeiten von hinten geplant, alles zur „Essen um“-Zeit fertig, eine Liste nach Uhrzeit; „nebenbei“ = Garzeit, in der das andere
   Rezept dran ist. Antippen = erledigt (`kochbuch.ui.together`, 12 Std; ab dem ersten Haken bleibt die Zeit stehen, `st.eat`), Zeiten starten Timer.
   Einstieg: Wochenplan-Tag mit ≥ 2 Gerichten („Zusammen kochen ›“), Rezept → Mehr → „Mit einem anderen Rezept zusammen kochen“ (`&pick=1`).
+- **Menüs und Anlässe (Dez. 2026, `/menues/`, `assets/menus.js`, „Mehr“ → Küche → „Menüs“):** mehrere Gerichte für einen Anlass in `kochbuch.menus`
+  (synchronisiert, in der Datensicherung; Konflikt: neueres `u` gewinnt) – `{ <id>: { name, guests, date, items: [{ id, course }], u } }`. Gänge Vorspeise/
+  Hauptgang/Beilage/Dessert (geraten aus der Kategorie, `guessCourse()`). **Gäste** (1–40) gelten für alles: „Zutaten für n Personen auf die Liste“
+  (hochgerechnet), „Am … einplanen“ (alle Gerichte am gewählten Tag mit `servings = Gäste`), „Zusammen kochen“ (`&n=`), Rezeptlinks mit `?portionen=n`
+  (recipe.js übernimmt das nur für diesen Besuch). Rezept → Mehr → „Zu einem Menü hinzufügen“ = `/menues/?add=<rezept>`.
+- **Eigene Fotos (Dez. 2026, `assets/my-photos.js`):** „Foto von deinem Gericht“ unter „Meine Notizen“ und „Foto von deinem Teller“ im Abschluss „Guten
+  Appetit!“ (Kamera). Nur auf dem Gerät: IndexedDB `kochbuch-fotos`, auf 1600 px verkleinert (JPEG), nicht synchronisiert, nicht in der Datensicherung.
+  Rezeptseite „So sah’s bei mir aus“ (antippen → Blatt `#myPhotoSheet` mit Löschen + Rückgängig), im Abschluss ersetzt ein Foto von heute das Rezeptfoto,
+  „Dein Kochjahr“ zeigt bis zu neun Fotos des Jahres.
 - **Woche füllen (Dez. 2026, `fillWeek()` in plan.js):** füllt die freien Tage ab heute in der angezeigten Woche: zuerst das älteste Gericht
   aus der Kühltruhe (als „Kühltruhe“), Mo–Fr ≤ 35 Min aktiv ohne Wartezeit, Sa gern Wochenendprojekt, keine Hauptkategorie zweimal hintereinander
   oder öfter als zweimal, nichts aus den letzten 14 Tagen, ein vegetarischer Tag, Vorlauf muss noch zu schaffen sein; Gewicht: ★ und lange nicht
@@ -573,6 +585,10 @@ gespeicherte Favoriten, Kühltruhe, Wochenplan und Notizen im Browser um. PDF in
   `tools/layout.js` (Dez. 2026): 375 × 667 in 100 % und 200 % Schrift – kein waagrechtes Scrollen, Querkarten gleich breit, nichts ragt
   rechts heraus, jedes Blatt liegt im Bild und sein Hauptknopf (`.btn.action`) ist ohne Scrollen sichtbar. Neue Blätter in `SHEETS` eintragen;
   lange Listen in Blättern: nur die Liste scrollt, der Knopf steht fest darunter (wie `#pantrySheet`, `#planSheet`).
+  `tools/a11y.js` (Dez. 2026, auch im Check): Namen fürs Vorlesen, Tippflächen ≥ 44 (unsichtbar vergrößert per `::after` zählt), role-Knöpfe mit
+  Tastatur-Fokus, Bilder mit alt, doppelte ids; Blätter: Fokus springt hinein, Escape schließt, Fokus zurück. Neue Seiten/Blätter dort eintragen.
+  Kontrast aller Skins (Dez. 2026 geprüft, Fixblöcke „Prüfrunde neue Funktionen“ am Ende der Skin-Dateien): Retro heißt `html.retro`, nicht
+  `skin-retro`; Brandbrief-Flächen sind heller (`--fill` weiß 16 %, auch auf `body` setzen), damit Schwarz lesbar bleibt.
 - Beide Workflows laufen auf `ubuntu-24.04` (Nov. 2026: `ubuntu-latest` = 26.04 bietet Ruby 3.3.6 aus `.ruby-version` nicht mehr;
   `.ruby-version` nicht ändern, ohne den Cloudflare-Build mitzudenken).
 - `pdfs.yml`: nach Änderungen an Rezepten auf `main` fehlende PDFs erzeugen (`tools/build-pdfs.js --missing`) und committen.
