@@ -3928,3 +3928,7 @@ html:not(.listCards) .grid .metaDiet[data-diet="vegan"]::after{content:"V";font-
 @media (min-width:900px){ .hCard{max-width:31%} }
 body.compact .hCard{max-width:46%}
 .hCard .recipeMeta{flex-wrap:wrap;row-gap:4px;min-width:0}
+/* Planen-Blatt: „Fertig“ steht immer unten, nur die Tage scrollen (gefunden von tools/layout.js, wie beim Vorratscheck) */
+.planSheetBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.planSheetBody #planDays{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.planSheetBody .planDone{flex:none}

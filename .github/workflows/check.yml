@@ -37,3 +37,4 @@ jobs:
           sleep 1
           node tools/smoke.js http://localhost:8411
           node tools/flows.js http://localhost:8411
+          node tools/layout.js http://localhost:8411
