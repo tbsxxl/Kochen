@@ -6,6 +6,7 @@ permalink: /wochenplan/
 ---
 
 <div class="section" style="margin-top:6px">
+  <p class="householdNote" data-household-note hidden></p>
   <div class="weekNav">
     <button class="navIconBtn pressable" id="weekPrev" type="button" aria-label="Vorherige Woche"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="weekNavLabel"><div id="weekTitle">Diese Woche</div><div class="weekNavRange" id="weekRange"></div></div>
@@ -16,6 +17,11 @@ permalink: /wochenplan/
 <div class="section freezerSuggest" id="freezerSuggest" hidden aria-labelledby="fsTitle">
   <div class="homeSectionHead"><h2 class="homeSectionTitle" id="fsTitle">Aus der Kühltruhe</h2><a class="homeAllLink" href="{{ '/kuehltruhe/' | relative_url }}">Kühltruhe</a></div>
   <div class="listGroup" id="fsList"></div>
+</div>
+
+<div class="section weekFillRow" id="weekFillRow" hidden>
+  <button class="btn weekFill pressable" id="weekFill" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>Woche füllen</span></button>
+  <span class="weekFillHint" id="weekFillHint"></span>
 </div>
 
 <div class="section">

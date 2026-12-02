@@ -241,11 +241,7 @@ function renderGroup(container, items, checks){
     const prev = Number(freezerEntry()?.portions || 0);
     const f = getFreezer();
     const n = Math.max(0, Math.min(999, Math.round(Number(p)||0)));
-    if(n<=0){
-      delete f[data.id];
-    }else{
-      f[data.id] = { portions: n, added: (f[data.id]?.added || new Date().toISOString()) };
-    }
+    U.freezer.setCount(data.id, n, f);   // Datum je Portion: neue mit heute, weniger = älteste zuerst
     setFreezer(f);
     renderFreezer();
     syncFreezerSheet();

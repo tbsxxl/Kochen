@@ -34,8 +34,13 @@
     const r = lookup(id);
     const title = r?.title || id;
     const portions = Number(entry?.portions || 0);
-    const a = age(entry?.added);
+    const U = window.KOCHBUCH_UTILS;
+    const bs = U?.freezer ? U.freezer.batches(entry).sort((x, y)=> String(x.added).localeCompare(String(y.added))) : [];
+    const a = age(bs[0]?.added || entry?.added);
     const old = a.days >= 90;
+    // mehrere Einfrier-Tage: „2 seit 4 Monaten · 1 seit 2 Wochen“
+    if(bs.length > 1) a.text = bs.map((b)=> `${b.n} ${age(b.added).text.replace(/^heute eingefroren$/, 'von heute')}`).join(' · ');
+    if(old) a.text += ' – bald essen';
     const thumb = r?.image
       ? `<img class="freezerThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="64px" alt="" loading="lazy">`
       : `<span class="freezerThumb freezerThumbEmpty" aria-hidden="true">${SVG_ICE}</span>`;
@@ -74,7 +79,10 @@
     }
     // Älteste zuerst: was am längsten drin ist, sollte zuerst gegessen werden
     ids.sort((a,b) => (Date.parse(f[a]?.added||'')||0) - (Date.parse(f[b]?.added||'')||0) || (lookup(a)?.title||a).localeCompare(lookup(b)?.title||b, 'de'));
-    host.innerHTML = `<div class="stack">${ids.map(id=>row(id,f[id])).join('')}</div>`;
+    // Was seit 3 Monaten drin ist, oben als ruhige Zeile „Bald essen: …“
+    const soon = ids.filter(id=> age(f[id]?.added).days >= 90).map(id=> lookup(id)?.title).filter(Boolean);
+    const hint = soon.length ? `<p class="freezerSoon">Bald essen: ${soon.slice(0, 3).map(esc).join(', ')}${soon.length > 3 ? ` und ${soon.length - 3} weitere` : ''} – seit über 3 Monaten in der Truhe.</p>` : '';
+    host.innerHTML = `${hint}<div class="stack">${ids.map(id=>row(id,f[id])).join('')}</div>`;
     if(typeof window.updateFavBadges === 'function') window.updateFavBadges();
   }
 
@@ -88,8 +96,9 @@
     const f = getFreezer();
     const entry = f[id] || { portions: 0, added: new Date().toISOString() };
 
-    if(act === 'plus'){ entry.portions = Math.min(999, Number(entry.portions||0)+1); f[id]=entry; }
-    if(act === 'minus'){ entry.portions = Math.max(0, Number(entry.portions||0)-1); if(entry.portions<=0) delete f[id]; else f[id]=entry; }
+    const U = window.KOCHBUCH_UTILS;
+    if(act === 'plus') U.freezer.setCount(id, Number(entry.portions||0)+1, f);
+    if(act === 'minus') U.freezer.setCount(id, Number(entry.portions||0)-1, f);
     // Entfernen ohne Rückfrage, dafür mit „Rückgängig“ (wie in der Einkaufsliste)
     if(act === 'remove') delete f[id];
     const removed = !f[id] && (act === 'remove' || act === 'minus');

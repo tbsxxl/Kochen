@@ -86,6 +86,21 @@
       return !!(reg && reg.pushManager && await reg.pushManager.getSubscription());
     }catch{ return false; }
   }
+  // ---------- Ansage beim Ablauf (Dez. 2026) ----------
+  // „Nudeln kochen – fertig. Spareribs-Spirale.“ nach dem ersten Ton; abschaltbar unter „Mehr“ → „Timer ansagen“.
+  // Zeitangaben-Etiketten („10 Min“, „Schritt 2 · 10 Min“) werden zu „Timer, 10 Minuten“, damit es sich sprechen lässt.
+  function speak(t){
+    try{
+      if(!("speechSynthesis" in window) || localStorage.getItem("kochbuch.ui.timerVoice") === "0") return;
+      let label = String(t.label || "Timer").replace(/\bMin\.?\b/g, "Minuten").replace(/\bStd\.?\b/g, "Stunden").replace(/\bSek\.?\b/g, "Sekunden").replace(/·/g, ",");
+      if(/^[\d\s–-]+(Minuten|Stunden|Sekunden)/.test(label)) label = "Timer, " + label;
+      const u = new SpeechSynthesisUtterance(`${label} – fertig.${t.title ? " " + t.title + "." : ""}`);
+      u.lang = "de-DE"; u.rate = 1;
+      const de = speechSynthesis.getVoices().find((v)=> /^de/i.test(v.lang)); if(de) u.voice = de;
+      setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch{} }, 1400);   // mehrere Timer: nacheinander, nicht abbrechen
+    }catch{}
+  }
+
   // ---------- Abgleich über den Server (Dez. 2026): alle Geräte eines Profils sehen dieselben Timer ----------
   // Angemeldet reicht (Mitteilungs-Abo nur für den Push bei gesperrtem Bildschirm). Neue/geänderte Timer gehen sofort hoch
   // (`dirty` bis bestätigt), die Liste kommt beim Öffnen und alle 10 s bei offener App. Beenden/„Ton aus“ gilt überall.
@@ -97,7 +112,7 @@
   function remoteSet(t){
     if(!canSync()) return;
     t.dirty = true; save();
-    post("/api/timers", { id: t.id, end: t.end, total: t.total, label: t.label, title: t.title || "", url: t.url || "", image: t.image || "" }).then(res=>{
+    post("/api/timers", { id: t.id, end: t.end, total: t.total, label: t.baseLabel || t.label, title: t.title || "", url: t.url || "", image: t.image || "", o: t.o || "" }).then(res=>{
       const cur = timers.find(x=> x.id === t.id);
       if(res && res.ok !== false){ if(cur && cur.end === t.end){ cur.dirty = false; cur.synced = true; save(); } return; }
       // Timer läuft trotzdem auf diesem Gerät – nur Abgleich/Mitteilung klappen gerade nicht
@@ -105,8 +120,10 @@
       window.addEventListener("online", ()=>{ const c = timers.find(x=> x.id === t.id); if(c && c.dirty) remoteSet(c); }, { once: true });
     });
   }
-  const remoteCancel = (id)=>{ if(canSync()) post("/api/timers/cancel", { id }); };
-  const remoteSeen = (id)=>{ if(canSync()) post("/api/timers/seen", { id }); };
+  // `o` = Profil eines anderen Haushaltsmitglieds (dessen Timer); Ablauf bei ihm nicht als „gesehen“ melden – sein Push soll kommen
+  const ownerOf = (id)=> (timers.find((x)=> x.id === id) || {}).o || "";
+  const remoteCancel = (id, o)=>{ if(canSync()) post("/api/timers/cancel", { id, o: o ?? ownerOf(id) }); };
+  const remoteSeen = (id)=>{ if(canSync() && !ownerOf(id)) post("/api/timers/seen", { id }); };
 
   let pulling = false;
   async function pull(){
@@ -131,8 +148,8 @@
       }
       for(const st of server.values()){
         if(timers.some((x)=> x.id === st.id) || removed.has(st.id)) continue;
-        const t = { id: st.id, end: st.end, total: st.total || Math.max(1, Math.round((st.end - Date.now()) / 1000)), label: st.label || "Timer",
-          title: st.title || "", url: st.url || "", image: st.image || "", rang: false, synced: true };
+        const t = { id: st.id, end: st.end, total: st.total || Math.max(1, Math.round((st.end - Date.now()) / 1000)), label: st.by ? `${st.label || "Timer"} · ${st.by}` : (st.label || "Timer"),
+          title: st.title || "", url: st.url || "", image: st.image || "", rang: false, synced: true, ...(st.o ? { o: st.o, baseLabel: st.label || "Timer" } : {}) };
         timers.push(t); changed = true;
         if(t.end > Date.now()) notifyRunning(t);
       }
@@ -209,7 +226,7 @@
     for(const t of timers){
       if(!t.rang && t.end <= now){
         t.rang = true; changed = true;
-        if(now - t.end < 120000) ring();        // lange vorbei (Seite war zu): ohne Ton, nur Hinweis
+        if(now - t.end < 120000){ ring(); speak(t); }        // lange vorbei (Seite war zu): ohne Ton, nur Hinweis
         if(document.visibilityState === "visible"){ remoteSeen(t.id); clearRunning(t.id); }  // hier bemerkt → keine Push-Mitteilung mehr, Timer bleibt bis „OK“
         if(!alertId) showAlert(t);
       }
@@ -287,10 +304,10 @@
     });
   }
   function remove(id){
-    const had = timers.some(t=>t.id === id);
+    const had = timers.some(t=>t.id === id), o = ownerOf(id);
     timers = timers.filter(t=>t.id !== id); save(); emit();
     if(alertId === id){ hideAlert(); showNextAlert(); }
-    if(had){ remoteCancel(id); clearRunning(id); }
+    if(had){ remoteCancel(id, o); clearRunning(id); }
   }
   function addTime(id, secs){
     const t = timers.find(x=>x.id === id); if(!t) return;

@@ -163,7 +163,9 @@
     for(let attempt = 0; attempt < 4; attempt++){
       const meta = getMeta();
       const hhId = household ? household.id : null;
-      if(meta.hh !== hhId){ delete meta.base["kochbuch.shopping"]; meta.dirty["kochbuch.shopping"] = true; meta.hh = hhId; }
+      // Haushalt gewechselt: gemeinsame Schlüssel (Einkaufsliste, seit Dez. 2026 auch Wochenplan) neu zusammenführen
+      if(meta.hh !== hhId){ for(const k of ["kochbuch.shopping", "kochbuch.plan"]){ delete meta.base[k]; meta.dirty[k] = true; } meta.hh = hhId; }
+      if(hhId && !meta.hhPlan){ delete meta.base["kochbuch.plan"]; meta.dirty["kochbuch.plan"] = true; meta.hhPlan = 1; }   // bestehende Haushalte: Plan einmal einbringen
       const changes = {};
       applying = true;
       try{

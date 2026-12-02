@@ -45,7 +45,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.
-- Gemeinsame Einkaufsliste (Haushalt): `hh:<id>`, Liste unter `hhsync:<id>`, Beitritt per Link `/konto/?haushalt=…`
+- Gemeinsamer Haushalt: `hh:<id>`, Einkaufsliste unter `hhsync:<id>`, seit Dez. 2026 auch der Wochenplan unter `hhsync:<id>:kochbuch.plan`
+  (`SHARED`/`sharedKey()` im Worker; bestehende Haushalte bringen ihren Plan einmal ein, `meta.hhPlan` in account.js). Laufende Timer der
+  anderen Mitglieder liefert `GET /api/timers` mit `o` (Profil) und `by` (Name); `+1`/Beenden gehen mit `o` an deren Durable Object
+  (`timerOwner()` prüft den Haushalt). Wochenplan gleicht bei offener Seite alle 15 s ab. Beitritt per Link `/konto/?haushalt=…`
   (nur angemeldet). Die Einkaufsliste aktualisiert sich live (`kochbuch:synced`, alle 15 s bei geteilter Liste).
 - Notizen & Bewertung pro Rezept (`kochbuch.notes`, Abschnitt „Meine Notizen“ auf der Rezeptseite, ★ auf Karten über
   `data-rating-badge`, Sortierung „Beste Bewertung“).
@@ -406,6 +409,14 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Kategorie für das PDF steht in `RECIPE_DATA.category`.
 - Rezeptseite: Schritte antippen = abhaken (`stepsDone`, 12 Std), Portionen pro Rezept (`servings`),
   „Ähnliche Rezepte“ (gleiche Kategorie, Liquid `sample`, Karten mit `hcard=true`).
+- **Woche füllen (Dez. 2026, `fillWeek()` in plan.js):** füllt die freien Tage ab heute in der angezeigten Woche: zuerst das älteste Gericht
+  aus der Kühltruhe (als „Kühltruhe“), Mo–Fr ≤ 35 Min aktiv ohne Wartezeit, Sa gern Wochenendprojekt, keine Hauptkategorie zweimal hintereinander
+  oder öfter als zweimal, nichts aus den letzten 14 Tagen, ein vegetarischer Tag, Vorlauf muss noch zu schaffen sein; Gewicht: ★ und lange nicht
+  gekocht + Zufall. Nochmal tippen („Neu mischen“) würfelt die eben gefüllten Tage neu, bis zur nächsten eigenen Änderung; „Rückgängig“ im Hinweis.
+- **Kühltruhe mit Datum (Dez. 2026):** `KOCHBUCH_UTILS.freezer` – Eintrag `{ portions, added, batches: [{ n, added }] }`, +1 = Portion von heute,
+  −1 = älteste zuerst; Liste zeigt „2 seit 4 Monaten · 1 von heute“, ab 90 Tagen „bald essen“ und oben „Bald essen: …“.
+- **Timer ansagen (Dez. 2026):** beim Ablauf `speechSynthesis` „Nudeln kochen – fertig. Rezept.“ (`speak()` in cook-timer.js), Schalter unter
+  „Mehr“ (`#toggleTimerVoice`, `kochbuch.ui.timerVoice = "0"` = aus).
 - **Timer auf der Startseite (Dez. 2026, Wunsch des Besitzers):** solange ein Kochtimer läuft, zeigt die Startseite unter den
   Schnellknöpfen eine Karte `.homeTimer` (Eieruhr, Restzeit, Timer-Name · Rezept, „+n“ bei mehreren, Fortschrittslinie; Antippen
   öffnet `?kochen=1`) – in allen Skins ohne eigenes Uhr-Element (`homeTimer()` in `skins.js`, Abschnitt 17 in `styles.css`).
