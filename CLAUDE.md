@@ -58,6 +58,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 - Autor: Front Matter `author:` (fehlt er, gilt `owner_name` aus `_config.yml`). Rezeptseite zeigt „von …“,
   die Rezeptliste hat einen Personen-Filter (`?person=Name`), sobald es mehr als eine Person gibt.
 - Import per Link (`/api/import`, alle Angemeldeten): liest schema.org/Recipe (JSON-LD) und das Foto, füllt das Upload-Formular.
+- **Import aus einem Foto (Dez. 2026, `/api/import-photo`, `recipePhotoImport()`):** Foto einer Kochbuchseite/eines Zettels → Claude API
+  (`claude-opus-5-5`, Bild als base64, `output_config.format` json_schema, effort low, `fallbacks: "default"` + Beta-Header
+  `server-side-fallback-2026-07-01`, Hausstil im System-Prompt `PHOTO_PROMPT`, Kategorien `PHOTO_CATS` = `_data/categories.yml`). Braucht das
+  Secret `ANTHROPIC_API_KEY` (`npx wrangler secret put ANTHROPIC_API_KEY`); ohne Secret 412 und der Knopf bleibt verborgen (`photoImport` in
+  `/api/me`). 20 Fotos pro Profil und Tag (`photoimp:<uid>:<datum>`). Fehler des Lesedienstes mit 424, nicht ≥ 500 (sonst überschreibt der
+  Fehler-Handler den Text). Das Gerät verkleinert auf 1600 px (upload.js `shrink()`); „Sauce“ → „Soße“ (`sosse()`).
 - Upload (`/neues-rezept/`, `assets/upload.js`): Worker committet Markdown + Bild (JPG, WebP 480/960) per GitHub-API
   (Secret `GITHUB_TOKEN`, fine-grained, nur dieses Repo, Contents read/write) direkt auf `main`. Danach Branch neu holen!
 - Bearbeiten/Löschen (nur Besitzer): Schalter „Bearbeiten-Modus“ unter Profil & Sync (`kochbuch.ui.editMode`, pro Gerät)
@@ -409,6 +415,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Kategorie für das PDF steht in `RECIPE_DATA.category`.
 - Rezeptseite: Schritte antippen = abhaken (`stepsDone`, 12 Std), Portionen pro Rezept (`servings`),
   „Ähnliche Rezepte“ (gleiche Kategorie, Liquid `sample`, Karten mit `hcard=true`).
+- **Zusammen kochen (Dez. 2026, `/zusammen-kochen/?r=<id>,<id>`, `assets/together.js`):** bis zu vier Rezepte, Schritte (von der Rezeptseite
+  geholt) mit ihren Zeiten von hinten geplant, alles zur „Essen um“-Zeit fertig, eine Liste nach Uhrzeit; „nebenbei“ = Garzeit, in der das andere
+  Rezept dran ist. Antippen = erledigt (`kochbuch.ui.together`, 12 Std; ab dem ersten Haken bleibt die Zeit stehen, `st.eat`), Zeiten starten Timer.
+  Einstieg: Wochenplan-Tag mit ≥ 2 Gerichten („Zusammen kochen ›“), Rezept → Mehr → „Mit einem anderen Rezept zusammen kochen“ (`&pick=1`).
 - **Woche füllen (Dez. 2026, `fillWeek()` in plan.js):** füllt die freien Tage ab heute in der angezeigten Woche: zuerst das älteste Gericht
   aus der Kühltruhe (als „Kühltruhe“), Mo–Fr ≤ 35 Min aktiv ohne Wartezeit, Sa gern Wochenendprojekt, keine Hauptkategorie zweimal hintereinander
   oder öfter als zweimal, nichts aus den letzten 14 Tagen, ein vegetarischer Tag, Vorlauf muss noch zu schaffen sein; Gewicht: ★ und lange nicht

@@ -57,6 +57,7 @@ async function route(request, env, url){
   if(p === "/api/household/join" && m === "POST") return householdJoin(request, env);
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
+  if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
   if(p === "/api/export" && m === "GET") return exportAll(request, env);
   if(p === "/api/push/key" && m === "GET") return json({ key: (await vapidKeys(env)).publicKey });
   if(p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -218,7 +219,8 @@ async function me(request, env, url){
     name: s.user.name,
     role: s.user.role,
     devices: creds.map(c => ({ name: c.name, created: c.created, lastUsed: c.lastUsed })),
-    canUpload: s.user.role === "owner" && !!env.GITHUB_TOKEN
+    canUpload: s.user.role === "owner" && !!env.GITHUB_TOKEN,
+    photoImport: !!env.ANTHROPIC_API_KEY
   });
   out.household = await householdInfo(env, await household(env, s.user));
   const hhToken = url.searchParams.get("haushalt");
@@ -488,6 +490,81 @@ function tidyStep(t){
     .replace(/(^|\.\s+)Erhitze ([^.]*?) im Wasserkocher\./g, (m, a, b) => `${a}${b.charAt(0).toUpperCase()}${b.slice(1)} im Wasserkocher erhitzen.`)
     .trim();
 }
+// ---------- Rezept aus einem Foto (Dez. 2026) ----------
+// Foto einer Kochbuchseite oder eines Zettels → Formular. Liest es mit der Claude API (Secret ANTHROPIC_API_KEY, per
+// `npx wrangler secret put ANTHROPIC_API_KEY`); ohne Secret antwortet die Adresse mit 412 (Fehler des Lesedienstes: 424 – Status ≥ 500
+// würde der Fehler-Handler durch „Speichern hat nicht geklappt“ ersetzen) und der Knopf bleibt verborgen
+// (`photoImport` in /api/me). Höchstens 20 Fotos pro Profil und Tag (Kosten). Antwort im selben Format wie /api/import.
+const PHOTO_CATS = ["Schnell", "Meal Prep", "Wochenendprojekt", "Pasta", "Curry", "Bowls & Salate", "Burger & Sandwiches", "Pizza & Brot",
+  "Knusprig & Frittiert", "Suppen & Eintöpfe", "Schmorgerichte", "Hähnchen", "Rind", "Hackfleisch", "Schwein", "Ente", "Fisch", "Vegetarisch",
+  "Amerikanisch", "Italienisch", "Indisch", "Asiatisch", "Mexikanisch", "Süßes & Backen", "Saucen & Basics"];   // wie _data/categories.yml
+const PHOTO_PROMPT = `Du liest ein Foto (Kochbuchseite, Zeitschrift, Bildschirmfoto oder handgeschriebener Zettel) und überträgst das Rezept für ein deutsches Kochbuch.
+Regeln:
+- title: der echte, gängige Name des Gerichts, kurz (höchstens etwa 40 Zeichen), nicht eindeutschen, nichts erfinden.
+- subtitle: kurze deutsche Beschreibung bzw. Beilagen, z. B. „mit Romanesco und Kartoffelpüree“; „Soße“ statt „Sauce“ (außer Eigennamen wie Worcestersauce).
+- time: „ca. 55 Min“, „ca. 1 Std 30 Min“ oder Spanne „25–35 Min“ (Halbgeviertstrich); Wartezeit dahinter: „ca. 45 Min + über Nacht marinieren“. Unbekannt: schätzen.
+- servings: Zahl der Portionen laut Rezept, sonst 2.
+- ingredients: eine Zutat pro Eintrag, Menge und Einheit vorn („500 g Hackfleisch“, „2 EL Olivenöl“, „1 Zwiebel, fein gewürfelt“, „Salz“). Zwischenüberschriften als „## Teig“. Nur die Mengen für die angegebenen Portionen.
+- steps: ein Schritt pro Eintrag, im Infinitiv („Backofen auf 200 °C vorheizen.“, nicht „Heize …“), keine Nummern, Zeiten wie „10 Min“. Tipps nicht als Schritt.
+- tips: Tipps/Hinweise aus der Vorlage (oder leer).
+- category: die beste Hauptkategorie aus der Liste (Art des Gerichts, sonst Hauptzutat); categories: bis zu drei weitere passende aus derselben Liste.
+- Schreib Unleserliches nicht dazu, sondern lass es weg. Ist auf dem Foto kein Rezept, setze isRecipe auf false und lass die Felder leer.`;
+async function recipePhotoImport(request, env){
+  const s = await requireSession(request, env);
+  if(!env.ANTHROPIC_API_KEY) fail("Der Foto-Import ist noch nicht eingerichtet.", 412);
+  const b = await readJson(request, 8_000_000);
+  const type = /^image\/(jpeg|png|webp)$/.test(String(b.type || "")) ? b.type : "image/jpeg";
+  const data = String(b.image || "").replace(/^data:[^,]*,/, "");
+  if(!data || data.length > 7_000_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) fail("Das Foto ist zu groß oder beschädigt.");
+  const dayKey = `photoimp:${s.uid}:${new Date().toISOString().slice(0, 10)}`;
+  const used = Number(await env.KV.get(dayKey)) || 0;
+  if(used >= 20) fail("Für heute sind genug Fotos gelesen (20). Morgen geht es weiter.", 429);
+  await env.KV.put(dayKey, String(used + 1), { expirationTtl: 2 * 86400 });
+  const str = { type: "string" }, strs = { type: "array", items: str };
+  const schema = { type: "object", additionalProperties: false,
+    required: ["isRecipe", "title", "subtitle", "time", "servings", "category", "categories", "ingredients", "steps", "tips"],
+    properties: { isRecipe: { type: "boolean" }, title: str, subtitle: str, time: str, servings: { type: "integer" },
+      category: { type: "string", enum: [...PHOTO_CATS, ""] }, categories: { type: "array", items: { type: "string", enum: PHOTO_CATS } },
+      ingredients: strs, steps: strs, tips: strs } };
+  let res;
+  try{
+    res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21",
+        "anthropic-beta": "server-side-fallback-2026-07-01" },
+      body: JSON.stringify({
+        model: "claude-opus-5-5", max_tokens: 16000,
+        fallbacks: "default",                                   // bei einer Ablehnung durch Schutzfilter übernimmt ein anderes Modell
+        output_config: { effort: "low", format: { type: "json_schema", schema } },
+        system: PHOTO_PROMPT,
+        messages: [{ role: "user", content: [
+          { type: "image", source: { type: "base64", media_type: type, data } },
+          { type: "text", text: "Übertrage dieses Rezept." }
+        ] }]
+      })
+    });
+  }catch{ fail("Keine Verbindung zum Foto-Lesedienst. Bitte gleich noch einmal versuchen.", 424); }
+  const out = await res.json().catch(() => null);
+  if(!res.ok || !out){ console.log("photo import", res.status, JSON.stringify(out || {}).slice(0, 300)); fail(res.status === 429 || res.status === 529 ? "Der Foto-Lesedienst ist gerade ausgelastet. Bitte gleich noch einmal versuchen." : "Das Foto ließ sich gerade nicht lesen.", 424); }
+  if(out.stop_reason === "refusal") fail("Dieses Foto lässt sich nicht übertragen.", 422);
+  if(out.stop_reason === "max_tokens") fail("Das Rezept ist zu lang für ein Foto. Bitte in zwei Fotos aufteilen.", 422);
+  const text = (out.content || []).filter(x => x.type === "text").map(x => x.text).join("");
+  let r; try{ r = JSON.parse(text); }catch{ fail("Das Foto ließ sich gerade nicht lesen.", 424); }
+  if(!r.isRecipe || !(r.ingredients || []).length) fail("Auf dem Foto ist kein Rezept zu erkennen. Am besten die ganze Seite gerade und hell fotografieren.", 422);
+  // „Sauce“ → „Soße“ (Hausstil), Eigennamen wie Worcestersauce bleiben
+  const sosse = (t)=> t.replace(/(\p{L}*?)([Ss])auce\b/gu, (m, pre, S)=> /worcester|worcestershire|hollandaise|sriracha|hoisin|tabasco/i.test(m) ? m : `${pre}${S === "S" && !pre ? "S" : "s"}oße`);
+  const clip = (x, n)=> sosse(String(x || "").replace(/[<>]/g, "").slice(0, n).trim());
+  const steps = (r.steps || []).map(x => tidyStep(clip(x, 1200)).replace(/^\d+[.)]\s*/, "")).filter(Boolean).slice(0, 40);
+  return json({
+    title: clip(r.title, 80), subtitle: clip(r.subtitle, 120), time: clip(r.time, 60),
+    servings: Math.max(1, Math.min(24, Number(r.servings) || 2)),
+    category: PHOTO_CATS.includes(r.category) ? r.category : "",
+    categories: (r.categories || []).filter(c => PHOTO_CATS.includes(c) && c !== r.category).slice(0, 3),
+    tags: [], ingredients: (r.ingredients || []).map(x => clip(x, 200)).filter(Boolean).slice(0, 60), steps,
+    tips: (r.tips || []).map(x => clip(x, 400)).filter(Boolean).slice(0, 10)
+  });
+}
+
 // Quelle als Name statt Adresse („hellofresh.de“ → „HelloFresh“)
 function sourceName(host){
   const h = String(host || "").toLowerCase().replace(/^www\./, "");

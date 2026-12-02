@@ -406,6 +406,55 @@
       btn.disabled = false; btn.textContent = "Übernehmen";
     }
   }
+  // ---------- Aus einem Foto übernehmen (Dez. 2026, /api/import-photo) ----------
+  // Foto einer Kochbuchseite oder eines Zettels: auf höchstens 1600 px verkleinern, an den Worker schicken (liest es mit der
+  // Claude API), Formular füllen wie beim Link. Das Foto selbst wird nicht als Rezeptbild übernommen.
+  function shrink(file){
+    return new Promise((ok, bad)=>{
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = ()=>{
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); bad(new Error("Das Foto ließ sich nicht öffnen.")); };
+      img.src = url;
+    });
+  }
+  async function importFromPhoto(file){
+    const hint = $("#importHint"), btn = $("#photoImportBtn"), lbl = btn.querySelector("span");
+    btn.disabled = true; lbl.textContent = "Foto wird gelesen …";
+    hint.classList.remove("isError"); hint.textContent = "Das dauert etwa 20–40 Sekunden.";
+    try{
+      const r = await A.api("/api/import-photo", { method: "POST", body: { image: await shrink(file), type: "image/jpeg" } });
+      if(r.title) $("#titleIn").value = r.title;
+      if(r.subtitle && !$("#subtitleIn").value) $("#subtitleIn").value = r.subtitle;
+      if(r.time) $("#timeIn").value = r.time;
+      if(r.servings) $("#servIn").value = r.servings;
+      if(r.category) $("#catIn").value = r.category;
+      (r.categories || []).forEach((c)=>{
+        const b = document.querySelector(`#extraCats [data-cat="${CSS.escape(c)}"]`);
+        if(b && !extra.has(c)){ extra.add(c); b.setAttribute("aria-pressed", "true"); b.classList.add("pillToggleActive"); }
+      });
+      if(r.ingredients && r.ingredients.length) $("#ingIn").value = r.ingredients.join("\n");
+      if(r.steps && r.steps.length) $("#stepsIn").value = r.steps.join("\n");
+      if(r.tips && r.tips.length && !$("#notesIn").value) $("#notesIn").value = r.tips.join("\n");
+      renderIngPreview(); saveDraft();
+      hint.textContent = `Übernommen: ${r.ingredients.length} Zutaten, ${r.steps.length} Schritte. Bitte alles prüfen – beim Lesen von Fotos können Mengen danebenliegen.`;
+      try{ UI.haptic?.("success"); }catch{}
+      $("#titleIn").focus();
+    }catch(err){
+      hint.textContent = (err && err.message) || String(err);
+      hint.classList.add("isError");
+    }finally{
+      btn.disabled = false; lbl.textContent = "Aus einem Foto übernehmen";
+      $("#photoImportIn").value = "";
+    }
+  }
+  $("#photoImportBtn").addEventListener("click", ()=> $("#photoImportIn").click());
+  $("#photoImportIn").addEventListener("change", (e)=>{ const f = e.target.files && e.target.files[0]; if(f) importFromPhoto(f); });
+
   $("#importBtn").addEventListener("click", importFromUrl);
   $("#importUrl").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); importFromUrl(); } });
   // Über das Teilen-Menü oder einen Link direkt mit Adresse geöffnet: /neues-rezept/?import=https://…
@@ -478,6 +527,7 @@
   (async function(){
     try{
       const me = await A.me();
+      $("#photoImportRow").hidden = !(me.loggedIn && me.photoImport && !editing);
       if(me.loggedIn && me.role !== "owner" && !rowsMode){
         setupSuggesting(me);
         form.hidden = false; loadDraft(); syncTagChips(); renderIngPreview(); return;
