@@ -34,6 +34,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="schnell" aria-pressed="false">Schnell</button>
       <button class="filterChip" type="button" data-quick="veg" aria-pressed="false">Vegetarisch</button>
       <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
+      <button class="filterChip" type="button" data-quick="saison" aria-pressed="false" hidden>Saison</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
     </div>
     <div class="sortMenuWrap">
@@ -111,6 +112,21 @@ field_include: recipe-search.html
   const clearBtn = document.querySelector('#clearSearch');
   const grid = document.querySelector('#recipeGrid');
   const cards = Array.from(document.querySelectorAll('[data-recipe-card]'));
+  // Saison (Dez. 2026): Rezepte mit Gemüse/Obst, das gerade Saison hat, bekommen „saison“ in data-flags und ein Blatt-Etikett
+  const markSeason = (function(){
+    const SU = window.KOCHBUCH_UTILS; if(!SU || !SU.seasonOf) return;
+    let n = 0;
+    cards.forEach((c)=>{
+      const hit = SU.seasonOf(c.getAttribute('data-haystack'));
+      if(!hit.length) return;
+      n++; c.setAttribute('data-flags', ((c.getAttribute('data-flags') || '') + ' saison').trim());
+      const meta = c.querySelector('.recipeMeta');
+      if(meta && !meta.querySelector('.metaSeason')){ const b = document.createElement('span'); b.className = 'metaItem metaSeason'; b.title = 'Saison: ' + hit.join(', '); b.textContent = 'Saison'; meta.appendChild(b); }
+    });
+    const chip = document.querySelector('[data-quick="saison"]'); if(chip) chip.hidden = !n;
+  });
+  // utils.js wird mit defer geladen – erst danach ist seasonOf da
+  if(window.KOCHBUCH_UTILS) markSeason(); else document.addEventListener('DOMContentLoaded', markSeason);
   const catOptions = Array.from(document.querySelectorAll('#catSheet .catOption'));
   const catBtn = document.querySelector('#catBtn');
   const catBtnLabel = document.querySelector('#catBtnLabel');
@@ -170,6 +186,7 @@ field_include: recipe-search.html
       const matchesQuick = (!quick.has('schnell') || flags.includes(' schnell '))
         && (!quick.has('veg') || flags.includes(' veg '))
         && (!quick.has('vegan') || flags.includes(' vegan '))
+        && (!quick.has('saison') || flags.includes(' saison '))
         && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);

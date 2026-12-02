@@ -440,7 +440,25 @@
     }
   };
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer };
+  // Saison (Dez. 2026): nur Gemüse/Obst mit deutlicher Saison (Zwiebeln, Dosentomaten usw. gibt es immer). Monate 1–12.
+  const SEASON = [
+    ["Bärlauch", /bärlauch/, [3, 4]], ["Spargel", /spargel/, [4, 5, 6]], ["Rhabarber", /rhabarber/, [4, 5, 6]],
+    ["Erdbeeren", /erdbeer/, [5, 6, 7]], ["Kirschen", /kirschen(?!tomate)|sauerkirsch/, [6, 7]], ["Spinat", /spinat/, [4, 5, 9, 10]],
+    ["Zucchini", /zucchini/, [6, 7, 8, 9]], ["Fenchel", /fenchel(?!samen|saat)/, [6, 7, 8, 9, 10]], ["Blumenkohl", /blumenkohl/, [6, 7, 8, 9, 10]],
+    ["Brokkoli", /brokkoli/, [6, 7, 8, 9, 10]], ["Romanesco", /romanesco/, [8, 9, 10]], ["Aubergine", /aubergin/, [7, 8, 9]],
+    ["Paprika", /paprika(schoten?)?(?![a-zäöüß-])/, [7, 8, 9]], ["Grüne Bohnen", /grüne bohnen|buschbohnen|prinzessbohnen/, [7, 8, 9]],
+    ["Pfifferlinge", /pfifferling/, [7, 8, 9]], ["Pilze", /champignon|steinpilz|kräuterseitling|waldpilz/, [9, 10, 11]],
+    ["Zwetschgen", /zwetschg|pflaume/, [8, 9]], ["Kürbis", /kürbis(?!kern)/, [9, 10, 11, 12]], ["Äpfel", /äpfel|(^|[^a-zäöü])apfel(?!essig|saft|mus|schorle)/, [9, 10, 11, 12, 1]],
+    ["Rote Bete", /rote bete/, [9, 10, 11, 12, 1, 2]], ["Rosenkohl", /rosenkohl/, [10, 11, 12, 1, 2]], ["Wirsing", /wirsing/, [10, 11, 12, 1, 2]],
+    ["Rotkohl", /rotkohl/, [10, 11, 12, 1, 2]], ["Grünkohl", /grünkohl/, [11, 12, 1, 2]], ["Feldsalat", /feldsalat/, [10, 11, 12, 1, 2, 3]],
+    ["Pastinaken", /pastinak/, [10, 11, 12, 1, 2, 3]], ["Maronen", /maronen|esskastanie/, [10, 11, 12]], ["Lauch", /lauch(?!zwiebel)|porree/, [10, 11, 12, 1, 2, 3]], ["Schwarzwurzeln", /schwarzwurzel/, [11, 12, 1, 2]]
+  ];
+  function seasonOf(text, month){
+    const m = month || (new Date().getMonth() + 1), t = String(text || "").toLowerCase();
+    return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
+  }
+
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, seasonOf };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

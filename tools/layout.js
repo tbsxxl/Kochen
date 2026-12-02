@@ -23,6 +23,7 @@ const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/
 // Blätter: Seite, Schritte zum Öffnen, Blatt
 const SHEETS = [
   { page: RECIPE, open: ['#addToShopping'], sheet: '#pantrySheet', main: '#pantryAdd' },
+  { page: RECIPE, open: ['#recipeSegWrap >> text=Zubereitung', '#twAdd'], sheet: '#twSheet', main: '#twSave' },
   { page: RECIPE, open: ['#planQuick'], sheet: '#planSheet' },
   { page: RECIPE, open: ['#recipeMoreBtn'], sheet: '#recipeSheet' },
   { page: RECIPE, open: ['#recipeMoreBtn', '#sheetFreezerBtn'], sheet: '#freezerSheet' },
@@ -31,6 +32,7 @@ const SHEETS = [
   { page: '/rezeptindex/', open: ['#catBtn'], sheet: '#catSheet' },
   { page: '/wochenplan/', open: ['[data-add]'], sheet: '#pickSheet' },
   { page: '/shopping/', open: ['@longpress #shopList .uRow'], sheet: '#shopItemSheet' },
+  { page: '/shopping/', open: ['#shopModeBtn', '#shopOrderBtn'], sheet: '#shopOrderSheet', main: '#shopOrderDone' },
   { page: '/zusammen-kochen/?r=/rezepte/spareribs-spirale/,/rezepte/tiramisu/', open: ['#tgAdd'], sheet: '#tgPickSheet' }
 ];
 
