@@ -213,6 +213,11 @@
     }
     const p = profile();
     if(p){ p.lastSync = Date.now(); p.household = household || null; write(PROFILE_KEY, p); }
+    // Essenszeit für die Erinnerungen aus dem Wochenplan (Dez. 2026) an den Server, wenn sie sich geändert hat
+    try{
+      let eat = "19:00"; try{ eat = JSON.parse(store.getItem("kochbuch.ui.eatTime") || '"19:00"'); }catch{}
+      if(/^\d{2}:\d{2}$/.test(eat) && store.getItem("kochbuch.ui.eatSent") !== eat){ await api("/api/reminders", { method: "POST", body: { eat } }); rawSet.call(store, "kochbuch.ui.eatSent", eat); }
+    }catch{}
     return changedLocal;
   }
 

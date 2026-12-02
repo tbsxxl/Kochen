@@ -27,5 +27,7 @@
     "GITHUB_REPO": "tbsxxl/Kochen",
     "GITHUB_BRANCH": "main"
   },
+  // Erinnerungen aus dem Wochenplan (worker/index.js, planReminders): alle 15 Minuten
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }

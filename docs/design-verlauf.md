@@ -494,3 +494,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Optimierungsrunde – Layout-Prüfung (tools/layout.js), Timer-Abgleich, kleinere Startseite/CSS, Gewürzschrank lernt mit, Restzeit im Kochmodus, tools/recipe-check.js.
 - Dez. 2026: Woche füllen, Kühltruhe mit Datum, Timer-Ansage, Haushalt teilt Plan + Timer, Zusammen kochen (/zusammen-kochen/), Rezept aus Foto.
 - Dez. 2026: Reste nach dem Kochen, eigene Änderungen im Rezept, Einkaufsmodus mit Laden-Reihenfolge, Saison, Rezept als Bild teilen.
+- Dez. 2026: Erinnerungen aus dem Wochenplan (Auftauen, Vorlauf, 30 Min vor dem Anfangen) per Mitteilung.
