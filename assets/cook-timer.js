@@ -83,23 +83,64 @@
       return !!(reg && reg.pushManager && await reg.pushManager.getSubscription());
     }catch{ return false; }
   }
-  function remote(path, body){
-    pushReady().then(ok=>{
-      if(!ok) return;
-      const send = ()=> fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        .then(r=> r.ok ? r.json().catch(()=>({})) : { ok: false }).catch(()=> ({ ok: false }));
-      send().then(res=>{
-        if(res && res.ok !== false) return;
-        // Timer läuft trotzdem auf dem Gerät – nur die Mitteilung bei gesperrtem iPhone klappt gerade nicht
-        if(path === "/api/timers"){
-          try{ window.KOCHBUCH_UI?.toast?.("Timer läuft – Mitteilung bei gesperrtem iPhone gerade nicht möglich (keine Verbindung)."); }catch{}
-          window.addEventListener("online", ()=> send(), { once: true });
-        }
-      });
+  // ---------- Abgleich über den Server (Dez. 2026): alle Geräte eines Profils sehen dieselben Timer ----------
+  // Angemeldet reicht (Mitteilungs-Abo nur für den Push bei gesperrtem Bildschirm). Neue/geänderte Timer gehen sofort hoch
+  // (`dirty` bis bestätigt), die Liste kommt beim Öffnen und alle 10 s bei offener App. Beenden/„Ton aus“ gilt überall.
+  const canSync = ()=>{ try{ return !!window.KOCHBUCH_ACCOUNT?.profile?.(); }catch{ return false; } };
+  function post(path, body){
+    return fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(r=> r.ok ? r.json().catch(()=>({})) : { ok: false }).catch(()=> ({ ok: false }));
+  }
+  function remoteSet(t){
+    if(!canSync()) return;
+    t.dirty = true; save();
+    post("/api/timers", { id: t.id, end: t.end, total: t.total, label: t.label, title: t.title || "", url: t.url || "", image: t.image || "" }).then(res=>{
+      const cur = timers.find(x=> x.id === t.id);
+      if(res && res.ok !== false){ if(cur && cur.end === t.end){ cur.dirty = false; cur.synced = true; save(); } return; }
+      // Timer läuft trotzdem auf diesem Gerät – nur Abgleich/Mitteilung klappen gerade nicht
+      pushReady().then(ok=>{ if(ok) try{ window.KOCHBUCH_UI?.toast?.("Timer läuft – Mitteilung bei gesperrtem iPhone gerade nicht möglich (keine Verbindung)."); }catch{} });
+      window.addEventListener("online", ()=>{ const c = timers.find(x=> x.id === t.id); if(c && c.dirty) remoteSet(c); }, { once: true });
     });
   }
-  const remoteSet = (t)=> remote("/api/timers", { id: t.id, end: t.end, label: t.label, title: t.title || "", url: t.url || "" });
-  const remoteCancel = (id)=> remote("/api/timers/cancel", { id });
+  const remoteCancel = (id)=>{ if(canSync()) post("/api/timers/cancel", { id }); };
+  const remoteSeen = (id)=>{ if(canSync()) post("/api/timers/seen", { id }); };
+
+  let pulling = false;
+  async function pull(){
+    if(pulling || !canSync() || document.visibilityState !== "visible") return;
+    pulling = true;
+    try{
+      const r = await fetch("/api/timers", { credentials: "same-origin", cache: "no-store" });
+      const d = r.ok ? await r.json() : null;
+      if(!d || !d.ok || !Array.isArray(d.timers)) return;
+      const server = new Map(d.timers.map((t)=> [t.id, t])), removed = new Set(d.removed || []);
+      let changed = false;
+      for(const t of [...timers]){
+        const st = server.get(t.id);
+        if(removed.has(t.id) || (!st && t.synced && !t.dirty)){
+          timers = timers.filter((x)=> x !== t); changed = true; clearRunning(t.id);
+          if(alertId === t.id) hideAlert();
+        }else if(t.dirty || (!st && !t.synced)) remoteSet(t);          // vor der Anmeldung/offline gestartet oder nicht bestätigt → nachreichen
+        else if(st && !t.dirty && st.end !== t.end){                   // anderes Gerät hat verlängert
+          t.end = st.end; t.total = st.total || t.total; t.synced = true; changed = true;
+          if(t.end > Date.now()){ t.rang = false; if(alertId === t.id) hideAlert(); }
+        }else if(st && !t.synced){ t.synced = true; changed = true; }
+      }
+      for(const st of server.values()){
+        if(timers.some((x)=> x.id === st.id) || removed.has(st.id)) continue;
+        const t = { id: st.id, end: st.end, total: st.total || Math.max(1, Math.round((st.end - Date.now()) / 1000)), label: st.label || "Timer",
+          title: st.title || "", url: st.url || "", image: st.image || "", rang: false, synced: true };
+        timers.push(t); changed = true;
+        if(t.end > Date.now()) notifyRunning(t);
+      }
+      if(changed){ save(); ensureLoop(); emit(); if(!alertId) showNextAlert(); }
+    }catch{}finally{ pulling = false; }
+  }
+  let pullTick = null;
+  function syncLoop(){
+    clearInterval(pullTick); pullTick = null;
+    if(document.visibilityState === "visible" && canSync()){ pull(); pullTick = setInterval(pull, 10000); }
+  }
 
   // ---------- Hinweis „Timer abgelaufen“ ----------
   let alertEl = null, alertId = null, alertSound = null;
@@ -166,7 +207,7 @@
       if(!t.rang && t.end <= now){
         t.rang = true; changed = true;
         if(now - t.end < 120000) ring();        // lange vorbei (Seite war zu): ohne Ton, nur Hinweis
-        if(document.visibilityState === "visible"){ remoteCancel(t.id); clearRunning(t.id); }  // hier bemerkt → keine Push-Mitteilung mehr
+        if(document.visibilityState === "visible"){ remoteSeen(t.id); clearRunning(t.id); }  // hier bemerkt → keine Push-Mitteilung mehr, Timer bleibt bis „OK“
         if(!alertId) showAlert(t);
       }
     }
@@ -295,5 +336,8 @@
   const showPending = ()=>{ if(!alertId) showNextAlert(); };
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", showPending); else showPending();
   // Zurück in die App (Bildschirm entsperrt): Schleife sofort laufen lassen
-  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && timers.length) loop(); });
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && timers.length) loop(); syncLoop(); });
+  // Abgleich mit den anderen Geräten (nach dem Laden von account.js; nach An-/Abmelden über kochbuch:synced)
+  setTimeout(syncLoop, 800);
+  window.addEventListener("kochbuch:synced", ()=>{ if(!pullTick) syncLoop(); });
 })();

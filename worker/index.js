@@ -64,6 +64,8 @@ async function route(request, env, url){
   if(p === "/api/push/test" && m === "POST") return pushTest(request, env, url);
   if(p === "/api/timers" && m === "POST") return timerSet(request, env, url);
   if(p === "/api/timers/cancel" && m === "POST") return timerCancel(request, env);
+  if(p === "/api/timers/seen" && m === "POST") return timerSeen(request, env);
+  if(p === "/api/timers" && m === "GET") return timerList(request, env);
   if(p === "/api/suggestions" && m === "POST") return suggestionCreate(request, env);
   if(p === "/api/suggestions" && m === "GET") return suggestionList(request, env);
   const sm = p.match(/^\/api\/suggestions\/([A-Za-z0-9_-]{8,40})(?:\/(image|reject|withdraw))?$/);
@@ -928,6 +930,9 @@ function timerCall(env, uid, action, data){
   const stub = env.TIMERS.get(env.TIMERS.idFromName(uid));
   return stub.fetch("https://timers/" + action, { method: "POST", body: JSON.stringify(data) });
 }
+// Timer-Abgleich (Dez. 2026): jedes Gerät eines Profils meldet seine Timer hier an und holt die Liste ab (GET, alle ~10 s bei
+// offener App). Beendete Timer bleiben 2 Std als `removed` stehen, damit die anderen Geräte sie auch entfernen. Abgelaufene
+// bleiben in der Liste (bis „OK“ auf einem Gerät), der Push kommt trotzdem nur einmal (`pushed`).
 async function timerSet(request, env, url){
   const s = await requireSession(request, env);
   if(!env.TIMERS) return json({ ok: false });
@@ -935,17 +940,21 @@ async function timerSet(request, env, url){
   const id = String(b.id || "");
   const end = Number(b.end);
   if(!/^[a-z0-9]{4,24}$/.test(id)) fail("Ungültiger Timer");
-  if(!isFinite(end) || end < Date.now() - 60000 || end > Date.now() + 48 * 3600e3) fail("Ungültige Zeit");
-  const path = String(b.url || "");
+  if(!isFinite(end) || end < Date.now() - 3600e3 || end > Date.now() + 48 * 3600e3) fail("Ungültige Zeit");
+  const path = String(b.url || ""), img = String(b.image || "");
+  const total = Number(b.total);
   const timer = {
     id, end,
+    total: isFinite(total) && total > 0 && total <= 48 * 3600 ? Math.round(total) : Math.max(1, Math.round((end - Date.now()) / 1000)),
     label: String(b.label || "Timer").slice(0, 80),
     title: String(b.title || "").slice(0, 120),
     url: /^\/(?!\/)[^\s]{0,300}$/.test(path) ? path : "/",
+    image: /^\/(?!\/)[^\s"'<>]{0,300}$/.test(img) ? img : "",
+    u: Date.now(),
     origin: url.origin
   };
-  await timerCall(env, s.uid, "set", { uid: s.uid, timer });
-  return json({ ok: true });
+  const r = await timerCall(env, s.uid, "set", { uid: s.uid, timer });
+  return json({ ok: true, ...(await r.json().catch(() => ({}))) });
 }
 async function timerCancel(request, env){
   const s = await requireSession(request, env);
@@ -954,6 +963,21 @@ async function timerCancel(request, env){
   await timerCall(env, s.uid, "cancel", { id: String(b.id || "").slice(0, 24) });
   return json({ ok: true });
 }
+// Ablauf schon auf einem offenen Gerät bemerkt → keine Push-Mitteilung mehr, Timer bleibt aber bis „OK“ für alle stehen
+async function timerSeen(request, env){
+  const s = await requireSession(request, env);
+  if(!env.TIMERS) return json({ ok: false });
+  const b = await readJson(request, 1000);
+  await timerCall(env, s.uid, "seen", { id: String(b.id || "").slice(0, 24) });
+  return json({ ok: true });
+}
+async function timerList(request, env){
+  const s = await requireSession(request, env);
+  if(!env.TIMERS) return json({ ok: false });
+  const r = await timerCall(env, s.uid, "list", {});
+  const d = await r.json().catch(() => ({}));
+  return json({ ok: true, now: Date.now(), timers: (d.timers || []).map(({ origin, pushed, ...t }) => t), removed: d.removed || [] });
+}
 // SQLite-Durable-Objects müssen von DurableObject erben (Node/GitHub-Check: Ersatz in tools/cf-workers-stub.mjs)
 export class TimerAlarms extends DurableObject {
   async fetch(request){
@@ -961,31 +985,45 @@ export class TimerAlarms extends DurableObject {
     const d = await request.json();
     if(action === "set") await this.set(d.uid, d.timer);
     else if(action === "cancel") await this.cancel(d.id);
-    return new Response("ok");
+    else if(action === "seen") await this.seen(d.id);
+    else if(action === "list") return Response.json({ timers: await this.list(), removed: await this.removed() });
+    return Response.json({ ok: true });
   }
-  async list(){ return (await this.ctx.storage.get("timers")) || []; }
+  async list(){ return ((await this.ctx.storage.get("timers")) || []).filter(t => t.end > Date.now() - 3600e3); }
+  async removed(){ return ((await this.ctx.storage.get("removed")) || []).filter(r => r.t > Date.now() - 2 * 3600e3).map(r => r.id); }
   async save(list){
     await this.ctx.storage.put("timers", list);
-    if(list.length) await this.ctx.storage.setAlarm(Math.min(...list.map(t => t.end)) + TIMER_GRACE);
+    const open = list.filter(t => !t.pushed);
+    if(open.length) await this.ctx.storage.setAlarm(Math.min(...open.map(t => t.end)) + TIMER_GRACE);
     else await this.ctx.storage.deleteAlarm();
   }
   async set(uid, timer){
     await this.ctx.storage.put("uid", uid);
-    const list = (await this.list()).filter(t => t.id !== timer.id && t.end > Date.now() - 3600e3);
-    list.push(timer);
+    const list = (await this.list()).filter(t => t.id !== timer.id);
+    list.push(timer);   // neues Ende (z. B. +1 Min) → Push wieder offen
     await this.save(list.slice(-20));
+    const rm = ((await this.ctx.storage.get("removed")) || []).filter(r => r.id !== timer.id);
+    await this.ctx.storage.put("removed", rm);
   }
   async cancel(id){
     const list = await this.list();
-    const rest = list.filter(t => t.id !== id);
-    if(rest.length !== list.length) await this.save(rest);
+    await this.save(list.filter(t => t.id !== id));
+    const rm = ((await this.ctx.storage.get("removed")) || []).filter(r => r.id !== id && r.t > Date.now() - 2 * 3600e3);
+    rm.push({ id, t: Date.now() });
+    await this.ctx.storage.put("removed", rm.slice(-50));
+  }
+  async seen(id){
+    const list = await this.list();
+    const t = list.find(x => x.id === id);
+    if(t && !t.pushed && t.end <= Date.now() + 1000){ t.pushed = true; await this.save(list); }
   }
   async alarm(){
     const uid = await this.ctx.storage.get("uid");
     const now = Date.now();
     const list = await this.list();
-    const due = list.filter(t => t.end + TIMER_GRACE <= now + 1000);
-    await this.save(list.filter(t => !due.includes(t)));
+    const due = list.filter(t => !t.pushed && t.end + TIMER_GRACE <= now + 1000);
+    due.forEach(t => { t.pushed = true; });
+    await this.save(list);
     for(const t of due){
       if(!uid) break;
       await notifyUser(this.env, uid, {
