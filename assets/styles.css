@@ -3921,3 +3921,10 @@ html:not(.listCards) .grid .metaDiet[data-diet="vegan"]::after{content:"V";font-
 .pantrySheetBody #pantryList{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 .pantrySheetBody .pantryAdd{flex:none;margin-top:12px}
 #pantrySheet{height:auto;max-height:calc(100% - 64px - env(safe-area-inset-top))}
+/* Querkarten (Favoriten, Ideen …): immer gleich breit – eine lange Infozeile („ca. 30 Min + 2 Std kühlen · 6 · Vegetarisch“)
+   hat die Karte sonst breiter gezogen (flex-Element mit min-width:auto). Infos dürfen umbrechen, nichts wird abgeschnitten. */
+.hCard{min-width:0;max-width:78%}
+@media (min-width:640px){ .hCard{max-width:44%} }
+@media (min-width:900px){ .hCard{max-width:31%} }
+body.compact .hCard{max-width:46%}
+.hCard .recipeMeta{flex-wrap:wrap;row-gap:4px;min-width:0}
