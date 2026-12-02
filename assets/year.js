@@ -82,6 +82,14 @@
     <div class="yrBtns"><button class="yrBtn" type="button" id="yrShare">Teilen</button><a class="yrBtn yrBtnGhost" href="/rezeptindex/">Rezepte ansehen</a></div></section>`);
   host.innerHTML = cards.join("");
 
+  // Eigene Fotos dieses Jahres (nur auf diesem Gerät, my-photos.js) – als Karte vor „Und jetzt?“
+  window.KOCHBUCH_MYPHOTOS?.all().then((all)=>{
+    const mine = all.filter((p)=> new Date(p.t).getFullYear() === year && byId.has(norm(p.rid))).slice(0, 9);
+    if(!mine.length || !host.lastElementChild) return;
+    host.lastElementChild.insertAdjacentHTML("beforebegin", `<section class="yrCard yrIn"><p class="yrKick">So sah’s bei dir aus</p><p class="yrBig"><span class="yrNum">${n(mine.length)}</span> ${mine.length === 1 ? "Foto" : "Fotos"}</p>
+      <div class="yrPhotos">${mine.map((p)=> `<a href="${esc(norm(p.rid))}" aria-label="${esc(byId.get(norm(p.rid)).title)}"><img src="${URL.createObjectURL(p.blob)}" alt=""></a>`).join("")}</div></section>`);
+  });
+
   document.getElementById("yrShare")?.addEventListener("click", async ()=>{
     const text = [`Mein Kochjahr ${year}`, `${cooks.length}-mal gekocht, ${distinct} verschiedene Gerichte`, top[0] ? `Nummer eins: ${top[0].r.title} (${top[0].k}×)` : "",
       favCat ? `Lieblingsrichtung: ${favCat}` : "", hours >= 1 ? `ca. ${hours} Std am Herd` : ""].filter(Boolean).join("\n");

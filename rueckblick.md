@@ -21,4 +21,5 @@ permalink: /rueckblick/
 {% endfor %}
 ]
 </script>
+<script defer src="{{ '/assets/my-photos.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/year.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

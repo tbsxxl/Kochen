@@ -26,7 +26,10 @@
     const ids = q.split(",").map((x)=> x.trim()).filter((x)=> byId.has(x));
     if(ids.join() !== st.ids.join()) st = { ids, done: {}, t: Date.now() };
   }
-  const save = ()=>{ st.t = Date.now(); write(KEY, st); const u = new URL(location.href); u.searchParams.set("r", st.ids.join(",")); u.searchParams.delete("pick"); history.replaceState(null, "", u); };
+  // aus einem Menü für Gäste: &n=8 → Rezepte öffnen sich mit 8 Portionen
+  const nq = Math.round(Number(new URLSearchParams(location.search).get("n")) || 0);
+  if(nq > 0 && nq < 100) st.n = nq;
+  const save = ()=>{ st.t = Date.now(); write(KEY, st); const u = new URL(location.href); u.searchParams.set("r", st.ids.join(",")); u.searchParams.delete("pick"); if(st.n) u.searchParams.set("n", st.n); history.replaceState(null, "", u); };
 
   // Schritte je Rezept von der Rezeptseite holen (offline aus dem Cache des Service Workers)
   const cache = new Map();
@@ -80,7 +83,7 @@
     const start = rows[0].at;
     const open = rows.filter((r)=> !st.done[r.key]);
     const next = open[0];
-    $("#tgSum").innerHTML = `Anfangen um <b>${hm(start)}</b> · Essen um <b>${hm(eat)}</b>${late ? " (früher nicht zu schaffen)" : ""}${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}`;
+    $("#tgSum").innerHTML = `${st.n ? `Für ${st.n} Personen · ` : ""}Anfangen um <b>${hm(start)}</b> · Essen um <b>${hm(eat)}</b>${late ? " (früher nicht zu schaffen)" : ""}${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}`;
     list.innerHTML = rows.map((r)=>{
       const done = !!st.done[r.key], same = rows.filter((o)=> o !== r && o.x !== r.x && Math.abs(o.at - r.at) < 60000).length;
       const head = r.text.match(/^([^:]{2,40}):\s+(.*)$/);
@@ -97,7 +100,7 @@
   }
 
   function renderChips(){
-    $("#tgChips").innerHTML = st.ids.map((id, n)=> `<span class="tgChip"><span class="tgNum" aria-hidden="true">${n + 1}</span><a href="${esc(id)}">${esc(byId.get(id)?.t || id)}</a><button type="button" class="tgRemove" data-rm="${esc(id)}" aria-label="${esc(byId.get(id)?.t || "")} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></span>`).join("");
+    $("#tgChips").innerHTML = st.ids.map((id, n)=> `<span class="tgChip"><span class="tgNum" aria-hidden="true">${n + 1}</span><a href="${esc(id)}${st.n ? `?portionen=${st.n}` : ""}">${esc(byId.get(id)?.t || id)}</a><button type="button" class="tgRemove" data-rm="${esc(id)}" aria-label="${esc(byId.get(id)?.t || "")} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></span>`).join("");
   }
 
   list.addEventListener("click", (e)=>{

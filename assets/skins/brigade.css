@@ -294,3 +294,6 @@ html.skin-brigade:not(#_x#_y#_z#_w) .cookOverlay .cookTimer:not(.isDone) .cookTi
 html.skin-brigade:not(#_x#_y#_z#_w) .cookOverlay .cookTimer:not(.isDone) .cookTimerBtn{background:rgba(34,48,59,.06) !important;color:#22303B !important}
 html.skin-brigade:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#B3261E !important}
 html.skin-brigade:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#2E62A8 !important;color:#FFFFFF !important}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): „Heute“ weiß auf dem blauen Band */
+html.skin-brigade:not(#_x#_y#_z#_w#_v) .planDayCard.isToday .planDayWd{color:#fff !important}

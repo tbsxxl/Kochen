@@ -123,3 +123,7 @@ html.skin-brandbrief:not(#_x#_y) .cookOverlay .cookTimerBar{background:#E2473A !
 html.skin-brandbrief:not(#_x#_y) .recipePageBody{margin-top:0 !important;background:transparent !important}
 html.skin-brandbrief:not(#_x#_y) body.bbrHome .homeBrand{justify-content:flex-end;margin-bottom:0;min-height:44px}
 html.skin-brandbrief:not(#_x#_y) .planDayCard{border-top:0 !important;margin-bottom:0 !important}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Flächen heller statt dunkler, damit Schwarz ≥ 4,5 : 1 bleibt */
+html.skin-brandbrief:not(#_x#_y#_z#_w#_v),html.skin-brandbrief:not(#_x#_y#_z#_w#_v) body{--fill:rgba(255,255,255,.16)}
+html.skin-brandbrief:not(#_x#_y#_z#_w#_v) .tgStep.isNext{background:rgba(255,255,255,.16) !important}

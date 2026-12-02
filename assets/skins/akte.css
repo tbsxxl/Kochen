@@ -295,3 +295,9 @@ html.skin-akte:not(#_x#_y#_z#_w) .cookOverlay .cookTimer:not(.isDone) .cookTimer
 html.skin-akte:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#F3E9C6 !important}
 html.skin-akte:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#F3E9C6 !important;color:#0F151B !important}
 html.skin-akte:not(#_x#_y#_z#_w) .cookTime .uiIcon,html.skin-akte:not(#_x#_y#_z#_w) .cookTime .uiIcon *{color:#F3E9C6 !important;opacity:1 !important;filter:none !important;stroke:currentColor}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Zeiten in der Rezeptliste lesbar, Einkaufsmodus-Knopf, + Gericht, Ablauf-Zeilen */
+html.skin-akte:not(#_x#_y#_z#_w#_v) #recipeGrid .recipeCard :is(.recipeMeta,.metaItem){color:#93A0AC !important}
+html.skin-akte:not(#_x#_y#_z#_w#_v) .shopModeBtn[aria-pressed="true"]{background:#F3E9C6 !important;color:#0F151B !important;border-color:#F3E9C6 !important}
+html.skin-akte:not(#_x#_y#_z#_w#_v) .planAdd{color:#E07A5F !important}
+html.skin-akte:not(#_x#_y#_z#_w#_v) .tgWho{color:#93A0AC !important}

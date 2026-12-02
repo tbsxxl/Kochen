@@ -37,3 +37,6 @@ html.retro:not(#_x#_y) .recipeHeroText{position:static !important;background:#FF
 html.retro:not(#_x#_y) .recipeHeroText :is(.recipeName,.recipeSubtitle){color:#000 !important;text-shadow:none !important}
 html.retro:not(#_x#_y) .recipeHeroText .recipeSubtitle{display:block !important;-webkit-line-clamp:unset !important}
 .rtHeroStatus{background:#C3C3C3;margin:0 0 8px;box-shadow:inset 1px 1px #808080, inset -1px -1px #FFF, 0 0 0 3px #C3C3C3}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Gewürzschrank-Zeile „in n Rezepten“ in der Zeilenfarbe */
+html.retro:not(#_x#_y#_z#_w#_v) .spiceGroup .uSub{color:inherit !important;opacity:1 !important}

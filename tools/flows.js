@@ -126,6 +126,21 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.tap('[data-list-opt="cards"]');
   check(await page.evaluate(() => getComputedStyle(document.querySelector('#recipeGrid')).gridTemplateColumns.split(' ').length === 1), 'Rezeptliste „Karten“ wirkt nicht');
 
+  // ---------- Menüs (Dez. 2026): Gäste, Einkaufsliste und Plan für alle Gerichte ----------
+  await go('/menues/');
+  await page.evaluate(() => { localStorage.setItem('kochbuch.shopping', '[]'); localStorage.setItem('kochbuch.menus', JSON.stringify({ t1: { name: 'Test', guests: 6, date: '2030-12-24', items: [{ id: '/rezepte/tiramisu/', course: 'Dessert' }, { id: '/rezepte/spareribs-spirale/', course: 'Hauptgang' }], u: 1 } })); });
+  await go('/menues/?m=t1');
+  await page.tap('[data-guests="1"]'); await page.waitForTimeout(150);
+  check((await page.textContent('#mnGuests')).includes('7'), 'Menü: Gäste-Zähler wirkt nicht');
+  await page.tap('#mnShop'); await page.waitForTimeout(200);
+  await page.tap('#mnPlan'); await page.waitForTimeout(200);
+  const mn = await page.evaluate(() => ({ shop: JSON.parse(localStorage.getItem('kochbuch.shopping') || '[]').length, plan: JSON.parse(localStorage.getItem('kochbuch.plan') || '{}')['2030-12-24'] || [] }));
+  check(mn.shop > 5, `Menü: Zutaten kamen nicht auf die Liste (${mn.shop})`);
+  check(mn.plan.length === 2 && mn.plan.every(e => e.servings === 7), `Menü: Plan falsch ${JSON.stringify(mn.plan)}`);
+  check(/n=7/.test(await page.getAttribute('#mnTogether', 'href') || ''), 'Menü: „Zusammen kochen“ ohne Gästezahl');
+  await go('/rezepte/tiramisu/?portionen=7');
+  check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
+
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }

@@ -330,3 +330,6 @@ html.skin-nordwall:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#8E22
 html.skin-nordwall:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#8E2219 !important;color:#FFFFFF !important}
 html.skin-nordwall:not(#_x#_y#_z#_w):has(.cookOverlay.open){background:#E2D3B2 !important}
 html.skin-nordwall:not(#_x#_y#_z#_w) .recipePageBody{margin-top:0 !important}
+
+/* Prüfrunde neue Funktionen (Dez. 2026): Knöpfe über der Einkaufsliste in Tinte statt Gold (Pergament) */
+html.skin-nordwall:not(#_x#_y#_z#_w#_v) .reweChip:not([aria-pressed="true"]){color:#2B241B !important}
