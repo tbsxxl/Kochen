@@ -217,6 +217,12 @@
     },
     set(v){ try{ localStorage.setItem(SPICE_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:spices")); },
     has(name){ const k = spiceKey(name); return !!(k && spices.get()[k]); },
+    // Gehört das in den Schrank? (Gewürze, Öle, Essig, Würzsoßen, Brühe, Backgrundzutaten – nichts Frisches)
+    candidate(name){
+      const t = shopName(name).toLowerCase();
+      if(/frisch|zweig|bund\b|blätter\b|zehe|knolle|schote/.test(t) && !/gemahlen|getrocknet|pulver/.test(t)) return false;
+      return /salz|pfeffer|pulver|gewürz|chiliflocken|gemahlen|getrocknet|gerebelt|zimt|muskat|kümmel|kumin|curry|oregano|majoran|lorbeer|nelke|kardamom|sternanis|fenchelsamen|senfsaat|sesam|garam masala|essig|(^|[a-zäöüß])öl$|sojasoße|sojasauce|honig|senf|ketchup|mayo|brühe|fond|zucker|mehl|stärke|backpulver|natron|vanill|hefe|sriracha|worcester|tabasco|sambal|gochujang|hoisin|fischsoße|austernsoße|ketjap|sirup/.test(t);
+    },
     toggle(name, on){ const k = spiceKey(name); if(!k) return; const v = spices.get(); if(on) v[k] = { n: shopName(name), t: Date.now() }; else delete v[k]; spices.set(v); }
   };
 
@@ -384,7 +390,25 @@
     if(!String(i.qty ?? "").trim() && !String(i.unit || "").trim() && /^\*+[^*].*\*+$/.test(t)) return t.replace(/^\*+|\*+$/g, "").trim();
     return "";
   }
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices };
+  // Minuten, die ein Schritt laut Text dauert („ca. 2 Std 30 Min schmoren“, „4½ Stunden“, „3–4 Minuten“ → obere Grenze); 0 = keine Angabe.
+  // Für „Backofen an“ (start-plan.js) und die Restzeit im Kochmodus (recipe.js).
+  function stepMinutes(text){
+    let m = 0;
+    const num = (x)=> Number(String(x).replace(",", ".").replace(/(\d)?([½¼¾])/, (_, d, f)=> (d || "0") + ({ "½": ".5", "¼": ".25", "¾": ".75" })[f]));
+    String(text || "").toLowerCase().replace(/(\d*[½¼¾]|\d+(?:,\d+)?)(?:\s*(?:[–-]|bis)\s*(\d*[½¼¾]|\d+(?:,\d+)?))?\s*(std|stunden?|min)/g, (_, a, b, u)=>{ const v = num(b || a); m += /^s/.test(u) ? v * 60 : v; return _; });
+    return m;
+  }
+  // Wartezeit in einem Schritt (ruhen, marinieren, ziehen, kühlen, gehen lassen) mit mindestens 15 Min → { min, what } oder null
+  function stepWait(text){
+    const t = String(text || "").toLowerCase();
+    const w = t.match(/(ruhen|marinieren|ziehen|abkühlen|kühlen|kalt stellen|gehen|quellen|einweichen)/);
+    if(!w) return null;
+    const m = stepMinutes(t), night = /über nacht/.test(t) && m < 15;   // „mind. 1 Std, besser über Nacht“ → 1 Std
+    if(!night && m < 15) return null;
+    return { min: night ? 8 * 60 : m, what: night ? `über Nacht ${w[1]}` : w[1] };
+  }
+
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

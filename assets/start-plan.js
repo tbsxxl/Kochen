@@ -48,12 +48,7 @@
     }
     return Math.max(0, k / steps.length * tp.active - 15);
   }
-  function stepMin(t){
-    let m = 0;
-    const num = (x)=> Number(String(x).replace(",", ".").replace(/(\d)?([½¼¾])/, (_, d, f)=> (d || "0") + ({ "½": ".5", "¼": ".25", "¾": ".75" })[f]));
-    t.replace(/(\d*[½¼¾]|\d+(?:,\d+)?)(?:\s*[–-]\s*(\d*[½¼¾]|\d+(?:,\d+)?))?\s*(std|stunden?|min)/g, (_, a, b, u)=>{ const v = num(b || a); m += /^s/.test(u) ? v * 60 : v; return _; });
-    return m;
-  }
+  const stepMin = (t)=> U.stepMinutes(t);
 
   function timeline(){
     const [h, m] = getEat().split(":").map(Number);

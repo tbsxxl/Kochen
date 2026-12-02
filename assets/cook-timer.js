@@ -25,10 +25,13 @@
   const n = (s)=>Number(String(s).replace(",", "."));
 
   // Text → HTML mit Timer-Knöpfen. Bei Spannen („2–3 Min.“) startet der Timer mit dem kleineren Wert.
+  // „2 Std 30 Min“ ist ein Timer, nicht zwei (Fehler Dez. 2026)
+  const COMBO = /(\d+)\s*(?:Stunden|Stunde|Std\.?)\s*(?:und\s*)?(\d+)\s*(?:Minuten|Minute|Min\.?)(?![a-zäöüß])/.source;
+  const ANY_RE = new RegExp(COMBO + "|" + TIME_RE.source, "gi");
   function linkify(text){
     let out = "", last = 0;
-    String(text||"").replace(TIME_RE, (m, a, b, u, idx)=>{
-      const secs = Math.round(n(a) * unitSeconds(u));
+    String(text||"").replace(ANY_RE, (m, ch, cm, a, b, u, idx)=>{
+      const secs = ch ? Number(ch) * 3600 + Number(cm) * 60 : Math.round(n(a) * unitSeconds(u));
       out += esc(text.slice(last, idx));
       if(secs > 0 && secs <= 48*3600){
         out += `<button type="button" class="cookTime" data-secs="${secs}" data-label="${esc(m)}">${CLOCK} ${esc(m)}</button>`;

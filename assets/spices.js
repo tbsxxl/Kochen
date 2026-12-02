@@ -58,7 +58,17 @@
         getId: (i)=> i.k, getLabel: (i)=> i.label,
         getSub: (i)=> i.own ? "eigener Eintrag" : `in ${i.n} ${i.n === 1 ? "Rezept" : "Rezepten"}`,
         getRightText: ()=> "", isChecked: (i)=> !!mine[i.k],
-        onToggle: (i, _x, now)=>{ U.spices.toggle(i.label, now); try{ UI.haptic?.("light"); }catch{} render(); }
+        onToggle: (i, _x, now)=>{
+          U.spices.toggle(i.label, now); try{ UI.haptic?.("light"); }catch{} render();
+          // Abgehakt weg = alle → gleich auf die Einkaufsliste anbieten; nach dem Einkauf kommt es von selbst zurück (`spice`)
+          if(!now) UI.toast?.(`${i.label} auf die Einkaufsliste?`, { label: "Ja", run: ()=>{
+            let l = []; try{ l = JSON.parse(localStorage.getItem("kochbuch.shopping") || "[]"); }catch{}
+            if(!Array.isArray(l)) l = [];
+            if(!l.some((x)=> x && !x.checked && U.spices.key(x.item) === i.k)) l.unshift({ item: i.label, qty: null, unit: "", checked: false, spice: true, t: Date.now() });
+            try{ localStorage.setItem("kochbuch.shopping", JSON.stringify(l)); }catch{}
+            UI.toast?.(`${i.label} steht auf der Einkaufsliste`);
+          } });
+        }
       });
     });
     if(!shown) host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Nichts gefunden</div><div class="uEmptyText">Mit dem Plus kommt „${esc(input?.value || "")}“ in den Schrank.</div></div>`;

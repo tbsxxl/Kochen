@@ -30,8 +30,24 @@ layout: default
 <script type="application/json" id="homeCats">{{ site.data.categories | jsonify }}</script>
 <!-- Anzahl Rezepte je Kategorie (Haupt- und weitere Kategorien), z. B. für die Landkarte in Nordwall -->
 <script type="application/json" id="homeCatCount" data-total="{{ site.recipes | size }}">{ {%- for c in site.data.categories -%}{%- assign _n = site.recipes | where_exp: "r", "r.category == c or r.categories contains c" | size -%}{{ c | jsonify }}:{{ _n }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }</script>
-<!-- Rezepte mit Foto für Skins mit Bildergalerie im Kopf (Blauraum): Titel, Adresse, kleines Bild -->
-<script type="application/json" id="homeRecipes">[{% for r in site.recipes %}{% if r.image %}{% assign _stem = r.image | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' %}{% assign _small = _stem | append: '-480.webp' %}{% assign _hit = site.static_files | where: 'path', _small | first %}{% capture _z %}{{ r.time }}{% if r.servings %} · {{ r.servings }} Portionen{% endif %}{% endcapture %}{"t":{{ r.title | jsonify }},"c":{{ r.category | default: "" | jsonify }},"s":{{ r.subtitle | default: "" | jsonify }},"z":{{ _z | strip | jsonify }},"u":{{ r.url | relative_url | jsonify }},"i":{% if _hit %}{{ _small | relative_url | append: '?v=' | append: site.image_version | jsonify }}{% else %}{{ r.image | relative_url | jsonify }}{% endif %}},{% endif %}{% endfor %}null]</script>
+<!-- Rezeptdaten einmal und kompakt (Dez. 2026: vorher zweimal und mit Leerzeichen, ~65 KB → ~20 KB). Das Skript darunter baut daraus
+     #allRecipesJson (alle, nach Titel; für Karten, Favoriten, Kühltruhe …) und #homeRecipes (mit Foto, kleines Bild; für Skins).
+     u Adresse, t Titel, s Untertitel, c Kategorie, z Zeit, n Portionen, g Tags, k weitere Kategorien, i Foto, w = WebP-Varianten da -->
+<script type="application/json" id="homeData">[{% for r in site.recipes %}{% assign _w = false %}{% if r.image %}{% assign _stem = r.image | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' %}{% assign _small = _stem | append: '-480.webp' %}{% assign _hit = site.static_files | where: 'path', _small | first %}{% if _hit %}{% assign _w = true %}{% endif %}{% endif %}{"u":{{ r.url | relative_url | jsonify }},"t":{{ r.title | jsonify }},"s":{{ r.subtitle | default: "" | jsonify }},"c":{{ r.category | jsonify }},"z":{{ r.time | jsonify }},"n":{{ r.servings | jsonify }},"g":{{ r.tags | jsonify }},"k":{{ r.categories | jsonify }},"i":{% if r.image %}{{ r.image | relative_url | jsonify }}{% else %}""{% endif %}{% if _w %},"w":1{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+<script>
+(function(){
+  var d = JSON.parse(document.getElementById("homeData").textContent), v = "?v={{ site.image_version }}";
+  var stem = function(i){ return i.replace(/\.(jpe?g|png)$/, ""); };
+  var all = d.map(function(r){ return { id: r.u, url: r.u, vt: r.u.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+    title: r.t, subtitle: r.s, category: r.c, time: r.z, servings: r.n, tags: r.g, categories: r.k,
+    image: r.i ? r.i + v : "", srcset: r.w ? stem(r.i) + "-480.webp" + v + " 480w, " + stem(r.i) + "-960.webp" + v + " 860w" : "" }; })
+    .sort(function(a, b){ return a.title < b.title ? -1 : a.title > b.title ? 1 : 0; });
+  var home = d.filter(function(r){ return r.i; }).map(function(r){ return { t: r.t, c: r.c || "", s: r.s, z: ((r.z || "") + (r.n ? " · " + r.n + " Portionen" : "")).trim(),
+    u: r.u, i: r.w ? stem(r.i) + "-480.webp" + v : r.i }; });
+  var put = function(id, data){ var el = document.createElement("script"); el.type = "application/json"; el.id = id; el.textContent = JSON.stringify(data); document.currentScript.after(el); };
+  put("homeRecipes", home.concat([null])); put("allRecipesJson", all);
+})();
+</script>
 
 <!-- Weiterkochen: läuft gerade ein Kochmodus, steht er ganz oben -->
 <div class="section homeContinue" id="homeContinue" hidden>
@@ -155,28 +171,7 @@ layout: default
   <div class="stack" id="freezerList"></div>
 </div>
 
-<!-- Alle Rezepte als JSON -->
-<script type="application/json" id="allRecipesJson">
-[
-{% assign sorted2 = site.recipes | sort: "title" %}
-{% for r in sorted2 %}
-  {
-    "id": "{{ r.url | relative_url }}",
-    "url": "{{ r.url | relative_url }}",
-    "vt": "{{ r.url | slugify }}",
-    "title": {{ r.title | jsonify }},
-    "subtitle": {{ r.subtitle | default: "" | jsonify }},
-    "category": {{ r.category | jsonify }},
-    "time": {{ r.time | jsonify }},
-    "servings": {{ r.servings | jsonify }},
-    "tags": {{ r.tags | jsonify }},
-    "categories": {{ r.categories | jsonify }},
-    "image": "{% if r.image %}{{ r.image | relative_url }}?v={{ site.image_version }}{% endif %}",
-    "srcset": "{% if r.image %}{% include srcset.html src=r.image %}{% endif %}"
-  }{% unless forloop.last %},{% endunless %}
-{% endfor %}
-]
-</script>
+
 
 <script defer src="{{ '/assets/cards.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/home-reco.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

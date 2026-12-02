@@ -154,7 +154,11 @@
     return "";
   }
   const TIME_RE = /(\d+(?:[.,]\d+)?)(?:\s*(?:–|-|bis)\s*(\d+(?:[.,]\d+)?))?\s*(Minuten|Minute|Min\.?|Stunden|Stunde|Std\.?|Sekunden|Sek\.?)(?![a-zäöüß])/i;
+  // „2 Std 30 Min“ ist eine Zeit (Fehler Dez. 2026: Timer zeigte 2:00:00)
+  const COMBO_RE = /(\d+)\s*(?:Stunden|Stunde|Std\.?)\s*(?:und\s*)?(\d+)\s*(?:Minuten|Minute|Min\.?)(?![a-zäöüß])/i;
   function time(text){
+    const c = String(text || "").match(COMBO_RE);
+    if(c){ const secs = Number(c[1]) * 3600 + Number(c[2]) * 60; if(secs > 0 && secs <= 48 * 3600) return { secs, label: c[0] }; }
     const m = String(text || "").match(TIME_RE); if(!m) return null;
     const u = m[3].toLowerCase(), n = Number(m[1].replace(",", "."));
     const secs = Math.round(n * (u.startsWith("st") ? 3600 : u.startsWith("se") ? 1 : 60));

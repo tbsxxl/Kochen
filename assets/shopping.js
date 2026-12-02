@@ -27,7 +27,7 @@
       "honig", "erdnussbutter", "sambal", "sriracha", "gochujang", "hoisin", "tahini", "pesto", "=oliven", "kapern",
       "kichererbsen", "kidney", "schwarze bohnen", "weiße bohnen", "linsen", "=mais", "paste", "apfelmus", "konfitüre",
       "salsa", "miso", "ketjap", "sauce", "soße", "dose", "chutney", "butterbohnen", "cannellini"],
-    "Gewürze & Öle": ["pulver", "granulat", "chiliflocken", "garam masala", "kreuzkümmel", "kumin", "cumin", "kurkuma",
+    "Gewürze & Öle": ["pulver", "=msg", "glutamat", "granulat", "chiliflocken", "garam masala", "kreuzkümmel", "kumin", "cumin", "kurkuma",
       "zimt", "muskat", "pfeffer", "pepper", "~salz", "=salt", "oregano", "majoran", "lorbeer", "gewürz", "würz",
       "essig", "~öl", "=öl", "gochugaru", "vanilleextrakt", "sesam", "samen", "körner", "nelke", "sternanis",
       "kardamom", "aroma"],
@@ -36,7 +36,7 @@
       "emmentaler", "mascarpone", "ricotta", "burrata", "=ei", "=eier", "eigelb", "eiweiß", "speck", "bacon", "pancetta",
       "guanciale", "schinken", "prosciutto", "frische hefe", "frischhefe", "gnocchi", "tofu", "margarine"],
     "Fleisch & Fisch": ["^hack", "rinderhack", "schweinehack", "rind", "schwein", "hähnchen", "huhn", "hühner",
-      "chicken", "pute", "ente", "lamm", "steak", "filet", "bauch", "wurst", "chorizo", "lachs", "fisch", "kabeljau",
+      "chicken", "pute", "ente", "lamm", "steak", "filet", "bauch", "wurst", "chorizo", "lachs", "fisch", "kabeljau", "pangasius",
       "garnele", "shrimp", "short rib", "rippchen", "ribs", "wings", "keule", "entrecôte", "rib-eye", "ribeye",
       "roastbeef", "kotelett", "schnitzel", "gulasch", "nacken"],
     "Brot & Backwaren": ["brot", "brötchen", "=bun", "=buns", "toast", "baguette", "ciabatta", "tortilla", "wrap",
@@ -46,14 +46,14 @@
       "paniermehl", "semmelbrösel", "ramen", "udon", "glasnudel", "polenta"],
     "Backen & Süßes": ["mehl", "zucker", "vanille", "schokolade", "kakao", "hefe", "kekse", "löffelbiskuit",
       "gelatine", "rosinen", "mandel", "nüsse", "nuss", "cashew", "walnuss", "pinienkerne", "marmelade", "streusel"],
-    "Getränke": ["wein", "=bier", "bier ", "=cola", "wasser", "saft", "sprite", "espresso", "kaffee", "sekt", "=tee",
+    "Getränke": ["wein", "wodka", "likör", "guinness", "=bier", "bier ", "=cola", "wasser", "saft", "sprite", "espresso", "kaffee", "sekt", "=tee",
       "eistee", "bourbon", "champagner", "amaretto", "rum", "whisky"],
     "Obst & Gemüse": ["zwiebel", "knoblauch", "romanesco", "karotte", "möhre", "sellerie", "paprika", "tomate", "kartoffel",
       "zucchini", "aubergine", "brokkoli", "blumenkohl", "spinat", "salat", "rucola", "gurke", "lauch", "porree",
       "pilz", "champignon", "ingwer", "chili", "jalapeño", "jalapeno", "limette", "zitrone", "orange", "apfel",
       "banane", "beere", "kiwi", "mango", "ananas", "pfirsich", "avocado", "schalotte", "koriander", "petersilie",
       "basilikum", "minze", "schnittlauch", "thymian", "rosmarin", "kräuter", "salbei", "dill", "kohl", "spargel",
-      "fenchel", "radieschen", "rettich", "rote bete", "kürbis", "bohnen", "süßkartoffel", "zitronengras", "pak choi"]
+      "fenchel", "radieschen", "rettich", "rote bete", "kürbis", "bohnen", "süßkartoffel", "zitronengras", "pak choi", "stir fry", "coleslaw", "peperoni", "trüffel"]
   };
   const MATCH_ORDER = ["Konserven & Saucen", "Gewürze & Öle", "Kühlregal", "Fleisch & Fisch",
     "Brot & Backwaren", "Nudeln, Reis & Getreide", "Backen & Süßes", "Getränke", "Obst & Gemüse"];
@@ -141,6 +141,7 @@
         if(!l[it._i]) return;
         l[it._i].checked = now;
         setList(l);
+        if(l[it._i].spice && U?.spices) U.spices.toggle(l[it._i].item, now);   // gekauft → wieder im Gewürzschrank
         // Haken erst kurz an Ort und Stelle zeigen, dann rutscht der Eintrag nach „Erledigt“ (sonst springt er ohne Rückmeldung weg)
         const row = group.querySelector(`.uRow[data-id="${it._i}"]`);
         if(row && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -419,8 +420,14 @@
     const t = (typeof text === "string" ? text : (addInput?.value || "")).trim();
     if(!t) return;
     const l = getList();
-    l.unshift({ item: t, qty: null, unit: "", checked:false });
+    // Steht es im Gewürzschrank, ist es offenbar alle: aus dem Schrank nehmen; beim Abhaken (gekauft) kommt es zurück (`spice`)
+    const fromCab = U?.spices?.has(t);
+    l.unshift({ item: t, qty: null, unit: "", checked:false, ...(fromCab ? { spice: true } : {}) });
     setList(l);
+    if(fromCab){
+      U.spices.toggle(t, false);
+      UI.toast?.(`${t} ist alle – kommt nach dem Einkauf wieder in den Gewürzschrank`, { label: "Rückgängig", run: ()=>{ U.spices.toggle(t, true); } });
+    }
     countItem(t);
     addInput.value = "";
     render();
