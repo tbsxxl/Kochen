@@ -319,6 +319,8 @@ permalink: /konto/
       ? `<div class="pushOn"><span class="pushDot" aria-hidden="true"></span>Auf diesem Gerät aktiv</div>
          <div class="fieldRow"><button class="btn accountBtn" id="pushTestBtn" type="button">Test senden</button><button class="btn btnGhost accountBtn" id="pushOffBtn" type="button">Ausschalten</button></div>
          <button class="sheetRow timerNotifyRow" id="timerNotifyBtn" type="button" role="switch" aria-checked="true"><span>Laufenden Timer als Mitteilung zeigen</span><span class="sheetSwitch" aria-hidden="true"></span></button>
+         <button class="sheetRow timerNotifyRow" id="remindBtn" type="button" role="switch" aria-checked="true"><span>Erinnerungen aus dem Wochenplan</span><span class="sheetSwitch" aria-hidden="true"></span></button>
+         <p class="sub">Am Vorabend ans Auftauen denken, rechtzeitig marinieren, 30 Min vor dem Anfangen ein Hinweis – nach der Essenszeit auf der Rezeptseite.</p>
          <p class="sub">Solange ein Kochtimer läuft, steht „Fertig um …“ in den Mitteilungen. Die Mitteilung beim Ablauf kommt unabhängig davon.</p>`
       : `<button class="btn secondary accountBtn" id="pushOnBtn" type="button">Mitteilungen aktivieren</button>`;
     document.getElementById('pushOnBtn')?.addEventListener('click', async (e)=>{
@@ -334,6 +336,18 @@ permalink: /konto/
       }catch(ex){ showError(ex); }
       renderPush();
     });
+    // Erinnerungen aus dem Wochenplan (Dez. 2026): Einstellung liegt beim Server (remind:<uid>), gilt für alle Geräte des Profils
+    const rb = document.getElementById('remindBtn');
+    if(rb){
+      const on = ()=>{ try{ return localStorage.getItem('kochbuch.ui.remind') !== '0'; }catch(e){ return true; } };
+      rb.setAttribute('aria-checked', on() ? 'true' : 'false');
+      rb.addEventListener('click', async ()=>{
+        const next = !on();
+        try{ if(next) localStorage.removeItem('kochbuch.ui.remind'); else localStorage.setItem('kochbuch.ui.remind', '0'); }catch(e){}
+        rb.setAttribute('aria-checked', next ? 'true' : 'false');
+        try{ await A().api('/api/reminders', { method: 'POST', body: { on: next } }); toast(next ? 'Erinnerungen an' : 'Erinnerungen aus'); }catch(ex){ showError(ex); }
+      });
+    }
     // Stehende Mitteilung für laufende Timer (pro Gerät, Standard an): kochbuch.ui.timerNotify = "0" schaltet sie ab
     const tn = document.getElementById('timerNotifyBtn');
     if(tn){

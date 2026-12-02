@@ -90,6 +90,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Haushaltsmitglieder (siehe „Gemeinsamer Haushalt“).
   iPhone: nur in der Homescreen-App. Lokal testen: Push-Mock mit `http_ece` entschlüsseln (`ALLOW_LOCAL_IMPORT` erlaubt
   http://127.0.0.1-Endpunkte); headless Chromium blockiert Mitteilungen immer.
+- **Erinnerungen aus dem Wochenplan (Dez. 2026):** Cron alle 15 Min (`triggers.crons` in `wrangler.jsonc`, `scheduled()` → `planReminders()`):
+  je Profil mit Push-Abo den Plan (Haushalt: gemeinsamer) für heute/morgen lesen; Kühltruhe-Gericht morgen → Vorabend 20:00 „Auftauen“, Vorlauf
+  (marinieren/Teig/über Nacht) → zur Startzeit (nachts → Vorabend 21:00), 30 Min vor dem Anfangen. Zeiten in Europe/Berlin (`berlinMs()`), Rezeptzeiten
+  aus `/assets/recipes-min.json` (über `env.ASSETS`), Essenszeit + Ein/Aus in `remind:<uid>` (`POST /api/reminders`; account.js schickt `eatTime` nach dem
+  Sync, Schalter unter Konto → Mitteilungen), jede Erinnerung einmal (`remsent:<uid>:<tag>:<id>:<art>`, 3 Tage).
 - Speicher: KV-Binding `KV` (ohne id, Wrangler legt es beim Deploy an).
 - Lokal testen: `.dev.vars` mit `SETUP_CODE`, `GITHUB_TOKEN`, optional `GITHUB_API` (Mock), dann `npx wrangler dev`
   und in Playwright einen virtuellen Authenticator (CDP `WebAuthn.addVirtualAuthenticator`) nutzen; Adresse `localhost`, nicht 127.0.0.1.

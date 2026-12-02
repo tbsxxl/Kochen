@@ -24,6 +24,8 @@ const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "k
 const BG = new WeakMap();
 
 export default {
+  // Erinnerungen aus dem Wochenplan (Dez. 2026): alle 15 Min (wrangler.jsonc „triggers.crons“)
+  async scheduled(event, env, ctx){ ctx.waitUntil(planReminders(env).catch((e) => console.error("Erinnerungen", e))); },
   async fetch(request, env, ctx){
     if(ctx) BG.set(request, ctx);
     const url = new URL(request.url);
@@ -58,6 +60,7 @@ async function route(request, env, url){
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
+  if(p === "/api/reminders" && m === "POST") return reminderSettings(request, env);
   if(p === "/api/export" && m === "GET") return exportAll(request, env);
   if(p === "/api/push/key" && m === "GET") return json({ key: (await vapidKeys(env)).publicKey });
   if(p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -490,6 +493,100 @@ function tidyStep(t){
     .replace(/(^|\.\s+)Erhitze ([^.]*?) im Wasserkocher\./g, (m, a, b) => `${a}${b.charAt(0).toUpperCase()}${b.slice(1)} im Wasserkocher erhitzen.`)
     .trim();
 }
+// ---------- Erinnerungen aus dem Wochenplan (Dez. 2026) ----------
+// Alle 15 Min: je Profil mit Mitteilungs-Abo den (ggf. gemeinsamen) Wochenplan lesen und rechtzeitig erinnern:
+//  – Gericht aus der Kühltruhe morgen → am Vorabend 20:00 „zum Auftauen in den Kühlschrank“
+//  – Vorlauf (marinieren, Teig, über Nacht) → zur Startzeit des Vorlaufs (liegt die nachts, am Vorabend 21:00)
+//  – 30 Min vor dem Anfangen → „In 30 Min anfangen – Essen um 19:00“
+// Essenszeit und Ein/Aus kommen vom Gerät (`/api/reminders`, `remind:<uid>`), Zeiten in Europe/Berlin. Jede Erinnerung nur einmal
+// (`remsent:<uid>:<schlüssel>`, 3 Tage). Rezeptzeiten liest der Worker aus /assets/recipes-min.json (statische Datei).
+const TZ = "Europe/Berlin";
+function berlinParts(ms){
+  const o = {}; new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
+  return o;
+}
+// Ortszeit (Berlin) „YYYY-MM-DD“ + Minuten seit Mitternacht → UTC-ms
+function berlinMs(day, minutes){
+  const [y, m, d] = day.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, 0, minutes);
+  const p = berlinParts(guess), shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return guess - (shown - guess);
+}
+const dayKey = (ms)=>{ const p = berlinParts(ms); return `${p.year}-${p.month}-${p.day}`; };
+// wie timeParts() in assets/utils.js
+function timeParts(str){
+  const out = { active: 0, wait: 0, label: "" };
+  String(str || "").split("+").forEach((part) => {
+    const t = part.toLowerCase().replace(/\s+/g, " ").trim(); if(!t) return;
+    const up = (re) => { const m = t.match(re); return m ? Number(String(m[2] || m[1]).replace(",", ".")) : 0; };
+    let min = up(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*tag/) * 1440 + up(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*std/) * 60 + up(/(\d+)(?:\s*[–-]\s*(\d+))?\s*min/);
+    if(/über nacht/.test(t)) min = Math.max(min, 20 * 60);
+    const w = t.match(/marinieren|kühlen|ruhen|vorlauf|teigreife|gehen lassen|über nacht/);
+    if(w){ out.wait += min; out.label = out.label || (w[0] === "über nacht" || w[0] === "vorlauf" ? "Vorlauf" : w[0] === "teigreife" ? "Teig ansetzen" : w[0]); }
+    else out.active += min;
+  });
+  return out;
+}
+async function reminderSettings(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 1000);
+  const cur = (await env.KV.get(`remind:${s.uid}`, "json")) || {};
+  if(typeof b.on === "boolean") cur.off = !b.on;
+  if(/^\d{2}:\d{2}$/.test(String(b.eat || ""))) cur.eat = b.eat;
+  await env.KV.put(`remind:${s.uid}`, JSON.stringify(cur));
+  return json({ ok: true, on: !cur.off, eat: cur.eat || "19:00" });
+}
+async function planReminders(env, now = Date.now()){
+  if(!env.ASSETS) return 0;
+  const recipes = await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const today = dayKey(now), tomorrow = dayKey(now + 86400000);
+  let sent = 0;
+  for(const uid of await getUsers(env)){
+    const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
+    if(set.off) continue;
+    if(!((await env.KV.get(`push:${uid}`, "json")) || []).length) continue;
+    const user = await getUser(env, uid); if(!user) continue;
+    const hh = await household(env, user);
+    const planEntry = hh ? await env.KV.get(sharedKey(hh.id, "kochbuch.plan"), "json") : ((await env.KV.get(`sync:${uid}`, "json")) || {})["kochbuch.plan"];
+    const plan = (planEntry && planEntry.v) || {};
+    const [eh, em] = String(set.eat || "19:00").split(":").map(Number), eatMin = eh * 60 + em;
+    const due = [];   // { key, at, title, body, url }
+    for(const day of [today, tomorrow]){
+      for(const e of (plan[day] || [])){
+        const r = e && recipes[e.id]; if(!r) continue;
+        const eat = berlinMs(day, eatMin), url = e.id;
+        if(e.freezer){
+          due.push({ key: `${day}:${e.id}:thaw`, at: berlinMs(dayKey(eat - 86400000), 20 * 60), title: `Morgen: ${r.t}`,
+            body: "Aus der Kühltruhe – jetzt zum Auftauen in den Kühlschrank legen.", url });
+          continue;
+        }
+        if(e.leftover) continue;
+        const tp = timeParts(r.z); if(!tp.active && !tp.wait) continue;
+        const kuehlen = tp.label === "kühlen";
+        const start = eat - (tp.active + (kuehlen ? tp.wait : 0)) * 60000;
+        due.push({ key: `${day}:${e.id}:start`, at: start - 30 * 60000, title: `In 30 Min anfangen: ${r.t}`,
+          body: `Essen um ${set.eat || "19:00"}${day === today ? "" : " (morgen)"}`, url: `${url}?kochen=1` });
+        if(tp.wait && !kuehlen){
+          let at = start - tp.wait * 60000;
+          const h = +berlinParts(at).hour;
+          if(h >= 22 || h < 7) at = berlinMs(dayKey(h >= 22 ? at : at - 86400000), 21 * 60);   // nachts → Vorabend 21:00
+          due.push({ key: `${day}:${e.id}:wait`, at, title: `${tp.label === "marinieren" ? "Jetzt marinieren" : tp.label === "Teig ansetzen" ? "Jetzt den Teig ansetzen" : "Vorlauf beginnen"}: ${r.t}`,
+            body: day === today ? `Für heute, Essen um ${set.eat || "19:00"}` : `Für morgen, Essen um ${set.eat || "19:00"}`, url });
+        }
+      }
+    }
+    for(const d of due){
+      if(d.at > now || d.at < now - 20 * 60000) continue;           // nur, was in den letzten 20 Min fällig wurde
+      const k = `remsent:${uid}:${d.key}`;
+      if(await env.KV.get(k)) continue;
+      await env.KV.put(k, "1", { expirationTtl: 3 * 86400 });
+      sent += await notifyUser(env, uid, { title: d.title, body: d.body, url: d.url, tag: `plan-${d.key}` }, env.SITE_ORIGIN || "https://kochbuch.tobis.workers.dev").catch(() => 0);
+    }
+  }
+  return sent;
+}
+
 // ---------- Rezept aus einem Foto (Dez. 2026) ----------
 // Foto einer Kochbuchseite oder eines Zettels → Formular. Liest es mit der Claude API (Secret ANTHROPIC_API_KEY, per
 // `npx wrangler secret put ANTHROPIC_API_KEY`); ohne Secret antwortet die Adresse mit 412 (Fehler des Lesedienstes: 424 – Status ≥ 500
@@ -1080,6 +1177,7 @@ async function timerList(request, env){
   return json({ ok: true, now: Date.now(), timers, removed });
 }
 // SQLite-Durable-Objects müssen von DurableObject erben (Node/GitHub-Check: Ersatz in tools/cf-workers-stub.mjs)
+export { planReminders, berlinMs, dayKey };
 export class TimerAlarms extends DurableObject {
   async fetch(request){
     const action = new URL(request.url).pathname.slice(1);
