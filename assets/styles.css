@@ -3932,3 +3932,6 @@ body.compact .hCard{max-width:46%}
 .planSheetBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .planSheetBody #planDays{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .planSheetBody .planDone{flex:none}
+/* Restzeit im Kochmodus (Dez. 2026): eine ruhige Zeile unter der Fortschrittslinie, „Noch ca. 1 Std 40 Min · fertig um 19:05“ */
+.cookEta{flex:none;padding:6px 16px 2px;font-size:.875rem;line-height:1.35;text-align:center;color:inherit}
+.cookOverlay.ckNew .cookEta{color:var(--sA,#BFE8CB)}

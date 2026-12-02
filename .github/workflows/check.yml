@@ -31,6 +31,9 @@ jobs:
       - name: Worker-Code prüfen
         run: node --import ./tools/cf-workers-stub.mjs -e "import('./worker/index.js').then(()=>console.log('Worker ok'))"
 
+      - name: Rezepte prüfen
+        run: node tools/recipe-check.js
+
       - name: Seiten testen
         run: |
           python3 -m http.server 8411 --directory _site >/dev/null 2>&1 &

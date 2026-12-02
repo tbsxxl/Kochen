@@ -26,6 +26,11 @@ LANG=C.UTF-8 bundle exec jekyll build   # ohne UTF-8-Locale bricht der Build ab
 npx wrangler dev                        # lokal wie auf Cloudflare ausliefern
 ```
 
+Beim Bauen verkleinert `_plugins/minify_css.rb` alle CSS-Dateien in `_site/assets` (Kommentare/Leerzeichen raus; Zeichenketten und
+`url()` bleiben, um „:“ wird nie gekürzt). Die Quellen bleiben lesbar. Geprüft mit `tools/visual.js` (299 Aufnahmen gleich).
+Startseite: Rezeptdaten nur einmal und kompakt in `#homeData`; ein Inline-Skript in `_layouts/home.html` baut daraus `#allRecipesJson`
+und `#homeRecipes` (gleiche Inhalte wie früher, ~43 KB weniger HTML).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -375,6 +380,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   (synchronisiert, in der Datensicherung), Schlüssel `KOCHBUCH_UTILS.spices.key()` vereinheitlicht („Schwarzer Pfeffer, frisch gemahlen“ → pfeffer;
   Chili/Koriander/Ingwer/Knoblauch behalten „gemahlen“; Gleiches über `SPICE_ALIAS` in utils.js, z. B. Pflanzenöl/Bratöl → Öl, Paprikapulver → edelsüß; gespeicherte ältere Schlüssel stellt `spices.get()` um). Wirkung: Vorratscheck hakt es vorab ab, `mergeIntoShopping` lässt es weg (außer mit
   `{ keepSpices: true }`, so beim Vorratscheck, der schon gefragt hat). Abgehakt wird hier nicht durchgestrichen (= vorhanden).
+  Lernt mit: im Vorratscheck Abgehaktes, das in den Schrank gehört (`spices.candidate()`), wird einmal angeboten („… im Gewürzschrank
+  merken?“, je Zutat nur einmal, `kochbuch.ui.spiceAsked`). Wer einen Schrank-Artikel von Hand auf die Einkaufsliste setzt oder ihn im
+  Gewürzschrank abhakt („auf die Liste?“), hat ihn leer: er fliegt aus dem Schrank, der Listeneintrag trägt `spice: true` und kommt beim
+  Abhaken (gekauft) zurück in den Schrank.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
@@ -423,6 +432,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   (`.ncTime`), Endzeit/„(+n)“ weichen zuerst (`.ncRest`), kaputtes Foto → Eieruhr-Kachel; Timer-Leiste im Kochmodus am Handy höchstens
   gut zwei Zeilen hoch (scrollt), sonst verdecken fünf Timer den Inhalt; Timer-Karte am iPad höchstens 440 px breit.
   `review-animations` und einige andere Skills lassen sich nur vom Besitzer selbst starten (`/review-animations`).
+- **Restzeit im Kochmodus (Dez. 2026):** unter der Fortschrittslinie `#cookEta` „Noch ca. 1 Std 40 Min · fertig um 19:05 · Schritt 4: 30 Min
+  ruhen“ – Minuten aus den Schritten (`stepMinutes()`/`stepWait()` in utils.js, auch für „Backofen an“), Schritte ohne Angabe ~4 Min, auf die
+  Rezeptzeit gestaucht, alle 30 s neu. „2 Std 30 Min“ ist ein Timer (vorher zwei), in cook-timer.js und cook-scene.js.
 - Kochmodus: Wischen links/rechts; Fortschritt in `cooking` (12 Std). „Kochen läuft“-Kapsel über der unteren Leiste
   (`assets/now-cooking.js`, wie der Mini-Player in Apple Music) auf jeder Seite, solange Fortschritt oder Timer laufen:
   Foto (aus dem Kochmodus, sonst `image` des Timers – `start()` in cook-timer.js speichert `RECIPE_DATA.image`; ältere Timer ohne Foto: grüne Kachel mit Eieruhr), Name, Timer-Restzeit (Eieruhr-SVG), „Schritt n von m“, Fortschritt grün; Antippen öffnet `?kochen=1` (auf der Rezeptseite direkt
@@ -586,3 +598,7 @@ selbst und setzt es per „Rezept bearbeiten“ ein; bis dahin Rezept ohne `imag
 Neue Bilder mit `python3 tools/optimize-images.py recipes/images/<bild>.jpg` vorbereiten: schneidet links
 und rechts je 7 % ab (KI-Wasserzeichen, Motiv bleibt mittig) und erzeugt `-480.webp`/`-960.webp`. Ohne WebP fällt die Seite aufs JPG zurück.
 Wenn bestehende Bilder geändert werden: `image_version` in `_config.yml` hochzählen (Cache-Busting).
+Ohne Pillow (im Container kaputt) entstehen fehlende WebP-Dateien auch im Browser: Canvas `toDataURL('image/webp', 0.78)` in 480/960 px.
+**Prüfen nach neuen/geänderten Rezepten:** `node tools/recipe-check.js [name]` (Dateien: Pflichtfelder, Kategorien/Tags, Zeitformat, Foto/WebP,
+PDF, Bordeaux-`CUT`, Stil, `prep:`, vegan/vegetarisch) und mit `--site` (Seite ausliefern) auch Einkaufs-Abteilung „Sonstiges“ und Kochmodus.
+Mit Namen zeigt es zusätzlich die Vorbereiten-Liste. Im GitHub-Check läuft es ohne `--site` (nur ✗ lässt ihn scheitern).

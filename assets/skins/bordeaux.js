@@ -77,6 +77,7 @@
     "rindersteak-rigatoni-kampot-pfeffer": { x: 50.0, y: 52.5, rx: 28.0, ry: 37.5 },
     "schaschlik-mit-selbstgemachter-schaschliksosse": { x: 50.5, y: 53.5, rx: 24.5, ry: 31.5 },
     "souvlaki-griechische-fleischspiesse": { x: 51.0, y: 52.5, rx: 25.0, ry: 32.5 },
+    "spareribs-spirale": { x: 50.0, y: 52.2, rx: 29.3, ry: 33.0 },
     "spaghetti-aglio-e-olio": { x: 49.5, y: 48.5, rx: 23.5, ry: 33.5 },
     "spaghetti-bolognese-ofen-bolognese-mit-rosmarin": { x: 50.0, y: 53.5, rx: 25.0, ry: 31.5 },
     "spicy-sambal-chicken-bowl": { x: 50.5, y: 54.0, rx: 25.5, ry: 36.0 },

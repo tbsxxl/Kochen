@@ -394,8 +394,19 @@ function renderGroup(container, items, checks){
     items.forEach((i)=>{ const k = pKey(i); if(pantryHave.has(i.idx)) mem[k] = (mem[k] || 0) + 1; else if(mem[k]) mem[k] = Math.max(0, mem[k] - 1); });
     ls.set("kochbuch.ui.pantry", mem);
     closePantry();
-    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); UI.toast?.(`${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste`); successTap(); pop(addBtn); }
-    else UI.toast?.("Alles da – nichts auf die Liste");
+    const done = need.length ? `${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste` : "Alles da – nichts auf die Liste";
+    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); successTap(); pop(addBtn); }
+    // Gewürzschrank lernt mit (Dez. 2026): Abgehaktes, das in den Schrank gehört, einmal anbieten – je Zutat nur einmal fragen
+    const asked = ls.get("kochbuch.ui.spiceAsked", {});
+    const cand = items.filter((i)=> pantryHave.has(i.idx) && U.spices.candidate(i.item) && !U.spices.has(i.item) && !asked[U.spices.key(i.item)]);
+    if(cand.length){
+      cand.forEach((i)=>{ asked[U.spices.key(i.item)] = 1; }); ls.set("kochbuch.ui.spiceAsked", asked);
+      const what = cand.length === 1 ? `„${U.shopName(cand[0].item)}“` : `${cand.length} Gewürze & Vorräte`;
+      UI.toast?.(`${done}. ${what} im Gewürzschrank merken?`, { label: "Merken", run: ()=>{
+        cand.forEach((i)=> U.spices.toggle(i.item, true));
+        UI.toast?.(cand.length === 1 ? `${U.shopName(cand[0].item)} ist im Gewürzschrank` : `${cand.length} im Gewürzschrank gemerkt`);
+      } });
+    }else UI.toast?.(done);
   });
 
   // Wochenplan: Tag wählen (nächste 10 Tage)
@@ -764,8 +775,32 @@ const cookOverlay = $("#cookOverlay");
     stepIdx = Number(d.dataset.step); renderCookStep(); lightTap();
   });
 
+  // Restzeit (Dez. 2026): aus den Zeiten in den Schritten („ca. 2 Std 30 Min schmoren“), Schritte ohne Angabe ~4 Min; ist die Summe
+  // größer als die Zeit des Rezepts (Schritte laufen parallel), wird sie darauf gestaucht. Dazu die nächste Wartezeit (ruhen, marinieren …),
+  // damit sie nicht überrascht. Wird alle 30 s neu gerechnet, solange der Kochmodus offen ist.
+  const cookEta = $("#cookEta");
+  function renderEta(){
+    if(!cookEta) return;
+    const mins = steps.map((t)=> U.stepMinutes(t));
+    if(!steps.length || !mins.some((m)=> m > 0)){ cookEta.hidden = true; return; }
+    const est = mins.map((m)=> m || 4), all = est.reduce((a, b)=> a + b, 0);
+    const tp = U.timeParts(data.time || ""), cap = (tp.active || 0) + (tp.wait || 0);
+    const scale = cap && all > cap ? cap / all : 1;
+    const from = prepMode ? 0 : stepIdx;
+    const rest = Math.max(1, Math.round(est.slice(from).reduce((a, b)=> a + b, 0) * scale / 5) * 5);
+    const end = new Date(Date.now() + rest * 60000);
+    const dur = (m)=>{ const h = Math.floor(m / 60), r = m % 60; return h ? `${h} Std${r ? ` ${r} Min` : ""}` : `${r} Min`; };
+    const hm = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`;
+    let txt = `Noch ca. ${dur(rest)} · fertig um ${hm}`;
+    const wi = steps.findIndex((t, i)=> (prepMode ? i >= 0 : i > stepIdx) && U.stepWait(t));
+    if(wi >= 0){ const w = U.stepWait(steps[wi]); txt += ` · Schritt ${wi + 1}: ${/nacht/i.test(w.what) ? w.what : `${dur(w.min)} ${w.what}`}`; }
+    cookEta.textContent = txt; cookEta.hidden = false;
+  }
+  setInterval(()=>{ if(cookOverlay?.classList.contains("open")) renderEta(); }, 30000);
+
   function renderCookStep(){
     if(!cookStepText || !cookStepPill) return;
+    renderEta();
     cookOverlay?.classList.toggle("ckNew", ckOn());
     if(prepMode || !ckOn()) ckHide();
     if(prepMode){

@@ -491,3 +491,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Vegetarisch/Vegan sichtbar (Blatt + Wort auf Karten und Rezeptseite, im Raster nur Blatt bzw. Blatt + V), Filter „Vegan“; Pizza Napoletana (Parmaschinken) nicht mehr „Vegetarisch“.
 - Dez. 2026: Gewürzschrank (/gewuerzschrank/) – Liste aus allen Rezepten zum Abhaken; Abgehaktes nicht durchgestrichen (heißt „vorhanden“, nicht „erledigt“).
 - Dez. 2026: Querkarten (Favoriten, Ideen) immer gleich breit – eine lange Infozeile zog die Tiramisù-Karte breiter; Infos brechen jetzt um.
+- Dez. 2026: Optimierungsrunde – Layout-Prüfung (tools/layout.js), Timer-Abgleich, kleinere Startseite/CSS, Gewürzschrank lernt mit, Restzeit im Kochmodus, tools/recipe-check.js.

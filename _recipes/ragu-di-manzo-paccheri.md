@@ -30,6 +30,11 @@ ingredients:
   - { section: "Pasta und Servieren" }
   - { qty: 750, unit: "g", item: "frische Paccheri" }
   - { qty: 40, unit: "g", item: "gehobelter Grana Padano" }
+prep:
+  - "Stangensellerie fein würfeln, Karotte grob reiben, Zwiebel grob reiben oder fein würfeln"
+  - "Kräuter und Knoblauch fein hacken"
+  - "Rindersteaks rundum salzen"
+  - { later: "Wasser für die Pasta aufsetzen – ca. 15 Min vor Ende der Schmorzeit" }
 ---
 
 ## Schritte
