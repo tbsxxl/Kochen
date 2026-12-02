@@ -408,7 +408,39 @@
     return { min: night ? 8 * 60 : m, what: night ? `über Nacht ${w[1]}` : w[1] };
   }
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait };
+  // Kühltruhe mit Datum je Portion (Dez. 2026): Eintrag { portions, added (älteste), batches: [{ n, added }] }. „+1“ legt eine Portion
+  // mit heutigem Datum dazu, „−1“/Essen nimmt die älteste. Ältere Einträge ohne `batches` gelten als eine Gruppe mit `added`.
+  const FREEZER_KEY = "kochbuch.freezer";
+  const freezer = {
+    get(){ try{ const v = JSON.parse(localStorage.getItem(FREEZER_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(FREEZER_KEY, JSON.stringify(v)); }catch{} },
+    batches(e){
+      if(!e) return [];
+      if(Array.isArray(e.batches) && e.batches.some((b)=> b && b.n > 0)) return e.batches.filter((b)=> b && b.n > 0).map((b)=> ({ n: Number(b.n), added: b.added || e.added || new Date().toISOString() }));
+      const n = Number(e.portions) || 0;
+      return n ? [{ n, added: e.added || new Date().toISOString() }] : [];
+    },
+    days(iso){ const t = Date.parse(iso || ""); return t ? Math.floor((Date.now() - t) / 86400000) : 0; },
+    setCount(id, n, all){
+      const f = all || freezer.get();
+      n = Math.max(0, Math.min(999, Math.round(Number(n) || 0)));
+      if(!n){ delete f[id]; if(!all) freezer.set(f); return f; }
+      let bs = freezer.batches(f[id]).sort((a, b)=> String(a.added).localeCompare(String(b.added)));
+      const cur = bs.reduce((s, b)=> s + b.n, 0);
+      if(n > cur){
+        const today = new Date().toISOString(), last = bs[bs.length - 1];
+        if(last && String(last.added).slice(0, 10) === today.slice(0, 10)) last.n += n - cur; else bs.push({ n: n - cur, added: today });
+      }else{
+        let take = cur - n;
+        while(take > 0 && bs.length){ const d = Math.min(bs[0].n, take); bs[0].n -= d; take -= d; if(!bs[0].n) bs.shift(); }
+      }
+      f[id] = { portions: n, added: bs[0].added, batches: bs };
+      if(!all) freezer.set(f);
+      return f;
+    }
+  };
+
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

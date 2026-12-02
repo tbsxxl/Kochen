@@ -385,6 +385,9 @@ async function logout(request, env){
 // war ein anderes Gerät schneller → Konflikt, das Gerät führt zusammen und sendet erneut.
 // Die Einkaufsliste liegt bei Mitgliedern eines Haushalts gemeinsam unter hhsync:<hid>.
 const SHOP = "kochbuch.shopping";
+// Im Haushalt gemeinsam (Dez. 2026: auch der Wochenplan). Einkaufsliste weiter unter hhsync:<hid>, alles Weitere unter hhsync:<hid>:<key>.
+const SHARED = [SHOP, "kochbuch.plan"];
+const sharedKey = (hid, k)=> k === SHOP ? `hhsync:${hid}` : `hhsync:${hid}:${k}`;
 const verOf = (e)=> e ? (Number(e.ver) || (e.t ? 1 : 0)) : 0;
 
 async function household(env, user){
@@ -402,8 +405,10 @@ async function loadSync(env, s){
   const data = (await env.KV.get(`sync:${s.uid}`, "json")) || {};
   const hh = await household(env, s.user);
   if(hh){
-    const shared = await env.KV.get(`hhsync:${hh.id}`, "json");
-    if(shared) data[SHOP] = shared; else delete data[SHOP];
+    for(const k of SHARED){
+      const shared = await env.KV.get(sharedKey(hh.id, k), "json");
+      if(shared) data[k] = shared; else delete data[k];
+    }
   }
   for(const k of Object.keys(data)) data[k] = { v: data[k].v, ver: verOf(data[k]), t: data[k].t };
   return { data, hh };
@@ -427,15 +432,15 @@ async function syncPut(request, env){
     const prev = data[k];
     const next = { v: entry.v, ver: verOf(data[k]) + 1, t: Date.now() };
     data[k] = next;
-    if(k === SHOP && hh){
-      await env.KV.put(`hhsync:${hh.id}`, JSON.stringify(next));
-      await notifyShoppingAdded(request, env, s, hh, prev && prev.v, next.v);
+    if(SHARED.includes(k) && hh){
+      await env.KV.put(sharedKey(hh.id, k), JSON.stringify(next));
+      if(k === SHOP) await notifyShoppingAdded(request, env, s, hh, prev && prev.v, next.v);
     }
     else personalChanged = true;
   }
   if(personalChanged){
     const own = (await env.KV.get(`sync:${s.uid}`, "json")) || {};
-    for(const [k, e] of Object.entries(data)) if(!(k === SHOP && hh)) own[k] = e;
+    for(const [k, e] of Object.entries(data)) if(!(SHARED.includes(k) && hh)) own[k] = e;
     await env.KV.put(`sync:${s.uid}`, JSON.stringify(own));
   }
   return json({ data, conflicts, household: await householdInfo(env, hh) });
@@ -603,9 +608,9 @@ async function householdCreate(request, env){
   if(await household(env, s.user)) fail("Du bist schon in einem Haushalt.");
   const id = b64url.encode(randomBytes(12));
   await env.KV.put(`hh:${id}`, JSON.stringify({ id, members: [s.uid], created: Date.now() }));
-  // Die eigene Liste wird zur gemeinsamen
+  // Die eigene Liste (und der eigene Wochenplan) werden zu den gemeinsamen
   const own = (await env.KV.get(`sync:${s.uid}`, "json")) || {};
-  if(own[SHOP]) await env.KV.put(`hhsync:${id}`, JSON.stringify({ v: own[SHOP].v, ver: 1, t: Date.now() }));
+  for(const k of SHARED) if(own[k]) await env.KV.put(sharedKey(id, k), JSON.stringify({ v: own[k].v, ver: 1, t: Date.now() }));
   await env.KV.put(`user:${s.uid}`, JSON.stringify({ ...s.user, household: id }));
   return json({ ok: true });
 }
@@ -634,14 +639,17 @@ async function householdJoin(request, env){
   return json({ ok: true });
 }
 async function leaveHousehold(env, user, hh){
-  // Eine Kopie der gemeinsamen Liste wird wieder zur eigenen
-  const shared = await env.KV.get(`hhsync:${hh.id}`, "json");
+  // Eine Kopie der gemeinsamen Liste (und des Plans) wird wieder zur eigenen
   const own = (await env.KV.get(`sync:${user.uid}`, "json")) || {};
-  own[SHOP] = { v: shared ? shared.v : [], ver: verOf(own[SHOP]) + 1 + verOf(shared), t: Date.now() };
+  for(const k of SHARED){
+    const shared = await env.KV.get(sharedKey(hh.id, k), "json");
+    if(!shared && k !== SHOP) continue;
+    own[k] = { v: shared ? shared.v : (k === SHOP ? [] : {}), ver: verOf(own[k]) + 1 + verOf(shared), t: Date.now() };
+  }
   await env.KV.put(`sync:${user.uid}`, JSON.stringify(own));
   hh.members = hh.members.filter(x => x !== user.uid);
   if(hh.members.length){ await env.KV.put(`hh:${hh.id}`, JSON.stringify(hh)); }
-  else { await env.KV.delete(`hh:${hh.id}`); await env.KV.delete(`hhsync:${hh.id}`); }
+  else { await env.KV.delete(`hh:${hh.id}`); for(const k of SHARED) await env.KV.delete(sharedKey(hh.id, k)); }
   const fresh = await getUser(env, user.uid);
   if(fresh){ delete fresh.household; await env.KV.put(`user:${user.uid}`, JSON.stringify(fresh)); }
 }
@@ -933,10 +941,18 @@ function timerCall(env, uid, action, data){
 // Timer-Abgleich (Dez. 2026): jedes Gerät eines Profils meldet seine Timer hier an und holt die Liste ab (GET, alle ~10 s bei
 // offener App). Beendete Timer bleiben 2 Std als `removed` stehen, damit die anderen Geräte sie auch entfernen. Abgelaufene
 // bleiben in der Liste (bis „OK“ auf einem Gerät), der Push kommt trotzdem nur einmal (`pushed`).
+// Timer anderer Haushaltsmitglieder: `o` = deren Profil (aus GET /api/timers); nur innerhalb desselben Haushalts erlaubt.
+async function timerOwner(env, s, o){
+  if(!o || o === s.uid) return s.uid;
+  const hh = await household(env, s.user);
+  if(!hh || !hh.members.includes(String(o))) fail("Kein Timer aus deinem Haushalt", 403);
+  return String(o);
+}
 async function timerSet(request, env, url){
   const s = await requireSession(request, env);
   if(!env.TIMERS) return json({ ok: false });
   const b = await readJson(request, 4000);
+  const owner = await timerOwner(env, s, b.o);
   const id = String(b.id || "");
   const end = Number(b.end);
   if(!/^[a-z0-9]{4,24}$/.test(id)) fail("Ungültiger Timer");
@@ -953,14 +969,14 @@ async function timerSet(request, env, url){
     u: Date.now(),
     origin: url.origin
   };
-  const r = await timerCall(env, s.uid, "set", { uid: s.uid, timer });
+  const r = await timerCall(env, owner, "set", { uid: owner, timer });
   return json({ ok: true, ...(await r.json().catch(() => ({}))) });
 }
 async function timerCancel(request, env){
   const s = await requireSession(request, env);
   if(!env.TIMERS) return json({ ok: false });
   const b = await readJson(request, 1000);
-  await timerCall(env, s.uid, "cancel", { id: String(b.id || "").slice(0, 24) });
+  await timerCall(env, await timerOwner(env, s, b.o), "cancel", { id: String(b.id || "").slice(0, 24) });
   return json({ ok: true });
 }
 // Ablauf schon auf einem offenen Gerät bemerkt → keine Push-Mitteilung mehr, Timer bleibt aber bis „OK“ für alle stehen
@@ -968,15 +984,23 @@ async function timerSeen(request, env){
   const s = await requireSession(request, env);
   if(!env.TIMERS) return json({ ok: false });
   const b = await readJson(request, 1000);
-  await timerCall(env, s.uid, "seen", { id: String(b.id || "").slice(0, 24) });
+  await timerCall(env, await timerOwner(env, s, b.o), "seen", { id: String(b.id || "").slice(0, 24) });
   return json({ ok: true });
 }
 async function timerList(request, env){
   const s = await requireSession(request, env);
   if(!env.TIMERS) return json({ ok: false });
-  const r = await timerCall(env, s.uid, "list", {});
-  const d = await r.json().catch(() => ({}));
-  return json({ ok: true, now: Date.now(), timers: (d.timers || []).map(({ origin, pushed, ...t }) => t), removed: d.removed || [] });
+  // eigene Timer und die der anderen Haushaltsmitglieder (mit `o` = Profil und `by` = Name)
+  const hh = await household(env, s.user);
+  const uids = hh ? hh.members : [s.uid];
+  const timers = [], removed = [];
+  await Promise.all(uids.map(async (uid) => {
+    const d = await (await timerCall(env, uid, "list", {})).json().catch(() => ({}));
+    const by = uid === s.uid ? "" : ((await getUser(env, uid))?.name || "");
+    (d.timers || []).forEach(({ origin, pushed, ...t }) => timers.push(uid === s.uid ? t : { ...t, o: uid, by }));
+    removed.push(...(d.removed || []));
+  }));
+  return json({ ok: true, now: Date.now(), timers, removed });
 }
 // SQLite-Durable-Objects müssen von DurableObject erben (Node/GitHub-Check: Ersatz in tools/cf-workers-stub.mjs)
 export class TimerAlarms extends DurableObject {
@@ -1050,7 +1074,7 @@ async function exportAll(request, env){
   for(const u of users){
     if(!u.household || seen.has(u.household)) continue;
     seen.add(u.household);
-    households.push({ ...(await env.KV.get(`hh:${u.household}`, "json")), shopping: await env.KV.get(`hhsync:${u.household}`, "json") });
+    households.push({ ...(await env.KV.get(`hh:${u.household}`, "json")), shopping: await env.KV.get(sharedKey(u.household, SHOP), "json"), plan: await env.KV.get(sharedKey(u.household, "kochbuch.plan"), "json") });
   }
   const suggestions = (await listSuggestions(env)).map(x => ({ ...x, image: x.image ? "(Foto nicht enthalten)" : null }));
   const day = new Date().toISOString().slice(0, 10);

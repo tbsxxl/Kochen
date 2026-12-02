@@ -45,6 +45,7 @@
   }
 
   function render(){
+    renderFill();
     const plan = U.plan.get();
     const dates = weekDates();
     const thisWeek = monday(new Date()).getTime() === weekStart.getTime();
@@ -204,7 +205,7 @@
     const since = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "seit heute" : d < 14 ? `seit ${d} Tag${d === 1 ? "" : "en"}` : d < 60 ? `seit ${Math.round(d / 7)} Wochen` : `seit ${Math.round(d / 30)} Monaten`; };
     list.innerHTML = items.map(({ r, e })=> `<div class="fsRow">
       ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
-      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}</span></span>
+      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}${U.freezer.days(e.added) >= 90 ? " · bald essen" : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-day="${fk}" data-portions="${Number(e.portions)}">${label === "Heute" || label === "Morgen" ? label : "Für " + label}</button>
     </div>`).join("");
   }
@@ -219,7 +220,100 @@
     try{ UI.haptic?.("success"); }catch{}
   });
   window.addEventListener("kochbuch:plan", renderFreezer);
-  window.addEventListener("kochbuch:synced", renderFreezer);
+  window.addEventListener("kochbuch:synced", ()=>{ render(); renderFreezer(); });
+  // Haushalt (Dez. 2026: Wochenplan gemeinsam): bei offener Seite alle 15 s abgleichen, wie die Einkaufsliste
+  setInterval(()=>{
+    const A = window.KOCHBUCH_ACCOUNT, p = A && A.profile && A.profile();
+    if(p && p.household && document.visibilityState === "visible") A.syncNow().catch(()=>{});
+  }, 15000);
+
+  // ---------- Woche füllen (Dez. 2026) ----------
+  // Plant die freien Tage ab heute (in der angezeigten Woche) nach festen Regeln:
+  //  – zuerst ein Gericht aus der Kühltruhe (das älteste, als „Kühltruhe“ = nur auftauen, nicht einkaufen)
+  //  – Mo–Fr schnell (höchstens ~35 Min aktiv, keine Wartezeit), Sa gern ein Wochenendprojekt, So frei
+  //  – keine Hauptkategorie zweimal hintereinander, höchstens zweimal pro Woche, kein Rezept doppelt (auch nicht aus den letzten 14 Tagen)
+  //  – mindestens ein vegetarischer Tag
+  //  – gut bewertet (★ in kochbuch.notes) und lange nicht gekocht (kochbuch.stats) kommen eher dran; etwas Zufall für Abwechslung
+  // Danach „Rückgängig“ im Hinweis; nochmal tippen = neu würfeln (nur die eben gefüllten Tage).
+  const NOT_MAIN = /Süßes & Backen|Saucen & Basics/;
+  const readLS = (k, d)=>{ try{ return JSON.parse(localStorage.getItem(k) || "null") ?? d; }catch{ return d; } };
+  const isVeg = (r)=> [r.category, ...(r.categories || [])].includes("Vegetarisch") || (r.tags || []).some((t)=> t === "vegetarisch" || t === "vegan");
+  let lastFill = null, filling = false;   // lastFill = { before, week }: nur bis zur nächsten eigenen Änderung neu würfelbar
+  function freeDays(plan){
+    return weekDates().map((d)=> ({ d, k: U.plan.key(d) })).filter(({ k })=> k >= todayKey && !(plan[k] || []).length);
+  }
+  function fillWeek(){
+    let plan = U.plan.get();
+    // erneut tippen direkt danach: die eben gefüllten Tage neu würfeln
+    if(lastFill && lastFill.week === weekStart.getTime()){ plan = JSON.parse(JSON.stringify(lastFill.before)); }
+    const before = JSON.parse(JSON.stringify(plan));
+    const days = freeDays(plan);
+    if(!days.length){ UI.toast?.("Diese Woche ist schon voll"); return; }
+    const notes = readLS("kochbuch.notes", {}) || {}, stats = readLS("kochbuch.stats", {}) || {};
+    const used = new Set(), recent = new Set();
+    Object.keys(plan).forEach((k)=>{ if(k >= U.plan.key(new Date(Date.now() - 14 * DAY))) (plan[k] || []).forEach((e)=> e && recent.add(e.id)); });
+    const catCount = {};
+    weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r) catCount[r.category] = (catCount[r.category] || 0) + 1; }));
+    const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !recent.has(r.id));
+    const score = (r)=>{
+      const rating = Number(notes[r.id]?.rating) || 3;
+      const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;
+      const since = last ? Math.min(120, (Date.now() - last) / DAY) : 60;   // nie gekocht zählt wie zwei Monate
+      return rating * 10 + since / 6 + Math.random() * 12;
+    };
+    const filled = [];
+    // 1) Kühltruhe: ältestes ungeplantes Gericht auf den ersten freien Werktag
+    const fz = U.freezer.get();
+    const plannedIds = new Set(Object.values(plan).flat().map((e)=> e && e.id));
+    const fzPick = Object.entries(fz).map(([id, e])=> ({ r: byId.get(trimId(id)), e })).filter((x)=> x.r && Number(x.e.portions) > 0 && !plannedIds.has(x.r.id))
+      .sort((a, b)=> String(a.e.added || "").localeCompare(String(b.e.added || "")))[0];
+    if(fzPick){
+      const day = days.find(({ d })=> d.getDay() >= 1 && d.getDay() <= 5) || days[0];
+      plan[day.k] = [{ id: fzPick.r.id, servings: Math.min(Number(fzPick.e.portions) || 1, Number(fzPick.r.servings) || 2), leftover: true, freezer: true }];
+      used.add(fzPick.r.id); catCount[fzPick.r.category] = (catCount[fzPick.r.category] || 0) + 1; filled.push(day.k);
+    }
+    // 2) restliche Tage
+    let hasVeg = weekDates().some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.get(e.id) && isVeg(byId.get(e.id))));
+    const rest = days.filter(({ k })=> !filled.includes(k));
+    rest.forEach(({ d, k }, i)=>{
+      const wd = d.getDay();
+      const prev = plan[U.plan.key(new Date(d.getTime() - DAY))]?.[0], prevCat = prev && byId.get(prev.id)?.category;
+      const needVeg = !hasVeg && i === rest.length - 1;
+      const fits = (r, strict)=>{
+        if(used.has(r.id)) return false;
+        if(r.category === prevCat || (catCount[r.category] || 0) >= 2) return false;
+        if(needVeg && !isVeg(r)) return false;
+        const tp = U.timeParts(r.time || ""), cats = [r.category, ...(r.categories || [])];
+        if(wd >= 1 && wd <= 5){ if(tp.wait > 0 || tp.active > (strict ? 35 : 50)) return false; }
+        if(strict && wd === 6 && !cats.includes("Wochenendprojekt") && tp.active < 60) return false;
+        // Vorlauf (Teig, Marinade) muss noch zu schaffen sein: Essen 19:00 − Kochzeit − Wartezeit liegt nach jetzt
+        if(tp.wait && (new Date(d).setHours(19, 0, 0, 0) - (tp.active + tp.wait) * 60000) < Date.now()) return false;
+        return true;
+      };
+      let cand = pool.filter((r)=> fits(r, true));
+      if(!cand.length) cand = pool.filter((r)=> fits(r, false));
+      if(!cand.length) cand = pool.filter((r)=> !used.has(r.id));
+      if(!cand.length) return;
+      const r = cand.map((r)=> [r, score(r)]).sort((a, b)=> b[1] - a[1])[0][0];
+      plan[k] = [{ id: r.id, servings: Number(r.servings) || 2 }];
+      used.add(r.id); catCount[r.category] = (catCount[r.category] || 0) + 1; filled.push(k);
+      if(isVeg(r)) hasVeg = true;
+    });
+    filling = true; U.plan.set(plan); filling = false;
+    lastFill = { before, week: weekStart.getTime() }; render();
+    try{ UI.haptic?.("success"); }catch{}
+    UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
+  }
+  $("#weekFill")?.addEventListener("click", fillWeek);
+  function renderFill(){
+    const row = $("#weekFillRow"); if(!row) return;
+    const n = freeDays(U.plan.get()).length;
+    row.hidden = !n && !(lastFill && lastFill.week === weekStart.getTime());
+    const again = !!(lastFill && lastFill.week === weekStart.getTime());
+    const lbl = $("#weekFill span"); if(lbl) lbl.textContent = again ? "Neu mischen" : "Woche füllen";
+    const h = $("#weekFillHint"); if(h) h.textContent = again ? "" : n ? `${n} ${n === 1 ? "Tag" : "Tage"} frei` : "";
+  }
+  window.addEventListener("kochbuch:plan", ()=>{ if(!filling) lastFill = null; renderFill(); });
 
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });

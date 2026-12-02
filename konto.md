@@ -25,7 +25,7 @@ permalink: /konto/
     if(!me.householdInvite) return '';
     if(me.household && me.household.id === me.householdInvite.id) return '<p class="sub">Du bist schon dabei.</p>';
     return `<div class="hhInvite">
-      <p><b>${esc(me.householdInvite.members.join(', '))}</b> möchte die Einkaufsliste mit dir teilen.</p>
+      <p><b>${esc(me.householdInvite.members.join(', '))}</b> möchte Einkaufsliste und Wochenplan mit dir teilen.</p>
       ${me.household ? '<p class="sub">Du verlässt dafür deine bisherige gemeinsame Liste.</p>' : '<p class="sub">Deine jetzige Liste wird mit der gemeinsamen zusammengeführt.</p>'}
       <button class="btn action accountBtn" id="hhJoinBtn" type="button">Gemeinsame Liste nutzen</button>
     </div>`;
@@ -149,10 +149,10 @@ permalink: /konto/
       </div>` : ''}
 
       <div class="card cardPad accountCard" id="householdCard">
-        <h2 class="h2 accountTitle">Gemeinsame Einkaufsliste</h2>
+        <h2 class="h2 accountTitle">Gemeinsamer Haushalt</h2>
         ${hhInviteHtml(me)}
         ${me.household ? `
-          <p class="sub">Ihr teilt euch eine Einkaufsliste: Was einer hinzufügt oder abhakt, sehen die anderen sofort.</p>
+          <p class="sub">Ihr teilt euch Einkaufsliste und Wochenplan, und laufende Kochtimer seht ihr gegenseitig. Was einer ändert, sehen die anderen sofort.</p>
           <div class="accountDevices">${me.household.members.map(n=>`<div class="accountDevice"><span>${esc(n)}${n === me.name ? ' <span class="sub">(du)</span>' : ''}</span></div>`).join('')}</div>
           <button class="btn secondary accountBtn" id="hhInviteBtn" type="button">Jemanden hinzufügen</button>
           <div class="inviteBox" id="hhInviteBox" hidden>
@@ -165,8 +165,8 @@ permalink: /konto/
           </div>
           <button class="btn btnGhost accountBtn" id="hhLeaveBtn" type="button">Gemeinsame Liste verlassen</button>`
         : (hhToken && me.householdInvite) ? '' : `
-          <p class="sub">Teile deine Einkaufsliste mit jemandem aus deinem Haushalt. Favoriten, Wochenplan und Kühltruhe bleiben weiter getrennt.</p>
-          <button class="btn secondary accountBtn" id="hhCreateBtn" type="button">Einkaufsliste teilen</button>`}
+          <p class="sub">Teile Einkaufsliste und Wochenplan mit jemandem aus deinem Haushalt; laufende Kochtimer seht ihr dann gegenseitig. Favoriten und Kühltruhe bleiben getrennt.</p>
+          <button class="btn secondary accountBtn" id="hhCreateBtn" type="button">Haushalt anlegen</button>`}
       </div>
 
       <div class="card cardPad accountCard">
