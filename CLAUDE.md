@@ -69,6 +69,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   sichtbarer Seite schon selbst bemerkt (`/api/timers/cancel`). Die Klasse erbt von `DurableObject`
   (`cloudflare:workers`, Pflicht für `new_sqlite_classes`); Node lädt den Worker nur mit
   `node --import ./tools/cf-workers-stub.mjs` (so auch im GitHub-Check). Ohne Binding antwortet `/api/timers` mit `{ ok: false }`.
+  **Timer-Abgleich (Dez. 2026):** angemeldet (ohne Push-Abo) gehen Timer an `/api/timers`; jedes Gerät holt `GET /api/timers` beim Öffnen
+  und alle 10 s bei offener App (`pull()` in cook-timer.js, `dirty`/`synced` je Timer) und zeigt fremde Timer wie eigene. „+1 Min“ setzt das
+  neue Ende überall, Beenden/„Ton aus“ → `/api/timers/cancel` (bleibt 2 Std als `removed` stehen, dann verschwindet er überall). Wer den Ablauf
+  bei offener Seite bemerkt, meldet `/api/timers/seen` (kein Push mehr, Timer bleibt bis „OK“). Nur eigene Geräte, nicht der Haushalt.
   iPhone: nur in der Homescreen-App. Lokal testen: Push-Mock mit `http_ece` entschlüsseln (`ALLOW_LOCAL_IMPORT` erlaubt
   http://127.0.0.1-Endpunkte); headless Chromium blockiert Mitteilungen immer.
 - Speicher: KV-Binding `KV` (ohne id, Wrangler legt es beim Deploy an).
