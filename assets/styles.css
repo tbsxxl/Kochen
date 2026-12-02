@@ -3971,3 +3971,46 @@ body.compact .hCard{max-width:46%}
 .photoImportRow{margin-top:10px}
 .photoImportBtn{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .photoImportBtn .ico{width:18px;height:18px}
+/* Reste nach dem Kochen (Dez. 2026): im Abschluss unter den Sternen */
+.cookDone .cdLeft{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-6px 0 22px}
+.cookDone .cdLeftRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.cookDone .cdLeftStep{min-height:44px}
+.cookDone .cdLeftBtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--cLine, var(--line));background:transparent;color:inherit;font-weight:600;font-size:.9375rem;cursor:pointer}
+.cookDone .cdLeftBtn:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px}
+.cookDone .cdLeftRow{flex-direction:column}
+.cookDone .cdLeftBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cookDone .cdLeftStep .stepBtn{color:inherit;background:color-mix(in srgb, currentColor 12%, transparent);border:0}
+.cookDone .cdLeftStep .stepVal{color:inherit;min-width:2.5ch;text-align:center;font-weight:600}
+/* Eigene Änderungen im Rezept (Dez. 2026) */
+.twNote{display:block;margin-top:4px;font-size:.9375rem;font-weight:600;color:var(--leaf)}
+.cookTweak{margin:10px 0 0;font-size:1rem;font-weight:600;color:var(--cLeaf, var(--leaf))}
+.cookOverlay.ckNew .cookTweak{color:#fff;font-size:1.0625rem}
+.cookTw{display:block;font-size:.8125rem;font-weight:600;color:var(--cLeaf, var(--leaf))}
+.cookOverlay.ckNew .cookTw{color:#fff}
+.twList{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.twList:empty{display:none}
+.twItem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:8px 12px;border:0;border-radius:var(--rInner);background:var(--fill);color:var(--text);text-align:left}
+.twWhere{font-size:var(--fs12);color:var(--sub2);font-weight:500}
+.twWhat{font-weight:600}
+.twAdd{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 4px;border:0;background:none;color:var(--leaf);font-weight:600}
+.twAdd .ico{width:18px;height:18px}
+.twBody{display:flex;flex-direction:column;gap:8px}
+.twBody .btn.action{margin-top:8px}
+/* Einkaufsmodus (Dez. 2026): große Zeilen zum Abhaken mit einer Hand, Rest ruhiger */
+html.shopMode #shopList .uRow{min-height:64px}
+html.shopMode #shopList .uName{font-size:1.25rem;font-weight:600}
+html.shopMode #shopList .uRight{font-size:1.0625rem}
+html.shopMode #shopShare,html.shopMode #reweStart,html.shopMode .shopSuggest{display:none !important}
+.shopModeBtn[aria-pressed="true"]{background:var(--leaf);color:var(--bg);border-color:var(--leaf)}
+.shopOrderBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.shopOrderList{list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;overflow:auto}
+.shopOrderRow{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.shopOrderN{width:1.6rem;color:var(--sub2);font-weight:600;text-align:right}
+.shopOrderName{flex:1;font-weight:500}
+.shopOrderMove{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);color:var(--text)}
+.shopOrderMove:disabled{opacity:.3}
+.shopOrderMove .ico{width:18px;height:18px}
+.shopOrderBody .btn.action{flex:none;margin-top:12px}
+/* Saison (Dez. 2026): ruhiges Etikett in Leaf-Farbe, ohne Fläche */
+.metaSeason{color:var(--leaf);font-weight:600}
+.kvSeason{color:var(--leaf);font-weight:600}

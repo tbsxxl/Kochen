@@ -9,6 +9,9 @@
     get(k, fb){ try{ const v = localStorage.getItem(k); return v?JSON.parse(v):fb; }catch{return fb;} },
     set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
   };
+  // Eigene Änderungen (Dez. 2026): kochbuch.notes[id].tw = { "i3": "30 g weniger Zucker", "s2": "20 Min länger" } (i = Zutat, s = Schritt)
+  function tweaks(){ return (((ls.get("kochbuch.notes", {}) || {})[data.id] || {}).tw) || {}; }
+  function tweakOf(k){ return tweaks()[k] || ""; }
 
   function lightTap(){ try{ UI.haptic?.('light'); }catch{} }
   function successTap(){ try{ UI.haptic?.('success'); }catch{} }
@@ -116,7 +119,7 @@ function renderGroup(container, items, checks){
     emptyText: "Keine Zutaten.",
     getId: (it)=>String(it.idx),
     getLabel: (it)=>it.item,
-    getSub: ()=>"",
+    getSub: (it)=>{ const t = tweakOf("i" + it.idx); return t ? `Bei mir: ${t}` : ""; },
     getRightText: (it)=>{
       const unit = U.normUnit(it.unit||"");
       const qn = num(it.qty);
@@ -186,6 +189,15 @@ function renderGroup(container, items, checks){
     li.addEventListener("keydown", (ev)=>{ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); toggle(ev); } });
   });
   renderSteps();
+  // Eigene Änderungen unter den Schritten (auch im PDF, das den Text der Schritte liest)
+  function paintStepTweaks(){
+    stepEls.forEach((li, i)=>{
+      li.querySelector(".twNote")?.remove();
+      const t = tweakOf("s" + i); if(!t) return;
+      const p = document.createElement("span"); p.className = "twNote"; p.textContent = ` Bei mir: ${t}`; li.appendChild(p);
+    });
+  }
+  paintStepTweaks();
 
   // Freezer
   const freezerKey = "kochbuch.freezer";
@@ -573,7 +585,8 @@ const cookOverlay = $("#cookOverlay");
     const body = document.querySelector('.recipeBody');
     if(!body) return [];
     const lis = Array.from(body.querySelectorAll('ol li'));
-    const out = lis.map(li=>li.textContent.trim()).filter(Boolean);
+    // ohne eigene Änderungen (.twNote) – die zeigt der Kochmodus getrennt (#cookTweak)
+    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
     if(out.length) return out;
     // fallback: paragraphs as steps
     return Array.from(body.querySelectorAll('p'))
@@ -800,6 +813,7 @@ const cookOverlay = $("#cookOverlay");
     cookOverlay?.classList.toggle("ckNew", ckOn());
     if(prepMode || !ckOn()) ckHide();
     if(prepMode){
+      const ctw0 = document.getElementById("cookTweak"); if(ctw0) ctw0.hidden = true;
       cookStepText.hidden = true;
       if(cookStepIngs) cookStepIngs.hidden = true;
       const np = $("#cookNextPreview"); if(np) np.hidden = true;
@@ -836,6 +850,10 @@ const cookOverlay = $("#cookOverlay");
       nextPrev.hidden = !nx;
       nextText.textContent = nx || '';
     }
+    // eigene Änderung zum Schritt unter dem Schritttext
+    let ctw = document.getElementById("cookTweak");
+    if(!ctw && cookStepText){ ctw = document.createElement("p"); ctw.id = "cookTweak"; ctw.className = "cookTweak"; cookStepText.after(ctw); }
+    if(ctw){ const t = tweakOf("s" + stepIdx); ctw.hidden = !t; ctw.textContent = t ? `Bei mir: ${t}` : ""; }
     if(cookPrev) cookPrev.disabled = stepIdx===0 && !hasPrep();
     if(cookNext){
       const last = stepIdx>=total-1;
@@ -860,7 +878,8 @@ const cookOverlay = $("#cookOverlay");
       row.className = 'cookIngRow';
       row.dataset.item = i.item || '';
       row.dataset.usedIdx = i.idx;
-      row.innerHTML = `<input class="cookChk" type="checkbox" /><span class="cookIngName">${escHtml(i.item||'—')}</span><span class="cookIngQty">${escHtml(qty)}</span>`;
+      const tw = tweakOf("i" + i.idx);
+      row.innerHTML = `<input class="cookChk" type="checkbox" /><span class="cookIngName">${escHtml(i.item||'—')}${tw ? `<span class="cookTw">Bei mir: ${escHtml(tw)}</span>` : ""}</span><span class="cookIngQty">${escHtml(qty)}</span>`;
       cookIngredients.appendChild(row);
     }
     markStepIngredients();
@@ -958,8 +977,37 @@ const cookOverlay = $("#cookOverlay");
   // solange es noch auf dem Teller ist. „Schließen“ geht zurück zur Rezeptseite.
   const cookDone = $("#cookDone");
   function paintDoneStars(){ const r = noteEntry().rating || 0; cookDone?.querySelectorAll(".cdStar").forEach((b)=>{ const n = Number(b.dataset.star); b.classList.toggle("on", n <= r); b.setAttribute("aria-checked", String(n === r)); }); }
+  // Reste (Dez. 2026): Vorschlag = Hälfte der gekochten Portionen ab 4, sonst 1; „Einfrieren“ legt Portionen mit heutigem Datum in die
+  // Kühltruhe, „Morgen essen“ plant das Gericht für morgen als Reste (nicht einkaufen). Steht morgen schon „Reste“ davon im Plan, fehlt die Frage.
+  let leftN = 1;
+  function renderLeft(){
+    const box = $("#cdLeft"); if(!box) return;
+    const tom = U.plan.key(new Date(Date.now() + 86400000)), p = U.plan.get();
+    box.hidden = (p[tom] || []).some((e)=> e && e.id === data.id && e.leftover);
+    $("#cdLeftN").textContent = String(leftN);
+  }
+  $("#cdLeft")?.addEventListener("click", (ev)=>{
+    const b = ev.target.closest("[data-left]"); if(!b) return;
+    const a = b.dataset.left;
+    if(a === "minus" || a === "plus"){ leftN = Math.max(1, Math.min(20, leftN + (a === "plus" ? 1 : -1))); lightTap(); renderLeft(); return; }
+    if(a === "freeze"){
+      const f = U.freezer.get(); U.freezer.setCount(data.id, (Number(f[data.id]?.portions) || 0) + leftN, f); U.freezer.set(f);
+      if(typeof window.updateFavBadges === "function") window.updateFavBadges();
+      renderFreezer?.(); successTap();
+      UI.toast?.(`${leftN} ${leftN === 1 ? "Portion" : "Portionen"} in der Kühltruhe`, { label: "Rückgängig", run: ()=>{ const g = U.freezer.get(); U.freezer.setCount(data.id, Math.max(0, (Number(g[data.id]?.portions) || 0) - leftN), g); U.freezer.set(g); renderFreezer?.(); } });
+    }
+    if(a === "tomorrow"){
+      const p = U.plan.get(), k = U.plan.key(new Date(Date.now() + 86400000));
+      p[k] = Array.isArray(p[k]) ? p[k] : [];
+      p[k].push({ id: data.id, servings: leftN, leftover: true });
+      U.plan.set(p); successTap();
+      UI.toast?.(`Für morgen eingeplant (${leftN} ${leftN === 1 ? "Portion" : "Portionen"})`, { label: "Rückgängig", run: ()=>{ const q = U.plan.get(); q[k] = (q[k] || []).filter((e)=> !(e.id === data.id && e.leftover)); U.plan.set(q); } });
+    }
+    $("#cdLeft").hidden = true;
+  });
   function showDone(){
     paintDoneStars();
+    const cs = currentServings(); leftN = cs >= 4 ? Math.floor(cs / 2) : 1; renderLeft();
     cookDone.hidden = false; cookOverlay.classList.add("isDone");
     requestAnimationFrame(()=> requestAnimationFrame(()=> cookDone.classList.add("in")));
     setTimeout(()=> cookDone.querySelector(".cdTitle")?.focus({ preventScroll: true }), 60);
@@ -1059,7 +1107,8 @@ const cookOverlay = $("#cookOverlay");
   function saveNote(patch){
     const all = ls.get(NOTES_KEY, {}) || {};
     const e = { ...(all[data.id] || {}), ...patch, t: Date.now() };
-    if(!e.text && !e.rating) delete all[data.id]; else all[data.id] = e;
+    if(e.tw && !Object.keys(e.tw).length) delete e.tw;
+    if(!e.text && !e.rating && !e.tw) delete all[data.id]; else all[data.id] = e;
     ls.set(NOTES_KEY, all);
   }
   function renderNotes(){
@@ -1106,9 +1155,55 @@ const cookOverlay = $("#cookOverlay");
     setTimeout(openCook, 50);
   }
 
+  // ---------- Eigene Änderungen bearbeiten (Dez. 2026) ----------
+  // „Änderung an Zutat oder Schritt“ unter „Meine Notizen“: Blatt mit Auswahl (Zutaten, Schritte) und einer Zeile Text.
+  // Liste der Änderungen darüber; Antippen öffnet sie wieder.
+  const twSheet = $("#twSheet"), twOv = $("#twSheetOverlay"), twWhat = $("#twWhat"), twText = $("#twText");
+  const short = (t, n)=>{ t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  const twLabel = (k)=> k[0] === "i" ? (scaledIngredients().find((x)=> String(x.idx) === k.slice(1))?.item || "Zutat") : `Schritt ${Number(k.slice(1)) + 1}`;
+  function renderTweakList(){
+    const host = $("#twList"); if(!host) return;
+    const tw = tweaks(), keys = Object.keys(tw).sort((a, b)=> a[0].localeCompare(b[0]) || Number(a.slice(1)) - Number(b.slice(1)));
+    host.innerHTML = keys.map((k)=> `<button type="button" class="twItem pressable" data-tw="${k}"><span class="twWhere">${escHtml(twLabel(k))}</span><span class="twWhat">${escHtml(tw[k])}</span></button>`).join("");
+  }
+  function openTweak(k){
+    if(!twSheet) return;
+    const ings = scaledIngredients().filter((x)=> !x.section && x.item);
+    twWhat.innerHTML = `<optgroup label="Zutaten">${ings.map((x)=> `<option value="i${x.idx}">${escHtml(short(x.item, 50))}</option>`).join("")}</optgroup>`
+      + `<optgroup label="Schritte">${(steps.length ? steps : collectSteps()).map((t, i)=> `<option value="s${i}">${i + 1}. ${escHtml(short(t, 46))}</option>`).join("")}</optgroup>`;
+    if(k) twWhat.value = k;
+    twText.value = k ? tweakOf(k) : (tweakOf(twWhat.value) || "");
+    $("#twDel").hidden = !(k && tweakOf(k));
+    twOv?.classList.add("open"); twSheet.classList.add("open"); twSheet.setAttribute("aria-hidden", "false");
+    setTimeout(()=> twText.focus(), 300);
+  }
+  function closeTweak(){ twOv?.classList.remove("open"); twSheet?.classList.remove("open"); twSheet?.setAttribute("aria-hidden", "true"); }
+  function setTweak(k, t){
+    const tw = { ...tweaks() };
+    if(t) tw[k] = t.slice(0, 160); else delete tw[k];
+    saveNote({ tw });
+    renderIngredients(); paintStepTweaks(); renderCookIngredients(); renderTweakList();
+  }
+  twWhat?.addEventListener("change", ()=>{ twText.value = tweakOf(twWhat.value); $("#twDel").hidden = !tweakOf(twWhat.value); });
+  $("#twAdd")?.addEventListener("click", ()=> openTweak(""));
+  $("#twList")?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-tw]"); if(b) openTweak(b.dataset.tw); });
+  $("#twSave")?.addEventListener("click", ()=>{ const t = twText.value.trim(); setTweak(twWhat.value, t); closeTweak(); successTap(); UI.toast?.(t ? "Änderung gespeichert – steht jetzt direkt im Rezept" : "Änderung entfernt"); });
+  twText?.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); $("#twSave").click(); } });
+  $("#twDel")?.addEventListener("click", ()=>{ const k = twWhat.value, old = tweakOf(k); setTweak(k, ""); closeTweak(); UI.toast?.("Änderung entfernt", { label: "Rückgängig", run: ()=> setTweak(k, old) }); });
+  $("#twSheetClose")?.addEventListener("click", closeTweak); twOv?.addEventListener("click", closeTweak);
+  window.addEventListener("kochbuch:synced", ()=>{ renderIngredients(); paintStepTweaks(); renderTweakList(); });
+
   renderIngredients();
   renderFreezer();
   renderStats();
+  renderTweakList();
+  // Saison (Dez. 2026): „Saison: Kürbis“ in der Infozeile, wenn eine Zutat gerade Saison hat
+  (function(){
+    const pill = $("#seasonPill"); if(!pill || !U.seasonOf) return;
+    const hit = U.seasonOf(scaledIngredients().map((i)=> i.item || "").join(" | "));
+    if(!hit.length) return;
+    pill.hidden = false; pill.textContent = `Saison: ${hit.slice(0, 2).join(", ")}`;
+  })();
 })();
 // Fotofarbe (Dez. 2026, Standard-Look): die kräftigste Farbe des Rezeptfotos färbt den Grund unter dem Foto ganz leicht
 // (wie Apple Music unter einem Album). Antippbares bleibt grün; Text unverändert. Nur Standard-Look, Ergebnis je Rezept gemerkt.

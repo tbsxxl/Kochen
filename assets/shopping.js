@@ -99,6 +99,62 @@
   window.KOCHBUCH_SHOP = { sectionOf, autoSection };
   if(!listEl) return;
 
+  // ---------- Einkaufsmodus (Dez. 2026) ----------
+  // „Einkaufen“: Bildschirm bleibt an (Wake Lock), große Zeilen, Abteilungen in der eigenen Laden-Reihenfolge
+  // (kochbuch.ui.shopOrder, pro Gerät; Blatt „Reihenfolge“ mit Hoch/Runter). Abgehaktes rutscht wie immer nach „Erledigt“.
+  const ORDER_KEY = "kochbuch.ui.shopOrder", MODE_KEY = "kochbuch.ui.shopMode";
+  function shopOrder(){
+    let o = []; try{ o = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); }catch{}
+    o = (Array.isArray(o) ? o : []).filter((x)=> SECTIONS.includes(x));
+    return [...o, ...SECTIONS.filter((x)=> !o.includes(x))];
+  }
+  let lock = null;
+  async function keepAwake(on){
+    try{
+      if(on && "wakeLock" in navigator && !lock){ lock = await navigator.wakeLock.request("screen"); lock.addEventListener?.("release", ()=>{ lock = null; }); }
+      if(!on && lock){ await lock.release(); lock = null; }
+    }catch{ lock = null; }
+  }
+  function setMode(on){
+    document.documentElement.classList.toggle("shopMode", on);
+    const b = document.querySelector("#shopModeBtn");
+    if(b){ b.setAttribute("aria-pressed", String(on)); b.querySelector("span").textContent = on ? "Fertig" : "Einkaufen"; }
+    const ob = document.querySelector("#shopOrderBtn"); if(ob) ob.hidden = !on;
+    try{ if(on) sessionStorage.setItem(MODE_KEY, "1"); else sessionStorage.removeItem(MODE_KEY); }catch{}
+    keepAwake(on);
+  }
+  document.querySelector("#shopModeBtn")?.addEventListener("click", ()=>{
+    const on = !document.documentElement.classList.contains("shopMode");
+    setMode(on); UI.haptic?.("light");
+    if(on) UI.toast?.("Einkaufsmodus: Bildschirm bleibt an");
+  });
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && document.documentElement.classList.contains("shopMode")) keepAwake(true); });
+  try{ if(sessionStorage.getItem(MODE_KEY)) setTimeout(()=> setMode(true), 0); }catch{}
+  const oSheet = document.querySelector("#shopOrderSheet"), oOv = document.querySelector("#shopOrderOverlay"), oList = document.querySelector("#shopOrderList");
+  const UP = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DOWN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function renderOrder(focus){
+    const o = shopOrder();
+    oList.innerHTML = o.map((sec, i)=> `<li class="shopOrderRow"><span class="shopOrderN num">${i + 1}</span><span class="shopOrderName">${sec}</span>
+      <button type="button" class="shopOrderMove" data-mv="${i}" data-d="-1" aria-label="${sec} nach oben"${i === 0 ? " disabled" : ""}>${UP}</button>
+      <button type="button" class="shopOrderMove" data-mv="${i}" data-d="1" aria-label="${sec} nach unten"${i === o.length - 1 ? " disabled" : ""}>${DOWN}</button></li>`).join("");
+    if(focus) oList.querySelector(focus)?.focus();
+  }
+  oList?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-mv]"); if(!b) return;
+    const o = shopOrder(), i = Number(b.dataset.mv), j = i + Number(b.dataset.d);
+    if(j < 0 || j >= o.length) return;
+    [o[i], o[j]] = [o[j], o[i]];
+    try{ localStorage.setItem(ORDER_KEY, JSON.stringify(o)); }catch{}
+    renderOrder(`[data-mv="${j}"][data-d="${b.dataset.d}"]`); render(); UI.haptic?.("light");
+  });
+  const openOrder = ()=>{ renderOrder(); oOv.classList.add("open"); oSheet.classList.add("open"); oSheet.setAttribute("aria-hidden", "false"); };
+  const closeOrder = ()=>{ oOv.classList.remove("open"); oSheet.classList.remove("open"); oSheet.setAttribute("aria-hidden", "true"); };
+  document.querySelector("#shopOrderBtn")?.addEventListener("click", openOrder);
+  document.querySelector("#shopOrderClose")?.addEventListener("click", closeOrder);
+  document.querySelector("#shopOrderDone")?.addEventListener("click", closeOrder);
+  oOv?.addEventListener("click", closeOrder);
+
   // ---------- REWE: Suche öffnen (keine offizielle Schnittstelle für den Warenkorb) ----------
   const REWE_SEARCH = "https://www.rewe.de/shop/productList?search=";
   function reweTerm(name){
@@ -370,7 +426,7 @@
     }
     const open = list.filter(it=>!it.checked);
     const done = list.filter(it=>it.checked);
-    const bySection = new Map(SECTIONS.map(s=>[s, []]));
+    const bySection = new Map(shopOrder().map(s=>[s, []]));
     open.forEach(it=> bySection.get(sectionOf(it.item)).push(it));
     bySection.forEach((items, sec)=>{
       if(!items.length) return;

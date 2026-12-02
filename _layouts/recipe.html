@@ -67,6 +67,7 @@ layout: default
         {%- if rTags contains "vegan" %}<span class="kv kvDiet" data-diet="vegan"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Vegan</span></span>
         {%- elsif rCats contains "|Vegetarisch|" or rTags contains "vegetarisch" %}<span class="kv kvDiet" data-diet="vegetarisch"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Vegetarisch</span></span>{% endif -%}
         {%- endunless %}
+        <span class="kv kvSeason" id="seasonPill" hidden></span>
         <span class="kv kvFav" id="favPill" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg>Favorit</span>
         <span class="kv kvRating" id="ratingPill" hidden></span>
         <span class="kv kvFreezer" data-freezer-badge data-freezer-format="long" data-recipe-id="{{ page.url | relative_url }}" hidden><span class="kvIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><polyline points="8 4 12 7 16 4"/><polyline points="8 20 12 17 16 20"/><polyline points="4 8 7 12 4 16"/><polyline points="20 8 17 12 20 16"/></svg></span><span data-count></span></span>
@@ -153,6 +154,9 @@ layout: default
         </div>
         <textarea class="notesArea" id="notesText" rows="2" placeholder="z. B. nächstes Mal weniger Chili, doppelte Menge Soße …"></textarea>
         <div class="notesHint" id="notesHint">Nur für dich sichtbar.</div>
+        <!-- Eigene Änderungen (Dez. 2026): stehen direkt bei der Zutat bzw. dem Schritt, auch im Kochmodus und im PDF -->
+        <div class="twList" id="twList"></div>
+        <button class="twAdd pressable" id="twAdd" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Änderung an Zutat oder Schritt</span></button>
       </section>
     </div>
   </div>
@@ -222,6 +226,7 @@ layout: default
     {%- assign pdf_name = page.url | slugify | remove_first: "rezepte-" | append: ".pdf" -%}
     {%- assign pdf_path = "/assets/pdf/" | append: pdf_name -%}
     {%- assign pdf_file = site.static_files | where: "path", pdf_path | first -%}
+    <button class="sheetRow" id="shareImgBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="3"/><path d="M9 15h6M9 18h4"/></svg></span><span>Als Bild teilen</span></button>
     <button class="sheetRow" id="pdfBtn" type="button" data-lib="{{ '/assets/vendor/jspdf.umd.min.js' | relative_url }}" data-pdf-name="{{ pdf_name }}"{% if pdf_file %} data-pdf="{{ pdf_path | relative_url }}?v={{ site.image_version }}"{% endif %}><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><polyline points="9 15 12 18 15 15"/></svg></span><span data-label>Als PDF speichern</span></button>
     <button class="sheetRow" id="printBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span><span>Drucken</span></button>
     <a class="sheetRow" data-edit-only hidden href="{{ '/neues-rezept/' | relative_url }}?bearbeiten={{ page.path | url_encode }}&amp;pdf={{ pdf_path | remove_first: '/' | url_encode }}&amp;zurueck={{ page.url | relative_url | url_encode }}"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg></span><span>Rezept bearbeiten</span></a>
@@ -269,6 +274,24 @@ layout: default
     </button>
     <div id="planDays"></div>
     <button class="btn action planDone" id="planDone" type="button">Fertig</button>
+  </div>
+</section>
+
+<!-- Eigene Änderung an einer Zutat oder einem Schritt -->
+<div class="sheetOverlay" id="twSheetOverlay"></div>
+<section class="sheet" id="twSheet" aria-label="Eigene Änderung" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <div class="sheetTitle">Bei mir anders</div>
+    <button class="navIconBtn pressable" id="twSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody twBody">
+    <label class="fieldLabel" for="twWhat">Wo?</label>
+    <select class="fieldInput" id="twWhat"></select>
+    <label class="fieldLabel" for="twText">Was machst du anders?</label>
+    <input class="fieldInput" id="twText" type="text" maxlength="160" placeholder="z. B. 30 g weniger Zucker · 20 Min länger" autocomplete="off">
+    <button class="btn action" id="twSave" type="button">Speichern</button>
+    <button class="btn btnGhost twDel" id="twDel" type="button" hidden>Änderung entfernen</button>
   </div>
 </section>
 
@@ -342,6 +365,21 @@ layout: default
       <span class="cdAsk">Wie war’s?</span>
       <div class="cdStarRow">{% for n in (1..5) %}<button class="cdStar pressable" type="button" role="radio" aria-checked="false" data-star="{{ n }}" aria-label="{{ n }} von 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>{% endfor %}</div>
     </div>
+    <!-- Reste (Dez. 2026): übrige Portionen gleich einfrieren oder für morgen einplanen -->
+    <div class="cdLeft" id="cdLeft">
+      <span class="cdAsk">Etwas übrig?</span>
+      <div class="cdLeftRow">
+        <div class="qtyStepper cdLeftStep" aria-label="Übrige Portionen">
+          <button class="stepBtn" type="button" data-left="minus" aria-label="Eine Portion weniger"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+          <span class="stepVal num" id="cdLeftN">2</span>
+          <button class="stepBtn" type="button" data-left="plus" aria-label="Eine Portion mehr"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="cdLeftBtns">
+          <button class="cdLeftBtn pressable" type="button" data-left="freeze">Einfrieren</button>
+          <button class="cdLeftBtn pressable" type="button" data-left="tomorrow">Morgen essen</button>
+        </div>
+      </div>
+    </div>
     <button class="cookNavBtn primary cdClose" id="cookDoneClose" type="button">Schließen</button>
   </div>
 </div>
@@ -351,6 +389,7 @@ layout: default
 <script defer src="{{ '/assets/cook-scene.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe-pdf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/share-image.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/start-plan.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script>

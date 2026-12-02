@@ -67,7 +67,7 @@
 
     const ingredients = Array.from(document.querySelectorAll('#ingredientsList .uRow, #ingredientsList .ingSection')).map(row =>
       row.classList.contains('ingSection') ? { section: clean(row.textContent) } : {
-        name: clean(row.querySelector('.uName')?.textContent),
+        name: clean(row.querySelector('.uName')?.textContent) + (row.querySelector('.uSub')?.textContent ? ` – ${clean(row.querySelector('.uSub').textContent)}` : ''),
         qty: clean(row.querySelector('.uRight')?.textContent)
       });
 
@@ -194,10 +194,12 @@
   }
 
   function prepare(){
-    const key = currentKey();
+    // Eigene Änderungen (kochbuch.notes[id].tw) stehen nur im live erzeugten PDF → dann nicht das vorab erzeugte nehmen
+    let tw = ""; try{ tw = JSON.stringify((JSON.parse(localStorage.getItem('kochbuch.notes') || '{}')[data.id] || {}).tw || {}); }catch{}
+    const key = currentKey() + '|' + tw;
     if(prepared && prepared.key === key) return Promise.resolve(prepared);
     if(preparing) return preparing;
-    const useStatic = STATIC_PDF && (key === BASE || !key);
+    const useStatic = STATIC_PDF && (currentKey() === BASE || !currentKey()) && (tw === '{}' || !tw);
     const make = useStatic
       ? staticFile()
       : loadLib().then(()=> new File([build(collect())], fileName(), { type:'application/pdf' }))

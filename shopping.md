@@ -18,6 +18,8 @@ permalink: /shopping/
   <div class="shopToolbarInfo"><span id="shopOpenCount"></span><span class="shopFor" id="shopFor"></span></div>
   <div class="shopToolbarBtns">
   <button class="reweChip pressable" id="shopShare" type="button" aria-label="Einkaufsliste teilen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Teilen</button>
+  <button class="reweChip pressable shopModeBtn" id="shopModeBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9l2 2 4-4 M9 15h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Einkaufen</span></button>
+  <button class="reweChip pressable shopOrderBtn" id="shopOrderBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reihenfolge</span></button>
   <button class="reweChip pressable" id="reweStart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>Bei REWE bestellen</button>
   </div>
 </div>
@@ -61,6 +63,20 @@ permalink: /shopping/
       <button class="btn btnGhost" id="reweInCart" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Im Warenkorb</button>
     </div>
     <p class="reweHint">Öffnet die REWE-Suche (App oder Website). Produkt in den Warenkorb legen, zurückkommen und „Im Warenkorb“ tippen.</p>
+  </div>
+</section>
+
+<!-- Einkaufsmodus: Abteilungen in der Reihenfolge des eigenen Ladens (pro Gerät, kochbuch.ui.shopOrder) -->
+<div class="sheetOverlay" id="shopOrderOverlay"></div>
+<section class="sheet" id="shopOrderSheet" aria-label="Reihenfolge im Laden" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <div class="sheetTitle">So läufst du durch den Laden</div>
+    <button class="navIconBtn pressable" id="shopOrderClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody shopOrderBody">
+    <ol class="shopOrderList" id="shopOrderList"></ol>
+    <button class="btn action" id="shopOrderDone" type="button">Fertig</button>
   </div>
 </section>
 

@@ -260,7 +260,8 @@
       const rating = Number(notes[r.id]?.rating) || 3;
       const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;
       const since = last ? Math.min(120, (Date.now() - last) / DAY) : 60;   // nie gekocht zählt wie zwei Monate
-      return rating * 10 + since / 6 + Math.random() * 12;
+      const season = U.seasonOf && U.seasonOf((r.ingredients || []).map((i)=> i && i.item || "").join(" | ")).length ? 12 : 0;   // Saison bevorzugen
+      return rating * 10 + since / 6 + season + Math.random() * 12;
     };
     const filled = [];
     // 1) Kühltruhe: ältestes ungeplantes Gericht auf den ersten freien Werktag

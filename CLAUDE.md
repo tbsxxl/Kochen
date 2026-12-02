@@ -86,7 +86,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   **Timer-Abgleich (Dez. 2026):** angemeldet (ohne Push-Abo) gehen Timer an `/api/timers`; jedes Gerät holt `GET /api/timers` beim Öffnen
   und alle 10 s bei offener App (`pull()` in cook-timer.js, `dirty`/`synced` je Timer) und zeigt fremde Timer wie eigene. „+1 Min“ setzt das
   neue Ende überall, Beenden/„Ton aus“ → `/api/timers/cancel` (bleibt 2 Std als `removed` stehen, dann verschwindet er überall). Wer den Ablauf
-  bei offener Seite bemerkt, meldet `/api/timers/seen` (kein Push mehr, Timer bleibt bis „OK“). Nur eigene Geräte, nicht der Haushalt.
+  bei offener Seite bemerkt, meldet `/api/timers/seen` (kein Push mehr, Timer bleibt bis „OK“). Seit Dez. 2026 auch die Timer der anderen
+  Haushaltsmitglieder (siehe „Gemeinsamer Haushalt“).
   iPhone: nur in der Homescreen-App. Lokal testen: Push-Mock mit `http_ece` entschlüsseln (`ALLOW_LOCAL_IMPORT` erlaubt
   http://127.0.0.1-Endpunkte); headless Chromium blockiert Mitteilungen immer.
 - Speicher: KV-Binding `KV` (ohne id, Wrangler legt es beim Deploy an).
@@ -425,6 +426,17 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   gekocht + Zufall. Nochmal tippen („Neu mischen“) würfelt die eben gefüllten Tage neu, bis zur nächsten eigenen Änderung; „Rückgängig“ im Hinweis.
 - **Kühltruhe mit Datum (Dez. 2026):** `KOCHBUCH_UTILS.freezer` – Eintrag `{ portions, added, batches: [{ n, added }] }`, +1 = Portion von heute,
   −1 = älteste zuerst; Liste zeigt „2 seit 4 Monaten · 1 von heute“, ab 90 Tagen „bald essen“ und oben „Bald essen: …“.
+- **Reste nach dem Kochen (Dez. 2026):** im Abschluss „Guten Appetit!“ unter den Sternen „Etwas übrig?“ (`#cdLeft`): Portionen (Vorschlag ab 4 gekochten die Hälfte,
+  sonst 1), „Einfrieren“ (Kühltruhe mit heutigem Datum) oder „Morgen essen“ (Plan morgen als `leftover`). Fehlt, wenn morgen schon Reste davon geplant sind.
+- **Eigene Änderungen (Dez. 2026):** `kochbuch.notes[id].tw = { i<idx>: …, s<idx>: … }` (synchronisiert mit den Notizen). Unter „Meine Notizen“ „Änderung an Zutat
+  oder Schritt“ (Blatt `#twSheet`). Steht als „Bei mir: …“ unter der Zutat (`getSub`), im Schritt (`.twNote`, `collectSteps()` lässt sie weg), im Kochmodus
+  (`#cookTweak`, `.cookTw`) und im PDF (dann immer live erzeugt, nicht das vorab erzeugte).
+- **Einkaufsmodus (Dez. 2026, shopping.js):** „Einkaufen“ in der Leiste über der Liste: `html.shopMode` (große Zeilen, Wake Lock, Teilen/REWE weg), „Reihenfolge“
+  = Abteilungen in Laden-Reihenfolge (`#shopOrderSheet`, Hoch/Runter, `kochbuch.ui.shopOrder` pro Gerät; `shopOrder()` sortiert die Liste immer danach).
+- **Saison (Dez. 2026):** `seasonOf(text, monat)` in utils.js (`SEASON`: nur Obst/Gemüse mit deutlicher Saison, keine Lookbehind-Regexe). Rezeptliste: Filter
+  „Saison“ + Etikett `.metaSeason` (aus `data-haystack`, nach DOMContentLoaded); Rezeptseite „Saison: Kürbis“ (`#seasonPill`); „Woche füllen“ +12 Punkte.
+- **Als Bild teilen (Dez. 2026, `assets/share-image.js`):** Rezept → Mehr → „Als Bild teilen“: Canvas 1080 × 1920 (Foto, Fraunces-Titel, Untertitel, Zeit ·
+  Portionen, Zutaten ein- oder zweispaltig, Fuß in `--field` bzw. bei hellem Feld in `--text`), Teilen-Menü, sonst Download. `KOCHBUCH_SHARE_IMAGE()` für Tests.
 - **Timer ansagen (Dez. 2026):** beim Ablauf `speechSynthesis` „Nudeln kochen – fertig. Rezept.“ (`speak()` in cook-timer.js), Schalter unter
   „Mehr“ (`#toggleTimerVoice`, `kochbuch.ui.timerVoice = "0"` = aus).
 - **Timer auf der Startseite (Dez. 2026, Wunsch des Besitzers):** solange ein Kochtimer läuft, zeigt die Startseite unter den
