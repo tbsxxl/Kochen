@@ -492,3 +492,4 @@ Brigade: A–J → „Mischung aus I, H, D, E“ → M1–M3 → „M3“. Alle 
 - Dez. 2026: Gewürzschrank (/gewuerzschrank/) – Liste aus allen Rezepten zum Abhaken; Abgehaktes nicht durchgestrichen (heißt „vorhanden“, nicht „erledigt“).
 - Dez. 2026: Querkarten (Favoriten, Ideen) immer gleich breit – eine lange Infozeile zog die Tiramisù-Karte breiter; Infos brechen jetzt um.
 - Dez. 2026: Optimierungsrunde – Layout-Prüfung (tools/layout.js), Timer-Abgleich, kleinere Startseite/CSS, Gewürzschrank lernt mit, Restzeit im Kochmodus, tools/recipe-check.js.
+- Dez. 2026: Woche füllen, Kühltruhe mit Datum, Timer-Ansage, Haushalt teilt Plan + Timer, Zusammen kochen (/zusammen-kochen/), Rezept aus Foto.

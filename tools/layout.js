@@ -18,7 +18,7 @@ const BASE = (process.argv[2] || 'http://localhost:8411').replace(/\/$/, '');
 const RECIPE = '/rezepte/spareribs-spirale/';        // lange Zutatenliste mit Abschnitt
 const LONG = '/rezepte/tiramisu/';                    // lange Infozeile („ca. 30 Min + 2 Std kühlen“)
 
-const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/konto/', '/rueckblick/', RECIPE];
+const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/konto/', '/rueckblick/', '/zusammen-kochen/?r=/rezepte/spareribs-spirale/,/rezepte/tiramisu/', RECIPE];
 
 // Blätter: Seite, Schritte zum Öffnen, Blatt
 const SHEETS = [
@@ -30,7 +30,8 @@ const SHEETS = [
   { page: '/', open: ['#moreBtn', '#skinRow'], sheet: '#skinSheet' },
   { page: '/rezeptindex/', open: ['#catBtn'], sheet: '#catSheet' },
   { page: '/wochenplan/', open: ['[data-add]'], sheet: '#pickSheet' },
-  { page: '/shopping/', open: ['@longpress #shopList .uRow'], sheet: '#shopItemSheet' }
+  { page: '/shopping/', open: ['@longpress #shopList .uRow'], sheet: '#shopItemSheet' },
+  { page: '/zusammen-kochen/?r=/rezepte/spareribs-spirale/,/rezepte/tiramisu/', open: ['#tgAdd'], sheet: '#tgPickSheet' }
 ];
 
 (async () => {

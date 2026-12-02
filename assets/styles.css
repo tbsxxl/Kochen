@@ -3942,3 +3942,32 @@ body.compact .hCard{max-width:46%}
 .weekFill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--rPill);background:var(--fill);color:var(--leaf);font-weight:600;border:0}
 .weekFill .ico{width:18px;height:18px}
 .weekFillHint{font-size:var(--fs14);color:var(--sub2)}
+/* Zusammen kochen (Dez. 2026, /zusammen-kochen/, assets/together.js) */
+.tgTop{display:flex;flex-direction:column;gap:12px}
+.tgEat{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tgChips{display:flex;flex-wrap:wrap;gap:8px}
+.tgChip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 12px;border-radius:var(--rPill);background:var(--fill);font-weight:600}
+.tgChip a{color:inherit;text-decoration:none}
+.tgRemove{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--sub2);border-radius:50%}
+.tgRemove .ico{width:16px;height:16px}
+.tgAdd{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:var(--rPill);background:var(--fill);color:var(--leaf);font-weight:600;border:0}
+.tgSum{margin:0;font-size:var(--fs14);color:var(--sub2);line-height:1.45}
+.tgSum b{color:var(--text);font-weight:600}
+.tgNum{display:inline-grid;place-items:center;flex:none;width:1.4em;height:1.4em;border-radius:50%;background:var(--leaf);color:var(--bg);font-size:.75em;font-weight:700;line-height:1}
+.tgList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tgStep{display:grid;grid-template-columns:3.2rem 1fr;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.tgTime{font-weight:600;font-size:var(--fs16);padding-top:1px}
+.tgMain{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tgWho{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:var(--fs12);color:var(--sub2);font-weight:500}
+.tgPassive{color:var(--leaf);font-weight:600}
+.tgHead{font-weight:600}
+.tgText{line-height:1.45}
+.tgStep.isDone .tgText,.tgStep.isDone .tgHead,.tgStep.isDone .tgTime{color:var(--sub2);text-decoration:line-through}
+.tgStep.isNext{background:var(--leafSoft);border-radius:var(--rInner);border-bottom-color:transparent;padding-left:10px;padding-right:10px;margin:0 -6px}
+@media (hover:hover) and (pointer:fine){ .tgStep:hover{background:var(--fill)} }
+.planTogether{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;padding:0 4px;color:var(--leaf);font-weight:600;font-size:var(--fs14);text-decoration:none}
+.planTogether .ico{width:14px;height:14px}
+/* Rezept aus einem Foto (Dez. 2026) */
+.photoImportRow{margin-top:10px}
+.photoImportBtn{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.photoImportBtn .ico{width:18px;height:18px}
