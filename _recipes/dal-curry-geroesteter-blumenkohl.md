@@ -12,7 +12,7 @@ servings: 2
 ingredients:
   - { qty: 1, unit: "", item: "Blumenkohl" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
-  - { qty: 160, unit: "g", item: "würzige Dalsoße" }
+  - { qty: 160, unit: "g", item: "Rote Currypaste/würzige Dalsoße" }
   - { qty: 180, unit: "ml", item: "Kokosmilch" }
   - { qty: 1, unit: "", item: "Zwiebel" }
   - { qty: 8, unit: "ml", item: "Sriracha Soße" }
