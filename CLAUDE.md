@@ -515,7 +515,10 @@ gespeicherte Favoriten, Kühltruhe, Wochenplan und Notizen im Browser um. PDF in
 - `check.yml`: bei jedem Pull Request bauen, `tools/smoke.js` (Seiten öffnen, JS-Fehler/fehlende Dateien) und
   `tools/flows.js` (alle Rezepte: Titel/Untertitel/Zutaten/Schritte, keine „[…|…]“/„Öl*“-Reste; Abläufe: Kochmodus,
   Zur Liste, Planen, Favorit, Kategorie-Kachel, Suche, Einstellungen) ausführen. Neue Abläufe dort mit aufnehmen.
-  Lokal: Seite bauen, `python3 -m http.server 8411 --directory _site`, `node tools/smoke.js`, `node tools/flows.js`.
+  Lokal: Seite bauen, `python3 -m http.server 8411 --directory _site`, `node tools/smoke.js`, `node tools/flows.js`, `node tools/layout.js`.
+  `tools/layout.js` (Dez. 2026): 375 × 667 in 100 % und 200 % Schrift – kein waagrechtes Scrollen, Querkarten gleich breit, nichts ragt
+  rechts heraus, jedes Blatt liegt im Bild und sein Hauptknopf (`.btn.action`) ist ohne Scrollen sichtbar. Neue Blätter in `SHEETS` eintragen;
+  lange Listen in Blättern: nur die Liste scrollt, der Knopf steht fest darunter (wie `#pantrySheet`, `#planSheet`).
 - Beide Workflows laufen auf `ubuntu-24.04` (Nov. 2026: `ubuntu-latest` = 26.04 bietet Ruby 3.3.6 aus `.ruby-version` nicht mehr;
   `.ruby-version` nicht ändern, ohne den Cloudflare-Build mitzudenken).
 - `pdfs.yml`: nach Änderungen an Rezepten auf `main` fehlende PDFs erzeugen (`tools/build-pdfs.js --missing`) und committen.
