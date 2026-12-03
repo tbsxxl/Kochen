@@ -19,6 +19,11 @@ permalink: /wochenplan/
   <div class="listGroup" id="fsList"></div>
 </div>
 
+<div class="section freezerSuggest wishSuggest" id="wishSuggest" hidden aria-labelledby="wsTitle">
+  <div class="homeSectionHead"><h2 class="homeSectionTitle" id="wsTitle">Gewünscht</h2></div>
+  <div class="listGroup" id="wsList"></div>
+</div>
+
 <div class="section weekFillRow" id="weekFillRow" hidden>
   <button class="btn weekFill pressable" id="weekFill" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>Woche füllen</span></button>
   <span class="weekFillHint" id="weekFillHint"></span>
@@ -30,8 +35,23 @@ permalink: /wochenplan/
 
 <div class="section">
   <button class="btn action" id="weekToShopping" type="button" style="width:100%">Zutaten auf die Einkaufsliste</button>
+  <button class="btn btnGhost weekShareBtn" id="weekShare" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Woche als Bild teilen</button>
   <p class="sub weekHint" id="weekHint"></p>
 </div>
+
+<!-- Einkaufen: welche Tage? (Dez. 2026) -->
+<div class="sheetOverlay" id="shopDaysOverlay"></div>
+<section class="sheet" id="shopDaysSheet" aria-labelledby="shopDaysTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <h2 class="sheetTitle" id="shopDaysTitle">Für welche Tage einkaufen?</h2>
+    <button class="navIconBtn pressable" id="shopDaysClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody shopDaysBody">
+    <div class="shopDaysList" id="shopDaysList"></div>
+    <button class="btn action" id="shopDaysGo" type="button">Auf die Liste</button>
+  </div>
+</section>
 
 <!-- Rezept auswählen -->
 <div class="sheetOverlay" id="pickSheetOverlay"></div>

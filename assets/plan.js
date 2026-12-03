@@ -89,11 +89,13 @@
     const btn = $("#weekToShopping");
     btn.disabled = !upcoming.length;
     btn.hidden = !upcoming.length;   // ohne geplante Gerichte kein halb durchsichtiger Knopf
+    const anyPlanned = dates.some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
+    const share = $("#weekShare"); if(share) share.hidden = !anyPlanned;
     btn.textContent = upcoming.length
       ? `Zutaten für ${upcoming.length} Gericht${upcoming.length>1?"e":""} auf die Liste`
       : "Zutaten auf die Einkaufsliste";
     $("#weekHint").textContent = upcoming.length
-      ? "Gleiche Zutaten werden zusammengezählt. Vergangene Tage zählen nicht mit."
+      ? "Du wählst danach die Tage. Gleiche Zutaten werden zusammengezählt."
       : "Plane Gerichte über „Gericht“ bei einem Tag oder auf einer Rezeptseite über das Kalender-Symbol unter dem Foto.";
   }
 
@@ -206,7 +208,7 @@
     const since = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "seit heute" : d < 14 ? `seit ${d} Tag${d === 1 ? "" : "en"}` : d < 60 ? `seit ${Math.round(d / 7)} Wochen` : `seit ${Math.round(d / 30)} Monaten`; };
     list.innerHTML = items.map(({ r, e })=> `<div class="fsRow">
       ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
-      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}${U.freezer.days(e.added) >= 90 ? " · bald essen" : ""}</span></span>
+      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}${(U.freezer.soon ? U.freezer.soon(r, e.added) : U.freezer.days(e.added) >= 90) ? " · bald essen" : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-day="${fk}" data-portions="${Number(e.portions)}">${label === "Heute" || label === "Morgen" ? label : "Für " + label}</button>
     </div>`).join("");
   }
@@ -220,6 +222,39 @@
     UI.toast?.(`${r.title} für ${k === todayKey ? "heute" : WD[d.getDay()]} eingeplant – denk ans Auftauen`);
     try{ UI.haptic?.("success"); }catch{}
   });
+  // Wünsche (Dez. 2026): „Hätte ich gern“ auf der Rezeptseite (kochbuch.wishes, im Haushalt geteilt); ungeplante hier mit „Für Mi“
+  function freeDay(plan){
+    for(let i = 0; i < 14; i++){ const d = new Date(Date.now() + i * DAY); if(!(plan[U.plan.key(d)] || []).length) return d; }
+    return new Date(Date.now() + DAY);
+  }
+  function renderWishes(){
+    const box = $("#wishSuggest"), list = $("#wsList"); if(!box || !list) return;
+    let ws = {}; try{ ws = JSON.parse(localStorage.getItem("kochbuch.wishes") || "{}") || {}; }catch{}
+    const plan = U.plan.get();
+    const plannedIds = new Set(Object.keys(plan).filter((k)=> k >= todayKey).flatMap((k)=> (plan[k] || []).map((e)=> e && e.id)));
+    const items = Object.entries(ws).map(([id, w])=> ({ w: w || {}, r: byId.get(trimId(id)) }))
+      .filter((x)=> x.r && !plannedIds.has(x.r.id)).sort((a, b)=> (Number(a.w.u) || 0) - (Number(b.w.u) || 0)).slice(0, 6);
+    box.hidden = !items.length; if(!items.length){ list.innerHTML = ""; return; }
+    const free = freeDay(plan), fk = U.plan.key(free);
+    const label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : "Für " + ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
+    list.innerHTML = items.map(({ r, w })=> `<div class="fsRow">
+      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      <span class="fsInfo"><a class="fsTitle" href="${esc(r.url || r.id)}">${esc(r.title)}</a><span class="fsMeta">${w.by ? `Wunsch von ${esc(w.by)}` : "Gewünscht"}${r.time ? ` · ${esc(r.time)}` : ""}</span></span>
+      <button type="button" class="fsPlan pressable" data-ws="${esc(r.id)}" data-day="${fk}">${label}</button>
+    </div>`).join("");
+  }
+  $("#wsList")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-ws]"); if(!b) return;
+    const plan = U.plan.get(), k = b.dataset.day, r = byId.get(b.dataset.ws); if(!r) return;
+    plan[k] = Array.isArray(plan[k]) ? plan[k] : [];
+    if(!plan[k].some((x)=> x.id === r.id)) plan[k].push({ id: r.id, servings: Number(r.servings) || 2 });
+    U.plan.set(plan); render(); renderWishes();
+    const d = new Date(k + "T12:00:00");
+    UI.toast?.(`${r.title} für ${k === todayKey ? "heute" : WD[d.getDay()]} eingeplant`);
+    try{ UI.haptic?.("success"); }catch{}
+  });
+  window.addEventListener("kochbuch:plan", renderWishes);
+  window.addEventListener("kochbuch:synced", renderWishes);
   window.addEventListener("kochbuch:plan", renderFreezer);
   window.addEventListener("kochbuch:synced", ()=>{ render(); renderFreezer(); });
   // Haushalt (Dez. 2026: Wochenplan gemeinsam): bei offener Seite alle 15 s abgleichen, wie die Einkaufsliste
@@ -259,12 +294,14 @@
     const avoidList = U.avoid ? U.avoid.get() : [];
     const avoided = (r)=> avoidList.length && U.avoid.hits([r.title, ...(r.ingredients || []).map((i)=> i && i.item || "")].join(" | "), avoidList).length;
     const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !recent.has(r.id) && !avoided(r));
+    let wishes = {}; try{ wishes = JSON.parse(localStorage.getItem("kochbuch.wishes") || "{}") || {}; }catch{}
     const score = (r)=>{
       const rating = Number(notes[r.id]?.rating) || 3;
       const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;
       const since = last ? Math.min(120, (Date.now() - last) / DAY) : 60;   // nie gekocht zählt wie zwei Monate
       const season = U.seasonOf && U.seasonOf((r.ingredients || []).map((i)=> i && i.item || "").join(" | ")).length ? 12 : 0;   // Saison bevorzugen
-      return rating * 10 + since / 6 + season + Math.random() * 12;
+      const wish = wishes[r.id] || wishes[r.id.replace(/\/$/, "")] ? 45 : 0;   // im Haushalt gewünscht („Hätte ich gern“)
+      return rating * 10 + since / 6 + season + wish + Math.random() * 12;
     };
     const filled = [];
     // 1) Kühltruhe: ältestes ungeplantes Gericht auf den ersten freien Werktag
@@ -323,20 +360,99 @@
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });
 
-  $("#weekToShopping").addEventListener("click", ()=>{
+  // Einkaufen (Dez. 2026): erst wählen, für welche Tage – z. B. nur Mo–Mi, der Rest wird später gekauft
+  const sdOverlay = $("#shopDaysOverlay"), sdSheet = $("#shopDaysSheet"), sdList = $("#shopDaysList"), sdGo = $("#shopDaysGo");
+  let sdPick = new Set();
+  function shopDays(){
     const plan = U.plan.get();
+    return weekDates().map((d)=>{ const k = U.plan.key(d); return { k, d, items: k < todayKey ? [] : (plan[k] || []).filter((e)=> byId.has(e.id) && !e.leftover) }; }).filter((x)=> x.items.length);
+  }
+  function renderShopDays(){
+    const days = shopDays(), n = days.filter((x)=> sdPick.has(x.k)).reduce((a, x)=> a + x.items.length, 0);
+    sdList.innerHTML = days.map(({ k, d, items })=>{
+      const on = sdPick.has(k), label = `${k === todayKey ? "Heute" : WD[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`;
+      return `<button type="button" class="sheetRow shopDayRow pressable" data-day="${k}" role="checkbox" aria-checked="${on}"><span class="shopDayCheck" aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</span><span class="shopDayText"><span class="shopDayName">${esc(label)}</span><span class="shopDayMeals">${esc(items.map((e)=> byId.get(e.id).title).join(", "))}</span></span></button>`;
+    }).join("");
+    sdGo.textContent = n ? `${n} ${n === 1 ? "Gericht" : "Gerichte"} auf die Liste` : "Keine Tage gewählt";
+    sdGo.disabled = !n;
+  }
+  function closeShopDays(){ sdOverlay.classList.remove("open"); sdSheet.classList.remove("open"); sdSheet.setAttribute("aria-hidden", "true"); document.body.classList.remove("noScroll"); }
+  $("#weekToShopping").addEventListener("click", ()=>{
+    const days = shopDays();
+    if(!days.length) return;
+    sdPick = new Set(days.map((x)=> x.k));
+    renderShopDays();
+    sdOverlay.classList.add("open"); sdSheet.classList.add("open"); sdSheet.setAttribute("aria-hidden", "false"); document.body.classList.add("noScroll");
+  });
+  sdList?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-day]"); if(!b) return; const k = b.dataset.day; sdPick.has(k) ? sdPick.delete(k) : sdPick.add(k); renderShopDays(); try{ UI.haptic?.("light"); }catch{} });
+  sdOverlay?.addEventListener("click", closeShopDays);
+  $("#shopDaysClose")?.addEventListener("click", closeShopDays);
+  sdGo?.addEventListener("click", ()=>{
     let n = 0;
-    weekDates().forEach(d=>{
-      const k = U.plan.key(d);
-      if(k < todayKey) return;
-      (plan[k] || []).forEach(e=>{
-        const r = byId.get(e.id); if(!r || e.leftover) return;
-        U.mergeIntoShopping(scaled(r, servingsOf(e, r)), r.title);
-        n++;
-      });
-    });
+    shopDays().filter((x)=> sdPick.has(x.k)).forEach(({ items })=> items.forEach((e)=>{ const r = byId.get(e.id); U.mergeIntoShopping(scaled(r, servingsOf(e, r)), r.title); n++; }));
+    closeShopDays();
     if(n){ UI.toast?.(`Zutaten für ${n} Gericht${n>1?"e":""} auf der Einkaufsliste`); try{ UI.haptic?.("success"); }catch{} }
   });
+
+  // ---------- Woche als Bild teilen (Dez. 2026): Story-Format 1080 × 1920, je Tag Foto + Gericht, Farben aus dem aktiven Look ----------
+  async function paintWeek(){
+    const W = 1080, H = 1920, PAD = 72, HEAD = 330, FOOT = 130;
+    const css = (n, d)=> (getComputedStyle(document.documentElement).getPropertyValue(n) || "").trim() || d;
+    const loadImg = (src)=> new Promise((ok)=>{ if(!src) return ok(null); const i = new Image(); i.onload = ()=> ok(i); i.onerror = ()=> ok(null); i.src = src; });
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
+    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
+    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
+    const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, m = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
+      const [R, G, B] = m ? [1, 2, 3].map((i)=> parseInt(m[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
+    const light = lum(field) > 0.6, headBg = light ? text : field, headFg = light ? bg : "#fff";
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = headBg; x.fillRect(0, 0, W, HEAD);
+    const dates = weekDates(), d0 = dates[0], d6 = dates[6];
+    x.fillStyle = headFg; x.textBaseline = "alphabetic";
+    x.font = `600 38px ${sans}`; x.globalAlpha = .75; x.fillText("Unsere Woche", PAD, 130); x.globalAlpha = 1;
+    x.font = `700 86px ${serif}`; x.fillText(`${d0.getDate()}.${d0.getMonth() !== d6.getMonth() ? " " + MON[d0.getMonth()] : ""} – ${d6.getDate()}. ${MON[d6.getMonth()]}`, PAD, 240);
+    const plan = U.plan.get(), rowH = (H - HEAD - FOOT - 40) / 7, IMG = Math.min(rowH - 28, 190);
+    for(let i = 0; i < 7; i++){
+      const d = dates[i], k = U.plan.key(d), es = (plan[k] || []).filter((e)=> byId.has(e.id)), top = HEAD + 20 + i * rowH;
+      const r = es[0] && byId.get(es[0].id);
+      const img = r && r.image ? await loadImg(r.image) : null;
+      const ix = PAD, iy = top + (rowH - IMG) / 2;
+      x.save(); x.beginPath(); x.roundRect ? x.roundRect(ix, iy, IMG, IMG, 28) : x.rect(ix, iy, IMG, IMG); x.clip();
+      if(img){ const s2 = Math.max(IMG / img.naturalWidth, IMG / img.naturalHeight), w = img.naturalWidth * s2, h = img.naturalHeight * s2; x.drawImage(img, ix + (IMG - w) / 2, iy + (IMG - h) / 2, w, h); }
+      else{ x.fillStyle = r ? field : css("--fill", "rgba(0,0,0,.06)"); x.fillRect(ix, iy, IMG, IMG); }
+      x.restore();
+      const tx = ix + IMG + 40, tw = W - tx - PAD;
+      x.fillStyle = leaf; x.font = `600 34px ${sans}`; x.fillText(WD[d.getDay()], tx, iy + 52);
+      x.fillStyle = r ? text : sub; x.font = r ? `700 52px ${serif}` : `500 44px ${sans}`;
+      let t = r ? r.title : "–";
+      while(x.measureText(t).width > tw && t.length > 4) t = t.slice(0, -2).trimEnd() + "…";
+      x.fillText(t, tx, iy + 120);
+      const more = [es[0] && es[0].leftover ? "Reste" : "", es[0] && es[0].freezer ? "aus der Kühltruhe" : "", es.length > 1 ? `+ ${es.slice(1).map((e)=> byId.get(e.id).title).join(", ")}` : ""].filter(Boolean).join(" · ");
+      if(more){ x.fillStyle = sub; x.font = `500 32px ${sans}`; let m = more; while(x.measureText(m).width > tw && m.length > 4) m = m.slice(0, -2).trimEnd() + "…"; x.fillText(m, tx, iy + 170); }
+    }
+    x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
+    x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
+    x.font = `500 30px ${sans}`; x.textAlign = "right"; x.fillText(location.host, W - PAD, H - FOOT / 2 + 12); x.textAlign = "left";
+    return new Promise((ok)=> c.toBlob(ok, "image/png"));
+  }
+  $("#weekShare")?.addEventListener("click", async ()=>{
+    const btn = $("#weekShare"); btn.disabled = true;
+    try{
+      const blob = await paintWeek(), file = new File([blob], `woche-${U.plan.key(weekStart)}.png`, { type: "image/png" });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        try{ await navigator.share({ files: [file], title: "Unsere Woche" }); }catch(e){ if(e && e.name !== "AbortError") throw e; }
+      }else{
+        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        UI.toast?.("Bild gespeichert");
+      }
+    }catch(e){ console.error(e); UI.toast?.("Das Bild ließ sich gerade nicht malen."); }
+    finally{ btn.disabled = false; }
+  });
+  window.KOCHBUCH_WEEK_IMAGE = paintWeek;   // für Tests
 
   // ---------- Rezept auswählen ----------
   const overlay = $("#pickSheetOverlay"), sheet = $("#pickSheet"), search = $("#pickSearch"), list = $("#pickList");
@@ -375,5 +491,5 @@
   });
 
   window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.plan") render(); });
-  render(); renderFreezer();
+  render(); renderFreezer(); renderWishes();
 })();

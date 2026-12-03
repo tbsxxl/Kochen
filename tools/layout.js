@@ -35,7 +35,10 @@ const SHEETS = [
   { page: '/shopping/', open: ['#shopModeBtn', '#shopOrderBtn'], sheet: '#shopOrderSheet', main: '#shopOrderDone' },
   { page: '/rezeptindex/', open: ['#avoidBtn'], sheet: '#avoidSheet', main: '#avoidDone' },
   { page: '/zusammen-kochen/?r=/rezepte/spareribs-spirale/,/rezepte/tiramisu/', open: ['#tgAdd'], sheet: '#tgPickSheet' },
-  { page: '/menues/', open: ['#mnNew', '#mnAdd'], sheet: '#mnPickSheet' }
+  { page: '/menues/', open: ['#mnNew', '#mnAdd'], sheet: '#mnPickSheet' },
+  { page: '/wochenplan/', open: ['#weekToShopping'], sheet: '#shopDaysSheet', main: '#shopDaysGo' },
+  { page: '/', open: ['#moreBtn', '#quickTimerRow'], sheet: '#quickTimerSheet', main: '#quickTimerGo' },
+  { page: '/', open: ['[data-quick-timer]'], sheet: '#quickTimerSheet', main: '#quickTimerGo' }
 ];
 
 (async () => {
@@ -54,6 +57,8 @@ const SHEETS = [
           localStorage.setItem('kochbuch.shopping', JSON.stringify([
             { id: 'l1', item: 'Neutrales hoch erhitzbares Pflanzenöl zum Frittieren (z. B. Erdnussöl oder Rapsöl)', qty: 1.5, unit: 'l', checked: false },
             { id: 'l2', item: 'Milch', qty: 1, unit: 'l', checked: false }]));
+          { const k = (o) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+            localStorage.setItem('kochbuch.plan', JSON.stringify({ [k(0)]: [{ id: longId, servings: 2 }], [k(1)]: [{ id: '/rezepte/fish/', servings: 2 }] })); }
           localStorage.setItem('kochbuch.freezer', JSON.stringify({ [longId]: { count: 2, t: Date.now() } }));
         }
       }catch{}

@@ -10,7 +10,8 @@
     "kochbuch.spices",
     "kochbuch.menus",
     "kochbuch.fridge",
-    "kochbuch.avoid"
+    "kochbuch.avoid",
+    "kochbuch.wishes"
   ];
 
   const $ = (s)=>document.querySelector(s);

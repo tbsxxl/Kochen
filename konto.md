@@ -182,6 +182,13 @@ permalink: /konto/
         <div id="pushState"></div>
       </div>
 
+      <div class="card cardPad accountCard" id="icalCard">
+        <h2 class="h2 accountTitle">Wochenplan im Kalender</h2>
+        <p class="sub">Dein Kalender zeigt die geplanten Gerichte von „anfangen“ bis zur Essenszeit und holt Änderungen selbst.</p>
+        <button class="btn secondary accountBtn" id="icalBtn" type="button">Kalender abonnieren</button>
+        <button class="btn btnGhost accountBtn" id="icalNew" type="button" hidden>Neuen Link erzeugen</button>
+      </div>
+
       <div class="card cardPad accountCard">
         <h2 class="h2 accountTitle">Datensicherung</h2>
         <p class="sub">Deine Daten liegen auf diesem Gerät und auf dem Server. Eine Sicherung als Datei schadet trotzdem nie.</p>
@@ -284,6 +291,20 @@ permalink: /konto/
       catch{ inp.select(); document.execCommand('copy'); toast('Link kopiert'); }
     });
     if(hhToken) document.getElementById('householdCard')?.scrollIntoView({ block: 'center' });
+
+    // Wochenplan als Kalender-Abo (Dez. 2026): geheimer Link /api/plan.ics?k=… (webcal:// öffnet auf dem iPhone „Abonnieren“)
+    const icalBtn = document.getElementById('icalBtn'), icalNew = document.getElementById('icalNew');
+    async function ical(renew){
+      try{
+        const r = await A().api('/api/ical', { method: 'POST', body: renew ? { renew: true } : {} });
+        icalNew.hidden = false;
+        if(renew){ toast('Neuer Link – der alte gilt nicht mehr'); }
+        try{ await navigator.clipboard?.writeText(r.https); }catch{}
+        location.href = r.url;
+      }catch(ex){ showError(ex); }
+    }
+    icalBtn?.addEventListener('click', ()=> ical(false));
+    icalNew?.addEventListener('click', ()=>{ if(confirm('Neuen Link erzeugen? Bestehende Abos zeigen dann keine Änderungen mehr.')) ical(true); });
 
     host.querySelectorAll('.memberRemove').forEach(b=> b.addEventListener('click', async ()=>{
       if(!confirm(`${b.dataset.name} entfernen? Das Profil und seine gespeicherten Daten werden gelöscht.`)) return;

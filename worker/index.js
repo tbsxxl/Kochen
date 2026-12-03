@@ -18,7 +18,7 @@ import { sendPush, vapidKeys } from "./push.js";
 const SESSION_COOKIE = "kb_session";
 const CHALLENGE_COOKIE = "kb_chal";
 const SESSION_DAYS = 180;
-const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid"];
+const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes"];
 
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
@@ -61,6 +61,8 @@ async function route(request, env, url){
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
   if(p === "/api/reminders" && m === "POST") return reminderSettings(request, env);
+  if(p === "/api/ical" && m === "POST") return icalToken(request, env, url);
+  if(p === "/api/plan.ics" && m === "GET") return icalFeed(request, env, url);
   if(p === "/api/export" && m === "GET") return exportAll(request, env);
   if(p === "/api/push/key" && m === "GET") return json({ key: (await vapidKeys(env)).publicKey });
   if(p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -391,7 +393,7 @@ async function logout(request, env){
 // Die Einkaufsliste liegt bei Mitgliedern eines Haushalts gemeinsam unter hhsync:<hid>.
 const SHOP = "kochbuch.shopping";
 // Im Haushalt gemeinsam (Dez. 2026: auch der Wochenplan). Einkaufsliste weiter unter hhsync:<hid>, alles Weitere unter hhsync:<hid>:<key>.
-const SHARED = [SHOP, "kochbuch.plan"];
+const SHARED = [SHOP, "kochbuch.plan", "kochbuch.wishes"];
 const sharedKey = (hid, k)=> k === SHOP ? `hhsync:${hid}` : `hhsync:${hid}:${k}`;
 const verOf = (e)=> e ? (Number(e.ver) || (e.t ? 1 : 0)) : 0;
 
@@ -536,6 +538,55 @@ async function reminderSettings(request, env){
   if(/^\d{2}:\d{2}$/.test(String(b.eat || ""))) cur.eat = b.eat;
   await env.KV.put(`remind:${s.uid}`, JSON.stringify(cur));
   return json({ ok: true, on: !cur.off, eat: cur.eat || "19:00" });
+}
+// ---------- Wochenplan als Kalender-Abo (Dez. 2026) ----------
+// Jedes Profil bekommt auf Wunsch eine geheime Adresse (`ical:<token>` → uid, `icaltok:<uid>` → token), die der iPhone-Kalender
+// abonniert (webcal://…/api/plan.ics?k=…). Der Kalender holt sie selbst regelmäßig; ohne Anmeldung, darum nur über das Geheimnis.
+// Termine: je geplantem Gericht vom Anfangen (Essenszeit − aktive Zeit) bis zur Essenszeit (remind:<uid>, sonst 19:00), 14 Tage zurück, 28 voraus.
+async function icalToken(request, env, url){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 1000).catch(() => ({}));
+  let token = await env.KV.get(`icaltok:${s.uid}`);
+  if(token && b && b.renew){ await env.KV.delete(`ical:${token}`); token = null; }
+  if(b && b.off){ if(token){ await env.KV.delete(`ical:${token}`); await env.KV.delete(`icaltok:${s.uid}`); } return json({ ok: true, url: "" }); }
+  if(!token){
+    token = b64url.encode(randomBytes(24));
+    await env.KV.put(`ical:${token}`, s.uid);
+    await env.KV.put(`icaltok:${s.uid}`, token);
+  }
+  return json({ ok: true, url: `webcal://${url.host}/api/plan.ics?k=${token}`, https: `${url.origin}/api/plan.ics?k=${token}` });
+}
+const icsEsc = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsTime = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+function icsFold(line){ const out = []; let l = line; while(l.length > 74){ out.push(l.slice(0, 74)); l = " " + l.slice(74); } out.push(l); return out.join("\r\n"); }
+async function icalFeed(request, env, url){
+  const token = url.searchParams.get("k") || "";
+  if(!/^[A-Za-z0-9_-]{20,64}$/.test(token)) fail("Unbekannter Kalender.", 404);
+  const uid = await env.KV.get(`ical:${token}`);
+  const user = uid ? await getUser(env, uid) : null;
+  if(!user) fail("Unbekannter Kalender.", 404);
+  const hh = await household(env, user);
+  const planEntry = hh ? await env.KV.get(sharedKey(hh.id, "kochbuch.plan"), "json") : ((await env.KV.get(`sync:${uid}`, "json")) || {})["kochbuch.plan"];
+  const plan = (planEntry && planEntry.v) || {};
+  const recipes = env.ASSETS ? await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({})) : {};
+  const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
+  const [eh, em] = String(set.eat || "19:00").split(":").map(Number), eatMin = eh * 60 + em;
+  const now = Date.now(), from = dayKey(now - 14 * 86400000), to = dayKey(now + 28 * 86400000), stamp = icsTime(now);
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tobis Kochbuch//Wochenplan//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "X-WR-CALNAME:Wochenplan", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+  for(const day of Object.keys(plan).sort()){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from || day > to) continue;
+    (plan[day] || []).forEach((e, i) => {
+      const r = e && recipes[e.id]; if(!r) return;
+      const eat = berlinMs(day, eatMin), active = e.leftover || e.freezer ? 15 : Math.min(240, timeParts(r.z).active || 45);
+      const note = e.freezer ? "aus der Kühltruhe" : e.leftover ? "Reste" : (r.z || "");
+      lines.push("BEGIN:VEVENT", `UID:${day}-${i}-${String(e.id).replace(/[^a-z0-9]/gi, "")}@kochbuch`, `DTSTAMP:${stamp}`,
+        `DTSTART:${icsTime(eat - active * 60000)}`, `DTEND:${icsTime(eat)}`, icsFold(`SUMMARY:${icsEsc(r.t)}`),
+        icsFold(`DESCRIPTION:${icsEsc([note, `Essen um ${set.eat || "19:00"}`].filter(Boolean).join(" · "))}`), icsFold(`URL:${url.origin}${e.id}`), "TRANSP:TRANSPARENT", "END:VEVENT");
+    });
+  }
+  lines.push("END:VCALENDAR");
+  return new Response(lines.join("\r\n") + "\r\n", { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store" } });
 }
 async function planReminders(env, now = Date.now()){
   if(!env.ASSETS) return 0;

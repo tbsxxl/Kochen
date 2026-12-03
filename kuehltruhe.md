@@ -21,6 +21,7 @@ permalink: /kuehltruhe/
     "id": "{{ r.url | relative_url }}",
     "title": {{ r.title | jsonify }},
     "category": {{ r.category | jsonify }},
+    "categories": {{ r.categories | jsonify }},
     "time": {{ r.time | jsonify }},
     "servings": {{ r.servings | jsonify }},
     "image": "{% if r.image %}{{ r.image | relative_url }}?v={{ site.image_version }}{% endif %}",

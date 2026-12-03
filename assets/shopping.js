@@ -184,65 +184,42 @@
     if(b === null) return qtyText(it);
     return `${b} ${unitNumber(b, U.normUnit(it.unit || ""))}`.trim();
   }
+  // Packungsgrößen (Dez. 2026): „650 g Hackfleisch“ → darunter „2 Packungen à 400 g“ (übliche Supermarkt-Größen, Speziellere zuerst)
+  const PACKS = [
+    [/kokosmilch/, 400, "ml", "Dose", "Dosen"], [/schlagsahne|sahne|crème fraîche|creme fraiche|schmand|saure sahne/, 200, null, "Becher", "Becher"],
+    [/hack/, 400, "g", "Packung", "Packungen"], [/mozzarella|burrata/, 125, "g", "Kugel", "Kugeln"], [/mascarpone|ricotta/, 250, "g", "Becher", "Becher"],
+    [/frischkäse|feta|halloumi/, 200, "g", "Packung", "Packungen"], [/joghurt|quark/, 500, "g", "Becher", "Becher"], [/butter/, 250, "g", "Stück", "Stück"],
+    [/buttermilch/, 500, "ml", "Becher", "Becher"], [/milch/, 1000, "ml", "Packung", "Packungen"], [/passata|passierte tomaten/, 500, "g", "Flasche", "Flaschen"],
+    [/tomaten.*(dose|gehackt|geschält)|stückige tomaten/, 400, "g", "Dose", "Dosen"], [/kichererbsen|kidneybohnen|bohnen/, 400, "g", "Dose", "Dosen"],
+    [/speck|bacon|pancetta/, 125, "g", "Packung", "Packungen"], [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|fusilli/, 500, "g", "Packung", "Packungen"],
+    [/gnocchi/, 400, "g", "Packung", "Packungen"], [/basmati|reis/, 500, "g", "Packung", "Packungen"], [/mehl/, 1000, "g", "Packung", "Packungen"],
+    [/zucker/, 1000, "g", "Packung", "Packungen"], [/parmesan|pecorino|grana/, 100, "g", "Stück", "Stück"], [/cheddar|gouda|emmentaler|käse/, 200, "g", "Packung", "Packungen"],
+    [/brühe|fond/, 500, "ml", "Packung", "Packungen"], [/blätterteig|pizzateig/, 275, "g", "Rolle", "Rollen"], [/löffelbiskuit/, 200, "g", "Packung", "Packungen"],
+    [/champignon/, 250, "g", "Schale", "Schalen"], [/spinat/, 250, "g", "Beutel", "Beutel"], [/rucola/, 125, "g", "Beutel", "Beutel"]
+  ];
+  function packText(it){
+    if(typeof it.qty !== "number" || !isFinite(it.qty) || it.qty <= 0) return "";
+    const u = U.normUnit(it.unit || "").toLowerCase();
+    const amt = u === "g" || u === "ml" ? it.qty : u === "kg" || u === "l" ? it.qty * 1000 : null;
+    if(amt === null) return "";
+    const name = String(it.item || "").toLowerCase(), hit = PACKS.find(([re])=> re.test(name));
+    if(!hit) return "";
+    const [, size, pu, one, many] = hit;
+    if(pu && pu !== (u === "kg" ? "g" : u === "l" ? "ml" : u)) return "";
+    const n = Math.ceil(amt / size - 0.1);
+    if(n === 1 && Math.abs(amt - size) < 1) return "";
+    return `${n} ${n === 1 ? one : many} à ${size >= 1000 ? size / 1000 + (pu === "ml" ? " l" : " kg") : size + " " + (pu || (u === "l" || u === "ml" ? "ml" : "g"))}`;
+  }
   function subText(it){
     const from = hideFrom ? "" : (it.from || "");
-    return buyQty(it) !== null ? [from, `${qtyText(it)} gebraucht`].filter(Boolean).join(" · ") : from;
+    const pack = packText(it);
+    return [from, buyQty(it) !== null ? `${qtyText(it)} gebraucht` : "", pack].filter(Boolean).join(" · ");
   }
 
-  // Ungefährer Preis (Dez. 2026): Supermarkt-Durchschnitt, € je kg/l (kg) und je Stück/Dose/Packung (st); nur grob, darum „ca.“
-  // Salz, Pfeffer, Gewürze, Öl, Essig zählen nicht (Vorrat). Erst die ersten Treffer zählen – Speziellere stehen oben.
-  const PRICES = [
-    [/^(salz|pfeffer|zucker|wasser|zimt|kreuzkümmel|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|pulver|gewürz|essig|(^|[a-zäöü])öl(\s|,|$)/, 0, 0],
-    [/hähnchen(brust|filet)/, 13, 0], [/hähnchen(keule|schenkel)|hähnchenflügel|chicken wings/, 7, 0], [/hähnchen|huhn/, 10, 0],
-    [/rinderhack|hackfleisch|hack/, 10, 0], [/short rib|rinderbrust|schmorfleisch|rindergulasch|gulasch/, 18, 0], [/steak|hüftsteak|entrecote|rumpsteak|filet/, 35, 0], [/rind/, 20, 0],
-    [/entenbrust|ente/, 22, 0], [/schwein|kotelett|bauch/, 10, 0], [/speck|bacon|pancetta|guanciale/, 18, 0], [/schinken|prosciutto|salami|chorizo/, 22, 0],
-    [/lachs/, 28, 0], [/garnele|shrimp|scampi/, 25, 0], [/fisch|kabeljau|dorsch|thunfisch/, 20, 1.8],
-    [/parmesan|pecorino|grana/, 25, 0], [/mozzarella|burrata/, 10, 1], [/feta|halloumi/, 12, 0], [/käse|cheddar|gouda|emmentaler/, 12, 0],
-    [/sahne|schlagsahne|crème|creme fraiche|schmand|saure sahne/, 4.5, 0], [/mascarpone|frischkäse|ricotta/, 7, 0], [/joghurt|quark/, 3, 0],
-    [/kokosmilch/, 4, 1.5], [/milch/, 1.2, 0], [/erdnussbutter/, 8, 0], [/butter/, 9, 0], [/\bei(er)?\b|^eier?$/, 0, 0.3],
-    [/tomaten.*(dose|gehackt|geschält|passiert)|passata|stückige tomaten/, 2.5, 1], [/tomatenmark/, 6, 0],
-    [/brühe|fond|bouillon/, 2, 0.5], [/sojasoße|fischsoße|austernsoße|worcester|teriyaki|hoisin|sriracha|gochujang|sambal/, 8, 0], [/honig|ahornsirup/, 12, 0], [/senf|ketchup|mayo/, 5, 0],
-    [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|gnocchi|fusilli|orzo/, 2.5, 0], [/reis|basmati|jasmin/, 3, 0], [/linsen|kichererbsen|bohnen/, 3.5, 1],
-    [/mehl|grieß|stärke|paniermehl|panko/, 1.5, 0], [/brot|baguette|ciabatta|toast|bun|brötchen|tortilla|wrap|naan|bao/, 5, 0.6],
-    [/löffelbiskuit|biskuit|keks/, 8, 0], [/schokolade|kakao/, 12, 0], [/espresso|kaffee/, 15, 0], [/nüsse|mandel|cashew|erdnuss|pinienkern|walnuss|sesam/, 18, 0], [/wein|marsala|amaretto|likör|rum|cognac/, 8, 0],
-    [/süßkartoffel/, 3, 0.8], [/kartoffel|drilling/, 1.5, 0.15], [/lauchzwiebel|frühlingszwiebel/, 3, 0.8], [/zwiebel|schalotte/, 1.5, 0.15], [/knoblauch/, 8, 0.1], [/ingwer/, 6, 0.5],
-    [/tomate|cherrytomate|kirschtomate/, 4, 0.4], [/paprika|spitzpaprika/, 5, 0.8], [/zucchini|aubergine/, 3, 0.8], [/karotte|möhre/, 1.5, 0.15], [/brokkoli|blumenkohl|romanesco/, 3.5, 1.8],
-    [/spinat|rucola|salat|pak choi|mangold/, 10, 1.5], [/champignon|pilz/, 7, 0], [/porree|lauch/, 3, 0.8], [/sellerie|fenchel/, 3, 1],
-    [/kürbis/, 2.5, 2.5], [/gurke/, 2, 0.7], [/avocado/, 6, 1.2], [/mais|erbsen/, 3, 1], [/chili|jalape/, 15, 0.3],
-    [/zitrone|limette|orange/, 3, 0.5], [/apfel|birne|banane|mango|ananas|beeren|aprikose/, 3, 0.6],
-    [/petersilie|koriander|basilikum|schnittlauch|dill|minze|thymian|rosmarin|salbei|kräuter/, 0, 1.3]
-  ];
-  function priceOf(it){
-    const name = String(it.item || "").toLowerCase();
-    const hit = PRICES.find(([re])=> re.test(name));
-    if(!hit) return null;
-    const [, kg, st] = hit;
-    if(!kg && !st) return 0;
-    const q = typeof it.qty === "number" && isFinite(it.qty) ? it.qty : null;
-    const u = U.normUnit(it.unit || "").toLowerCase();
-    if(q === null) return st || (kg ? kg * 0.2 : null);
-    if(u === "g") return kg ? kg * q / 1000 : null;
-    if(u === "kg") return kg ? kg * q : null;
-    if(u === "ml") return kg ? kg * q / 1000 : null;
-    if(u === "l") return kg ? kg * q : null;
-    if(u === "el") return kg ? kg * q * 0.015 : null;
-    if(u === "tl") return kg ? kg * q * 0.005 : null;
-    if(/^zehen?$/.test(u)) return 0.1 * q;
-    const n = buyQty(it) ?? q;
-    if(!u || /^(stück|stk\.?|dosen?|bund|knollen?|köpfe|kopf|stangen?|scheiben?)$/.test(u)) return st ? st * Math.ceil(n - 1e-9) : (kg ? kg * 0.15 * n : null);
-    if(/^(packung(en)?|pck\.?|becher|gläser|glas|beutel|flaschen?)$/.test(u)) return (st || kg * 0.25) * Math.ceil(n - 1e-9);
-    return null;
-  }
+  // Ungefährer Preis: Tabelle und Rechnung in utils.js (`KOCHBUCH_UTILS.price`), hier mit aufgerundeten Mengen (man kauft ganze Packungen)
   function priceText(open){
-    let sum = 0, known = 0, counted = 0;
-    for(const it of open){
-      const p = priceOf(it);
-      if(p === 0) continue;
-      counted++;
-      if(p !== null){ sum += p; known++; }
-    }
-    if(!counted || known / counted < 0.6 || sum < 1) return "";
-    return `ca. ${Math.max(1, Math.round(sum))} €`;
+    const r = U.price.total(open, buyQty);
+    return r ? `ca. ${Math.max(1, Math.round(r))} €` : "";
   }
 
   function qtyText(it){
