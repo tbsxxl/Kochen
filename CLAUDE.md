@@ -494,6 +494,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   im Feld-Grün). Variante „ganz grün“ hat der Besitzer nicht gewählt. Ältere Angabe:
   Farben (Abschnitt 14/16 in `assets/styles.css`): neutrales Dunkel, Fortschritt, Haken und „Weiter“ Kräutergrün,
   Segment-Umschalter und Zurück als Kapseln.
+  **Für diesen Schritt (Dez. 2026):** Salz, Pfeffer und Öl aus dem Schritttext erscheinen auch ohne Eintrag in der Zutatenliste (`stepBasics()`, Menge
+  aus „2 EL Öl“/„1 Prise Salz“, sonst „nach Bedarf“). Liegt unter „Zurück / Weiter“ noch Inhalt, blendet über der Leiste ein weicher Rand ein (`.moreBelow`).
   Ab 768 px (iPad) kein Reiter: Schritt links (+ „Danach“-Vorschau), alle Zutaten rechts, die des aktuellen
   Schritts hervorgehoben (`.isStep`). Auf dem Handy bleibt es bei den Reitern „Schritte/Zutaten“.
   **Neuer Schritt-Aufbau im Standard-Look (Nov. 2026, nach einer Vorlage des Besitzers; Skins behalten den alten):** Klasse `.ckNew`
@@ -552,6 +554,13 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   optional). Zehe/Zehen usw. gelten als gleiche Einheit, „1–2“ zählt als 2, Zutaten ohne Menge legen sich zu einer
   vorhandenen, „(alternativ …)“ und „trocken“ fallen weg, „Kalte Butter – zum Fertigstellen“ verschwindet, wenn Butter schon
   draufsteht. Ältere Listen räumt `compactShopping()` beim Öffnen der Liste genauso auf.
+  **Zusammenzählen (Dez. 2026, `shopKey()`/`addQty()` in utils.js):** EL mit TL (1 EL = 3 TL, Ergebnis in EL, wenn glatt), g/kg und ml/l, bei
+  Flüssigem/Cremigem (`LIQUID`) auch g mit ml; „Stück“ = keine Einheit; Name in der Einzahl verglichen (`nameKey()`: Tomaten = Tomate, Eier = Ei),
+  der längere Name bleibt. „Knoblauchzehe(n)“/„Porree-Stangen“ ohne Einheit → Knoblauch in Zehen/Porree in Stangen (`unitInName()`). Rezepte schreiben
+  Knoblauch als `{ qty: 2, unit: "Zehen", item: "Knoblauch" }`; fremde Einheiten (cup, lb) umrechnen – `tools/recipe-check.js` warnt.
+  Anzeige: Einheit passt zur Menge (`unitNumber()`: 1 Dose, 2 Dosen); was man nur ganz kauft (ohne Einheit, Dose, Packung, Bund …, `WHOLE`) wird
+  aufgerundet, darunter „½ gebraucht“. Artikel-Blatt: „Aus dem Rezept“ (Links) und bei aufgerundeten Mengen „Der Rest passt zu:“ (Rezepte mit
+  derselben Zutat aus `recipes-min.json`, Feld `i` = Zutatennamen).
   „Zur Liste“ lässt reine Verwendungszeilen weg (`usageBase()` in `assets/utils.js`: „Fett für die Form“ immer,
   „Mehl für die Arbeitsfläche“/„Öl zum Braten“ nur, wenn die Grundzutat schon im Rezept oder auf der Liste steht).
   REWE: keine Warenkorb-Schnittstelle, nur Suche (`REWE_SEARCH` in `assets/shopping.js`). „Bei REWE bestellen“ geht die
