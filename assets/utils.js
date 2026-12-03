@@ -226,13 +226,20 @@
     toggle(name, on){ const k = spiceKey(name); if(!k) return; const v = spices.get(); if(on) v[k] = { n: shopName(name), t: Date.now() }; else delete v[k]; spices.set(v); }
   };
 
+  // „Knoblauchzehe(n)“ ohne Einheit = Knoblauch in Zehen – sonst stehen „Knoblauchzehe ½“ und „Knoblauch 2 Zehen“ getrennt auf der Liste
+  function unitInName(e){
+    if(String(e.unit || "").trim()) return e;
+    const t = String(e.item || "").trim();
+    if(/^(knoblauchzehen?|zehen? knoblauch)$/i.test(t)) return { ...e, item: "Knoblauch", unit: "Zehe" };
+    return e;
+  }
   function mergeIntoShopping(ings, from, opts){
     // „Zusätzlicher Schuss Milch – zum Fertigstellen“: Menge ist nur ein Verwendungszweck → wie „Öl zum Braten“
     ings = (ings || []).filter(i=> !sectionOf(i)).map(i=>{
       const q = String(i.qty ?? "").trim();
       const item = shopName(i.item);
       if(/^(zum|für)\s/i.test(q)) return { ...i, qty:"", usage:true, item: item.replace(/^(?:zusätzliche[rsn]?|etwas|ein|eine|einen|kalte[rsn]?)\s+(?:(?:schuss|prise|spritzer|handvoll)\s+)?/i, "") };
-      return { ...i, item };
+      return unitInName({ ...i, item });
     });
     // Gewürzschrank: was immer da ist, weglassen – außer jemand hat es im Vorratscheck ausdrücklich als „fehlt“ gelassen
     if(!(opts && opts.keepSpices)){ const sp = spices.get(); ings = ings.filter((i)=> !sp[spiceKey(i.item)]); }
@@ -297,7 +304,7 @@
     const map = new Map();
     for(const e0 of (list || [])){
       if(!e0 || !e0.item) continue;
-      const e = { ...e0, item: shopName(e0.item) };
+      const e = unitInName({ ...e0, item: shopName(e0.item) });
       if(typeof e.qty !== "number" && shopNum(e.qtyLabel) !== null){ e.qty = shopNum(e.qtyLabel); e.qtyLabel = ""; }
       const k = `${nk(e.item)}|${unitKey(e.unit)}`;
       const ex = map.get(k);
