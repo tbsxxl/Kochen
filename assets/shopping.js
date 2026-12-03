@@ -85,7 +85,7 @@
   function autoSection(name){
     const raw = String(name || "").toLowerCase().replace(/[“”"„]/g, "");
     if(/(^|[^a-z])tk([^a-z]|$)|tiefkühl/.test(raw)) return "Tiefkühl";
-    if(/passiert|stückig|\(dose\)|aus der dose|in öl|essiggurke|gewürzgurke|dillgurke|cornichon|einlegegurke/.test(raw)) return "Konserven & Saucen";
+    if(/passiert|stückig|geschälte tomate|\(dose\)|aus der dose|in öl|essiggurke|gewürzgurke|dillgurke|cornichon|einlegegurke/.test(raw)) return "Konserven & Saucen";
     const noNotes = raw.replace(/\(.*?\)/g, " ");
     const head = noNotes.split(",")[0];
     const sec = classify(head) || classify(noNotes) || "Sonstiges";
@@ -162,11 +162,21 @@
   }
   const reweUrl = (name)=> REWE_SEARCH + encodeURIComponent(reweTerm(name));
 
+  // Einzahl/Mehrzahl passend zur Menge: „1 Dose“, „2 Dosen“, „1½ Zehen“ (zusammengezählte Einträge behalten sonst die längere Form)
+  const UNIT_PL = { dose: "dosen", zehe: "zehen", packung: "packungen", scheibe: "scheiben", knolle: "knollen", stange: "stangen",
+    flasche: "flaschen", tasse: "tassen", prise: "prisen", kugel: "kugeln", zweig: "zweige", schote: "schoten", tüte: "tüten", rolle: "rollen" };
+  const UNIT_SG = Object.fromEntries(Object.entries(UNIT_PL).map(([a, b])=> [b, a]));
+  function unitNumber(q, unit){
+    const u = String(unit || ""), low = u.toLowerCase();
+    const to = q > 1 ? (UNIT_SG[low] ? null : UNIT_PL[low]) : UNIT_SG[low];
+    if(!to) return u;
+    return u[0] === u[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to;
+  }
   function qtyText(it){
     const unit = U.normUnit(it.unit||"");
     if(typeof it.qty === "number" && isFinite(it.qty)){
       const conv = U.autoConvert(it.qty, unit);
-      return `${U.roundSmart(conv.qty, conv.unit)} ${conv.unit||""}`.trim();
+      return `${U.roundSmart(conv.qty, conv.unit)} ${unitNumber(conv.qty, conv.unit)}`.trim();
     }
     return `${it.qtyLabel || ""} ${unit}`.trim();
   }
