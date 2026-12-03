@@ -556,6 +556,16 @@ const cookOverlay = $("#cookOverlay");
       return !named.length || named.includes(i);
     });
   }
+  // Grundzutaten, die im Schritt stehen, aber nicht in der Zutatenliste (HelloFresh setzt Salz, Pfeffer, Öl voraus):
+  // im Kochmodus unter „Für diesen Schritt“ mit „nach Bedarf“ zeigen; negative idx, damit Durchstreichen auch hier geht
+  const BASICS = [["Salz", /(^|[^a-zäöüß])(salz|salzen|salzwasser|gesalzen\w*)([^a-zäöüß]|$)/, (it)=> it.includes("salz")],
+    ["Pfeffer", /(^|[^a-zäöüß])(pfeffer|pfeffern)([^a-zäöüß]|$)/, (it)=> it.includes("pfeffer")],
+    ["Öl", /(^|[^a-zäöüß])öl([^a-zäöüß]|$)/, (it)=> /öl([^a-zäöüß]|$)/.test(it)]];
+  function stepBasics(text){
+    const low = String(text || "").toLowerCase();
+    const items = scaledIngredients().filter((i)=> !i.section).map((i)=> String(i.item).toLowerCase());
+    return BASICS.map(([name, re, has], k)=> re.test(low) && !items.some(has) ? { idx: -(k + 1), item: name, basic: true } : null).filter(Boolean);
+  }
   function fmtQty(i){
     const unit = U.normUnit(i.unit||"");
     const qn = num(i.qty);
@@ -742,7 +752,7 @@ const cookOverlay = $("#cookOverlay");
   function ckRender(){
     const text = steps[stepIdx] || "", total = steps.length || 1;
     ckInfo = CS.analyze(text);
-    const hits = ckStepIngs(text);
+    const hits = [...ckStepIngs(text), ...stepBasics(text)];
     // Gerät: nennt der Schritt keins, arbeitet man im vorigen weiter („in die Form legen“ → „darauf verteilen“ → „kühlen“).
     // Inhalt = was in diesem Gerät seit den letzten Schritten liegt (neueste zuerst), höchstens 7 Zutaten.
     const kinds = []; let lastK = null, lastL = "";
@@ -777,7 +787,7 @@ const cookOverlay = $("#cookOverlay");
     // Zutaten dieses Schritts als ruhige Liste (wie die Zutatenliste der Rezeptseite); ohne Zutaten keine Karte
     ckBonWrap.hidden = !hits.length;
     ckBon.innerHTML = hits.length ? `<div class="ckBonHead"><span class="ckBonName">Für diesen Schritt</span><span class="ckBonMeta">${sv} ${sv === 1 ? "Portion" : "Portionen"}</span></div>
-      <ul class="ckBonRows">${hits.map((i)=> `<li><button type="button" class="ckIngBtn" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span>${escHtml(fmtQty(i) || "")}</span></button></li>`).join("")}</ul>` : "";
+      <ul class="ckBonRows">${hits.map((i)=> `<li><button type="button" class="ckIngBtn" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span>${escHtml(i.basic ? "nach Bedarf" : fmtQty(i) || "")}</span></button></li>`).join("")}</ul>` : "";
     paintUsed();
   }
   ckBon?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-used-idx]"); if(b) toggleUsed(Number(b.dataset.usedIdx)); });
@@ -839,9 +849,9 @@ const cookOverlay = $("#cookOverlay");
     if(cookOverlay?.classList.contains('open')) saveCookProgress();
     if(cookProgressBar) cookProgressBar.style.transform = `scaleX(${(stepIdx+1)/total})`;
     if(cookStepIngs && cookStepIngsList){
-      const hits = ingredientsForStep(steps[stepIdx]);
+      const hits = [...ingredientsForStep(steps[stepIdx]), ...stepBasics(steps[stepIdx])];
       cookStepIngs.hidden = !hits.length;
-      cookStepIngsList.innerHTML = hits.map(i=>`<button type="button" class="cookStepIng" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span class="num">${escHtml(fmtQty(i))}</span></button>`).join('');
+      cookStepIngsList.innerHTML = hits.map(i=>`<button type="button" class="cookStepIng" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span class="num">${escHtml(i.basic ? "nach Bedarf" : fmtQty(i))}</span></button>`).join('');
       paintUsed();
     }
     markStepIngredients();
