@@ -454,6 +454,76 @@
   // Kühltruhe mit Datum je Portion (Dez. 2026): Eintrag { portions, added (älteste), batches: [{ n, added }] }. „+1“ legt eine Portion
   // mit heutigem Datum dazu, „−1“/Essen nimmt die älteste. Ältere Einträge ohne `batches` gelten als eine Gruppe mit `added`.
   const FREEZER_KEY = "kochbuch.freezer";
+  // Ersatz für Zutaten (Dez. 2026): häufige Fälle, wenn etwas fehlt. Erster Treffer zählt (Reihenfolge: Speziell vor Allgemein).
+  const SUBS = [
+    [/buttermilch/i, "200 ml Milch + 1 EL Zitronensaft oder Essig, 10 Min stehen lassen"],
+    [/crème fraîche|creme fraiche|schmand/i, "Saure Sahne oder griechischer Joghurt (nicht kochen lassen)"],
+    [/saure sahne/i, "Schmand, Crème fraîche oder Joghurt mit etwas Sahne"],
+    [/mascarpone/i, "Frischkäse mit etwas Sahne glatt rühren"],
+    [/sahne|schlagsahne|kochsahne/i, "Zum Kochen: Milch + 1 EL Butter je 100 ml oder Kokosmilch; zum Schlagen gibt es keinen guten Ersatz"],
+    [/kokosmilch/i, "Sahne oder Milch mit etwas Kokosraspeln"],
+    [/griechischer joghurt|joghurt/i, "Quark mit etwas Milch glatt rühren oder saure Sahne"],
+    [/parmesan|grana padano|pecorino/i, "Anderer würziger Hartkäse (Grana Padano, Pecorino, alter Gouda)"],
+    [/mozzarella/i, "Scamorza, junger Gouda oder Burrata"],
+    [/butter/i, "Zum Braten: Öl; zum Backen: Margarine (gleiche Menge) oder ¾ der Menge Öl"],
+    [/^ei(er)?$|^eier?\b|^eigelb|vollei/i, "Beim Backen je Ei: 3 EL Apfelmus oder ½ zerdrückte Banane oder 1 EL Leinsamen + 3 EL Wasser"],
+    [/gemüsebrühe|hühnerbrühe|rinderbrühe|brühe|fond/i, "1 TL Brühpulver je 250 ml Wasser oder Wasser mit etwas Sojasoße"],
+    [/weißwein/i, "Brühe mit 1 Spritzer Zitronensaft oder hellem Essig"],
+    [/rotwein/i, "Brühe mit 1 EL Balsamico oder Traubensaft"],
+    [/wodka/i, "Weglassen und mit etwas Wasser + Spritzer Zitrone ablöschen"],
+    [/zitronensaft/i, "Limettensaft oder heller Essig (halbe Menge)"],
+    [/limette/i, "Zitrone"],
+    [/reisessig/i, "Apfelessig mit einer Prise Zucker"],
+    [/balsamico/i, "Rotweinessig mit etwas Honig"],
+    [/sojasoße|sojasauce/i, "Tamari oder etwas Salz + Worcestersauce"],
+    [/fischsoße|fischsauce/i, "Sojasoße mit einer zerdrückten Sardelle oder etwas mehr Salz"],
+    [/austernsoße|austernsauce/i, "Hoisinsoße oder Sojasoße + Prise Zucker"],
+    [/honig/i, "Ahornsirup, Agavendicksaft oder brauner Zucker"],
+    [/ahornsirup/i, "Honig oder brauner Zucker"],
+    [/brauner zucker/i, "Weißer Zucker + 1 TL Honig oder Sirup je 100 g"],
+    [/puderzucker/i, "Zucker im Mixer fein mahlen"],
+    [/speisestärke|maisstärke|kartoffelstärke/i, "Doppelte Menge Mehl (länger köcheln)"],
+    [/backpulver/i, "¼ TL Natron + ½ TL Zitronensaft je TL Backpulver"],
+    [/paniermehl|semmelbrösel/i, "Zerbröselte Cornflakes, Panko oder gemahlene Nüsse"],
+    [/panko/i, "Semmelbrösel (etwas weniger knusprig)"],
+    [/tomatenmark/i, "Doppelte Menge passierte Tomaten, etwas länger einkochen"],
+    [/passierte tomaten|passata/i, "Stückige Tomaten aus der Dose, fein püriert"],
+    [/geschälte tomaten|tomaten aus der dose|pelati/i, "Stückige Tomaten oder Passata"],
+    [/frische petersilie|petersilie/i, "Frischer Koriander oder Schnittlauch; getrocknet: ⅓ der Menge"],
+    [/koriander(?! gemahlen)(?!pulver)/i, "Petersilie mit etwas Limettenabrieb"],
+    [/basilikum/i, "Getrocknet: ⅓ der Menge erst zum Schluss, oder etwas Pesto"],
+    [/schalotte/i, "Kleine rote oder weiße Zwiebel"],
+    [/frühlingszwiebel/i, "Schnittlauch oder etwas fein gehackte Zwiebel"],
+    [/ingwer(?!pulver)/i, "¼ TL Ingwerpulver je 1 cm frischer Ingwer"],
+    [/knoblauch(?!pulver)(?!granulat)/i, "⅛ TL Knoblauchpulver je Zehe"],
+    [/chiliflocken/i, "Etwas Cayennepfeffer oder frische Chili"],
+    [/sriracha/i, "Sambal Oelek oder eine andere Chilisoße"],
+    [/gochujang/i, "Sriracha + etwas Miso oder Tomatenmark + Prise Zucker"],
+    [/garam masala/i, "Currypulver mit einer Prise Zimt und Kreuzkümmel"],
+    [/kreuzkümmel/i, "Currypulver (anders, aber passend)"],
+    [/rinderhack|hackfleisch|gemischtes hack/i, "Anderes Hack (Rind/Schwein/Geflügel) oder Linsen für eine vegetarische Fassung"],
+    [/pancetta|guanciale/i, "Durchwachsener Speck"],
+    [/speck|bacon/i, "Pancetta, Schinkenwürfel oder geräuchertes Paprikapulver (vegetarisch)"],
+    [/basmati|jasminreis/i, "Anderer Langkornreis"],
+    [/rigatoni|penne|paccheri|fusilli/i, "Andere kurze, kräftige Pasta"],
+    [/spaghetti|linguine/i, "Andere lange Pasta"]
+  ];
+  function subFor(item){
+    const t = shopName(item).toLowerCase().split(/\s(?:oder|zum|für)\s/)[0];
+    for(const [re, tip] of SUBS) if(re.test(t)) return tip;
+    return "";
+  }
+  // Kühlschrank-Reste (Dez. 2026): { <rezept-id>: { title, portions, added } } – halten FRIDGE_DAYS Tage; Startseite „Heute noch essen“
+  const FRIDGE_KEY = "kochbuch.fridge", FRIDGE_DAYS = 3;
+  const fridge = {
+    get(){ try{ const v = JSON.parse(localStorage.getItem(FRIDGE_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(FRIDGE_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:fridge")); },
+    add(id, title, n){ const f = fridge.get(); const e = f[id]; f[id] = { title: title || e?.title || "", portions: (Number(e?.portions) || 0) + n, added: new Date().toISOString() }; fridge.set(f); },
+    remove(id){ const f = fridge.get(); delete f[id]; fridge.set(f); },
+    // Tage, die es noch hält (0 = heute essen, < 0 = drüber)
+    left(e){ const t = Date.parse(e?.added || ""); if(!t) return FRIDGE_DAYS; const d0 = new Date(t); d0.setHours(0, 0, 0, 0); const today = new Date(); today.setHours(0, 0, 0, 0); return FRIDGE_DAYS - Math.round((today - d0) / 864e5); },
+    label(e){ const l = fridge.left(e); return l < 0 ? "lieber nicht mehr essen" : l === 0 ? "heute noch essen" : l === 1 ? "bis morgen essen" : `noch ${l} Tage gut`; }
+  };
   const freezer = {
     get(){ try{ const v = JSON.parse(localStorage.getItem(FREEZER_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
     set(v){ try{ localStorage.setItem(FREEZER_KEY, JSON.stringify(v)); }catch{} },
@@ -494,14 +564,35 @@
     ["Zwetschgen", /zwetschg|pflaume/, [8, 9]], ["Kürbis", /kürbis(?!kern)/, [9, 10, 11, 12]], ["Äpfel", /äpfel|(^|[^a-zäöü])apfel(?!essig|saft|mus|schorle)/, [9, 10, 11, 12, 1]],
     ["Rote Bete", /rote bete/, [9, 10, 11, 12, 1, 2]], ["Rosenkohl", /rosenkohl/, [10, 11, 12, 1, 2]], ["Wirsing", /wirsing/, [10, 11, 12, 1, 2]],
     ["Rotkohl", /rotkohl/, [10, 11, 12, 1, 2]], ["Grünkohl", /grünkohl/, [11, 12, 1, 2]], ["Feldsalat", /feldsalat/, [10, 11, 12, 1, 2, 3]],
-    ["Pastinaken", /pastinak/, [10, 11, 12, 1, 2, 3]], ["Maronen", /maronen|esskastanie/, [10, 11, 12]], ["Lauch", /lauch(?!zwiebel)|porree/, [10, 11, 12, 1, 2, 3]], ["Schwarzwurzeln", /schwarzwurzel/, [11, 12, 1, 2]]
+    ["Pastinaken", /pastinak/, [10, 11, 12, 1, 2, 3]], ["Maronen", /maronen|esskastanie/, [10, 11, 12]], ["Lauch", /(^|[^a-zäöüß])lauch(?!zwiebel)|porree/, [10, 11, 12, 1, 2, 3]], ["Schwarzwurzeln", /schwarzwurzel/, [11, 12, 1, 2]]
   ];
+  // Ausschließen (Dez. 2026): „Ohne: Pilze, Koriander“ – Liste in `kochbuch.avoid` (pro Profil synchronisiert). Rezeptliste blendet Rezepte aus,
+  // deren Zutaten/Titel ein Wort enthalten; „Woche füllen“ nimmt sie nicht. Sammelbegriffe stehen für mehrere Zutaten (AVOID_ALIAS).
+  const AVOID_KEY = "kochbuch.avoid";
+  const AVOID_ALIAS = {
+    pilz: "pilz|champignon|pfifferling|shiitake|kräuterseitling|morchel", nuss: "nuss|nüsse|mandel|cashew|erdnuss|walnuss|haselnuss|pinienkern|pistazie|pekan",
+    meeresfrücht: "garnele|shrimp|scampi|muschel|tintenfisch|calamari|krabbe|hummer", fisch: "fisch|lachs|thunfisch|kabeljau|dorsch|sardelle|forelle",
+    scharf: "chili|jalape|sambal|sriracha|gochujang|cayenne|habanero|piri", schwein: "schwein|speck|bacon|pancetta|guanciale|schinken|chorizo|salami|spareribs",
+    milch: "milch|sahne|butter|käse|joghurt|quark|crème|creme|schmand|mascarpone|ricotta|mozzarella|parmesan|feta", alkohol: "wein|rum|likör|amaretto|marsala|cognac|bier|whisk",
+    gluten: "mehl|nudel|pasta|spaghetti|brot|panko|paniermehl|bulgur|couscous|weizen|grieß|bun|tortilla|lasagne|biskuit"
+  };
+  AVOID_ALIAS["nüss"] = AVOID_ALIAS.nuss; AVOID_ALIAS.laktos = AVOID_ALIAS.milch; AVOID_ALIAS.meeresfruecht = AVOID_ALIAS["meeresfrücht"];
+  const avoidStem = (w)=> String(w || "").toLowerCase().trim().replace(/(e|en|n|s)$/, "") || String(w || "").toLowerCase().trim();
+  const avoid = {
+    key: AVOID_KEY,
+    get(){ try{ const v = JSON.parse(localStorage.getItem(AVOID_KEY) || "[]"); return Array.isArray(v) ? v.filter((x)=> typeof x === "string" && x.trim()) : []; }catch{ return []; } },
+    set(list){ try{ localStorage.setItem(AVOID_KEY, JSON.stringify([...new Set(list.map((x)=> String(x).trim()).filter(Boolean))])); }catch{} window.dispatchEvent(new CustomEvent("kochbuch:avoid")); },
+    pattern(w){ const st = avoidStem(w); const key = Object.keys(AVOID_ALIAS).find((k)=> st.startsWith(k) || k.startsWith(st) && st.length >= 4); return key ? AVOID_ALIAS[key] : st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); },
+    // Welche der gemiedenen Wörter kommen im Text vor?
+    hits(text, list){ const t = String(text || "").toLowerCase(); return (list || avoid.get()).filter((w)=> new RegExp(avoid.pattern(w)).test(t)); }
+  };
+  const seasonList = (month)=> SEASON.filter(([, , ms])=> ms.includes(month || (new Date().getMonth() + 1))).map(([n])=> n);
   function seasonOf(text, month){
     const m = month || (new Date().getMonth() + 1), t = String(text || "").toLowerCase();
     return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
   }
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, seasonOf };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

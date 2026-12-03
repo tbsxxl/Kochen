@@ -79,6 +79,9 @@ layout: default
 })();
 </script>
 
+<!-- Kühlschrank-Reste und „Nochmal kochen?“ (assets/home-more.js) -->
+
+
 <!-- Schnellsuche -->
 <div class="section">
   <div class="searchRow searchRowCompact">
@@ -129,6 +132,9 @@ layout: default
   <div class="stdCatList" id="stdCatList"></div>
 </div>
 
+<!-- Kühlschrank-Reste und „Nochmal kochen?“ (home-more.js) -->
+<section class="section homeMore" id="homeMore" aria-label="Reste und Wiederentdecken" hidden></section>
+
 <!-- Favoriten -->
 <div class="section" id="favoritesSection">
   <div class="homeSectionHead">
@@ -176,6 +182,7 @@ layout: default
 <script defer src="{{ '/assets/cards.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/home-reco.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/home-day.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/home-more.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <!-- Tägliche deterministische Heute-Auswahl -->
 <script>

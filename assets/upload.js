@@ -179,7 +179,7 @@
   });
 
   // ---------- Entwurf ----------
-  const FIELDS = ["titleIn","subtitleIn","sourceIn","catIn","timeIn","servIn","tagsIn","ingIn","stepsIn","prepIn","notesIn"];
+  const FIELDS = ["titleIn","subtitleIn","sourceIn","catIn","timeIn","servIn","formIn","tagsIn","ingIn","stepsIn","prepIn","notesIn"];
   // Vorbereiten: eine Aufgabe pro Zeile; „zuerst:“ = gleich anstellen, „später:“ = erst während des Kochens
   const prepLines = ()=> ($("#prepIn")?.value || "").split(/\n+/).map((l)=> l.replace(/^\s*[-•*]\s+/, "").trim()).filter(Boolean).map((l)=>{
     const m = l.match(/^(zuerst|später|spaeter)\s*:\s*(.+)$/i);
@@ -226,6 +226,43 @@
   // ---------- Absenden ----------
   function showErr(err){ const el = $("#uploadErr"); el.textContent = (err && err.message) || String(err); el.hidden = false; el.scrollIntoView({ block:"center", behavior:"smooth" }); }
 
+  // Prüfung beim Hochladen (Dez. 2026): Hinweise wie tools/recipe-check.js, blockieren nichts – stehen über „Veröffentlichen“
+  const warnBox = $("#uploadWarn");
+  const WARN_UNITS = /^(|g|kg|ml|l|el|tl|prisen?|stück|stk\.?|zehen?|scheiben?|zweige?|stangen?|pck\.?|packung(en)?|kugeln?|bund|würfel|topf|msp\.?|leitern|handvoll|dosen?|blätter|blatt|becher|gläser|glas|spritzer|schuss|knollen?|köpfe|kopf)$/i;
+  const okPart = (p)=> /^(ca\. )?(\d+–\d+|\d+) (Min|Std|Tage?)( \d+ Min)?( [a-zäöüß][a-zäöüß ]*)?$|^(über Nacht|\d+ Std)( [a-zäöüß][a-zäöüß ]*)?$/i.test(p.trim());
+  function checkWarnings(){
+    if(!warnBox) return;
+    const w = [], title = $("#titleIn").value.trim(), time = $("#timeIn").value.trim();
+    if(title.length > 42) w.push(`Titel ist lang (${title.length} Zeichen) – der echte, kurze Name des Gerichts reicht.`);
+    if(title && !$("#subtitleIn").value.trim()) w.push("Untertitel fehlt – kurze deutsche Beschreibung, z. B. „mit Reis und Brokkoli“.");
+    if(time && !time.split("+").every(okPart)) w.push(`Zeit „${time}“ – Vorbild: „ca. 45 Min“, „25–35 Min“, „ca. 1 Std 30 Min + über Nacht marinieren“.`);
+    else if(/\d-\d/.test(time)) w.push("Zeitspanne mit „–“ statt Bindestrich schreiben (25–35 Min).");
+    let ings = []; try{ ings = ingredients().filter((i)=> i && i.item); }catch{}
+    const seen = new Set();
+    for(const i of ings){
+      const u = String(i.unit || "").trim(), it = String(i.item);
+      if(!WARN_UNITS.test(u) && !seen.has(u)){ seen.add(u); w.push(`Einheit „${u}“ bei ${it} – besser in g, ml, EL oder TL umrechnen.`); }
+      const foreign = it.match(/^(cups?|tbsp|tsp|lbs?|oz|ounces?|pounds?|tablespoons?|teaspoons?)\b/i);
+      if(foreign && !seen.has(foreign[1].toLowerCase())){ seen.add(foreign[1].toLowerCase()); w.push(`Einheit „${foreign[1]}“ bei ${it} – besser in g, ml, EL oder TL umrechnen.`); }
+      if(!u && /(zehen?|-stangen?|dosen?|packung(en)?|bund)$/i.test(it.split(",")[0].trim())) w.push(`Einheit im Namen: „${it}“ – besser „2 Zehen Knoblauch“.`);
+    }
+    const text = [title, $("#subtitleIn").value, ...ings.map((i)=> i.item), editing ? $("#stepsIn").value : steps().join("\n")].join("\n");
+    const sauce = text.match(/\b[A-Za-zÄÖÜäöüß-]*[Ss]auce\b/g)?.filter((x)=> !/worcester|tabasco|sriracha|hoisin/i.test(x));
+    if(sauce && sauce.length) w.push(`„Soße“ statt „Sauce“: ${[...new Set(sauce)].join(", ")}.`);
+    if(/\[[^\]]*\|[^\]]*\]/.test(text)) w.push("Mengen für andere Portionen „[… | …]“ – nur die Menge für die angegebenen Portionen.");
+    if(/[A-Za-zäöüß]\*/.test(text)) w.push("Sternchen hinter Zutaten weglassen.");
+    if(!editing) steps().forEach((st, i)=>{
+      if(/^(Heize|Gib|Schneide|Brate|Koche|Mische|Lass|Rühre|Füge|Nimm|Stelle|Gieße|Würze|Serviere)\b/.test(st)) w.push(`Schritt ${i + 1} im Infinitiv schreiben („Backofen vorheizen“ statt „Heize …“).`);
+      if(/https?:\/\//.test(st)) w.push(`Schritt ${i + 1} enthält einen Link.`);
+    });
+    warnBox.hidden = !w.length;
+    warnBox.querySelector("ul").innerHTML = w.slice(0, 8).map((x)=> `<li>${x.replace(/[&<>]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</li>`).join("");
+  }
+  let warnT = 0;
+  form.addEventListener("input", ()=>{ clearTimeout(warnT); warnT = setTimeout(checkWarnings, 400); });
+  form.addEventListener("change", ()=> setTimeout(checkWarnings, 0));
+  setTimeout(checkWarnings, 800);
+
   form.addEventListener("submit", async (e)=>{
     e.preventDefault();
     $("#uploadErr").hidden = true;
@@ -237,6 +274,7 @@
       categories: [...extra],
       time: $("#timeIn").value.trim(),
       servings: Number($("#servIn").value),
+      form: ($("#formIn")?.value || "").trim(),
       tags: $("#tagsIn").value.split(",").map(s=>s.trim()).filter(Boolean),
       ingredients: ingredients(),
       steps: editing ? [] : steps(),
@@ -343,6 +381,7 @@
     });
     $("#timeIn").value = fm.time || "";
     $("#servIn").value = fm.servings || "";
+    if($("#formIn")) $("#formIn").value = fm.form || "";
     $("#tagsIn").value = (fm.tags || []).join(", ");
     syncTagChips();
     (fm.ingredients || []).forEach(i=> addRow(i));
@@ -487,6 +526,7 @@
     });
     $("#timeIn").value = r.time || "";
     $("#servIn").value = r.servings || "";
+    if($("#formIn")) $("#formIn").value = r.form || "";
     $("#tagsIn").value = (r.tags || []).join(", ");
     syncTagChips();
     (r.ingredients || []).forEach(i=> addRow(i));

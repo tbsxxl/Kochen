@@ -65,6 +65,9 @@ permalink: /neues-rezept/
       </div>
     </div>
 
+    <label class="fieldLabel" for="formIn">Backform (optional, z. B. „26 cm“ rund oder „20x30 cm“)</label>
+    <input class="fieldInput" id="formIn" maxlength="20" placeholder="nur bei Kuchen, Aufläufen …">
+
     <label class="fieldLabel" for="tagsIn">Stichwörter (antippen oder mit Komma getrennt eintragen)</label>
     <input class="fieldInput" id="tagsIn" placeholder="z. B. hähnchen, ofen">
     <div class="chips tagPicker" id="tagPicker">
@@ -98,6 +101,7 @@ permalink: /neues-rezept/
   </div>
 
   <div class="section">
+    <div class="uploadWarn" id="uploadWarn" role="status" aria-live="polite" hidden><p class="uploadWarnHead">Kurz prüfen</p><ul></ul></div>
     <p class="accountError" id="uploadErr" hidden></p>
     <button class="btn action" id="uploadBtn" type="submit" style="width:100%">Rezept veröffentlichen</button>
     <p class="sub uploadHint" id="uploadHint">Das Rezept wird direkt ins Kochbuch übernommen und ist nach ca. 2 Minuten online. Dein Entwurf bleibt bis dahin auf diesem Gerät gespeichert.</p>

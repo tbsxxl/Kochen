@@ -8,6 +8,7 @@ tags: ["ofen", "familientauglich"]
 time: "ca. 1 Std"
 image: /recipes/images/pasta-al-forno-mvuzrbnr.jpg
 servings: 4
+form: "20x30 cm"
 ingredients:
   - { qty: 1, unit: "", item: "Zwiebel" }
   - { qty: 2, unit: "Zehen", item: "Knoblauch" }

@@ -36,6 +36,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
       <button class="filterChip" type="button" data-quick="saison" aria-pressed="false" hidden>Saison</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
+      <button class="filterChip avoidChip" id="avoidBtn" type="button" aria-haspopup="dialog" aria-controls="avoidSheet"><span id="avoidLabel">Ohne …</span></button>
     </div>
     <div class="sortMenuWrap">
       <button id="sortBtn" class="pillToggle sortToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Sortieren">
@@ -75,6 +76,26 @@ field_include: recipe-search.html
 </section>
 
 <!-- Personen-Auswahl -->
+<div class="sheetOverlay" id="avoidSheetOverlay"></div>
+<section class="sheet" id="avoidSheet" aria-labelledby="avoidTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <h2 class="sheetTitle" id="avoidTitle">Rezepte ohne …</h2>
+    <button class="navIconBtn pressable" id="avoidClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody avoidSheetBody">
+    <div class="avoidScroll">
+    <p class="sub avoidHint">Gilt für die Rezeptliste und „Woche füllen“, auf allen deinen Geräten.</p>
+    <div class="searchRow searchRowCompact">
+      <input id="avoidInput" type="text" placeholder="Zutat, z. B. Oliven" autocomplete="off" enterkeyhint="done" aria-label="Zutat ausschließen" />
+      <button class="btn brandBtn shopAddBtn" id="avoidAdd" type="button" aria-label="Hinzufügen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="chips avoidChips" id="avoidChips"></div>
+    </div>
+    <button class="btn action" id="avoidDone" type="button">Fertig</button>
+  </div>
+</section>
+
 <div class="sheetOverlay" id="personSheetOverlay"></div>
 <section class="sheet" id="personSheet" aria-label="Person wählen" aria-hidden="true">
   <div class="sheetGrab"></div>
@@ -176,6 +197,7 @@ field_include: recipe-search.html
     // Mehrere Wörter: alle müssen vorkommen (z. B. „feta tomate“)
     const terms = norm(q?.value).split(/\s+/).filter(Boolean);
     const stats = getStats();
+    const avoidList = window.KOCHBUCH_UTILS?.avoid?.get() || [];
     let visibleCount = 0;
     cards.forEach(c=>{
       const hay = norm(c.getAttribute('data-haystack'));
@@ -191,7 +213,8 @@ field_include: recipe-search.html
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
       const matchesPerson = !activePerson || c.getAttribute('data-author') === activePerson;
-      const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson;
+      const matchesAvoid = !avoidList.length || !(window.KOCHBUCH_UTILS?.avoid?.hits(hay, avoidList).length);
+      const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid;
       c.style.display = visible ? '' : 'none';
       if (visible) visibleCount++;
     });
@@ -305,6 +328,47 @@ field_include: recipe-search.html
     activePerson = ''; if(personOptions.length) setPerson('');
     setCat('');
   });
+
+  // „Ohne …“ (Dez. 2026): gemiedene Zutaten, gespeichert in kochbuch.avoid (synchronisiert), gilt bis zum Entfernen
+  let AV = null;   // utils.js lädt erst nach diesem Skript (defer) – darum nach DOMContentLoaded
+  const avoidBtn = document.querySelector('#avoidBtn'), avoidSheet = document.querySelector('#avoidSheet'), avoidOverlay = document.querySelector('#avoidSheetOverlay');
+  const avoidInput = document.querySelector('#avoidInput'), avoidChips = document.querySelector('#avoidChips');
+  const AVOID_SUGGEST = ['Pilze', 'Koriander', 'Nüsse', 'Fisch', 'Meeresfrüchte', 'Schwein', 'Scharf', 'Oliven', 'Kapern', 'Sellerie', 'Rosinen', 'Alkohol'];
+  const escA = (t)=> String(t).replace(/[&<>"]/g, (c)=> ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function paintAvoid(){
+    if(!AV || !avoidBtn) return;
+    const list = AV.get();
+    document.querySelector('#avoidLabel').textContent = list.length ? `Ohne: ${list.join(', ')}` : 'Ohne …';
+    avoidBtn.classList.toggle('active', !!list.length);
+    const all = [...list, ...AVOID_SUGGEST.filter((w)=> !list.some((x)=> x.toLowerCase() === w.toLowerCase()))];
+    if(avoidChips) avoidChips.innerHTML = all.map((w)=>{ const on = list.includes(w); return `<button type="button" class="pillToggle${on ? ' pillToggleActive' : ''}" data-avoid="${escA(w)}" aria-pressed="${on}">${escA(w)}</button>`; }).join('');
+  }
+  function openAvoid(){ avoidOverlay.classList.add('open'); avoidSheet.classList.add('open'); avoidSheet.setAttribute('aria-hidden','false'); document.body.classList.add('noScroll'); }
+  function closeAvoid(){ avoidOverlay.classList.remove('open'); avoidSheet.classList.remove('open'); avoidSheet.setAttribute('aria-hidden','true'); document.body.classList.remove('noScroll'); }
+  function addAvoid(){ const w = (avoidInput?.value || '').trim(); if(!w || !AV) return; AV.set([...AV.get(), w[0].toUpperCase() + w.slice(1)]); avoidInput.value = ''; }
+  function initAvoid(){
+  AV = window.KOCHBUCH_UTILS?.avoid || null;
+  if(AV && avoidBtn){
+    // ans Ende von <body>, sonst liegt das Blatt unter der Tab-Leiste (.pageContent bildet eine eigene Ebene)
+    if(avoidOverlay && avoidSheet) document.body.append(avoidOverlay, avoidSheet);
+    avoidBtn.addEventListener('click', openAvoid);
+    avoidOverlay?.addEventListener('click', closeAvoid);
+    document.querySelector('#avoidClose')?.addEventListener('click', closeAvoid);
+    document.querySelector('#avoidDone')?.addEventListener('click', closeAvoid);
+    document.querySelector('#avoidAdd')?.addEventListener('click', addAvoid);
+    avoidInput?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); addAvoid(); } });
+    avoidChips?.addEventListener('click', (e)=>{
+      const b = e.target.closest('[data-avoid]'); if(!b) return;
+      const w = b.dataset.avoid, list = AV.get();
+      AV.set(list.includes(w) ? list.filter((x)=> x !== w) : [...list, w]);
+    });
+    window.addEventListener('kochbuch:avoid', ()=>{ paintAvoid(); apply(); });
+    window.addEventListener('kochbuch:synced', ()=>{ paintAvoid(); apply(); });
+    paintAvoid();
+  }else if(avoidBtn) avoidBtn.hidden = true;
+  apply();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAvoid); else initAvoid();
   apply();
 })();
 </script>

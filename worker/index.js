@@ -18,7 +18,7 @@ import { sendPush, vapidKeys } from "./push.js";
 const SESSION_COOKIE = "kb_session";
 const CHALLENGE_COOKIE = "kb_chal";
 const SESSION_DAYS = 180;
-const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus"];
+const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid"];
 
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
@@ -869,6 +869,7 @@ function buildMarkdown(r, imagePath, date, author){
   if(r.time) lines.push(`time: ${q(r.time)}`);
   if(imagePath) lines.push(`image: ${imagePath}`);
   lines.push(`servings: ${r.servings}`);
+  if(r.form) lines.push(`form: ${q(r.form)}`);
   lines.push("ingredients:");
   for(const i of r.ingredients){
     if(i.section){ lines.push(`  - { section: ${q(i.section)} }`); continue; }
@@ -915,6 +916,7 @@ function validateRecipe(b){
     categories: list(b.categories, 10, 60).filter(c => c !== category),
     tags: list(b.tags, 20, 40),
     time: clean(b.time, 160),
+    form: /^\d{1,3}(?:[.,]\d)?\s*(?:[x×]\s*\d{1,3}(?:[.,]\d)?\s*)?cm$/i.test(clean(b.form, 20)) ? clean(b.form, 20) : "",
     notes: clean(b.notes, 3000),
     prep: (Array.isArray(b.prep) ? b.prep : []).map(p => ({ kind: ["start", "later"].includes(p && p.kind) ? p.kind : "task", text: clean(p && p.text, 200).replace(/\s*\n\s*/g, " ") })).filter(p => p.text).slice(0, 30)
   };

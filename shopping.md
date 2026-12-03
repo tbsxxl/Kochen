@@ -15,7 +15,7 @@ permalink: /shopping/
 </div>
 
 <div class="shopToolbar" id="reweStartRow" hidden>
-  <div class="shopToolbarInfo"><span id="shopOpenCount"></span><span class="shopFor" id="shopFor"></span></div>
+  <div class="shopToolbarInfo"><span id="shopOpenCount"></span><span class="shopFor" id="shopFor"></span><span class="shopPrice" id="shopPrice" hidden></span></div>
   <div class="shopToolbarBtns">
   <button class="reweChip pressable" id="shopShare" type="button" aria-label="Einkaufsliste teilen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Teilen</button>
   <button class="reweChip pressable shopModeBtn" id="shopModeBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9l2 2 4-4 M9 15h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Einkaufen</span></button>

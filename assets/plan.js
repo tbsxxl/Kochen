@@ -255,7 +255,10 @@
     Object.keys(plan).forEach((k)=>{ if(k >= U.plan.key(new Date(Date.now() - 14 * DAY))) (plan[k] || []).forEach((e)=> e && recent.add(e.id)); });
     const catCount = {};
     weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r) catCount[r.category] = (catCount[r.category] || 0) + 1; }));
-    const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !recent.has(r.id));
+    // „Ohne …“ aus der Rezeptliste (kochbuch.avoid): solche Rezepte nie automatisch einplanen
+    const avoidList = U.avoid ? U.avoid.get() : [];
+    const avoided = (r)=> avoidList.length && U.avoid.hits([r.title, ...(r.ingredients || []).map((i)=> i && i.item || "")].join(" | "), avoidList).length;
+    const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !recent.has(r.id) && !avoided(r));
     const score = (r)=>{
       const rating = Number(notes[r.id]?.rating) || 3;
       const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;

@@ -8,6 +8,7 @@ tags: ["ofen", "klassiker"]
 time: "ca. 1 Std 40 Min"
 image: /recipes/images/lasagne-al-forno-mvuzx05o.jpg
 servings: 4
+form: "20x30 cm"
 ingredients:
   - { section: "Ragù" }
   - { qty: "n. B.", unit: "", item: "Olivenöl" }
