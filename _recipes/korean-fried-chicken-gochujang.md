@@ -27,7 +27,7 @@ ingredients:
   - { section: "Hähnchen" }
   - { qty: 500, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 16, unit: "g", item: "Maisstärke" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 4, unit: "g", item: "milder Chili-Mix" }
   - { qty: 6, unit: "", item: "Frühlingszwiebeln" }
   - { qty: 4, unit: "EL", item: "Öl" }

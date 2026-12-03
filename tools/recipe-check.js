@@ -7,7 +7,7 @@
 // Ohne Namen: alle Rezepte, dann nur Fehler und Warnungen. Mit Namen: auch die Vorbereiten-Liste zum Ansehen.
 //   ✗ Fehler (muss behoben werden)   ! Warnung (ansehen)   · Hinweis
 // Geprüft: Dateiname, Pflichtfelder, Kategorien/Tags aus _data, Zeitformat, Foto + WebP, PDF, Bordeaux-Teller (`CUT`), Bild-Prompt,
-// „Sauce“/„[… | …]“/Sternchen/Infinitiv im Text, `prep:` bei Back-/Frittier-/Mehrtagesrezepten, vegan-Tag, Abteilung „Sonstiges“
+// Einheiten (fremde wie cup/lb, Einheit im Namen), „Sauce“/„[… | …]“/Sternchen/Infinitiv im Text, `prep:` bei Back-/Frittier-/Mehrtagesrezepten, vegan-Tag, Abteilung „Sonstiges“
 // in der Einkaufsliste (--site), Kochmodus-Schritte ohne Gerät (--site).
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
@@ -48,6 +48,14 @@ for(const name of files){
   if(fm.title && fm.title.length > 42) add(name, "!", `Titel lang (${fm.title.length} Zeichen)`);
   if(!ings.length) add(name, "✗", "keine Zutaten");
   if(!steps.length) add(name, "✗", "keine Schritte");
+
+  // Einheiten (Dez. 2026): Einheit im Namen („Knoblauchzehen“, „Porree-Stangen“) und fremde Einheiten (cup, lb, oz) stören die Einkaufsliste
+  const UNITS = /^(|g|kg|ml|l|EL|TL|Prisen?|Stück|Stk\.|Zehen?|Scheiben?|Zweige?|Stangen?|Pck\.|Packung(en)?|Kugeln?|Bund|Würfel|Topf|Msp\.|Leitern|Handvoll|Dosen?|Blätter|Blatt|Becher|Gläser|Glas|Spritzer|Schuss|Knollen?|Köpfe|Kopf)$/;
+  ings.forEach((i)=>{
+    const u = String(i.unit || "").trim(), it = String(i.item);
+    if(!UNITS.test(u)) add(name, "!", `Einheit „${u}“ bei ${it} – in g/ml/EL/TL umrechnen`);
+    if(!u && /(zehen?|-stangen?|dosen?|packung(en)?|bund)$/i.test(it.split(",")[0].trim())) add(name, "!", `Einheit im Namen: „${it}“ – z. B. { qty: 2, unit: "Zehen", item: "Knoblauch" }`);
+  });
 
   // Kategorien, Tags
   cats.forEach((c)=>{ if(!CATS.has(c)) add(name, "✗", `Kategorie „${c}“ nicht in _data/categories.yml`); });

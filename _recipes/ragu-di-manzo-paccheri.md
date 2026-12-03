@@ -16,7 +16,7 @@ ingredients:
   - { qty: 2, unit: "", item: "Karotten" }
   - { qty: 2, unit: "", item: "Zwiebeln" }
   - { qty: 4, unit: "Stangen", item: "Stangensellerie" }
-  - { qty: 4, unit: "", item: "Knoblauchzehen" }
+  - { qty: 4, unit: "Zehen", item: "Knoblauch" }
   - { qty: 780, unit: "g", item: "stückige Tomaten" }
   - { qty: 8, unit: "g", item: "Rinderbrühpulver" }
   - { qty: 10, unit: "g", item: "Salbei/Thymian" }

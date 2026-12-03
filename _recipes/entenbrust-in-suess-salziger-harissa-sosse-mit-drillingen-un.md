@@ -11,7 +11,7 @@ image: /recipes/images/harissa-entenbrust-mvuzueyx.jpg
 servings: 2
 ingredients:
   - { qty: 1, unit: "", item: "rote Zwiebel" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 2, unit: "", item: "Zucchini" }
   - { qty: 400, unit: "g", item: "Kartoffeln (Drillinge)" }
   - { qty: 10, unit: "g", item: "Petersilie, glatt" }

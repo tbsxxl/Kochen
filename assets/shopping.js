@@ -172,6 +172,23 @@
     if(!to) return u;
     return u[0] === u[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to;
   }
+  // Zum Kaufen aufrunden (Dez. 2026): „½ Zwiebel“, „½ Dose“ kauft niemand – angezeigt wird 1, die gebrauchte Menge steht darunter
+  const WHOLE = /^(|dosen?|packung(en)?|pck\.?|bund|stangen?|knollen?|flaschen?|becher|gläser|glas|köpfe|kopf|netze?|beutel|tüten?|rollen?|schalen?)$/i;
+  function buyQty(it){
+    if(typeof it.qty !== "number" || !isFinite(it.qty) || !WHOLE.test(String(it.unit || "").trim())) return null;
+    if(Math.abs(it.qty - Math.round(it.qty)) < 1e-9) return null;
+    return Math.ceil(it.qty - 1e-9);
+  }
+  function shownQty(it){
+    const b = buyQty(it);
+    if(b === null) return qtyText(it);
+    return `${b} ${unitNumber(b, U.normUnit(it.unit || ""))}`.trim();
+  }
+  function subText(it){
+    const from = hideFrom ? "" : (it.from || "");
+    return buyQty(it) !== null ? [from, `${qtyText(it)} gebraucht`].filter(Boolean).join(" · ") : from;
+  }
+
   function qtyText(it){
     const unit = U.normUnit(it.unit||"");
     if(typeof it.qty === "number" && isFinite(it.qty)){
@@ -199,8 +216,8 @@
     U.renderToggleList(group, items, {
       getId: (it)=>String(it._i),
       getLabel: (it)=>it.item,
-      getSub: (it)=> hideFrom ? "" : (it.from || ""),
-      getRightText: qtyText,
+      getSub: subText,
+      getRightText: shownQty,
       isChecked: (it)=>!!it.checked,
       onToggle: (it, _idx, now)=>{
         const l = getList();
@@ -318,14 +335,44 @@
       });
       secBox.appendChild(b);
     });
+    renderItemFrom(it);
     overlay.classList.add("open"); sheet.classList.add("open"); sheet.setAttribute("aria-hidden", "false");
     document.body.classList.add("noScroll");
     if(focusQty) setTimeout(()=>{ qtyIn.focus(); qtyIn.select(); }, 250);
   }
+  // Artikel-Blatt (Dez. 2026): Rezepte, aus denen der Artikel stammt, zum Antippen; bei aufgerundeter Menge Rezepte, in die der Rest passt
+  let recipeIndex = null;
+  function recipes(){
+    if(!recipeIndex) recipeIndex = fetch("/assets/recipes-min.json").then((r)=> r.json()).catch(()=> ({}));
+    return recipeIndex;
+  }
+  async function renderItemFrom(it){
+    const box = document.querySelector("#shopItemFrom"), rest = document.querySelector("#shopItemRest");
+    if(!box) return;
+    box.hidden = true; if(rest) rest.hidden = true;
+    const idx = await recipes(); if(editing !== it) return;
+    const all = Object.entries(idx).map(([url, r])=> ({ url, t: r.t, i: (r.i || []).filter(Boolean) }));
+    const from = String(it.from || "").split(", ").filter(Boolean);
+    const link = (r)=> `<a class="filterChip shopFromLink" href="${r.url}">${esc(r.t)}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+    const own = from.map((t)=> all.find((r)=> r.t === t)).filter(Boolean);
+    if(own.length){ box.querySelector(".shopItemLabel").textContent = own.length > 1 ? "Aus den Rezepten" : "Aus dem Rezept"; box.querySelector(".chips").innerHTML = own.map(link).join(""); box.hidden = false; }
+    if(rest && buyQty(it) !== null && U.nameKey){
+      const k = U.nameKey(U.shopName(it.item));
+      const day = Math.floor(Date.now() / 864e5);
+      const fits = all.filter((r)=> !from.includes(r.t) && r.i.some((x)=> U.nameKey(U.shopName(x)) === k))
+        .sort((a, b)=> ((a.t.length * 7 + day) % 13) - ((b.t.length * 7 + day) % 13)).slice(0, 3);
+      if(fits.length){
+        rest.querySelector("p").textContent = `Gebraucht: ${qtyText(it)}. Der Rest passt zu:`;
+        rest.querySelector(".chips").innerHTML = fits.map(link).join("");
+        rest.hidden = false;
+      }
+    }
+  }
+  const esc = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   function parseQty(s){
     s = String(s || "").trim();
-    const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
-    if(m) return { qty: Number(m[1].replace(",", ".")), unit: m[2].trim(), qtyLabel: undefined };
+    const m = s.match(/^(\d*[½¼¾⅓⅔]|\d+(?:[.,]\d+)?)\s*(.*)$/);   // auch „1½ Zehen“, „½“
+    if(m) return { qty: U.tryNum(m[1]), unit: m[2].trim(), qtyLabel: undefined };
     return { qty: null, unit: "", qtyLabel: s };
   }
   function closeItemSheet(save){
@@ -379,7 +426,7 @@
     if(!it){ reweClose(); UI.toast?.("Alle Artikel durchgegangen"); return; }
     document.querySelector("#reweProgress").textContent = `${rPos + 1} von ${rQueue.length}`;
     document.querySelector("#reweItem").textContent = it.item;
-    document.querySelector("#reweQty").textContent = qtyText(it);
+    document.querySelector("#reweQty").textContent = shownQty(it);
     document.querySelector("#reweSearch").href = reweUrl(it.item);
   }
   function reweNext(markInCart){
@@ -401,7 +448,7 @@
     SECTIONS.forEach((sec)=>{
       const its = open.filter((it)=> sectionOf(it.item) === sec).sort((a, b)=> String(a.item).localeCompare(String(b.item), "de"));
       if(!its.length) return;
-      lines.push("", sec, ...its.map((it)=> `• ${[qtyText(it), it.item].filter(Boolean).join(" ")}`));
+      lines.push("", sec, ...its.map((it)=> `• ${[shownQty(it), it.item].filter(Boolean).join(" ")}`));
     });
     const text = lines.join("\n");
     try{

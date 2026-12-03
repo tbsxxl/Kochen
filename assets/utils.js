@@ -228,9 +228,12 @@
 
   // „Knoblauchzehe(n)“ ohne Einheit = Knoblauch in Zehen – sonst stehen „Knoblauchzehe ½“ und „Knoblauch 2 Zehen“ getrennt auf der Liste
   function unitInName(e){
+    if(/^(stk\.?|stück|stueck)$/i.test(String(e.unit || "").trim())) e = { ...e, unit: "" };   // „2 Stück Tomate“ = „2 Tomaten“
     if(String(e.unit || "").trim()) return e;
     const t = String(e.item || "").trim();
     if(/^(knoblauchzehen?|zehen? knoblauch)$/i.test(t)) return { ...e, item: "Knoblauch", unit: "Zehe" };
+    const st = t.match(/^(.+?)-?stangen?$/i);                       // „Porree-Stangen“ → Porree in Stangen
+    if(st && /^(porree|lauch|staudensellerie|sellerie|zimt|zitronengras|vanille)$/i.test(st[1])) return { ...e, item: st[1][0].toUpperCase() + st[1].slice(1), unit: "Stange" };
     return e;
   }
   function mergeIntoShopping(ings, from, opts){
@@ -258,25 +261,25 @@
       return !(w && others.some(o=> o.includes(w)));
     });
     const map = new Map();
-    for(const e of compactShopping(list)) map.set(`${nk(e.item)}|${unitKey(e.unit)}`, e);
+    for(const e of compactShopping(list)) map.set(shopKey(e.item, e.unit), e);
     for(const i of ings || []){
       const item = String(i.item||"").trim(); if(!item) continue;
       const unit = normUnit(i.unit||"");
       const q0 = shopNum(i.qty);
       const conv = (q0!==null) ? autoConvert(q0, unit) : { qty:null, unit };
-      const k = `${nk(item)}|${unitKey(conv.unit)}`;
+      const k = shopKey(item, conv.unit);
       // ohne Menge („n. B.“): zu einem vorhandenen Eintrag derselben Zutat legen, egal welche Einheit
-      let ex = map.get(k) || (conv.qty === null && !String(i.qty ?? "").trim().match(/\d/) ? [...map.values()].find(e=> nk(e.item) === nk(item)) : undefined);
+      let ex = map.get(k) || (conv.qty === null && !String(i.qty ?? "").trim().match(/\d/) ? [...map.values()].find(e=> nameKey(e.item) === nameKey(item)) : undefined);
       // umgekehrt: Eintrag ohne Menge und Einheit bekommt jetzt eine Menge
       if(!ex && conv.qty !== null){
-        const bare = [...map.entries()].find(([, e])=> nk(e.item) === nk(item) && e.qty == null && !e.unit);
+        const bare = [...map.entries()].find(([, e])=> nameKey(e.item) === nameKey(item) && e.qty == null && !e.unit);
         if(bare){ map.delete(bare[0]); ex = bare[1]; ex.unit = conv.unit; ex.qtyLabel = ""; map.set(k, ex); }
       }
       if(ex){
-        if(map.get(k) === ex) ex.unit = longerUnit(ex.unit, conv.unit);
+        if(map.get(k) === ex && famKey(item, ex.unit) === unitKey(ex.unit)) ex.unit = longerUnit(ex.unit, conv.unit);
+        if(map.get(k) === ex) ex.item = longerUnit(ex.item, item);   // „Tomate“ + „Tomaten“ → „Tomaten“
         if(typeof ex.qty==="number" && typeof conv.qty==="number"){
-          const c2 = autoConvert(ex.qty + conv.qty, ex.unit);
-          ex.qty = c2.qty; ex.unit = c2.unit;
+          addQty(ex, conv.qty, conv.unit);
         }else if(ex.qty==null && typeof conv.qty==="number"){
           ex.qty = conv.qty; ex.unit = conv.unit;
         }
@@ -294,6 +297,38 @@
 
   // Einheit für den Vergleich: Einzahl/Mehrzahl gleich behandeln (Zehe/Zehen, Dose/Dosen, Packung/Packungen)
   const unitKey = (u)=> String(u||"").trim().toLowerCase().replace(/^(.*ung)en$/, "$1").replace(/^(.*e)n$/, "$1");
+  // Was sich zusammenzählen lässt (Dez. 2026): EL/TL (1 EL = 3 TL), g/kg, ml/l; bei Flüssigem und Cremigem auch g mit ml (1 g ≈ 1 ml)
+  const LIQUID = /milch|sahne|buttermilch|joghurt|schmand|crème|creme|quark|senf|honig|sirup|essig|saft|soße|sauce|öl\b|öl$|wasser|wein|brühe|fond|ketchup|mayo|passata|passierte|kokosmilch|pesto|tahin|gochujang|paste/i;
+  function famKey(item, unit){
+    const u = normUnit(unit), lu = u.toLowerCase();
+    if(lu === "el" || lu === "tl") return "löffel";
+    if(lu === "stk" || lu === "stück") return "";
+    if(/^(g|kg|ml|l)$/.test(lu)) return LIQUID.test(String(item || "")) ? "menge" : (lu === "g" || lu === "kg" ? "g" : "ml");
+    return unitKey(u);
+  }
+  // Name für den Vergleich: letztes Wort in der Einzahl („Tomaten“ = „Tomate“, „Zwiebeln“ = „Zwiebel“, „Eier“ = „Ei“)
+  function nameKey(item){
+    const t = String(item || "").trim().toLowerCase().replace(/\s+/g, " ");
+    return t.replace(/([a-zäöüß]+)$/, (w)=> w === "eier" ? "ei" : w.length > 4 && /eln$|ern$/.test(w) ? w.slice(0, -1) : w.length > 4 && /en$/.test(w) ? w.slice(0, -1) : w);
+  }
+  const shopKey = (item, unit)=> `${nameKey(item)}|${famKey(item, unit)}`;
+  // b (Menge + Einheit) zu Eintrag ex addieren, in einer gemeinsamen Einheit
+  function addQty(ex, q, unit){
+    const a = normUnit(ex.unit), b = normUnit(unit), la = a.toLowerCase(), lb = b.toLowerCase();
+    const spoon = { el: 3, tl: 1 }, base = { g: 1, kg: 1000, ml: 1, l: 1000 };
+    if(spoon[la] && spoon[lb] && la !== lb){
+      const tl = ex.qty * spoon[la] + q * spoon[lb];
+      if(Math.abs(tl / 3 - Math.round(tl / 3)) < 1e-9){ ex.qty = tl / 3; ex.unit = "EL"; } else { ex.qty = tl; ex.unit = "TL"; }
+      return;
+    }
+    if(base[la] && base[lb]){
+      const fam = la === "kg" ? "g" : la === "l" ? "ml" : la;
+      const c = autoConvert(ex.qty * base[la] + q * base[lb], fam);
+      ex.qty = c.qty; ex.unit = c.unit; return;
+    }
+    const c = autoConvert(ex.qty + q, longerUnit(ex.unit, unit));
+    ex.qty = c.qty; ex.unit = c.unit;
+  }
   const longerUnit = (a, b)=> String(b||"").length > String(a||"").length ? b : a;
   // „1–2“ zählt beim Einkaufen als 2
   const shopNum = (q)=>{ if(q == null || String(q).trim() === "") return null; const n = tryNum(q); if(n !== null) return n; const m = String(q ?? "").trim().match(/^\d+(?:[.,]\d+)?\s*[–-]\s*(\d+(?:[.,]\d+)?)$/); return m ? tryNum(m[1]) : null; };
@@ -306,12 +341,13 @@
       if(!e0 || !e0.item) continue;
       const e = unitInName({ ...e0, item: shopName(e0.item) });
       if(typeof e.qty !== "number" && shopNum(e.qtyLabel) !== null){ e.qty = shopNum(e.qtyLabel); e.qtyLabel = ""; }
-      const k = `${nk(e.item)}|${unitKey(e.unit)}`;
+      const k = shopKey(e.item, e.unit);
       const ex = map.get(k);
       if(!ex){ map.set(k, e); continue; }
-      ex.unit = longerUnit(ex.unit, e.unit);
+      if(famKey(e.item, ex.unit) === unitKey(ex.unit)) ex.unit = longerUnit(ex.unit, e.unit);
+      ex.item = longerUnit(ex.item, e.item);
       ex.checked = !!(ex.checked && e.checked);   // noch etwas offen → Eintrag bleibt offen
-      if(typeof ex.qty === "number" && typeof e.qty === "number"){ const c = autoConvert(ex.qty + e.qty, ex.unit); ex.qty = c.qty; ex.unit = c.unit; }
+      if(typeof ex.qty === "number" && typeof e.qty === "number") addQty(ex, e.qty, e.unit);
       else if(ex.qty == null && typeof e.qty === "number"){ ex.qty = e.qty; ex.qtyLabel = ""; }
       if(e.qtyLabel && ex.qtyLabel && ex.qtyLabel !== e.qtyLabel && !ex.qtyLabel.includes(e.qtyLabel)) ex.qtyLabel = `${ex.qtyLabel} + ${e.qtyLabel}`;
       for(const f of String(e.from || "").split(", ").filter(Boolean)) if(!String(ex.from || "").split(", ").includes(f)) ex.from = ex.from ? `${ex.from}, ${f}` : f;
@@ -320,7 +356,7 @@
     const all = Array.from(map.values());
     const out = all.filter(e=>{
       if(e.qty != null || e.unit || e.qtyLabel) return true;
-      const host = all.find(o=> o !== e && nk(o.item) === nk(e.item) && (o.qty != null || o.qtyLabel));
+      const host = all.find(o=> o !== e && nameKey(o.item) === nameKey(e.item) && (o.qty != null || o.qtyLabel));
       if(!host) return true;
       for(const f of String(e.from || "").split(", ").filter(Boolean)) if(!String(host.from || "").split(", ").includes(f)) host.from = host.from ? `${host.from}, ${f}` : f;
       host.checked = !!(host.checked && e.checked);
@@ -465,7 +501,7 @@
     return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
   }
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, seasonOf };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, seasonOf };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

@@ -15,7 +15,7 @@ ingredients:
   - { section: "Hähnchen-Tomatensoße" }
   - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 4, unit: "g", item: "Paprika-Gewürzmischung" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 390, unit: "g", item: "Hühnerbrühe" }
   - { qty: 250, unit: "g", item: "Kirschtomaten" }
   - { qty: 1, unit: "", item: "rote Paprika" }

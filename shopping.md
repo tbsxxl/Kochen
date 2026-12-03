@@ -41,6 +41,8 @@ permalink: /shopping/
     <input class="shopItemQty" id="shopItemQty" type="text" inputmode="text" placeholder="z. B. 500 g" autocomplete="off">
     <div class="shopItemLabel">Abteilung</div>
     <div class="chips" id="shopItemSections"></div>
+    <div id="shopItemFrom" hidden><div class="shopItemLabel">Aus dem Rezept</div><div class="chips"></div></div>
+    <div id="shopItemRest" class="shopItemRest" hidden><p class="shopItemLabel"></p><div class="chips"></div></div>
     <a class="btn btnGhost" id="shopItemRewe" href="#" target="_blank" rel="noopener">Bei REWE suchen</a>
     <button class="btn btnDangerOutline" id="shopItemDelete" type="button">Löschen</button>
   </div>

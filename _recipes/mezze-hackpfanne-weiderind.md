@@ -18,7 +18,7 @@ ingredients:
   - { qty: 35, unit: "g", item: "Tomatenmark" }
   - { qty: 4, unit: "g", item: "Mezze-Gewürzmischung (Kreuzkümmel, Minze, Sumach)" }
   - { qty: 2, unit: "g", item: "Paprika-Gewürzmischung" }
-  - { qty: 2, unit: "", item: "Knoblauchzehe" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
 ---
 
 ## Schritte

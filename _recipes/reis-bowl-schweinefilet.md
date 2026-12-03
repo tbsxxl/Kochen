@@ -18,7 +18,7 @@ ingredients:
   - { qty: 20, unit: "ml", item: "Sweet Chili Soße" }
   - { qty: 20, unit: "ml", item: "Sojasoße" }
   - { qty: 1, unit: "", item: "Limette, gewachst" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
 ---
 
 ## Schritte

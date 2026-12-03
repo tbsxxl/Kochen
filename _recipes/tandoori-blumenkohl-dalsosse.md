@@ -16,7 +16,7 @@ ingredients:
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 2, unit: "", item: "Tomaten" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 2, unit: "", item: "Frühlingszwiebeln" }
   - { qty: 1, unit: "", item: "rote Chilischote" }
   - { qty: 20, unit: "g", item: "Cashewkerne, geröstet" }

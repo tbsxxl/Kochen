@@ -11,7 +11,7 @@ servings: 2
 ingredients:
   - { qty: 1, unit: "Stück", item: "Zwiebel" }
   - { qty: 10, unit: "g", item: "Ingwerpaste (im Kühlbeutel)" }
-  - { qty: 1, unit: "Stück", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 35, unit: "g", item: "Tomatenmark" }
   - { qty: 4, unit: "g", item: "Madras-Curry-Pulver" }

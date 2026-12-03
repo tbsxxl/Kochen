@@ -16,7 +16,7 @@ ingredients:
   - { qty: 2, unit: "", item: "Kiwis" }
   - { qty: 1, unit: "", item: "rote Chilischote" }
   - { qty: 300, unit: "g", item: "Salatherz (Romana)" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 2, unit: "", item: "rote Zwiebeln" }
   - { qty: 40, unit: "g", item: "geröstete, gesalzene Erdnüsse" }
   - { qty: 8, unit: "g", item: "Gewürzmischung Aloha" }

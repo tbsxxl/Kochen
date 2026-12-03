@@ -19,7 +19,7 @@ ingredients:
   - { qty: 2, unit: "", item: "Naan-Brot" }
   - { qty: 3, unit: "g", item: "Koriander/Minze" }
   - { qty: 10, unit: "g", item: "Ingwerpaste" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
 ---
 
 ## Schritte

@@ -17,7 +17,7 @@ ingredients:
   - { qty: 40, unit: "g", item: "Tomatenpesto" }
   - { qty: 1, unit: "", item: "Basilikum" }
   - { qty: 10, unit: "g", item: "Hartkäse ital. Art, gerieben" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 150, unit: "g", item: "Kochsahne leicht" }
   - { qty: 10, unit: "g", item: "Gemüsebrühpulver" }
 ---

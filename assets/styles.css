@@ -4095,3 +4095,15 @@ html.shopMode #shopShare,html.shopMode #reweStart,html.shopMode .shopSuggest{dis
 .mnItemMeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mnCourse select{max-width:7.5rem}
 .mnAddVal{margin-left:auto;color:var(--sub2);font-size:var(--fs14)}
+
+/* ==== 52. Einkaufsliste und Kochmodus, Ausbau (Dez. 2026) ====
+   Artikel-Blatt: Rezepte, aus denen ein Artikel stammt, und Rezepte für den Rest (aufgerundete Mengen) als Kapseln mit „›“.
+   Kochmodus: liegen unter „Zurück / Weiter“ noch Zeilen, blendet über der Leiste ein weicher Rand ein (`.moreBelow`, recipe.js). */
+.shopFromLink{display:inline-flex;align-items:center;gap:4px;min-height:44px;text-decoration:none;color:inherit}
+.shopFromLink .ico{width:.875rem;height:.875rem;opacity:.6}
+.shopItemRest p{margin:0}
+.cookNav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:2.75rem;pointer-events:none;
+  background:linear-gradient(to bottom, transparent, var(--cBg, #111));opacity:0;transition:opacity .2s var(--ease, ease)}
+.cookOverlay.moreBelow .cookNav::before{opacity:1}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNav::before{background:linear-gradient(to bottom, transparent, var(--a2Bg))}
+@media (prefers-reduced-motion: reduce){.cookNav::before{transition:none}}

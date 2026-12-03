@@ -13,7 +13,7 @@ ingredients:
   - { qty: 500, unit: "g", item: "Schweinelummer oder Schweinelachs (am Stück)" }
   - { qty: 3, unit: "EL", item: "Olivenöl" }
   - { qty: 2, unit: "EL", item: "Zitronensaft (frisch gepresst)" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 1, unit: "TL", item: "Oregano" }
   - { qty: 0.5, unit: "TL", item: "Salz" }
   - { qty: 1, unit: "Prise", item: "schwarzer Pfeffer aus der Mühle" }

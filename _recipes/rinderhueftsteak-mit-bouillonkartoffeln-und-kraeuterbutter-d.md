@@ -17,7 +17,7 @@ ingredients:
   - { qty: 380, unit: "g", item: "Cannellinibohnen (Dose)" }
   - { qty: 50, unit: "g", item: "Babyspinat" }
   - { qty: 1, unit: "", item: "Tomate" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 20, unit: "g", item: "Kräuterbutter" }
   - { qty: 2, unit: "EL", item: "Öl" }
   - { qty: "n. B.", unit: "", item: "Salz" }

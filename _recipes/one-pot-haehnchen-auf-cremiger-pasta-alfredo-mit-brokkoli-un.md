@@ -15,7 +15,7 @@ ingredients:
   - { qty: 270, unit: "g", item: "Penne" }
   - { qty: 250, unit: "g", item: "Brokkoli" }
   - { qty: 2, unit: "", item: "Zwiebeln" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 150, unit: "g", item: "Kochsahne" }
   - { qty: 50, unit: "g", item: "junger Gouda, gerieben" }
   - { qty: 6, unit: "g", item: "Hühnerbrühpulver" }

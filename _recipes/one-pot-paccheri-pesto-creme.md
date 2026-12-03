@@ -16,7 +16,7 @@ ingredients:
   - { qty: 100, unit: "g", item: "Babyspinat" }
   - { qty: 2, unit: "", item: "Karotten" }
   - { qty: 1, unit: "", item: "Zwiebel" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 6, unit: "g", item: "Gemüsebrühe (Pulver)" }
   - { qty: 10, unit: "g", item: "Basilikum" }
   - { qty: 20, unit: "g", item: "Hartkäse italienischer Art, gerieben" }
