@@ -32,7 +32,9 @@ const SHEETS = [
   { page: '/wochenplan/', open: ['[data-add]'], sheet: '#pickSheet' },
   { page: TG, open: ['#tgAdd'], sheet: '#tgPickSheet' },
   { page: '/menues/?m=qa', open: ['#mnAdd'], sheet: '#mnPickSheet' },
-  { page: '/menues/?add=' + R, open: [], sheet: '#mnAddSheet' }
+  { page: '/menues/?add=' + R, open: [], sheet: '#mnAddSheet' },
+  { page: '/wochenplan/', open: ['#weekToShopping'], sheet: '#shopDaysSheet' },
+  { page: '/', open: ['#moreBtn', '#quickTimerRow'], sheet: '#quickTimerSheet' }
 ];
 
 function audit(scopeSel) {

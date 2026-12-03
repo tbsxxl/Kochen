@@ -204,11 +204,36 @@ function renderGroup(container, items, checks){
   renderSubs();
   showBase();
 
+  // „Ich habe noch …“ (Dez. 2026): Menge einer Zutat eingeben → Portionen so, dass sie reicht (z. B. 700 g Hack statt 500 g)
+  const haveBox = $("#haveBox"), haveSel = $("#haveSel"), haveQty = $("#haveQty"), haveUnit = $("#haveUnit");
+  const haveList = (Array.isArray(data.ingredients) ? data.ingredients : []).map((i, idx)=> ({ i, idx, q: num(i && i.qty) }))
+    .filter((x)=> x.i && x.i.item && x.q > 0 && /^(|g|kg|ml|l|stück|stk\.?|zehen?|dosen?|becher|packung(en)?|bund)$/i.test(String(x.i.unit || "").trim()));
+  if(haveBox && haveList.length){
+    haveSel.innerHTML = haveList.map((x, n)=> `<option value="${n}">${escH(String(x.i.item).split(/,|\(/)[0].trim())}</option>`).join("");
+    const showUnit = ()=>{ const x = haveList[Number(haveSel.value) || 0]; haveUnit.textContent = String(x.i.unit || "Stück"); };
+    showUnit(); haveSel.addEventListener("change", showUnit);
+    haveBox.hidden = false;
+    const goHave = ()=>{
+      const x = haveList[Number(haveSel.value) || 0], have = num(haveQty.value);
+      if(!(have > 0)){ haveQty.focus(); return; }
+      const n = Math.max(1, Math.floor(baseServings * have / x.q / formFactor() + 0.15));
+      setServings(n);
+      UI.toast?.(`${have} ${x.i.unit || ""} reichen für ${n} ${n === 1 ? "Portion" : "Portionen"}`.replace(/\s+/g, " "));
+    };
+    $("#haveGo")?.addEventListener("click", goHave);
+    haveQty.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); goHave(); } });
+  }
+
   // Nährwerte ungefähr (nutrition.js): je Portion, aus den Originalmengen
   const nutriLine = $("#nutriLine");
-  if(nutriLine && window.KOCHBUCH_NUTRI){
-    const nv = window.KOCHBUCH_NUTRI(data.ingredients, baseServings);
-    if(nv){ nutriLine.textContent = `Pro Portion ungefähr ${nv.kcal} kcal · ${nv.protein} g Eiweiß`; nutriLine.hidden = false; }
+  if(nutriLine){
+    // dazu der ungefähre Preis je Portion (KOCHBUCH_UTILS.price, Supermarkt-Durchschnitt)
+    const nv = window.KOCHBUCH_NUTRI ? window.KOCHBUCH_NUTRI(data.ingredients, baseServings) : null;
+    const items = (Array.isArray(data.ingredients) ? data.ingredients : []).filter((i)=> i && i.item).map((i)=> ({ qty: num(i.qty), unit: i.unit || "", item: i.item }));
+    const sum = U.price ? U.price.total(items) : 0;
+    const eur = sum ? (sum / baseServings).toFixed(2).replace(".", ",") : "";
+    const parts = [nv ? `${nv.kcal}\u00a0kcal · ${nv.protein}\u00a0g Eiweiß` : "", eur ? `ca.\u00a0${eur}\u00a0€` : ""].filter(Boolean);
+    if(parts.length){ nutriLine.textContent = `Pro Portion ungefähr ${parts.join(" · ")}`; nutriLine.hidden = false; }
   }
 
   // 1) Schritte auf der Rezeptseite abhaken (antippen); gilt 12 Stunden
@@ -247,6 +272,25 @@ function renderGroup(container, items, checks){
     });
   }
   paintStepTweaks();
+
+  // Wünsche (Dez. 2026): kochbuch.wishes = { <rezept>: { by, u } }, im Haushalt geteilt; „Woche füllen“ nimmt Gewünschtes bevorzugt
+  const wishBtn = $("#sheetWishBtn");
+  function paintWish(){
+    if(!wishBtn) return;
+    const w = (ls.get("kochbuch.wishes", {}) || {})[data.id];
+    wishBtn.setAttribute("aria-checked", w ? "true" : "false");
+    const l = wishBtn.querySelector("[data-label]");
+    if(l) l.textContent = w ? "Gewünscht – zurücknehmen" : "Hätte ich gern";
+  }
+  wishBtn?.addEventListener("click", ()=>{
+    const all = { ...(ls.get("kochbuch.wishes", {}) || {}) };
+    let by = ""; try{ by = (JSON.parse(localStorage.getItem("kochbuch.profile") || "{}").name) || ""; }catch(e){}
+    const had = !!all[data.id];
+    if(had) delete all[data.id]; else all[data.id] = { by, u: Date.now() };
+    ls.set("kochbuch.wishes", all); paintWish();
+    window.KOCHBUCH_UI?.toast?.(had ? "Wunsch zurückgenommen" : "Gewünscht – steht im Wochenplan");
+  });
+  paintWish();
 
   // Freezer
   const freezerKey = "kochbuch.freezer";
@@ -391,6 +435,7 @@ function renderGroup(container, items, checks){
     e.history.unshift(now);
     e.history=e.history.slice(0,50);
     setEntry(e);
+    try{ const ws = { ...(ls.get("kochbuch.wishes", {}) || {}) }; if(ws[data.id]){ delete ws[data.id]; ls.set("kochbuch.wishes", ws); paintWish(); } }catch{}   // Wunsch erfüllt
     renderStats();
     flash(statsLine);
     try{ window.KOCHBUCH_LEAVES?.(); }catch{}

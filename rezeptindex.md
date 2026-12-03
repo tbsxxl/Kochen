@@ -49,6 +49,7 @@ field_include: recipe-search.html
         <button class="sortMenuItem" data-sort="often" type="button" role="menuitemradio" aria-checked="false">Am häufigsten</button>
         <button class="sortMenuItem" data-sort="fav" type="button" role="menuitemradio" aria-checked="false">Favoriten zuerst</button>
         <button class="sortMenuItem" data-sort="rating" type="button" role="menuitemradio" aria-checked="false">Beste Bewertung</button>
+        <button class="sortMenuItem" data-sort="cheap" type="button" role="menuitemradio" aria-checked="false">Günstig zuerst</button>
       </div>
     </div>
   </div>
@@ -225,7 +226,22 @@ field_include: recipe-search.html
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
 
+  // „Günstig zuerst“ (Dez. 2026): Preis je Portion aus /assets/recipes-min.json (`q`, `n`) und KOCHBUCH_UTILS.price
+  let priceMap = null;
+  function loadPrices(){
+    return fetch('/assets/recipes-min.json').then((r)=> r.json()).then((all)=>{
+      const P = window.KOCHBUCH_UTILS?.price, T = window.KOCHBUCH_UTILS?.tryNum;
+      priceMap = {};
+      if(!P) return;
+      for(const [id, r] of Object.entries(all)){
+        const items = (r.q || []).filter((x)=> x && x[2]).map(([q, unit, item])=> ({ qty: T ? T(q) : Number(q), unit: unit || '', item }));
+        const sum = P.total(items);
+        if(sum) priceMap[id] = sum / (Number(r.n) || 1);
+      }
+    }).catch(()=>{ priceMap = {}; });
+  }
   function sortBy(mode){
+    if(mode === 'cheap' && !priceMap){ loadPrices().then(()=> sortBy('cheap')); return; }
     const stats = getStats();
     let notes = {};
     try{ notes = JSON.parse(localStorage.getItem('kochbuch.notes') || '{}') || {}; }catch{}
@@ -236,6 +252,7 @@ field_include: recipe-search.html
       if(mode === 'often'){ return -(Number(e.cookedCount||0)); }
       if(mode === 'fav'){ return e.favorite ? 0 : 1; }
       if(mode === 'rating'){ return -(Number((notes[id] || {}).rating) || 0); }
+      if(mode === 'cheap'){ return priceMap && priceMap[id] != null ? priceMap[id] : 999; }
       return 0;
     };
     const sorted = cards.slice().sort((a,b)=>{
@@ -349,8 +366,6 @@ field_include: recipe-search.html
   function initAvoid(){
   AV = window.KOCHBUCH_UTILS?.avoid || null;
   if(AV && avoidBtn){
-    // ans Ende von <body>, sonst liegt das Blatt unter der Tab-Leiste (.pageContent bildet eine eigene Ebene)
-    if(avoidOverlay && avoidSheet) document.body.append(avoidOverlay, avoidSheet);
     avoidBtn.addEventListener('click', openAvoid);
     avoidOverlay?.addEventListener('click', closeAvoid);
     document.querySelector('#avoidClose')?.addEventListener('click', closeAvoid);

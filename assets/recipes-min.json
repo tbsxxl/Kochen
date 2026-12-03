@@ -1,5 +1,5 @@
 ---
 layout: null
 ---
-{%- comment -%} Für den Worker (Erinnerungen aus dem Wochenplan, Dez. 2026): Adresse → Titel, Zeitangabe und Zutatennamen (`i`, für den Rest-Hinweis der Einkaufsliste). {%- endcomment -%}
-{ {%- for r in site.recipes -%}{{ r.url | relative_url | jsonify }}:{"t":{{ r.title | jsonify }},"z":{{ r.time | default: "" | jsonify }},"i":{{ r.ingredients | map: "item" | compact | jsonify }}}{% unless forloop.last %},{% endunless %}{%- endfor -%} }
+{%- comment -%} Für den Worker (Erinnerungen aus dem Wochenplan, Dez. 2026): Adresse → Titel, Zeitangabe und Zutatennamen (`i`, für den Rest-Hinweis der Einkaufsliste); `n` Portionen und `q` = [Menge, Einheit, Zutat] für „Günstig“ in der Rezeptliste. {%- endcomment -%}
+{ {%- for r in site.recipes -%}{{ r.url | relative_url | jsonify }}:{"t":{{ r.title | jsonify }},"z":{{ r.time | default: "" | jsonify }},"i":{{ r.ingredients | map: "item" | compact | jsonify }},"n":{{ r.servings | default: 1 | jsonify }},"q":[{% for i in r.ingredients %}[{{ i.qty | jsonify }},{{ i.unit | jsonify }},{{ i.item | jsonify }}]{% unless forloop.last %},{% endunless %}{% endfor %}]}{% unless forloop.last %},{% endunless %}{%- endfor -%} }

@@ -37,10 +37,10 @@
     const U = window.KOCHBUCH_UTILS;
     const bs = U?.freezer ? U.freezer.batches(entry).sort((x, y)=> String(x.added).localeCompare(String(y.added))) : [];
     const a = age(bs[0]?.added || entry?.added);
-    const old = a.days >= 90;
+    const old = U?.freezer?.soon ? U.freezer.soon(r, bs[0]?.added || entry?.added) : a.days >= 90;   // je nach Gericht (Fisch kürzer, Suppen länger)
     // mehrere Einfrier-Tage: „2 seit 4 Monaten · 1 seit 2 Wochen“
     if(bs.length > 1) a.text = bs.map((b)=> `${b.n} ${age(b.added).text.replace(/^heute eingefroren$/, 'von heute')}`).join(' · ');
-    if(old) a.text += ' – bald essen';
+    if(old) a.text += ` – bald essen (${U?.freezer?.keepText ? U.freezer.keepText(r) : 'hält ca. 3 Monate'})`;
     const thumb = r?.image
       ? `<img class="freezerThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="64px" alt="" loading="lazy">`
       : `<span class="freezerThumb freezerThumbEmpty" aria-hidden="true">${SVG_ICE}</span>`;
@@ -93,9 +93,10 @@
     }
     // Älteste zuerst: was am längsten drin ist, sollte zuerst gegessen werden
     ids.sort((a,b) => (Date.parse(f[a]?.added||'')||0) - (Date.parse(f[b]?.added||'')||0) || (lookup(a)?.title||a).localeCompare(lookup(b)?.title||b, 'de'));
-    // Was seit 3 Monaten drin ist, oben als ruhige Zeile „Bald essen: …“
-    const soon = ids.filter(id=> age(f[id]?.added).days >= 90).map(id=> lookup(id)?.title).filter(Boolean);
-    const hint = soon.length ? `<p class="freezerSoon">Bald essen: ${soon.slice(0, 3).map(esc).join(', ')}${soon.length > 3 ? ` und ${soon.length - 3} weitere` : ''} – seit über 3 Monaten in der Truhe.</p>` : '';
+    // Was die Haltbarkeit fast erreicht hat (je nach Gericht), oben als ruhige Zeile „Bald essen: …“
+    const UU = window.KOCHBUCH_UTILS, oldest = (e)=> (UU?.freezer ? UU.freezer.batches(e).map((b)=> b.added).sort()[0] : null) || e?.added;
+    const soon = ids.filter(id=> UU?.freezer?.soon ? UU.freezer.soon(lookup(id), oldest(f[id])) : age(f[id]?.added).days >= 90).map(id=> lookup(id)?.title).filter(Boolean);
+    const hint = soon.length ? `<p class="freezerSoon">Bald essen: ${soon.slice(0, 3).map(esc).join(', ')}${soon.length > 3 ? ` und ${soon.length - 3} weitere` : ''} – die Haltbarkeit ist fast erreicht.</p>` : '';
     host.innerHTML = `${fridgeHtml()}${hint}<div class="stack">${ids.map(id=>row(id,f[id])).join('')}</div>`;
     if(typeof window.updateFavBadges === 'function') window.updateFavBadges();
   }

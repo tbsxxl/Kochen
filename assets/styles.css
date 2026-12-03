@@ -4185,3 +4185,56 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 .uploadWarnHead{margin:0 0 6px;font-weight:600}
 .uploadWarn ul{margin:0;padding-left:1.1rem;color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.45}
 .uploadWarn li + li{margin-top:4px}
+
+/* =========================================================
+   54) Dritte Ideenliste (Dez. 2026): Ich habe noch …, Einkaufen nach Tagen, Woche als Bild, Schnell-Timer, Wünsche
+   ========================================================= */
+/* „Ich habe noch …“ über den Zutaten (wie „Fehlt etwas?“) */
+.haveBox{margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.haveSum{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--leaf);list-style:none}
+.haveSum::-webkit-details-marker{display:none}
+.haveSum::after{content:"";width:.5rem;height:.5rem;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease, ease)}
+.haveBox[open] .haveSum::after{transform:rotate(-135deg)}
+.haveRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
+.haveSel{flex:1 1 100%;min-width:0;min-height:44px;font-size:max(16px, 1rem)}
+.haveQty{flex:0 0 6rem;width:6rem;min-height:44px;font-size:max(16px, 1rem)}
+.haveUnit{min-width:2.5rem;color:var(--sub2)}
+.haveGo{width:100%;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){ .haveSum::after{transition:none} }
+/* Wochenplan: Tage für die Einkaufsliste wählen (Liste scrollt, Knopf steht fest) */
+#shopDaysSheet{height:auto;max-height:calc(100% - 64px - env(safe-area-inset-top))}
+.shopDaysBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.shopDaysList{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.shopDaysBody .btn.action{flex:none;width:100%;margin-top:12px}
+.shopDayRow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left}
+.shopDayCheck{flex:0 0 1.5rem;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.shopDayRow[aria-checked="true"] .shopDayCheck{background:var(--leaf);border-color:var(--leaf)}
+.shopDayCheck svg{width:1rem;height:1rem}
+.shopDayText{display:flex;flex-direction:column;min-width:0;gap:2px}
+.shopDayName{font-weight:600;color:var(--text)}
+.shopDayMeals{color:var(--sub2);font-size:var(--fs14, .875rem);overflow-wrap:anywhere}
+.weekShareBtn{width:100%;margin-top:10px}
+/* Wünsche im Wochenplan */
+.wishSuggest .fsTitle{text-decoration:none}
+/* Schnell-Timer ohne Rezept */
+#quickTimerSheet{height:auto;max-height:calc(100% - 64px - env(safe-area-inset-top))}
+.qtBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.qtScroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.qtBody > .btn.action{flex:none;width:100%;margin-top:12px}
+.qtGrid{display:grid;grid-template-columns:repeat(auto-fill, minmax(6.5rem, 1fr));gap:8px;margin-bottom:6px}
+.qtCell{position:relative;display:flex}
+.qtPreset{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:4.75rem;padding:10px 12px;border:0;border-radius:var(--rInner, 14px);background:var(--fill);color:var(--text);text-align:left}
+.qtMinBig{font-size:1.5rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.qtUnit{font-size:var(--fs13, .8125rem);color:var(--sub2)}
+.qtLabel{margin-top:4px;font-size:var(--fs14, .875rem);font-weight:600;overflow-wrap:anywhere}
+.qtDel{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--sub2)}
+.qtDel svg{width:1rem;height:1rem}
+.qtOwn{display:flex;gap:8px}
+.qtName{flex:1 1 auto;min-width:0;min-height:44px;font-size:max(16px, 1rem)}
+.qtMin{flex:0 0 5rem;width:5rem;min-height:44px;font-size:max(16px, 1rem)}
+.qtSave{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;color:var(--text)}
+.qtSave input{width:1.25rem;height:1.25rem;accent-color:var(--leaf)}
+/* Timer-Knopf: am Handy eigene Zeile über die ganze Breite, ab 520 px dritte Spalte */
+.homeQuickTimer{grid-column:1 / -1;justify-content:center}
+@media (min-width:520px){ .homeQuick:has(.homeQuickTimer){grid-template-columns:1fr 1fr 1fr} .homeQuickTimer{grid-column:auto} }
+@media (hover:hover) and (pointer:fine){ .qtPreset:hover{background:var(--surface2)} }

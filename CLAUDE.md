@@ -41,12 +41,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.
 - Gemeinsamer Haushalt: `hh:<id>`, Einkaufsliste unter `hhsync:<id>`, seit Dez. 2026 auch der Wochenplan unter `hhsync:<id>:kochbuch.plan`
-  (`SHARED`/`sharedKey()` im Worker; bestehende Haushalte bringen ihren Plan einmal ein, `meta.hhPlan` in account.js). Laufende Timer der
+  und die Wünsche (`kochbuch.wishes`) (`SHARED`/`sharedKey()` im Worker; bestehende Haushalte bringen Plan/Wünsche einmal ein, `meta.hhPlan`/`meta.hhWish` in account.js). Laufende Timer der
   anderen Mitglieder liefert `GET /api/timers` mit `o` (Profil) und `by` (Name); `+1`/Beenden gehen mit `o` an deren Durable Object
   (`timerOwner()` prüft den Haushalt). Wochenplan gleicht bei offener Seite alle 15 s ab. Beitritt per Link `/konto/?haushalt=…`
   (nur angemeldet). Die Einkaufsliste aktualisiert sich live (`kochbuch:synced`, alle 15 s bei geteilter Liste).
@@ -410,13 +410,25 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   bis zu einem Schritt, der das Ergebnis braucht (`NEEDS`). **Kühlschrank-Reste** – `KOCHBUCH_UTILS.fridge` (`kochbuch.fridge`, synchronisiert, 3 Tage),
   im Abschluss „In den Kühlschrank“, Startseite „Im Kühlschrank“/„Heute noch essen“ mit „Gegessen“, auch oben in der Kühltruhe. **Nochmal kochen?** –
   Startseite, ★ 4–5 und > 60 Tage nicht gekocht (beides in `assets/home-more.js`, `#homeMore` nach den Kategorien). **Preis** – „ca. 34 €“ über der
-  Einkaufsliste (`PRICES`/`priceOf()` in shopping.js, Gewürze/Öl zählen nicht, nur bei ≥ 60 % bekannten Artikeln). **Saison-Seite** `/saison/`
+  Einkaufsliste (`KOCHBUCH_UTILS.price` = `PRICES`/`priceOf()`/`priceTotal()` in utils.js, Gewürze/Öl zählen nicht, nur bei ≥ 60 % bekannten Artikeln). **Saison-Seite** `/saison/`
   (`assets/season.js`, `seasonList()` in utils.js; „Mehr“ → Küche). **Ohne …** – Rezeptliste blendet Rezepte mit gemiedenen Zutaten aus
-  (`kochbuch.avoid`, synchronisiert, `KOCHBUCH_UTILS.avoid` mit Sammelbegriffen wie Pilze/Nüsse/Scharf, Blatt `#avoidSheet` wird ans Ende von `<body>`
-  gehängt, sonst liegt es unter der Tab-Leiste); „Woche füllen“ nimmt sie nicht. **Nährwerte** – „Pro Portion ungefähr … kcal · … g Eiweiß“ unter den
+  (`kochbuch.avoid`, synchronisiert, `KOCHBUCH_UTILS.avoid` mit Sammelbegriffen wie Pilze/Nüsse/Scharf); „Woche füllen“ nimmt sie nicht. **Nährwerte** – „Pro Portion ungefähr … kcal · … g Eiweiß“ unter den
   Zutaten (`assets/nutrition.js`, Tabelle je 100 g, nur bei ≥ 85 % bekannten Zutaten und 150–1800 kcal). **Prüfung beim Hochladen** – `#uploadWarn`
   über „Veröffentlichen“ (Titel, Untertitel, Zeitformat, Einheiten, Sauce, Infinitiv; blockiert nichts).
-  Bekannt: bestehende Blätter in `.pageContent` (z. B. `#catSheet`, `#shopOrderSheet`) liegen im Testbrowser unter der Tab-Leiste.
+  Blätter in `.pageContent` hängt `liftSheets()` (utils.js, beim Start) samt Overlay ans Ende von `<body>` – sonst lagen sie unter der Tab-Leiste
+  (`.pageContent` hat z-index 1).
+- **Dritte Ideenliste (Dez. 2026, alle zehn vom Besitzer gewählt, Abschnitt 54 in `styles.css`):** **Preis je Portion** in der Nährwert-Zeile
+  („ca. 1,77 €“, `U.price.total()`), Rezeptliste-Sortierung „Günstig zuerst“ (`recipes-min.json` hat dafür `n` = Portionen und `q` = `[Menge, Einheit, Zutat]`).
+  **Packungsgrößen** auf der Einkaufsliste („2 Packungen à 400 g“, `PACKS`/`packText()` in shopping.js). **Einkaufen nach Tagen**: „Zutaten auf die
+  Einkaufsliste“ im Wochenplan öffnet `#shopDaysSheet` (Tage ab heute mit Gerichten, alle vorgewählt). **Schnell-Timer** ohne Rezept: `assets/quick-timer.js`,
+  Blatt `#quickTimerSheet` (Eier, Nudeln, Reis …, eigene Vorlagen in `kochbuch.ui.quickTimers`, höchstens 8), Startseite „Timer stellen“ (`[data-quick-timer]`)
+  und „Mehr“ → Küche → „Timer“; Timer ohne `url` (Kapsel öffnet dann nichts). **„Ich habe noch …“** über den Zutaten (`#haveBox`): Menge einer Zutat →
+  Portionen. **Haltbarkeit in der Kühltruhe** je Gerichtsart (`KEEP`/`freezer.keep()`/`keepText()`/`soon()` in utils.js: Fisch 2, Suppen/Schmor/Curry/Fleisch 4,
+  Brot/Süßes/Frittiertes 2, sonst 3 Monate; „bald essen“ 3 Wochen vorher). **Kalender-Abo** des Wochenplans: Konto → „Wochenplan im Kalender“
+  (`POST /api/ical` legt `ical:<token>` → uid und `icaltok:<uid>` an, `{renew:true}` erneuert; `GET /api/plan.ics?k=` ohne Anmeldung, Haushalt-Plan,
+  Termin von „anfangen“ bis Essenszeit aus `remind:<uid>`, 14 Tage zurück bis 28 voraus). **Woche als Bild** (`#weekShare`, `KOCHBUCH_WEEK_IMAGE()` in
+  plan.js, 1080 × 1920). **Wünsche**: Rezept → Mehr → „Hätte ich gern“ (`kochbuch.wishes = { <rezept>: { by, u } }`, im Haushalt geteilt), Wochenplan
+  zeigt „Gewünscht“ mit „Für Sa“, „Woche füllen“ +45 Punkte, „Gekocht“ erfüllt den Wunsch.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
@@ -457,7 +469,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   oder öfter als zweimal, nichts aus den letzten 14 Tagen, ein vegetarischer Tag, Vorlauf muss noch zu schaffen sein; Gewicht: ★ und lange nicht
   gekocht + Zufall. Nochmal tippen („Neu mischen“) würfelt die eben gefüllten Tage neu, bis zur nächsten eigenen Änderung; „Rückgängig“ im Hinweis.
 - **Kühltruhe mit Datum (Dez. 2026):** `KOCHBUCH_UTILS.freezer` – Eintrag `{ portions, added, batches: [{ n, added }] }`, +1 = Portion von heute,
-  −1 = älteste zuerst; Liste zeigt „2 seit 4 Monaten · 1 von heute“, ab 90 Tagen „bald essen“ und oben „Bald essen: …“.
+  −1 = älteste zuerst; Liste zeigt „2 seit 4 Monaten · 1 von heute“, ab der Haltbarkeit der Gerichtsart minus 3 Wochen „bald essen“ und oben „Bald essen: …“.
 - **Reste nach dem Kochen (Dez. 2026):** im Abschluss „Guten Appetit!“ unter den Sternen „Etwas übrig?“ (`#cdLeft`): Portionen (Vorschlag ab 4 gekochten die Hälfte,
   sonst 1), „Einfrieren“ (Kühltruhe mit heutigem Datum) oder „Morgen essen“ (Plan morgen als `leftover`). Fehlt, wenn morgen schon Reste davon geplant sind.
 - **Eigene Änderungen (Dez. 2026):** `kochbuch.notes[id].tw = { i<idx>: …, s<idx>: … }` (synchronisiert mit den Notizen). Unter „Meine Notizen“ „Änderung an Zutat
