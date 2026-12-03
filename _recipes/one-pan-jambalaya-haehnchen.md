@@ -14,7 +14,7 @@ ingredients:
   - { qty: 300, unit: "g", item: "Basmatireis" }
   - { qty: 2, unit: "", item: "grüne Paprika" }
   - { qty: 2, unit: "", item: "Zwiebeln" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 320, unit: "g", item: "pikante Paprikasoße" }
   - { qty: 150, unit: "g", item: "Naturjoghurt" }
   - { qty: 70, unit: "g", item: "Tomatenmark" }

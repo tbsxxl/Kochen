@@ -13,7 +13,7 @@ ingredients:
   - { section: "Hack-Tomatensoße" }
   - { qty: 400, unit: "g", item: "Hackfleischzubereitung vom Weiderind" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
-  - { qty: 4, unit: "", item: "Knoblauchzehen" }
+  - { qty: 4, unit: "Zehen", item: "Knoblauch" }
   - { qty: 70, unit: "g", item: "Tomatenmark" }
   - { qty: 12, unit: "g", item: "Gewürzmischung Mezze" }
   - { qty: 800, unit: "g", item: "Kirschtomaten aus der Dose" }

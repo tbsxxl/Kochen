@@ -16,7 +16,7 @@ ingredients:
   - { qty: 125, unit: "g", item: "Mozzarella" }
   - { qty: 10, unit: "g", item: "Basilikum" }
   - { qty: 1, unit: "", item: "Zwiebel" }
-  - { qty: 0.5, unit: "", item: "Knoblauchzehe" }
+  - { qty: 0.5, unit: "Zehe", item: "Knoblauch" }
   - { qty: 4, unit: "g", item: "Hühnerbrühe (Pulver)" }
   - { qty: 2, unit: "EL", item: "Öl" }
   - { qty: 1, unit: "Prise", item: "Salz" }

@@ -564,7 +564,23 @@ const cookOverlay = $("#cookOverlay");
   function stepBasics(text){
     const low = String(text || "").toLowerCase();
     const items = scaledIngredients().filter((i)=> !i.section).map((i)=> String(i.item).toLowerCase());
-    return BASICS.map(([name, re, has], k)=> re.test(low) && !items.some(has) ? { idx: -(k + 1), item: name, basic: true } : null).filter(Boolean);
+    return BASICS.map(([name, re, has], k)=>{
+      if(!re.test(low) || items.some(has)) return null;
+      // „2 EL Öl“, „1 Prise Salz“, „eine Prise frisch gemahlenen Pfeffer“: Menge aus dem Schritt
+      const w = name.toLowerCase();
+      const m = low.match(new RegExp(`(\\d+(?:[.,]\\d+)?|½|eine?n?)\\s+(el|tl|prisen?|schuss|spritzer)\\s+(?:[a-zäöüß]+\\s+){0,2}${w}`));
+      const amt = m ? `${/^ein/.test(m[1]) ? "1" : m[1].replace(".", ",")} ${{ el: "EL", tl: "TL", prise: "Prise", prisen: "Prisen", schuss: "Schuss", spritzer: "Spritzer" }[m[2]]}` : "";
+      return { idx: -(k + 1), item: name, basic: true, amt };
+    }).filter(Boolean);
+  }
+  const basicQty = (i)=> i.amt || "nach Bedarf";
+  // Liegen unter der Leiste „Zurück / Weiter“ noch Zeilen, blendet der Rand weich aus (`.moreBelow`), damit man weiß: weiter scrollen
+  function markMoreBelow(){
+    const nav = cookOverlay?.querySelector(".cookNav"); if(!nav) return;
+    let sc = nav.parentElement;
+    while(sc && sc !== cookOverlay && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    const more = !!sc && sc !== cookOverlay && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 12;
+    cookOverlay.classList.toggle("moreBelow", more);
   }
   function fmtQty(i){
     const unit = U.normUnit(i.unit||"");
@@ -787,7 +803,7 @@ const cookOverlay = $("#cookOverlay");
     // Zutaten dieses Schritts als ruhige Liste (wie die Zutatenliste der Rezeptseite); ohne Zutaten keine Karte
     ckBonWrap.hidden = !hits.length;
     ckBon.innerHTML = hits.length ? `<div class="ckBonHead"><span class="ckBonName">Für diesen Schritt</span><span class="ckBonMeta">${sv} ${sv === 1 ? "Portion" : "Portionen"}</span></div>
-      <ul class="ckBonRows">${hits.map((i)=> `<li><button type="button" class="ckIngBtn" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span>${escHtml(i.basic ? "nach Bedarf" : fmtQty(i) || "")}</span></button></li>`).join("")}</ul>` : "";
+      <ul class="ckBonRows">${hits.map((i)=> `<li><button type="button" class="ckIngBtn" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span>${escHtml(i.basic ? basicQty(i) : fmtQty(i) || "")}</span></button></li>`).join("")}</ul>` : "";
     paintUsed();
   }
   ckBon?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-used-idx]"); if(b) toggleUsed(Number(b.dataset.usedIdx)); });
@@ -851,11 +867,12 @@ const cookOverlay = $("#cookOverlay");
     if(cookStepIngs && cookStepIngsList){
       const hits = [...ingredientsForStep(steps[stepIdx]), ...stepBasics(steps[stepIdx])];
       cookStepIngs.hidden = !hits.length;
-      cookStepIngsList.innerHTML = hits.map(i=>`<button type="button" class="cookStepIng" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span class="num">${escHtml(i.basic ? "nach Bedarf" : fmtQty(i))}</span></button>`).join('');
+      cookStepIngsList.innerHTML = hits.map(i=>`<button type="button" class="cookStepIng" data-used-idx="${i.idx}" aria-pressed="false"><span>${escHtml(i.item)}</span><span class="num">${escHtml(i.basic ? basicQty(i) : fmtQty(i))}</span></button>`).join('');
       paintUsed();
     }
     markStepIngredients();
     if(ckOn()) ckRender();
+    requestAnimationFrame(markMoreBelow);
     const nextPrev = $("#cookNextPreview"), nextText = $("#cookNextText");
     if(nextPrev && nextText){
       const nx = steps[stepIdx + 1];
@@ -1066,6 +1083,9 @@ const cookOverlay = $("#cookOverlay");
   cookingQuick?.addEventListener('click', openCook);
   cookClose?.addEventListener('click', closeCook);
   cookOverlay?.addEventListener('click', (e)=>{ if(e.target === cookOverlay) closeCook(); });
+  cookOverlay?.addEventListener('scroll', markMoreBelow, { capture: true, passive: true });
+  cookOverlay?.addEventListener('click', ()=> requestAnimationFrame(markMoreBelow));
+  window.addEventListener('resize', markMoreBelow, { passive: true });
   cookPrev?.addEventListener('click', ()=>{ if(stepIdx === 0){ showPrep(true); lightTap(); return; } stepIdx--; renderCookStep(); lightTap(); });
   cookNext?.addEventListener('click', ()=>{
     if(prepMode){ showPrep(false); saveCookProgress(true); lightTap(); return; }

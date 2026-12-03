@@ -10,20 +10,20 @@ image: /recipes/images/yangnyeom-tongdak-mvwdlnyd.jpg
 servings: 4
 ingredients:
   - { section: "Hähnchen und Panade" }
-  - { qty: 2, unit: "lb", item: "Hähnchenflügel (Chicken Wings)" }
+  - { qty: 900, unit: "g", item: "Hähnchenflügel (Chicken Wings)" }
   - { qty: 0.5, unit: "TL", item: "grobes Salz" }
   - { qty: 0.5, unit: "TL", item: "schwarzer Pfeffer, gemahlen" }
-  - { qty: 0.5, unit: "cup", item: "Kartoffelstärke" }
-  - { qty: 0.25, unit: "cup", item: "Weizenmehl" }
+  - { qty: 65, unit: "g", item: "Kartoffelstärke" }
+  - { qty: 30, unit: "g", item: "Weizenmehl" }
   - { qty: 0.5, unit: "TL", item: "Natron" }
   - { qty: 2, unit: "", item: "Eier, groß" }
   - { qty: "n. B.", unit: "", item: "Öl zum Frittieren (Mais- oder Pflanzenöl)" }
   - { section: "Soße" }
   - { qty: 2, unit: "TL", item: "Pflanzenöl" }
   - { qty: 3, unit: "Zehen", item: "Knoblauch, fein gehackt" }
-  - { qty: 0.333, unit: "cup", item: "Ketchup" }
-  - { qty: 0.333, unit: "cup", item: "Reissirup" }
-  - { qty: 0.25, unit: "cup", item: "Gochujang" }
+  - { qty: 80, unit: "g", item: "Ketchup" }
+  - { qty: 110, unit: "g", item: "Reissirup" }
+  - { qty: 70, unit: "g", item: "Gochujang" }
   - { qty: 2, unit: "TL", item: "Weißweinessig" }
   - { section: "Zum Servieren" }
   - { qty: 1, unit: "EL", item: "Sesam, geröstet" }

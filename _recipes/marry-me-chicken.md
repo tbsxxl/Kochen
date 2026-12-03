@@ -14,7 +14,7 @@ ingredients:
   - { qty: 500, unit: "g", item: "Kartoffeln, festkochend" }
   - { qty: 250, unit: "g", item: "Brokkoli" }
   - { qty: 1, unit: "", item: "Zwiebel" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 1, unit: "", item: "Tomate" }
   - { qty: 25, unit: "g", item: "Tomatenpesto" }
   - { qty: 100, unit: "g", item: "Crème fraîche, Bio" }

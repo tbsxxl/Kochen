@@ -11,7 +11,7 @@ servings: 4
 ingredients:
   - { qty: 500, unit: "g", item: "Spaghetti" }
   - { qty: 100, unit: "ml", item: "Olivenöl" }
-  - { qty: 5, unit: "", item: "Knoblauchzehen" }
+  - { qty: 5, unit: "Zehen", item: "Knoblauch" }
   - { qty: 2, unit: "", item: "Peperoni" }
   - { qty: 1, unit: "", item: "Tomate" }
   - { qty: 40, unit: "g", item: "Hartkäse (z. B. Grana Padano)" }

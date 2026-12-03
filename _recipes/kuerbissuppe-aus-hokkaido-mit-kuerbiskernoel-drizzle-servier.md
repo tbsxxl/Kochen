@@ -16,7 +16,7 @@ ingredients:
   - { qty: 40, unit: "g", item: "Hartkäse ital. Art, gerieben" }
   - { qty: 600, unit: "g", item: "Hokkaido-Kürbis" }
   - { qty: 1, unit: "", item: "Zwiebel" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 10, unit: "ml", item: "Kürbiskernöl" }
   - { qty: 8, unit: "g", item: "Gemüsebrühpulver" }
   - { qty: "n. B.", unit: "", item: "Worcestersauce (für vegetarisch weglassen)" }

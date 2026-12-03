@@ -13,7 +13,7 @@ ingredients:
   - { qty: 300, unit: "g", item: "Schinkenspeck am Stück" }
   - { qty: 3, unit: "", item: "Paprikaschoten, bunt" }
   - { qty: 3, unit: "", item: "Zwiebeln" }
-  - { qty: 2, unit: "Pck.", item: "Passierte Tomaten" }
+  - { qty: 1000, unit: "g", item: "Passierte Tomaten" }
   - { qty: 3, unit: "EL", item: "Honig" }
   - { qty: 3, unit: "TL", item: "Kreuzkümmel" }
   - { qty: "n. B.", unit: "", item: "Salz" }

@@ -11,7 +11,7 @@ servings: 4
 ingredients:
   - { qty: 500, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 300, unit: "g", item: "Basmatireis" }
-  - { qty: 2, unit: "", item: "Porree-Stangen" }
+  - { qty: 2, unit: "Stangen", item: "Porree" }
   - { qty: 4, unit: "", item: "Karotten" }
   - { qty: 10, unit: "g", item: "glatte Petersilie" }
   - { qty: 300, unit: "g", item: "Kochsahne, leicht" }

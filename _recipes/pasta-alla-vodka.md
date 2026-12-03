@@ -12,7 +12,7 @@ ingredients:
   - { qty: 500, unit: "g", item: "Rigatoni" }
   - { qty: 2, unit: "Dosen", item: "geschälte Tomaten" }
   - { qty: 1, unit: "", item: "Zwiebel" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 75, unit: "ml", item: "Wodka" }
   - { qty: 150, unit: "ml", item: "Sahne" }
   - { qty: 30, unit: "g", item: "Pecorino Romano, frisch gerieben" }

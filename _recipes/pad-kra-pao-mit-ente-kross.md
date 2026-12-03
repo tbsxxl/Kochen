@@ -11,10 +11,10 @@ image: /recipes/images/pad-kra-pao-mvvbtcbr.jpg
 servings: 4
 ingredients:
   - { qty: 300, unit: "g", item: "Jasminreis" }
-  - { qty: 2, unit: "", item: "Porree-Stangen" }
+  - { qty: 2, unit: "Stangen", item: "Porree" }
   - { qty: 2, unit: "", item: "Karotten" }
   - { qty: 300, unit: "g", item: "Champignons" }
-  - { qty: 2, unit: "", item: "Knoblauchzehen" }
+  - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 10, unit: "g", item: "Thai-Basilikum" }
   - { qty: 40, unit: "g", item: "Ketjap Manis" }
   - { qty: 40, unit: "ml", item: "Sojasoße" }

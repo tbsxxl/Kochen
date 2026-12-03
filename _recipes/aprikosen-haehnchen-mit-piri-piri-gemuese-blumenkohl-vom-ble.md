@@ -19,7 +19,7 @@ ingredients:
   - { qty: 1, unit: "", item: "Karotte" }
   - { qty: 6, unit: "g", item: "Piri-Piri-Gewürzmischung" }
   - { qty: 75, unit: "g", item: "Naturjoghurt" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 2, unit: "g", item: "Kokos-Curry-Gewürzmischung" }
   - { qty: 2, unit: "EL", item: "Öl" }
   - { qty: "n. B.", unit: "", item: "Salz" }

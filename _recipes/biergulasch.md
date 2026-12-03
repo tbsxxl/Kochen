@@ -11,7 +11,7 @@ servings: 4
 ingredients:
   - { qty: 500, unit: "g", item: "Rindergulasch" }
   - { qty: 1, unit: "", item: "große Zwiebel" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 1, unit: "", item: "Karotte" }
   - { qty: 200, unit: "ml", item: "Guinness (dunkles Bier)" }
   - { qty: 600, unit: "ml", item: "Gemüsebrühe" }

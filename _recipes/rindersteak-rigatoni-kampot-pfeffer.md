@@ -14,7 +14,7 @@ ingredients:
   - { qty: 250, unit: "g", item: "Rosenkohl" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
   - { qty: 150, unit: "g", item: "Kochsahne leicht" }
-  - { qty: 1, unit: "", item: "Knoblauchzehe" }
+  - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 2, unit: "g", item: "Kampot-Pfeffer" }
 ---
 
