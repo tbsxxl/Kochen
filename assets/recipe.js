@@ -63,8 +63,24 @@
       .map((t, idx) => ({ idx, item: t, unit: '', qty: null }));
   }
 
+  // Backform umrechnen (Dez. 2026): Front Matter `form: "26 cm"` (rund) oder "20x30 cm" (eckig); andere Form = Mengen nach Fläche
+  const formSel = $("#formSelect");
+  const formArea = (f)=>{
+    const m = String(f || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(?:[x×]\s*(\d+(?:\.\d+)?))?\s*cm/i);
+    if(!m) return 0;
+    return m[2] ? Number(m[1]) * Number(m[2]) : Math.PI * (Number(m[1]) / 2) ** 2;
+  };
+  const formName = (f)=> /[x×]/.test(f) ? f.replace(/\s*[x×]\s*/, " × ") : `${f.replace(/\s*cm/i, "")} cm rund`;
+  const baseForm = String(data.form || "").trim(), baseArea = formArea(baseForm);
+  if(formSel && baseArea){
+    const opts = ["18 cm", "20 cm", "22 cm", "24 cm", "26 cm", "28 cm", "20x20 cm", "24x24 cm", "20x30 cm", "25x35 cm", "30x40 cm"];
+    if(!opts.some((o)=> formArea(o) === baseArea && /[x×]/.test(o) === /[x×]/.test(baseForm))) opts.unshift(baseForm);
+    formSel.innerHTML = opts.map((o)=> `<option value="${o}"${formArea(o) === baseArea && /[x×]/.test(o) === /[x×]/.test(baseForm) ? " selected" : ""}>${formName(o)}${formArea(o) === baseArea && /[x×]/.test(o) === /[x×]/.test(baseForm) ? " (Rezept)" : ""}</option>`).join("");
+    formSel.addEventListener("change", ()=>{ renderIngredients(); showBase(); lightTap(); });
+  }
+  const formFactor = ()=> (formSel && baseArea) ? (formArea(formSel.value) / baseArea || 1) : 1;
   function scaledIngredients(){
-    const factor = currentServings() / baseServings;
+    const factor = currentServings() / baseServings * formFactor();
     let ings = Array.isArray(data.ingredients) ? data.ingredients : [];
     // Fallback: allow recipes that keep ingredients in markdown body.
     if(!ings.length) ings = parseIngredientsFromBody();
@@ -90,6 +106,24 @@ function setIngChecks(v){ ls.set(ingCheckKey, v); }
 // Ohne Menge („Salz“) wie „n. B.“ anzeigen – außer der Name sagt es schon („nach Geschmack Salz“, „zum Garnieren“)
 function noQty(it){ return /\b(nach|zum|zur|für)\b/i.test(String(it.item || "")) ? "" : "nach Bedarf"; }
 
+// Ersatz (Dez. 2026): unter den Zutaten und im Zutaten-Reiter des Kochmodus „Fehlt etwas?“ – je Zutat ein Ersatz aus `U.subFor()`
+function renderSubs(){
+  if(!U.subFor) return;
+  const seen = new Set(), rows = [];
+  for(const it of scaledIngredients()){
+    if(it.section) continue;
+    const tip = U.subFor(it.item), k = U.shopName(it.item).toLowerCase();
+    if(!tip || seen.has(k)) continue; seen.add(k);
+    rows.push(`<li><span class="subName">${escH(U.shopName(it.item))}</span><span class="subTip">${escH(tip)}</span></li>`);
+  }
+  ["#subBox", "#cookSubBox"].forEach((sel)=>{
+    const box = document.querySelector(sel); if(!box) return;
+    box.hidden = !rows.length;
+    box.querySelector(".subList").innerHTML = rows.join("");
+    box.querySelector(".subCount").textContent = `Ersatz für ${rows.length} ${rows.length === 1 ? "Zutat" : "Zutaten"}`;
+  });
+}
+const escH = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 function renderIngredients(){
   if(!listEl) return;
   const all = scaledIngredients();
@@ -145,7 +179,12 @@ function renderGroup(container, items, checks){
 
 
   const ingBase = $("#ingBase");
-  function showBase(){ if(ingBase) ingBase.hidden = currentServings() === baseServings; }
+  function showBase(){
+    if(!ingBase) return;
+    const f = formFactor() !== 1;
+    ingBase.hidden = currentServings() === baseServings && !f;
+    ingBase.innerHTML = `Originalrezept: ${baseServings} Portionen${f ? `, Form ${escH(formName(baseForm))}` : ""}`;
+  }
   function setServings(v){
     const prev = currentServings();
     const n = Math.max(1, Math.min(999, Math.round(Number(v) || baseServings)));
@@ -162,7 +201,15 @@ function renderGroup(container, items, checks){
   servingsInput?.addEventListener("blur", ()=>{ setServings(currentServings()); });
   servingsPlus?.addEventListener("click", ()=> setServings(currentServings() + 1));
   servingsMinus?.addEventListener("click", ()=> setServings(currentServings() - 1));
+  renderSubs();
   showBase();
+
+  // Nährwerte ungefähr (nutrition.js): je Portion, aus den Originalmengen
+  const nutriLine = $("#nutriLine");
+  if(nutriLine && window.KOCHBUCH_NUTRI){
+    const nv = window.KOCHBUCH_NUTRI(data.ingredients, baseServings);
+    if(nv){ nutriLine.textContent = `Pro Portion ungefähr ${nv.kcal} kcal · ${nv.protein} g Eiweiß`; nutriLine.hidden = false; }
+  }
 
   // 1) Schritte auf der Rezeptseite abhaken (antippen); gilt 12 Stunden
   const STEPS_KEY = "kochbuch.ui.stepsDone";
@@ -835,6 +882,30 @@ const cookOverlay = $("#cookOverlay");
   }
   setInterval(()=>{ if(cookOverlay?.classList.contains("open")) renderEta(); }, 30000);
 
+  // Währenddessen (Dez. 2026): hat ein Schritt eine längere Garzeit ohne Zutun (≥ 8 Min backen/köcheln/ziehen …), stehen die nächsten
+  // ein bis zwei Schritte darunter, die man in der Zeit erledigen kann – bis zu einem Schritt, der das Ergebnis braucht (anrichten, nach der Garzeit …)
+  const PASSIVE = /(backen|garen|rösten|köcheln|schmoren|ziehen lassen|ruhen|quellen|marinieren|abkühlen|kühlen|gehen lassen|im (?:vorgeheizten |heißen )?ofen|einkochen)/i;
+  const NEEDS = /(nach (?:der|dem) (?:gar|back|koch|schmor)?zeit|aus dem ofen|herausnehmen|anrichten|servieren|toppen|auf teller)/i;
+  function whileSteps(i){
+    const t = steps[i] || "";
+    if(U.stepMinutes(t) < 8 || !PASSIVE.test(t)) return [];
+    const out = [];
+    for(let j = i + 1; j < steps.length && out.length < 2; j++){
+      if(NEEDS.test(steps[j])) break;
+      out.push(j);
+    }
+    return out;
+  }
+  const ckWhile = $("#ckWhile");
+  function renderWhile(){
+    if(!ckWhile) return;
+    const js = prepMode ? [] : whileSteps(stepIdx);
+    ckWhile.hidden = !js.length;
+    if(!js.length){ ckWhile.innerHTML = ""; return; }
+    const name = (j)=>{ const a = CS ? CS.analyze(steps[j]).title : ""; return a || steps[j].split(/[.!?]/)[0].slice(0, 40); };
+    ckWhile.innerHTML = `<p class="ckWhileHead">Währenddessen</p>` + js.map((j)=> `<button type="button" class="ckWhileBtn pressable" data-goto="${j}"><span class="ckWhileN">Schritt ${j + 1}</span><span class="ckWhileT">${escHtml(name(j))}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
+  }
+  ckWhile?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-goto]"); if(!b) return; stepIdx = Number(b.dataset.goto); renderCookStep(); lightTap(); });
   function renderCookStep(){
     if(!cookStepText || !cookStepPill) return;
     renderEta();
@@ -847,6 +918,7 @@ const cookOverlay = $("#cookOverlay");
       const np = $("#cookNextPreview"); if(np) np.hidden = true;
       // Zutaten rechts (iPad) ohne Hervorhebung: die gilt erst für Schritt 1
       cookOverlay?.querySelectorAll(".isStep").forEach((el)=> el.classList.remove("isStep"));
+      if(ckWhile) ckWhile.hidden = true;
       cookStepPill.textContent = "Vorbereiten";
       cookStepPill.setAttribute("aria-label", "Vorbereiten, vor Schritt 1");
       if(cookProgressBar) cookProgressBar.style.transform = "scaleX(0)";
@@ -872,6 +944,7 @@ const cookOverlay = $("#cookOverlay");
     }
     markStepIngredients();
     if(ckOn()) ckRender();
+    renderWhile();
     requestAnimationFrame(markMoreBelow);
     const nextPrev = $("#cookNextPreview"), nextText = $("#cookNextText");
     if(nextPrev && nextText){
@@ -1024,6 +1097,10 @@ const cookOverlay = $("#cookOverlay");
       if(typeof window.updateFavBadges === "function") window.updateFavBadges();
       renderFreezer?.(); successTap();
       UI.toast?.(`${leftN} ${leftN === 1 ? "Portion" : "Portionen"} in der Kühltruhe`, { label: "Rückgängig", run: ()=>{ const g = U.freezer.get(); U.freezer.setCount(data.id, Math.max(0, (Number(g[data.id]?.portions) || 0) - leftN), g); U.freezer.set(g); renderFreezer?.(); } });
+    }
+    if(a === "fridge" && U.fridge){
+      U.fridge.add(data.id, data.title, leftN); successTap();
+      UI.toast?.(`${leftN} ${leftN === 1 ? "Portion" : "Portionen"} im Kühlschrank – ${U.fridge.left({ added: new Date().toISOString() })} Tage gut`, { label: "Rückgängig", run: ()=>{ const f = U.fridge.get(); const e = f[data.id]; if(e){ e.portions -= leftN; if(e.portions <= 0) delete f[data.id]; U.fridge.set(f); } } });
     }
     if(a === "tomorrow"){
       const p = U.plan.get(), k = U.plan.key(new Date(Date.now() + 86400000));

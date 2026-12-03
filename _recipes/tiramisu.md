@@ -8,6 +8,7 @@ tags: ["vegetarisch", "klassiker"]
 time: "ca. 30 Min + 2 Std kühlen"
 image: /recipes/images/tiramisu-mvwdmlfr.jpg
 servings: 6
+form: "20x20 cm"
 ingredients:
   - { qty: 4, unit: "", item: "Eier (Größe L), sehr frisch" }
   - { qty: 500, unit: "g", item: "Mascarpone" }

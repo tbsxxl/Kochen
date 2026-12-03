@@ -10,6 +10,7 @@ layout: default
     title: {{ page.title | jsonify }},
     subtitle: {{ page.subtitle | default: "" | jsonify }},
     baseServings: {{ page.servings | default: 1 | jsonify }},
+    form: {{ page.form | default: "" | jsonify }},
     ingredients: {{ page.ingredients | jsonify }},
     category: {{ page.category | default: "" | jsonify }},
     time: {{ page.time | default: "" | jsonify }},
@@ -138,9 +139,12 @@ layout: default
         </div>
       </div>
       <div class="ingBase" id="ingBase" hidden>Originalrezept: <span id="baseServings"></span> Portionen</div>
+      {% if page.form %}<div class="formRow" id="formRow"><label class="formLabel" for="formSelect">Deine Form</label><select id="formSelect" class="formSelect"></select></div>{% endif %}
       <div class="listGroup" id="ingredientsGroup">
         <div id="ingredientsList" style="--ingN:{{ page.ingredients | size }}"></div>
       </div>
+      <p class="nutriLine" id="nutriLine" hidden></p>
+      <details class="subBox" id="subBox" hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
     </div>
 
     <div class="recipeBody" id="stepsPane" role="tabpanel" style="padding:0 16px 16px 16px">
@@ -356,6 +360,7 @@ layout: default
       <div class="ckHead" id="ckHead" hidden></div>
       <div class="cookStep" id="cookStepText" aria-live="polite"></div>
       <div class="ckTimer" id="ckTimer" hidden></div>
+      <div class="ckWhile" id="ckWhile" hidden></div>
       <figure class="ckStage" id="ckStage" hidden></figure>
       <div class="ckBonWrap" id="ckBonWrap" hidden><div class="ckBon" id="ckBon"></div></div>
       <div class="cookStepIngs" id="cookStepIngs" hidden>
@@ -374,6 +379,7 @@ layout: default
     <div class="cookPanel" id="cookPanelIngs" role="tabpanel" hidden>
       <div class="cookIngsHead">Zutaten</div>
       <div class="cookIngs" id="cookIngredients"></div>
+      <details class="subBox" id="cookSubBox" hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
     </div>
   </div>
   <!-- Abschluss nach dem letzten Schritt: Foto, „Guten Appetit“, gleich bewerten -->
@@ -398,6 +404,7 @@ layout: default
         <div class="cdLeftBtns">
           <button class="cdLeftBtn pressable" type="button" data-left="freeze">Einfrieren</button>
           <button class="cdLeftBtn pressable" type="button" data-left="tomorrow">Morgen essen</button>
+          <button class="cdLeftBtn pressable" type="button" data-left="fridge">In den Kühlschrank</button>
         </div>
       </div>
     </div>
@@ -409,6 +416,7 @@ layout: default
 
 <script defer src="{{ '/assets/prep.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/cook-scene.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/nutrition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe-pdf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/share-image.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

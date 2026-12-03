@@ -4107,3 +4107,81 @@ html.shopMode #shopShare,html.shopMode #reweStart,html.shopMode .shopSuggest{dis
 .cookOverlay.moreBelow .cookNav::before{opacity:1}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNav::before{background:linear-gradient(to bottom, transparent, var(--a2Bg))}
 @media (prefers-reduced-motion: reduce){.cookNav::before{transition:none}}
+
+/* ==== 53. Zweite Ideenliste (Dez. 2026) ====
+   Startseite: Kühlschrank-Reste und „Nochmal kochen?“ (`#homeMore`, home-more.js; auch Kühltruhe und Saison-Seite nutzen die Zeilen `.hmRow`).
+   Rezeptseite: „Fehlt etwas?“ (Ersatz), Nährwerte ungefähr, andere Backform. Kochmodus: „Währenddessen“. Einkaufsliste: ungefährer Preis.
+   Rezeptliste: „Ohne …“. Hochladen: Hinweise vor dem Veröffentlichen. */
+.homeMore .hmList + .homeSectionHead{margin-top:18px}
+.hmHead{margin:18px 4px 8px;font-size:var(--fs20, 1.25rem);font-weight:600;letter-spacing:-.01em}
+.hmList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.hmRow{display:flex;align-items:center;gap:8px;border-radius:14px}
+.hmLink{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 4px;color:inherit;text-decoration:none;border-radius:14px}
+.hmLink > .ico{width:1rem;height:1rem;opacity:.45;flex:0 0 auto}
+.hmImg{flex:0 0 auto;width:3.25rem;height:3.25rem;border-radius:12px;object-fit:cover;background:var(--surface2, var(--fill))}
+.hmText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hmTitle{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmSub{display:flex;align-items:center;gap:4px;font-size:var(--fs14, .875rem);color:var(--sub2)}
+.hmSub .ico{width:.875rem;height:.875rem;color:var(--leaf)}
+.hmEat{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);color:var(--leaf);font:inherit;font-size:var(--fs14, .875rem);font-weight:600;cursor:pointer}
+.hmEat:focus-visible,.hmLink:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.hmLink:hover{background:var(--fill)}}
+.fzFridge{margin-bottom:8px}
+/* Saison-Seite */
+.seasonItem{margin-bottom:10px}
+.seasonName{margin:14px 4px 4px;font-size:var(--fs17, 1.0625rem);font-weight:600}
+.seasonAlso,.seasonNone{margin:10px 4px;color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.45}
+.seasonNone a{color:var(--leaf)}
+/* Rezeptseite: Ersatz, Nährwerte, Backform */
+.subBox{margin:14px 0 0;border-top:1px solid var(--line);padding-top:4px}
+.subSum{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--leaf);list-style:none}
+.subSum::-webkit-details-marker{display:none}
+.subSum::after{content:"";width:.5rem;height:.5rem;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease, ease)}
+.subBox[open] > .subSum::after{transform:rotate(-135deg)}
+.subCount{font-weight:400;color:var(--sub2)}
+.subList{list-style:none;margin:0 0 6px;padding:0}
+.subList li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.subList li:last-child{border-bottom:0}
+.subName{font-weight:600}
+.subTip{color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.4}
+.nutriLine{margin:12px 0 0;color:var(--sub2);font-size:var(--fs14, .875rem)}
+.formRow{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+.formLabel{font-size:var(--fs15, .9375rem);color:var(--sub2)}
+.formSelect{min-height:44px;font-size:1rem;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface, var(--bg));color:inherit;font-family:inherit}
+@media (prefers-reduced-motion: reduce){.subSum::after{transition:none}}
+/* Kochmodus: Zutaten-Reiter mit Ersatz */
+.cookOverlay .subBox{border-top-color:var(--cLine, var(--line))}
+.cookOverlay .subSum{color:var(--cLeaf, var(--leaf))}
+.cookOverlay .subTip,.cookOverlay .subCount{color:var(--cSub, var(--sub2))}
+.cookOverlay .subList li{border-bottom-color:var(--cLine, var(--line))}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .subSum{color:#fff}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .subTip,html:not(.skin):not(.retro) .cookOverlay.ckNew .subCount{color:var(--a2Sage)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .subBox,html:not(.skin):not(.retro) .cookOverlay.ckNew .subList li{border-color:rgba(255,255,255,.18)}
+/* Kochmodus: Währenddessen */
+.ckWhile{margin:18px 0 0}
+.ckWhileHead{margin:0 0 4px;font-size:.9375rem;font-weight:600;color:var(--cSub, var(--sub2))}
+.ckWhileBtn{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;border:0;border-top:1px solid var(--cLine, var(--line));background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ckWhileBtn .ico{width:1rem;height:1rem;margin-left:auto;opacity:.6;flex:0 0 auto}
+.ckWhileN{flex:0 0 auto;font-size:.875rem;color:var(--cSub, var(--sub2));font-variant-numeric:tabular-nums}
+.ckWhileT{min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckWhileBtn:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileHead,html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileN{color:var(--a2Sage)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba(255,255,255,.18);color:#fff}
+@media (min-width:768px){
+  html:not(.skin):not(.retro) .cookOverlay.ckNew:not(.isPrep) .ckWhile{grid-column:1;grid-row:5;align-self:start}
+}
+/* Einkaufsliste: Preis */
+.shopPrice{color:var(--sub2)}
+/* Rezeptliste: „Ohne …“ */
+.avoidChip{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avoidHint{margin:0 0 12px}
+.avoidChips{margin:14px 0 4px}
+#avoidSheet{height:auto;max-height:calc(100% - 64px - env(safe-area-inset-top))}
+.avoidSheetBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.avoidScroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#avoidSheet .btn.action{flex:none;width:100%;margin-top:12px}
+/* Hochladen: Hinweise */
+.uploadWarn{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--fill)}
+.uploadWarnHead{margin:0 0 6px;font-weight:600}
+.uploadWarn ul{margin:0;padding-left:1.1rem;color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.45}
+.uploadWarn li + li{margin-top:4px}

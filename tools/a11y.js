@@ -17,7 +17,7 @@ const BASE = (process.argv[2] || 'http://localhost:8411').replace(/\/$/, '');
 const R = '/rezepte/dal-curry-geroesteter-blumenkohl/', R2 = '/rezepte/spareribs-spirale/';
 const TG = `/zusammen-kochen/?r=${R},${R2}`;
 
-const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/rueckblick/', TG, '/konto/', '/backup/', '/was-koche-ich/', '/menues/', '/menues/?m=qa', R];
+const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/saison/', '/rueckblick/', TG, '/konto/', '/backup/', '/was-koche-ich/', '/menues/', '/menues/?m=qa', R];
 // Blätter/Überlagerungen: Seite, Auslöser (Klicks nacheinander), was offen sein soll
 const SHEETS = [
   { page: '/', open: ['#moreBtn'], sheet: '#sheet' },
@@ -28,6 +28,7 @@ const SHEETS = [
   { page: R, open: ['#recipeSegWrap >> text=Zubereitung', '#twAdd'], sheet: '#twSheet' },
   { page: R, open: ['#cookingModeQuick'], sheet: '#cookOverlay', noEscape: false },
   { page: '/shopping/', open: ['#shopModeBtn', '#shopOrderBtn'], sheet: '#shopOrderSheet' },
+  { page: '/rezeptindex/', open: ['#avoidBtn'], sheet: '#avoidSheet' },
   { page: '/wochenplan/', open: ['[data-add]'], sheet: '#pickSheet' },
   { page: TG, open: ['#tgAdd'], sheet: '#tgPickSheet' },
   { page: '/menues/?m=qa', open: ['#mnAdd'], sheet: '#mnPickSheet' },

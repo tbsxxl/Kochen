@@ -70,11 +70,25 @@
       </div>`;
   }
 
+  // Kühlschrank-Reste (Dez. 2026) stehen oben auf derselben Seite: kurz haltbar, darum zuerst
+  function fridgeHtml(){
+    const U = window.KOCHBUCH_UTILS; if(!U || !U.fridge) return '';
+    const fr = U.fridge.get(), ids = Object.keys(fr).filter(id=> fr[id] && fr[id].portions > 0).sort((a,b)=> U.fridge.left(fr[a]) - U.fridge.left(fr[b]));
+    if(!ids.length) return '';
+    return `<h2 class="hmHead">Im Kühlschrank</h2><ul class="hmList fzFridge">${ids.map(id=>{ const e = fr[id], n = Number(e.portions) || 1, r = lookup(id);
+      return `<li class="hmRow"><a class="hmLink pressable" href="${esc(id)}"><span class="hmText"><span class="hmTitle">${esc(r?.title || e.title || 'Reste')}</span><span class="hmSub">${n} ${n === 1 ? 'Portion' : 'Portionen'} · ${esc(U.fridge.label(e))}</span></span></a><button class="hmEat pressable" type="button" data-eat="${esc(id)}">Gegessen</button></li>`; }).join('')}</ul><h2 class="hmHead">In der Kühltruhe</h2>`;
+  }
+  host.addEventListener('click', (ev)=>{
+    const b = ev.target.closest('[data-eat]'); if(!b) return;
+    const U = window.KOCHBUCH_UTILS, id = b.dataset.eat, before = U.fridge.get()[id];
+    U.fridge.remove(id); render();
+    window.KOCHBUCH_UI?.toast?.('Aus dem Kühlschrank genommen', { label: 'Rückgängig', run: ()=>{ const f = U.fridge.get(); f[id] = before; U.fridge.set(f); render(); } });
+  });
   function render(){
     const f = getFreezer();
     const ids = Object.keys(f);
     if(!ids.length){
-      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Noch nichts eingefroren</div><div class="uEmptyText">Öffne ein Rezept und tippe unter dem Foto auf „Mehr“ → „Kühltruhe“.</div></div>`;
+      host.innerHTML = fridgeHtml() + `<div class="uEmpty"><div class="uEmptyTitle">Noch nichts eingefroren</div><div class="uEmptyText">Öffne ein Rezept und tippe unter dem Foto auf „Mehr“ → „Kühltruhe“.</div></div>`;
       return;
     }
     // Älteste zuerst: was am längsten drin ist, sollte zuerst gegessen werden
@@ -82,7 +96,7 @@
     // Was seit 3 Monaten drin ist, oben als ruhige Zeile „Bald essen: …“
     const soon = ids.filter(id=> age(f[id]?.added).days >= 90).map(id=> lookup(id)?.title).filter(Boolean);
     const hint = soon.length ? `<p class="freezerSoon">Bald essen: ${soon.slice(0, 3).map(esc).join(', ')}${soon.length > 3 ? ` und ${soon.length - 3} weitere` : ''} – seit über 3 Monaten in der Truhe.</p>` : '';
-    host.innerHTML = `${hint}<div class="stack">${ids.map(id=>row(id,f[id])).join('')}</div>`;
+    host.innerHTML = `${fridgeHtml()}${hint}<div class="stack">${ids.map(id=>row(id,f[id])).join('')}</div>`;
     if(typeof window.updateFavBadges === 'function') window.updateFavBadges();
   }
 

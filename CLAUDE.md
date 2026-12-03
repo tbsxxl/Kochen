@@ -41,7 +41,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices` pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.
@@ -402,6 +402,21 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   merken?“, je Zutat nur einmal, `kochbuch.ui.spiceAsked`). Wer einen Schrank-Artikel von Hand auf die Einkaufsliste setzt oder ihn im
   Gewürzschrank abhakt („auf die Liste?“), hat ihn leer: er fliegt aus dem Schrank, der Listeneintrag trägt `spice: true` und kommt beim
   Abhaken (gekauft) zurück in den Schrank.
+- **Zweite Ideenliste (Dez. 2026, alle zehn vom Besitzer gewählt, Abschnitt 53 in `styles.css`):**
+  **Ersatz** – „Fehlt etwas?“ unter den Zutaten und im Zutaten-Reiter des Kochmodus (`#subBox`/`#cookSubBox`, `renderSubs()` in recipe.js, Tabelle `SUBS` +
+  `subFor()` in utils.js). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
+  Fläche (`formFactor()` in recipe.js); im Formular Feld „Backform“, Worker übernimmt `form` (gesetzt bei Tiramisu, Lasagne, Nudelauflauf).
+  **Währenddessen** – Schritt mit ≥ 8 Min Garzeit ohne Zutun (`PASSIVE`) zeigt die nächsten ein bis zwei Schritte zum Springen (`#ckWhile`, `whileSteps()`),
+  bis zu einem Schritt, der das Ergebnis braucht (`NEEDS`). **Kühlschrank-Reste** – `KOCHBUCH_UTILS.fridge` (`kochbuch.fridge`, synchronisiert, 3 Tage),
+  im Abschluss „In den Kühlschrank“, Startseite „Im Kühlschrank“/„Heute noch essen“ mit „Gegessen“, auch oben in der Kühltruhe. **Nochmal kochen?** –
+  Startseite, ★ 4–5 und > 60 Tage nicht gekocht (beides in `assets/home-more.js`, `#homeMore` nach den Kategorien). **Preis** – „ca. 34 €“ über der
+  Einkaufsliste (`PRICES`/`priceOf()` in shopping.js, Gewürze/Öl zählen nicht, nur bei ≥ 60 % bekannten Artikeln). **Saison-Seite** `/saison/`
+  (`assets/season.js`, `seasonList()` in utils.js; „Mehr“ → Küche). **Ohne …** – Rezeptliste blendet Rezepte mit gemiedenen Zutaten aus
+  (`kochbuch.avoid`, synchronisiert, `KOCHBUCH_UTILS.avoid` mit Sammelbegriffen wie Pilze/Nüsse/Scharf, Blatt `#avoidSheet` wird ans Ende von `<body>`
+  gehängt, sonst liegt es unter der Tab-Leiste); „Woche füllen“ nimmt sie nicht. **Nährwerte** – „Pro Portion ungefähr … kcal · … g Eiweiß“ unter den
+  Zutaten (`assets/nutrition.js`, Tabelle je 100 g, nur bei ≥ 85 % bekannten Zutaten und 150–1800 kcal). **Prüfung beim Hochladen** – `#uploadWarn`
+  über „Veröffentlichen“ (Titel, Untertitel, Zeitformat, Einheiten, Sauce, Infinitiv; blockiert nichts).
+  Bekannt: bestehende Blätter in `.pageContent` (z. B. `#catSheet`, `#shopOrderSheet`) liegen im Testbrowser unter der Tab-Leiste.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

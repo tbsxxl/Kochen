@@ -8,7 +8,9 @@
     "kochbuch.shopsections",
     "kochbuch.ui.pantry",
     "kochbuch.spices",
-    "kochbuch.menus"
+    "kochbuch.menus",
+    "kochbuch.fridge",
+    "kochbuch.avoid"
   ];
 
   const $ = (s)=>document.querySelector(s);
