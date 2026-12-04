@@ -22,6 +22,10 @@ prep:
   - "2 Std vorher: Fleisch schneiden und marinieren (Schritte 1–3)"
   - "Holzspieße 10 Min. in Wasser einweichen"
   - { later: "Tzatziki und Krautsalat anrichten, während die Spieße grillen" }
+airfryer:
+  note: "Kurze Spieße nehmen (oder kürzen), damit sie in den Korb passen."
+  steps:
+    "5": "Spieße nebeneinander in den Korb der Heißluftfritteuse legen (bei Bedarf in zwei Runden) und bei 200 °C 8–10 Min garen, nach der Hälfte wenden."
 ---
 
 ## Schritte

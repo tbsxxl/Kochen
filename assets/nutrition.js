@@ -58,12 +58,25 @@
       const g = grams(q, i.unit, name, hit[3]);
       if(g === null){ miss.push(`${i.item} [${i.unit || "ohne Einheit"}]`); continue; }
       const gg = (/frittier/.test(String(i.item).toLowerCase()) ? g * 0.05 : /öl\b|öl$/.test(name) && g > 150 ? g * 0.1 : g) * part;   // Frittieröl: nur ein Teil bleibt im Essen
-      known++; kcal += hit[1] * gg / 100; prot += hit[2] * gg / 100; if(why) rows.push([i.item, Math.round(gg), Math.round(hit[1] * gg / 100)]);
+      known++; kcal += hit[1] * gg / 100; prot += hit[2] * gg / 100; if(why) rows.push([i.item, Math.round(gg), Math.round(hit[1] * gg / 100), Math.round(hit[2] * gg / 100)]);
     }
     const k = kcal / servings;
     if(why) return { rows, miss, share: all ? known / all : 0, kcal: Math.round(k) };   // für tools/nutri-check (welche Zutaten fehlen)
     if(!all || known / all < 0.85 || !(servings > 0)) return null;
     if(k < 40 || k > 3000) return null;   // eher eine Lücke in der Tabelle
     return { kcal: Math.round(k / 10) * 10, protein: Math.round(prot / servings) };
+  };
+  // Kurzform aus /assets/recipes-min.json: q = [[Menge, Einheit, Zutat], [null, null, null, "Abschnitt"], …]
+  window.KOCHBUCH_NUTRI.fromQ = (q)=> (q || []).map((x)=> x && x[2] ? { qty: x[0], unit: x[1] || "", item: x[2] } : x && x[3] ? { section: x[3] } : null).filter(Boolean);
+  // Je Portion: { kcal, protein, eur } (jeweils null, wenn unbekannt) – für Wochenplan, Budget und Rezeptliste
+  window.KOCHBUCH_NUTRI.facts = (ings, servings)=>{
+    const n = Number(servings) || 1, U = window.KOCHBUCH_UTILS;
+    const nv = window.KOCHBUCH_NUTRI(ings, n);
+    let eur = null;
+    if(U && U.price){
+      const items = (ings || []).filter((i)=> i && i.item).map((i)=> ({ qty: U.tryNum ? U.tryNum(i.qty) : Number(i.qty), unit: i.unit || "", item: i.item }));
+      const sum = U.price.total(items); if(sum) eur = sum / n;
+    }
+    return { kcal: nv ? nv.kcal : null, protein: nv ? nv.protein : null, eur };
   };
 })();

@@ -37,6 +37,26 @@
     if(sd) (sd.items || []).forEach((i)=>{ const q = U.tryNum(i.qty); out.push({ ...i, qty: q === null ? i.qty : q * servings }); });
     return out;
   }
+  // Kosten und Nährwerte (Dez. 2026): je Rezept einmal gerechnet (nutrition.js + utils.js)
+  const factCache = new Map();
+  const facts = (r)=>{ if(!factCache.has(r.id)) factCache.set(r.id, window.KOCHBUCH_NUTRI?.facts ? window.KOCHBUCH_NUTRI.facts(r.ingredients, r.servings) : {}); return factCache.get(r.id); };
+  // Einkaufskosten eines Plan-Eintrags (Reste/Kühltruhe kosten nichts mehr)
+  const costOf = (e, r)=>{ if(e.leftover || !U.price) return 0; const items = scaled(r, servingsOf(e, r), e).filter((i)=> i && i.item); return U.price.total(items) || (facts(r).eur || 0) * servingsOf(e, r); };
+  function renderSum(plan){
+    const el = $("#weekSum"); if(!el) return;
+    let eur = 0, kc = 0, nk = 0, pr = 0, n = 0;
+    weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{
+      const r = byId.get(e.id); if(!r) return; n++;
+      eur += costOf(e, r);
+      const f = facts(r); if(f.kcal){ kc += f.kcal; pr += f.protein || 0; nk++; }
+    }));
+    const parts = [];
+    if(eur >= 1) parts.push(`ca. ${Math.round(eur)} €`);
+    if(nk) parts.push(`Ø ${Math.round(kc / nk / 10) * 10} kcal`, `Ø ${Math.round(pr / nk)} g Eiweiß`);
+    el.hidden = !n || !parts.length;
+    el.textContent = parts.join(" · ");
+    el.setAttribute("aria-label", parts.length ? `Woche: ${parts.join(", ").replace(/Ø/g, "im Schnitt")}` : "");
+  }
   const sideName = (e, r)=>{ const sd = e && e.side && (r.sides || []).find((s)=> s.key === e.side); return sd ? sd.name : ""; };
 
   // Hauptzutat als Art (für Skins: Bauhaus-Farbcode im Plan), gleiche Regel wie _includes/recipe-card.html
@@ -96,6 +116,7 @@
     btn.hidden = !upcoming.length;   // ohne geplante Gerichte kein halb durchsichtiger Knopf
     const anyPlanned = dates.some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
     const share = $("#weekShare"); if(share) share.hidden = !anyPlanned;
+    renderSum(plan);
     btn.textContent = upcoming.length
       ? `Zutaten für ${upcoming.length} Gericht${upcoming.length>1?"e":""} auf die Liste`
       : "Zutaten auf die Einkaufsliste";
@@ -309,6 +330,11 @@
       return rating * 10 + since / 6 + season + wish + Math.random() * 12;
     };
     const filled = [];
+    // Budget (Dez. 2026, kochbuch.ui.weekBudget): je freiem Tag gleich viel vom Rest; teurere Gerichte verlieren Punkte
+    const budget = Number(readLS("kochbuch.ui.weekBudget", "")) || 0;
+    let spent = 0;
+    weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r) spent += costOf(e, r); }));
+    const costNew = (r)=> costOf({ id: r.id, servings: Number(r.servings) || 2 }, r);
     // 1) Kühltruhe: ältestes ungeplantes Gericht auf den ersten freien Werktag
     const fz = U.freezer.get();
     const plannedIds = new Set(Object.values(plan).flat().map((e)=> e && e.id));
@@ -337,21 +363,32 @@
         if(tp.wait && (new Date(d).setHours(19, 0, 0, 0) - (tp.active + tp.wait) * 60000) < Date.now()) return false;
         return true;
       };
-      let cand = pool.filter((r)=> fits(r, true));
+      const left = rest.length - i, target = budget ? Math.max(0, budget - spent) / left : 0;
+      const fitsB = (r, strict)=> fits(r, strict) && (!budget || costNew(r) <= target * 1.15);
+      let cand = pool.filter((r)=> fitsB(r, true));
+      if(!cand.length) cand = pool.filter((r)=> fitsB(r, false));
+      if(!cand.length && !budget) cand = pool.filter((r)=> fits(r, true));
       if(!cand.length) cand = pool.filter((r)=> fits(r, false));
       if(!cand.length) cand = pool.filter((r)=> !used.has(r.id));
       if(!cand.length) return;
-      const r = cand.map((r)=> [r, score(r)]).sort((a, b)=> b[1] - a[1])[0][0];
+      const r = cand.map((r)=> [r, score(r) - (budget ? Math.max(0, costNew(r) - target * 0.8) * 4 : 0)]).sort((a, b)=> b[1] - a[1])[0][0];
       plan[k] = [{ id: r.id, servings: Number(r.servings) || 2 }];
+      spent += costNew(r);
       used.add(r.id); catCount[r.category] = (catCount[r.category] || 0) + 1; filled.push(k);
       if(isVeg(r)) hasVeg = true;
     });
     filling = true; U.plan.set(plan); filling = false;
     lastFill = { before, week: weekStart.getTime() }; render();
     try{ UI.haptic?.("success"); }catch{}
-    UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
+    const over = budget && spent > budget + 0.5 ? ` · ca. ${Math.round(spent)} €, etwas über dem Budget` : budget ? ` · ca. ${Math.round(spent)} €` : "";
+    UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant${over} – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
   }
   $("#weekFill")?.addEventListener("click", fillWeek);
+  const budgetSel = $("#weekBudget");
+  if(budgetSel){
+    budgetSel.value = String(readLS("kochbuch.ui.weekBudget", "") || "");
+    budgetSel.addEventListener("change", ()=>{ try{ localStorage.setItem("kochbuch.ui.weekBudget", JSON.stringify(budgetSel.value)); }catch{} lastFill = null; renderFill(); });
+  }
   function renderFill(){
     const row = $("#weekFillRow"); if(!row) return;
     const n = freeDays(U.plan.get()).length;

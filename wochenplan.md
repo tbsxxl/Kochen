@@ -12,6 +12,7 @@ permalink: /wochenplan/
     <div class="weekNavLabel"><div id="weekTitle">Diese Woche</div><div class="weekNavRange" id="weekRange"></div></div>
     <button class="navIconBtn pressable" id="weekNext" type="button" aria-label="Nächste Woche"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <p class="weekSum num" id="weekSum" aria-live="polite" hidden></p>
 </div>
 
 <div class="section freezerSuggest" id="freezerSuggest" hidden aria-labelledby="fsTitle">
@@ -27,6 +28,11 @@ permalink: /wochenplan/
 <div class="section weekFillRow" id="weekFillRow" hidden>
   <button class="btn weekFill pressable" id="weekFill" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>Woche füllen</span></button>
   <span class="weekFillHint" id="weekFillHint"></span>
+  <label class="weekBudget"><span>Budget</span>
+    <select id="weekBudget" aria-label="Budget für Woche füllen">
+      <option value="">ohne</option><option value="25">höchstens 25 €</option><option value="35">höchstens 35 €</option><option value="45">höchstens 45 €</option><option value="60">höchstens 60 €</option><option value="80">höchstens 80 €</option>
+    </select>
+  </label>
 </div>
 
 <div class="section">
@@ -90,4 +96,5 @@ permalink: /wochenplan/
 ]
 </script>
 
+<script defer src="{{ '/assets/nutrition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/plan.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -448,8 +448,18 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   (Ofenkartoffeln → Röstkartoffeln, Pommes, Kartoffeln in der Soße) – gilt nur, wenn das Rezept die Fritteuse nicht selbst belegt. `sides_airfryer:`
   im Rezept = Beilagen nur mit Fritteuse (Spareribs, Chicken Wings: Ofen ist mit 160/180 °C belegt, Kartoffeln brauchen 220 °C). Gochujang Chicken und Yangnyeom haben
   „Kartoffeln in der Soße“ (`sides_at: 2`, früh wegen 25 Min Garzeit; belegt das Rezept selbst die Fritteuse, kommen sie in den Ofen). Rezeptliste: Filter „Heißluftfritteuse“ (Flag `heissluft`, nur mit Schalter), Schnell-Timer „Pommes (Heißluft)“,
-  Kochmodus zeigt „Heißluftfritteuse“ als Gerät. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
+  Kochmodus zeigt „Heißluftfritteuse“ als Gerät. Rezepte ohne eigene Fassung zeigen unter Ofen-Schritten eine Faustregel `.afHint` (`afHints()` in recipe.js:
+  20 °C weniger bzw. Umluft 10 °C, ~22 % kürzer; nicht bei Schmorgerichten, Brot, Formen/Bräter – auch in späteren Schritten –, über 60 Min oder wenn
+  `sides_airfryer` die Fritteuse belegt). Fassungen auch bei Siu Yuk, Hackbällchen Toscana, Hähnchenkeulen vom Blech, Souvlaki. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
   JSON-Zeile). `recipe-check.js` prüft die Schritt-Nummern.
+- **Nährwerte & Budget, Meal Prep (Dez. 2026, Wunsch des Besitzers, Abschnitt 56 in `styles.css`):** `KOCHBUCH_NUTRI.facts(ings, n)` (nutrition.js)
+  = `{ kcal, protein, eur }` je Portion, `KOCHBUCH_NUTRI.fromQ(q)` liest die Kurzform aus `recipes-min.json` (Abschnitte dort als `[null, null, null, Name]`,
+  damit Marinade/Panade auch hier nur zu 35 % zählen). Nährwert-Zeile auf der Rezeptseite ist ein Knopf → Blatt `#nutriSheet` (Zutaten nach kcal, Balken).
+  Rezeptliste: Filter „Viel Eiweiß“ (≥ 50 g je Portion, `PROTEIN_MIN`), Sortierung „Wenig Kalorien“ (Soßen/Süßes/Brot hinten). Wochenplan: `#weekSum`
+  „ca. 31 € · Ø 750 kcal · Ø 27 g Eiweiß“ (Reste/Kühltruhe kosten nichts), „Woche füllen“ mit Budget `#weekBudget` (`kochbuch.ui.weekBudget`, je freiem Tag
+  gleich viel vom Rest, teurere Gerichte verlieren Punkte). **Meal Prep** = Modus von „Zusammen kochen“ (`/zusammen-kochen/?prep=1`, `st.prep`; Einstieg
+  Kühltruhe-Seite und Umschalter auf der Seite): alles ab jetzt, oben „Zuerst alles vorbereiten“ (prep.js je Rezept, Gleiches zusammengefasst, Ofen einmal),
+  Ofen-Schritte mit Hinweis (`mergeOven()`), unten „Fertig – wohin damit?“ mit Portionen → Kühltruhe (mit Datum) oder Kühlschrank.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

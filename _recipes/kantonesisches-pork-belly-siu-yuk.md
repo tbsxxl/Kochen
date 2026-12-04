@@ -26,6 +26,10 @@ prep:
   - "Schüssel mit Eiswasser, Gitter, dünnen Spieß und Alufolie bereitlegen"
   - "Gewürzmischung mit dem Kochwein anrühren"
   - { later: "Am Serviertag: Backofen auf 190 °C vorheizen, 200 ml Wasser für die Fettpfanne abmessen" }
+airfryer:
+  note: "Nur, wenn der Bauch samt Folienwanne in den Korb passt – sonst quer halbieren."
+  steps:
+    "6": "**Rösten**: Heißluftfritteuse auf 160 °C vorheizen. Den Bauch mitsamt Folienwanne in den Korb setzen und 25 Min garen. Dann auf 200 °C stellen und weitere 15–20 Min garen, bis die Schwarte aufgepoppt und knusprig ist; dunkle Stellen mit etwas Folie abdecken. Herausnehmen, 1 Std. ruhen lassen und erst dann aufschneiden."
 ---
 
 ## Schritte
