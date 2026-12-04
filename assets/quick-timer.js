@@ -7,12 +7,15 @@
   const sheet = $("quickTimerSheet"), overlay = $("quickTimerOverlay"), grid = $("quickTimerPresets");
   if(!sheet || !grid) return;
   const KEY = "kochbuch.ui.quickTimers";
-  const BASE = [["Eier weich", 6], ["Eier wachsweich", 8], ["Eier hart", 10], ["Nudeln", 10], ["Reis", 15], ["Kartoffeln", 20], ["Ofen", 25], ["Teig ruhen", 30]];
+  const BASE0 = [["Eier weich", 6], ["Eier wachsweich", 8], ["Eier hart", 10], ["Nudeln", 10], ["Reis", 15], ["Kartoffeln", 20], ["Ofen", 25], ["Teig ruhen", 30]];
+  // mit Heißluftfritteuse (Mehr → Einstellungen) zusätzlich ihre häufigsten Zeiten
+  const AF = [["Pommes (Heißluft)", 18], ["Brötchen aufbacken (Heißluft)", 4]];
+  const afOn = ()=>{ try{ return localStorage.getItem("kochbuch.ui.airfryer") === "1"; }catch{ return false; } };
   const esc = (t)=> String(t).replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const own = ()=>{ try{ const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v.filter((x)=> Array.isArray(x) && x[0] && x[1] > 0) : []; }catch{ return []; } };
   function render(){
     const mine = own();
-    grid.innerHTML = [...mine.map((x)=> [...x, 1]), ...BASE].map(([name, min, isOwn])=>
+    grid.innerHTML = [...mine.map((x)=> [...x, 1]), ...BASE0, ...(afOn() ? AF : [])].map(([name, min, isOwn])=>
       `<span class="qtCell"><button type="button" class="qtPreset pressable" data-min="${min}" data-name="${esc(name)}"><span class="qtMinBig">${min}</span><span class="qtUnit">Min</span><span class="qtLabel">${esc(name)}</span></button>${isOwn ? `<button type="button" class="qtDel" data-del="${esc(name)}" aria-label="Vorlage ${esc(name)} löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` : ""}</span>`).join("");
   }
   function open(){

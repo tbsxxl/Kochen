@@ -59,6 +59,21 @@ prep:
   - "Flüssige Panade anrühren"
   - "Blech mit Gitter zum Abtropfen bereitstellen"
   - { later: "Öl auf 185 °C erhitzen, sobald alles paniert bereitliegt" }
+airfryer:
+  drop: ["zum Frittieren"]
+  add:
+    - { qty: 2, unit: "EL", item: "Öl zum Einsprühen" }
+  prep:
+    - "Am Vortag: Hähnchen einschneiden und marinieren (Schritte 1–3)"
+    - "Geht auch am Vortag: Hot Honey und Blue-Cheese-Ranch (Schritte 4–6)"
+    - "Trockene Panade mischen"
+    - "Flüssige Panade anrühren"
+    - "Gitter bereitstellen"
+    - { later: "Heißluftfritteuse auf 200 °C vorheizen, sobald alles paniert bereitliegt" }
+  steps:
+    "13": "Heißluftfritteuse vorheizen: Auf 200 °C vorheizen und den Korb dünn mit Öl einpinseln."
+    "15": "Garen: Die Hähnchenstücke mit Abstand in den Korb legen und rundum großzügig mit Öl einsprühen, besonders an mehligen Stellen. Bei 200 °C ca. 12–14 Minuten garen, nach der Hälfte wenden und erneut einsprühen. Die Kerntemperatur sollte mindestens 74 °C erreichen. Je nach Korbgröße in zwei Durchgängen."
+    "16": "Kurz ruhen lassen: Das Hähnchen auf ein Gitter legen, damit die Kruste knusprig bleibt."
 ---
 
 ## Schritte

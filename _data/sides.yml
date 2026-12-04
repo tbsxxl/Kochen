@@ -3,6 +3,8 @@
 # („Name: …“ wird im Kochmodus zur Überschrift). Optional im Rezept: sides_at: 4 = Beilagen-Schritte vor Schritt 4 einfügen
 # (sonst vor dem letzten Schritt, wenn der ans Anrichten/Servieren geht, sonst ans Ende). late: true = kurz vor dem Servieren
 # (Brot aufbacken, Spätzle braten) – dann gilt sides_at nicht.
+# airfryer: { time, steps } = andere Schritte, wenn auf dem Gerät „Heißluftfritteuse“ an ist (Mehr → Einstellungen). Rezepte können mit
+# sides_airfryer: ["pommes"] Beilagen anbieten, die nur mit Heißluftfritteuse passen (z. B. wenn der Ofen schon mit anderer Temperatur belegt ist).
 basmatireis:
   name: "Basmatireis"
   time: "ca. 20 Min"
@@ -83,6 +85,35 @@ ofenkartoffeln:
     - { qty: 1, unit: "EL", item: "Olivenöl" }
   steps:
     - "Ofenkartoffeln: Drillinge halbieren, mit Olivenöl, Salz und Pfeffer mischen und im Ofen bei 220 °C ca. 30 Min goldbraun backen."
+  airfryer:
+    name: "Röstkartoffeln"
+    time: "ca. 25 Min"
+    steps:
+      - "Röstkartoffeln: Drillinge halbieren, mit Olivenöl, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min goldbraun garen, nach der Hälfte schütteln."
+pommes:
+  name: "Pommes"
+  time: "ca. 45 Min"
+  items:
+    - { qty: 250, unit: "g", item: "Kartoffeln, festkochend" }
+    - { qty: 1, unit: "TL", item: "Öl" }
+  steps:
+    - "Pommes: Kartoffeln schälen, in 1 cm dicke Stifte schneiden, ca. 10 Min in kaltem Wasser wässern und gründlich trocken tupfen. Mit Öl und Salz mischen, auf einem Blech mit Backpapier verteilen und im Ofen bei 220 °C ca. 30 Min goldbraun backen, nach der Hälfte wenden."
+  airfryer:
+    time: "ca. 35 Min"
+    steps:
+      - "Pommes: Kartoffeln schälen, in 1 cm dicke Stifte schneiden, ca. 10 Min in kaltem Wasser wässern und gründlich trocken tupfen. Mit Öl und Salz mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min knusprig garen, alle 5 Min schütteln."
+kartoffeln-in-sosse:
+  name: "Kartoffeln in der Soße"
+  time: "ca. 35 Min"
+  items:
+    - { qty: 200, unit: "g", item: "Kartoffeln, festkochend" }
+    - { qty: 1, unit: "TL", item: "Öl" }
+  steps:
+    - "Kartoffeln: Kartoffeln schälen, in ca. 2 cm große Würfel schneiden, mit Öl und Salz mischen und im Ofen bei 220 °C ca. 25 Min knusprig backen. Später mit der Soße in die Pfanne geben und darin schwenken."
+  airfryer:
+    time: "ca. 25 Min"
+    steps:
+      - "Kartoffeln: Kartoffeln schälen, in ca. 2 cm große Würfel schneiden, mit Öl und Salz mischen und in der Heißluftfritteuse bei 200 °C ca. 18 Min knusprig garen, zwischendurch schütteln. Später mit der Soße in die Pfanne geben und darin schwenken."
 krautsalat:
   name: "Krautsalat"
   time: "ca. 15 Min + 15 Min ziehen"

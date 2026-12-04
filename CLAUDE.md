@@ -438,6 +438,17 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Haken und eigene Änderungen gleich bleiben) unter der Zubereitung, im Kochmodus eingereiht (`collectSteps()`, `stepOrig`), im PDF (dann live
   erzeugt). Planen merkt die Beilage (`side` im Plan-Eintrag, Wochenplan „… mit Naan“, Einkauf zählt sie mit). Upload-Formular: Auswahl
   `#sidePicker`, Worker schreibt `sides`/`sides_at`. `recipe-check.js` prüft die Schlüssel. Bei neuen Rezepten ohne Sättigungsbeilage `sides:` setzen.
+- **Heißluftfritteuse (Dez. 2026, Wunsch des Besitzers):** Schalter „Mehr“ → Einstellungen → „Heißluftfritteuse“ (`kochbuch.ui.airfryer = "1"`, pro Gerät;
+  auf passenden Rezeptseiten lädt die Seite neu). Rezepte mit Front Matter `airfryer: { note, drop, add, prep, steps: { "<Nr>": "Text" } }` zeigen „Garen:
+  Wie im Rezept · Heißluftfritteuse“ (`#afRow`, Standard Heißluftfritteuse, `kochbuch.ui.afUse[id] = "0"` = wie im Rezept): Schritt-Texte werden im `li`
+  ersetzt (gleiche Nummern → Haken, eigene Änderungen, Kochmodus, PDF live), `drop` streicht Zutaten (Frittieröl), `add` hängt „Für die Heißluftfritteuse“
+  an, `prep` ersetzt die Vorbereiten-Liste (`applyAf()`/`paintAf()` in recipe.js). Gesetzt bei Fish & Chips (nur die Pommes – Bierteig tropft durch),
+  Nashville, Crispy Tenders, Yangnyeom, Hot Honey Bao Buns, Smash Burger. Beilagen in `_data/sides.yml` können `airfryer: { name, time, steps }` haben
+  (Ofenkartoffeln → Röstkartoffeln, Pommes, Kartoffeln in der Soße) – gilt nur, wenn das Rezept die Fritteuse nicht selbst belegt. `sides_airfryer:`
+  im Rezept = Beilagen nur mit Fritteuse (Spareribs, Chicken Wings: Ofen ist mit 160/180 °C belegt, Kartoffeln brauchen 220 °C). Gochujang Chicken hat
+  „Kartoffeln in der Soße“ (`sides_at: 5`). Rezeptliste: Filter „Heißluftfritteuse“ (Flag `heissluft`, nur mit Schalter), Schnell-Timer „Pommes (Heißluft)“,
+  Kochmodus zeigt „Heißluftfritteuse“ als Gerät. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
+  JSON-Zeile). `recipe-check.js` prüft die Schritt-Nummern.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
@@ -666,7 +677,7 @@ Steht unter dem Rezeptnamen und im PDF.
 **Zwischenüberschriften in Zutaten:** `- { section: "Knusperpanade" }` (Rezeptseite: eigene Gruppen, Kochmodus, PDF;
 Einkaufsliste/Wochenplan überspringen sie; `KOCHBUCH_UTILS.sectionOf()`). Im Formular eine Zeile mit „## “ (oder „*…*“, „…:“).
 Herkunft in `source:` (z. B. „HelloFresh“, „Fallow“; erscheint als „nach …“), nicht als Tag.
-**Beilagen:** fehlt eine Sättigungsbeilage (Reis, Brot, Kartoffeln …), `sides:` aus `_data/sides.yml` setzen (siehe „Beilagen zur Auswahl“).
+**Heißluftfritteuse:** bei frittierten Rezepten und Ofen-Beilagen eine `airfryer:`-Variante überlegen (siehe oben). **Beilagen:** fehlt eine Sättigungsbeilage (Reis, Brot, Kartoffeln …), `sides:` aus `_data/sides.yml` setzen (siehe „Beilagen zur Auswahl“).
 **Einheitlicher Stil:** Schritte im Infinitiv („Backofen vorheizen“, nicht „Heize …“), Mengen nur für die Rezept-Portionen
 (keine „[1,5 EL | 2 EL]“, keine Sternchen), keine Markennamen von Gewürzmischungen („Paprika-Gewürzmischung“ statt
 „Hello Paprika“), „Soße“ statt „Sauce“ (außer Eigennamen wie Worcestersauce), Tipps unter `## Tipps` statt als Schritt,

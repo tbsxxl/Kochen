@@ -14,6 +14,7 @@
   const BACK_URL = /^\/rezepte\//.test(params.get("zurueck") || "") ? params.get("zurueck") : "/";
   const editing = !!EDIT_PATH;
   let editSidesAt = 0;   // sides_at des bearbeiteten Rezepts bleibt erhalten
+  let editAf = null, editSidesAf = [];   // airfryer-Variante und sides_airfryer bleiben beim Bearbeiten erhalten
   const SUG_ID = params.get("vorschlag") || "";               // Besitzer prüft einen Vorschlag
   const reviewing = !editing && !!SUG_ID;
   const rowsMode = editing || reviewing;                      // Zutaten als Zeilen statt Freitext
@@ -284,6 +285,8 @@
       form: ($("#formIn")?.value || "").trim(),
       sides: [...document.querySelectorAll('#sidePicker [aria-pressed="true"]')].map((b)=> b.dataset.side),
       sides_at: editing && editSidesAt ? editSidesAt : 0,
+      sides_airfryer: editing ? editSidesAf : [],
+      airfryer: editing ? editAf : null,
       tags: $("#tagsIn").value.split(",").map(s=>s.trim()).filter(Boolean),
       ingredients: ingredients(),
       steps: editing ? [] : steps(),
@@ -392,6 +395,7 @@
     $("#servIn").value = fm.servings || "";
     if($("#formIn")) $("#formIn").value = fm.form || "";
     editSidesAt = Number(fm.sides_at) || 0;
+    editAf = fm.airfryer || null; editSidesAf = Array.isArray(fm.sides_airfryer) ? fm.sides_airfryer : [];
     document.querySelectorAll("#sidePicker [data-side]").forEach((b)=>{ const on = (fm.sides || []).includes(b.dataset.side); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("pillToggleActive", on); });
     $("#tagsIn").value = (fm.tags || []).join(", ");
     syncTagChips();

@@ -923,6 +923,7 @@ function buildMarkdown(r, imagePath, date, author){
   if(r.form) lines.push(`form: ${q(r.form)}`);
   if((r.sides || []).length) lines.push(`sides: [${r.sides.map(q).join(", ")}]`);
   if((r.sides || []).length && r.sides_at) lines.push(`sides_at: ${r.sides_at}`);
+  if((r.sides_airfryer || []).length) lines.push(`sides_airfryer: [${r.sides_airfryer.map(q).join(", ")}]`);
   lines.push("ingredients:");
   for(const i of r.ingredients){
     if(i.section){ lines.push(`  - { section: ${q(i.section)} }`); continue; }
@@ -934,6 +935,7 @@ function buildMarkdown(r, imagePath, date, author){
     lines.push("prep:");
     for(const p of r.prep) lines.push(p.kind === "task" ? `  - ${q(p.text)}` : `  - { ${p.kind}: ${q(p.text)} }`);
   }
+  if(r.airfryer) lines.push(`airfryer: ${JSON.stringify(r.airfryer)}`);
   // Bearbeiten: Zubereitung wird als Markdown-Text 1:1 übernommen
   if(r.markdown){ lines.push("---", "", r.markdown, ""); return lines.join("\n"); }
   lines.push("---", "", "## Schritte");
@@ -951,12 +953,14 @@ function validateRecipe(b){
   if(!category) fail("Bitte eine Kategorie wählen.");
   const servings = Math.round(Number(b.servings));
   if(!(servings >= 1 && servings <= 100)) fail("Portionen: bitte eine Zahl zwischen 1 und 100.");
-  const ingredients = (Array.isArray(b.ingredients) ? b.ingredients : []).slice(0, 100).map(i => {
-    if(i && i.section) return { section: clean(i.section, 80) };
+  const ingItem = (i) => {
+    if(!i || typeof i !== "object") return {};
+    if(i.section) return { section: clean(i.section, 80) };
     const n = typeof i.qty === "number" ? i.qty : Number(String(i.qty ?? "").replace(",", "."));
     const qty = (String(i.qty ?? "").trim() !== "" && isFinite(n)) ? Math.round(n * 1000) / 1000 : clean(i.qty, 20);
     return { qty, unit: clean(i.unit, 20), item: clean(i.item, 120) };
-  }).filter(i => i.item || i.section);
+  };
+  const ingredients = (Array.isArray(b.ingredients) ? b.ingredients : []).slice(0, 100).map(ingItem).filter(i => i.item || i.section);
   if(!ingredients.some(i => i.item)) fail("Bitte mindestens eine Zutat angeben.");
   const steps = (Array.isArray(b.steps) ? b.steps : []).map(s => clean(s, 1000).replace(/\s*\n\s*/g, " ")).filter(Boolean).slice(0, 60);
   const markdown = clean(String(b.markdown || "").replace(/\r\n?/g, "\n"), 30000);
@@ -973,8 +977,31 @@ function validateRecipe(b){
     notes: clean(b.notes, 3000),
     sides: list(b.sides, 8, 30).filter(s => /^[a-z0-9-]+$/.test(s)),   // Beilagen-Schlüssel aus _data/sides.yml
     sides_at: Math.max(0, Math.min(40, Math.round(Number(b.sides_at) || 0))),
+    sides_airfryer: list(b.sides_airfryer, 8, 30).filter(s => /^[a-z0-9-]+$/.test(s)),
+    airfryer: cleanAirfryer(b.airfryer, ingItem),   // Variante für die Heißluftfritteuse (nur beim Bearbeiten unverändert durchgereicht)
     prep: (Array.isArray(b.prep) ? b.prep : []).map(p => ({ kind: ["start", "later"].includes(p && p.kind) ? p.kind : "task", text: clean(p && p.text, 200).replace(/\s*\n\s*/g, " ") })).filter(p => p.text).slice(0, 30)
   };
+}
+
+// airfryer: { note, drop, add, prep, steps: { "<Nr>": Text } } – kommt beim Bearbeiten unverändert aus dem Front Matter zurück
+function cleanAirfryer(a, ingItem){
+  if(!a || typeof a !== "object" || !a.steps || typeof a.steps !== "object") return null;
+  const steps = {};
+  for(const [k, v] of Object.entries(a.steps).slice(0, 40)){ if(/^\d{1,2}$/.test(k) && clean(v, 1000)) steps[k] = clean(v, 1000).replace(/\s*\n\s*/g, " "); }
+  if(!Object.keys(steps).length) return null;
+  const out = {};
+  if(a.note) out.note = clean(a.note, 300);
+  const drop = (Array.isArray(a.drop) ? a.drop : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 10);
+  if(drop.length) out.drop = drop;
+  const add = (Array.isArray(a.add) ? a.add : []).slice(0, 10).map(ingItem).filter(i => i.item);
+  if(add.length) out.add = add;
+  const prep = (Array.isArray(a.prep) ? a.prep : []).slice(0, 30).map(p => {
+    if(p && typeof p === "object"){ const k = p.start ? "start" : p.later ? "later" : ""; return k ? { [k]: clean(p[k], 200) } : null; }
+    return clean(p, 200) || null;
+  }).filter(Boolean);
+  if(prep.length) out.prep = prep;
+  out.steps = steps;
+  return out;
 }
 
 function b64Size(s){ return Math.floor(String(s || "").length * 3 / 4); }

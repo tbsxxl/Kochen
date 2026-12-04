@@ -34,6 +34,20 @@ prep:
   - "Knoblauch fein hacken"
   - "Ketchup, Reissirup, Gochujang und Essig für die Soße abmessen"
   - "Gitter zum Abtropfen bereitstellen"
+airfryer:
+  drop: ["zum Frittieren"]
+  add:
+    - { qty: 1, unit: "EL", item: "Öl zum Einsprühen" }
+  prep:
+    - { start: "Heißluftfritteuse auf 180 °C vorheizen" }
+    - "Wings mit Salz, Pfeffer, Stärke, Mehl, Natron und Eiern vermengen"
+    - "Knoblauch fein hacken"
+    - "Ketchup, Reissirup, Gochujang und Essig für die Soße abmessen"
+  steps:
+    "1": "Heißluftfritteuse auf 180 °C vorheizen."
+    "3": "Erster Durchgang: Wings mit Abstand in den Korb legen, rundum mit Öl einsprühen und bei 180 °C ca. 15 Min garen, nach der Hälfte wenden."
+    "5": "Heißluftfritteuse auf 200 °C hochstellen."
+    "6": "Zweiter Durchgang: Wings bei 200 °C ca. 8–10 Min sehr knusprig garen, nach der Hälfte wenden."
 ---
 
 ## Schritte

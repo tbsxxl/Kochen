@@ -106,6 +106,7 @@
   // diese Tätigkeiten wechseln das Gerät sicher; alle anderen (rühren, erhitzen, braten …) bleiben im vorigen Topf/der Pfanne
   const STRONG = new Set(["tray", "dish", "sieve", "board", "blender", "plate"]);
   function gear(text){
+    if(/heißluftfritteuse|airfryer|air fryer/i.test(String(text || ""))) return { kind: "tray", label: "Heißluftfritteuse", strong: true, noun: true };
     const r = gear0(text); if(!r.kind) return r;
     const raw = String(text || "").toLowerCase().split(/[.!?;]\s+/).filter((x)=> !/vorheiz|wasserkocher/.test(x)).join(" ");
     let hit = null;

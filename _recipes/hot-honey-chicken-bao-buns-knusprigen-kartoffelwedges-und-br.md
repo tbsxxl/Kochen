@@ -30,6 +30,12 @@ ingredients:
   - { qty: 1, unit: "TL", item: "Zucker" }
   - { qty: "", unit: "", item: "Salz" }
   - { qty: "", unit: "", item: "Pfeffer" }
+airfryer:
+  note: "Wedges, Brokkolini und Bao Buns aus der Heißluftfritteuse – der Ofen bleibt aus."
+  steps:
+    "1": "Reichlich Wasser im Wasserkocher erhitzen. Kartoffeln halbieren und in Spalten schneiden, mit 1 EL Olivenöl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min garen, zwischendurch schütteln."
+    "4": "Nach ca. 12 Min Kartoffeln mit Hartkäse bestreuen, Brokkolini dazulegen und alles fertig garen."
+    "6": "Bao Buns mit etwas Wasser beträufeln und in der Heißluftfritteuse bei 180 °C ca. 2 Min aufbacken."
 ---
 
 ## Schritte

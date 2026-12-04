@@ -63,6 +63,14 @@ for(const name of files){
   // Beilagen (Dez. 2026): Schlüssel aus _data/sides.yml, sides_at = Schritt-Nummer
   (fm.sides || []).forEach((k)=>{ if(!SIDES[k]) add(name, "✗", `Beilage „${k}“ nicht in _data/sides.yml`); });
   if(fm.sides_at && !(fm.sides || []).length) add(name, "!", "sides_at ohne sides");
+  (fm.sides_airfryer || []).forEach((k)=>{ if(!SIDES[k]) add(name, "✗", `Beilage „${k}“ (sides_airfryer) nicht in _data/sides.yml`); });
+  // Heißluftfritteuse (Dez. 2026): airfryer.steps = { "<Nr>": Text } – die Nummern müssen Schritte des Rezepts sein
+  if(fm.airfryer){
+    const st = fm.airfryer.steps || {};
+    if(!Object.keys(st).length) add(name, "✗", "airfryer ohne steps");
+    Object.keys(st).forEach((k)=>{ if(!(Number(k) >= 1 && Number(k) <= steps.length)) add(name, "✗", `airfryer: Schritt ${k} gibt es nicht (${steps.length} Schritte)`); });
+    (fm.airfryer.drop || []).forEach((d)=>{ if(!ings.some((i)=> String(i.item).toLowerCase().includes(String(d).toLowerCase()))) add(name, "!", `airfryer.drop „${d}“ passt zu keiner Zutat`); });
+  }
   (fm.tags || []).forEach((t)=>{ if(!TAGS.has(t)) add(name, "✗", `Tag „${t}“ nicht in _data/tags.yml`); if(CATS.has(t) || cats.some((c)=> c.toLowerCase() === String(t).toLowerCase())) add(name, "!", `Tag „${t}“ doppelt zur Kategorie`); });
   const allText = ings.map((i)=> i.item).join(" ");
   const meatFree = !cats.some((c)=> /Hähnchen|Rind|Hackfleisch|Schwein|Ente|Fisch/.test(c)) && !MEAT.test(allText);

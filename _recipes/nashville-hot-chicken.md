@@ -41,6 +41,22 @@ prep:
   - "Gewürze für die Cayenne-Glasur in einer hitzefesten Schüssel abwiegen"
   - "Gitter zum Abtropfen, Toastbrot und Essiggurken bereitlegen"
   - { later: "Öl auf 165 °C erhitzen, während die Panade anzieht" }
+airfryer:
+  drop: ["zum Frittieren", "aus der Fritteuse"]
+  add:
+    - { qty: 2, unit: "EL", item: "Öl zum Einsprühen" }
+    - { qty: 120, unit: "ml", item: "Neutrales Öl (für die Glasur)" }
+  prep:
+    - "Mind. 4 Std vorher: Hähnchen in Buttermilch marinieren"
+    - "Panade mischen"
+    - "Gewürze für die Cayenne-Glasur in einer hitzefesten Schüssel abwiegen"
+    - "Gitter, Toastbrot und Essiggurken bereitlegen"
+    - { later: "Heißluftfritteuse auf 190 °C vorheizen, während die Panade anzieht" }
+  steps:
+    "4": "**Heißluftfritteuse vorheizen:** Auf 190 °C vorheizen und den Korb dünn mit Öl einpinseln."
+    "5": "**Hähnchen garen:** Hähnchenteile mit Abstand in den Korb legen und rundum mit Öl einsprühen, bis keine mehligen Stellen mehr zu sehen sind. Bei 190 °C ca. 20–25 Minuten garen, nach der Hälfte wenden und trockene Stellen erneut einsprühen, bis die Kerntemperatur 74 °C erreicht. Je nach Korbgröße in zwei Durchgängen."
+    "6": "**Kurz ruhen lassen:** Hähnchen auf ein Gitter legen, während die Glasur zubereitet wird."
+    "7": "**Cayenne-Glasur zubereiten:** 120 ml Öl in einem kleinen Topf stark erhitzen (ca. 175 °C) und über Cayennepfeffer, braunen Zucker, Paprikapulver, Knoblauchpulver und Salz gießen. Sofort glattrühren — das heiße Öl aktiviert die Gewürze."
 ---
 
 ## Schritte

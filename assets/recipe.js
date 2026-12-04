@@ -84,10 +84,35 @@
   // (kochbuch.ui.side); die Beilage hängt als Gruppe „Dazu: …“ an data.ingredients – so laufen Portionen, Zur Liste, Kochmodus, Nährwerte,
   // Preis und PDF mit. Ihre Schritte stehen unter der Zubereitung (#sideSteps) und im Kochmodus an Stelle `sidesAt` (collectSteps()).
   const SIDE_KEY = "kochbuch.ui.side";
-  const baseIngs = Array.isArray(data.ingredients) ? data.ingredients.slice() : [];
-  const sides = Array.isArray(data.sides) ? data.sides.filter((s)=> s && s.key) : [];
+  // Heißluftfritteuse (Dez. 2026): „Mehr“ → Einstellungen → Heißluftfritteuse (kochbuch.ui.airfryer = "1", pro Gerät). Rezepte mit Front Matter
+  // `airfryer:` ({ note, drop, add, prep, steps: { "<Nr>": "Text" } }) bekommen die Wahl „Garen: Wie im Rezept · Heißluftfritteuse“ (#afChips,
+  // kochbuch.ui.afUse je Rezept, Standard Heißluftfritteuse). Die Schritte werden im Text ersetzt (gleiche Nummern → Haken, eigene Änderungen,
+  // Kochmodus und PDF laufen mit), `drop` streicht Zutaten (Frittieröl), `add` hängt welche an, `prep` ersetzt die Vorbereiten-Liste.
+  // Beilagen nutzen dann ihre `airfryer`-Schritte (sides.yml) – außer das Rezept selbst belegt schon die Heißluftfritteuse.
+  const AF_ON = (()=>{ try{ return localStorage.getItem("kochbuch.ui.airfryer") === "1"; }catch{ return false; } })();
+  const AF_USE = "kochbuch.ui.afUse";
+  const afVar = AF_ON && data.airfryer && data.airfryer.steps ? data.airfryer : null;
+  let afActive = !!afVar && ((ls.get(AF_USE, {}) || {})[data.id] !== "0");
+  const baseIngs0 = Array.isArray(data.ingredients) ? data.ingredients.slice() : [];
+  const basePrep = data.prep;
+  let baseIngs = baseIngs0.slice();
+  function applyAf(){
+    if(afActive){
+      const drop = (afVar.drop || []).map((d)=> String(d).toLowerCase());
+      baseIngs = baseIngs0.filter((i)=> (i && i.section) || !drop.some((d)=> String((i && i.item) || "").toLowerCase().includes(d)));
+      if((afVar.add || []).length) baseIngs = baseIngs.concat([{ section: "Für die Heißluftfritteuse" }], afVar.add);
+      data.prep = afVar.prep || basePrep;
+    }else{ baseIngs = baseIngs0.slice(); data.prep = basePrep; }
+    window.KOCHBUCH_AF = afActive ? "1" : "";
+  }
+  applyAf();
+  const sideList = ()=> (Array.isArray(data.sides) ? data.sides : []).concat(AF_ON && Array.isArray(data.sidesAf) ? data.sidesAf : [])
+    .filter((s)=> s && s.key)
+    .map((s)=> AF_ON && !afActive && s.af && (s.af.steps || []).length ? { ...s, name: s.af.name || s.name, time: s.af.time || s.time, steps: s.af.steps } : s);
+  let sides = sideList();
   let side = null;
   function applySide(key){
+    sides = sideList();
     side = sides.find((s)=> s.key === key) || null;
     data.ingredients = side
       ? baseIngs.concat([{ section: `Dazu: ${side.name}` }], (side.items || []).map((i)=>{ const q = num(i.qty); return { ...i, qty: q === null ? i.qty : q * baseServings }; }))
@@ -96,7 +121,45 @@
   }
   applySide(((ls.get(SIDE_KEY, {}) || {})[data.id]) || "");
   const escS = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const afLis = Array.from(document.querySelectorAll(".recipeBody > ol > li"));
+  const afOrig = afLis.map((li)=> li.innerHTML);
+  function paintAf(){
+    const row = $("#afRow"), note = $("#afNote");
+    if(!afVar){ if(row) row.hidden = true; return; }
+    if(row) row.hidden = false;
+    const chips = $("#afChips");
+    if(chips) chips.innerHTML = [["0", "Wie im Rezept"], ["1", "Heißluftfritteuse"]].map(([v, n])=>{
+      const on = (afActive ? "1" : "0") === v;
+      return `<button type="button" class="sideChip pressable" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-af="${v}">${n}</button>`;
+    }).join("");
+    if(note){ note.hidden = !(afActive && afVar.note); note.textContent = afActive && afVar.note ? afVar.note : ""; }
+    afLis.forEach((li, i)=>{
+      const t = afActive ? afVar.steps[String(i + 1)] : "";
+      const html = t ? escS(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") : afOrig[i];
+      if(li.dataset.af !== (t ? "1" : "")){ li.querySelector(".twNote")?.remove(); li.innerHTML = html; li.dataset.af = t ? "1" : ""; }
+      li.classList.toggle("afStep", !!t);
+    });
+  }
+  paintAf();
+  $("#afChips")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-af]"); if(!b) return;
+    afActive = b.dataset.af === "1";
+    const all = { ...(ls.get(AF_USE, {}) || {}) };
+    if(afActive) delete all[data.id]; else all[data.id] = "0";
+    ls.set(AF_USE, all);
+    applyAf(); applySide(side ? side.key : "");
+    paintAf(); paintSide(); renderIngredients(); paintNutri();
+    try{ paintStepTweaks(); renderSubs(); prepData = null; }catch{}
+    $("#afChips")?.querySelector('[aria-checked="true"]')?.focus();
+    lightTap();
+  });
+  $("#afChips")?.addEventListener("keydown", (e)=>{
+    if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+    const bs = [...$("#afChips").querySelectorAll("[data-af]")], i = bs.indexOf(document.activeElement); if(i < 0) return;
+    e.preventDefault(); bs[(i + 1) % bs.length].click();
+  });
   function paintSide(){
+    const row = $("#sideRow"); if(row) row.hidden = !sides.length;
     const chips = $("#sideChips");
     if(chips) chips.innerHTML = [{ key: "", name: "Ohne" }].concat(sides).map((s)=>{
       const on = (side ? side.key : "") === s.key;
