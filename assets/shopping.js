@@ -50,7 +50,7 @@
       "eistee", "bourbon", "champagner", "amaretto", "rum", "whisky"],
     "Obst & Gemüse": ["zwiebel", "knoblauch", "romanesco", "karotte", "möhre", "sellerie", "paprika", "tomate", "kartoffel",
       "zucchini", "aubergine", "brokkoli", "blumenkohl", "spinat", "salat", "rucola", "gurke", "lauch", "porree",
-      "pilz", "champignon", "ingwer", "chili", "jalapeño", "jalapeno", "limette", "zitrone", "orange", "apfel",
+      "pilz", "champignon", "ingwer", "chili", "jalapeño", "jalapeno", "limette", "zitrone", "orange", "apfel", "äpfel",
       "banane", "beere", "kiwi", "mango", "ananas", "pfirsich", "avocado", "schalotte", "koriander", "petersilie",
       "basilikum", "minze", "schnittlauch", "thymian", "rosmarin", "kräuter", "salbei", "dill", "kohl", "spargel",
       "fenchel", "radieschen", "rettich", "rote bete", "kürbis", "bohnen", "süßkartoffel", "zitronengras", "pak choi", "stir fry", "coleslaw", "peperoni", "trüffel"]
