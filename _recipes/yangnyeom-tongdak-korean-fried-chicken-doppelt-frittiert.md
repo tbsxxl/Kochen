@@ -8,6 +8,8 @@ tags: ["koreanisch", "scharf", "streetfood"]
 time: "ca. 1 Std"
 image: /recipes/images/yangnyeom-tongdak-mvwdlnyd.jpg
 servings: 4
+sides: ["kartoffeln-in-sosse"]
+sides_at: 2
 ingredients:
   - { section: "Hähnchen und Panade" }
   - { qty: 900, unit: "g", item: "Hähnchenflügel (Chicken Wings)" }
