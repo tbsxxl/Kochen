@@ -26,13 +26,18 @@
 
   function servingsOf(entry, r){ return Number(entry.servings) || Number(r?.servings) || 1; }
 
-  function scaled(r, servings){
+  function scaled(r, servings, entry){
     const factor = servings / (Number(r.servings) || 1);
-    return (r.ingredients || []).filter(i=> !U.sectionOf(i)).map(i=>{
+    const out = (r.ingredients || []).filter(i=> !U.sectionOf(i)).map(i=>{
       const q = U.tryNum(i.qty);
       return { ...i, qty: q === null ? i.qty : q * factor };
     });
+    // Beilage, die beim Planen auf der Rezeptseite gewählt war (Mengen je Portion)
+    const sd = entry && entry.side && (r.sides || []).find((s)=> s.key === entry.side);
+    if(sd) (sd.items || []).forEach((i)=>{ const q = U.tryNum(i.qty); out.push({ ...i, qty: q === null ? i.qty : q * servings }); });
+    return out;
   }
+  const sideName = (e, r)=>{ const sd = e && e.side && (r.sides || []).find((s)=> s.key === e.side); return sd ? sd.name : ""; };
 
   // Hauptzutat als Art (für Skins: Bauhaus-Farbcode im Plan), gleiche Regel wie _includes/recipe-card.html
   function kindOf(r){
@@ -64,7 +69,7 @@
         return `<div class="planEntry" data-day="${k}" data-id="${esc(e.id)}" data-kind="${kindOf(r)}" data-serv="${s}" data-base="${Number(r.servings) || 1}"${e.leftover ? ' data-leftover' : ''}>
           <a class="planEntryLink" href="${esc(r.id)}" draggable="false">
             ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
-            <span class="planEntryTitle">${esc(r.title)}</span>
+            <span class="planEntryTitle">${esc(r.title)}${sideName(e, r) ? `<span class="planSide"> mit ${esc(sideName(e, r))}</span>` : ""}</span>
           </a>
           ${e.leftover ? `<span class="planLeftoverTag" title="${e.freezer ? "Aus der Kühltruhe – nur auftauen" : "Wird an einem früheren Tag gekocht"}">${e.freezer ? "Kühltruhe" : "Reste"}</span>` : `<div class="planServ" aria-label="Portionen">
             <button type="button" class="planServBtn" data-act="minus" aria-label="Weniger Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -389,7 +394,7 @@
   $("#shopDaysClose")?.addEventListener("click", closeShopDays);
   sdGo?.addEventListener("click", ()=>{
     let n = 0;
-    shopDays().filter((x)=> sdPick.has(x.k)).forEach(({ items })=> items.forEach((e)=>{ const r = byId.get(e.id); U.mergeIntoShopping(scaled(r, servingsOf(e, r)), r.title); n++; }));
+    shopDays().filter((x)=> sdPick.has(x.k)).forEach(({ items })=> items.forEach((e)=>{ const r = byId.get(e.id); U.mergeIntoShopping(scaled(r, servingsOf(e, r), e), r.title); n++; }));
     closeShopDays();
     if(n){ UI.toast?.(`Zutaten für ${n} Gericht${n>1?"e":""} auf der Einkaufsliste`); try{ UI.haptic?.("success"); }catch{} }
   });

@@ -9,6 +9,8 @@ tags: ["ofen"]
 time: "ca. 3 Std 15 Min"
 image: /recipes/images/spareribs-spirale-mx572fme.jpg
 servings: 4
+sides: ["krautsalat", "ciabatta"]
+sides_at: 7
 ingredients:
   - { qty: 4, unit: "Leitern", item: "Spareribs" }
   - { qty: 100, unit: "g", item: "Bacon" }

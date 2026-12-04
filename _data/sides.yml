@@ -1,0 +1,103 @@
+# Beilagen zur Auswahl auf der Rezeptseite (Dez. 2026). Rezepte nennen sie im Front Matter: sides: ["basmatireis", "naan"]
+# items: Mengen für EINE Portion (werden mit den gewählten Portionen hochgerechnet); steps: Schritte im Rezept-Stil
+# („Name: …“ wird im Kochmodus zur Überschrift). Optional im Rezept: sides_at: 4 = Beilagen-Schritte vor Schritt 4 einfügen
+# (sonst vor dem letzten Schritt, wenn der ans Anrichten/Servieren geht, sonst ans Ende). late: true = kurz vor dem Servieren
+# (Brot aufbacken, Spätzle braten) – dann gilt sides_at nicht.
+basmatireis:
+  name: "Basmatireis"
+  time: "ca. 20 Min"
+  items:
+    - { qty: 75, unit: "g", item: "Basmatireis" }
+  steps:
+    - "Reis: Basmatireis in einem Sieb abspülen. Mit der doppelten Menge Wasser und 1 Prise Salz aufkochen, zugedeckt bei niedriger Hitze ca. 12 Min garen und 5 Min ruhen lassen."
+jasminreis:
+  name: "Jasminreis"
+  time: "ca. 20 Min"
+  items:
+    - { qty: 75, unit: "g", item: "Jasminreis" }
+  steps:
+    - "Reis: Jasminreis in einem Sieb abspülen. Mit der 1,5-fachen Menge Wasser und 1 Prise Salz aufkochen, zugedeckt bei niedriger Hitze ca. 12 Min garen und 5 Min ruhen lassen."
+naan:
+  name: "Naan"
+  late: true
+  time: "ca. 5 Min"
+  items:
+    - { qty: 1, unit: "Stück", item: "Naan-Brot" }
+    - { qty: 10, unit: "g", item: "Butter" }
+  steps:
+    - "Naan: Naan-Brote mit etwas Wasser beträufeln und im Ofen bei 200 °C ca. 4 Min aufbacken. Butter schmelzen und die Brote damit bestreichen."
+ciabatta:
+  name: "Ciabatta"
+  late: true
+  time: "ca. 5 Min"
+  items:
+    - { qty: 0.5, unit: "Stück", item: "Ciabatta" }
+  steps:
+    - "Ciabatta: im Ofen bei 200 °C ca. 5 Min aufbacken und in Scheiben schneiden."
+brot:
+  name: "Bauernbrot"
+  late: true
+  time: "ca. 2 Min"
+  items:
+    - { qty: 2, unit: "Scheiben", item: "Bauernbrot" }
+  steps:
+    - "Brot: Bauernbrot in Scheiben schneiden und dazu reichen."
+spaghetti:
+  name: "Spaghetti"
+  time: "ca. 15 Min"
+  items:
+    - { qty: 100, unit: "g", item: "Spaghetti" }
+  steps:
+    - "Spaghetti: in reichlich Salzwasser nach Packungsangabe bissfest kochen (ca. 9 Min) und abgießen."
+bandnudeln:
+  name: "Bandnudeln"
+  time: "ca. 15 Min"
+  items:
+    - { qty: 100, unit: "g", item: "Bandnudeln" }
+  steps:
+    - "Bandnudeln: in reichlich Salzwasser nach Packungsangabe bissfest kochen (ca. 8 Min) und abgießen."
+kartoffelpueree:
+  name: "Kartoffelpüree"
+  time: "ca. 30 Min"
+  items:
+    - { qty: 250, unit: "g", item: "Kartoffeln, mehligkochend" }
+    - { qty: 50, unit: "ml", item: "Milch" }
+    - { qty: 15, unit: "g", item: "Butter" }
+    - { qty: "", unit: "", item: "Muskatnuss" }
+  steps:
+    - "Püree: Kartoffeln schälen, würfeln und in Salzwasser ca. 20 Min weich kochen. Abgießen, mit warmer Milch und Butter fein stampfen, mit Salz und Muskat abschmecken."
+spaetzle:
+  name: "Spätzle"
+  late: true
+  time: "ca. 10 Min"
+  items:
+    - { qty: 125, unit: "g", item: "Spätzle (Kühlregal)" }
+    - { qty: 10, unit: "g", item: "Butter" }
+  steps:
+    - "Spätzle: Butter in einer Pfanne schmelzen und die Spätzle darin ca. 5 Min goldbraun braten."
+ofenkartoffeln:
+  name: "Ofenkartoffeln"
+  time: "ca. 35 Min"
+  items:
+    - { qty: 250, unit: "g", item: "Drillinge" }
+    - { qty: 1, unit: "EL", item: "Olivenöl" }
+  steps:
+    - "Ofenkartoffeln: Drillinge halbieren, mit Olivenöl, Salz und Pfeffer mischen und im Ofen bei 220 °C ca. 30 Min goldbraun backen."
+krautsalat:
+  name: "Krautsalat"
+  time: "ca. 15 Min + 15 Min ziehen"
+  items:
+    - { qty: 100, unit: "g", item: "Weißkohl" }
+    - { qty: 0.5, unit: "", item: "Karotte" }
+    - { qty: 1, unit: "EL", item: "Mayonnaise" }
+    - { qty: 1, unit: "TL", item: "Apfelessig" }
+  steps:
+    - "Krautsalat: Weißkohl fein hobeln, Karotte raspeln. Mit Mayonnaise, Apfelessig, 1 Prise Zucker, Salz und Pfeffer mischen und ca. 15 Min ziehen lassen."
+pita:
+  name: "Pita"
+  late: true
+  time: "ca. 5 Min"
+  items:
+    - { qty: 1, unit: "Stück", item: "Pita-Brot" }
+  steps:
+    - "Pita: Pita-Brote in einer Pfanne ohne Fett je Seite ca. 1 Min erwärmen."

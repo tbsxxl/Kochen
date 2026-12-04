@@ -429,6 +429,15 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Termin von „anfangen“ bis Essenszeit aus `remind:<uid>`, 14 Tage zurück bis 28 voraus). **Woche als Bild** (`#weekShare`, `KOCHBUCH_WEEK_IMAGE()` in
   plan.js, 1080 × 1920). **Wünsche**: Rezept → Mehr → „Hätte ich gern“ (`kochbuch.wishes = { <rezept>: { by, u } }`, im Haushalt geteilt), Wochenplan
   zeigt „Gewünscht“ mit „Für Sa“, „Woche füllen“ +45 Punkte, „Gekocht“ erfüllt den Wunsch.
+- **Beilagen zur Auswahl (Dez. 2026, Wunsch des Besitzers, Abschnitt 55 in `styles.css`):** Sammlung in `_data/sides.yml` (Basmati-/Jasminreis,
+  Naan, Ciabatta, Bauernbrot, Spaghetti, Bandnudeln, Kartoffelpüree, Spätzle, Ofenkartoffeln, Krautsalat, Pita; Mengen je **eine** Portion, Schritte
+  „Name: …“, `late: true` = kurz vor dem Servieren). Rezepte wählen per `sides: ["basmatireis", "naan"]`, optional `sides_at: 4` (Beilagen-Schritte vor
+  Schritt 4, gilt nicht für `late`; sonst vor dem Anrichten-/Servieren-Schritt, sonst ans Ende). JSON über `_includes/sides-json.html` in `RECIPE_DATA.sides`
+  und im Wochenplan. Rezeptseite: „Dazu: Ohne · …“ (`#sideChips`, `kochbuch.ui.side` je Rezept und Gerät) unter den Portionen; die Wahl hängt
+  „Dazu: …“ an `data.ingredients` (Zur Liste, Nährwerte, Preis, Kochmodus), Schritte stehen als `#sideSteps` (kein `ol`, damit Schritt-Nummern,
+  Haken und eigene Änderungen gleich bleiben) unter der Zubereitung, im Kochmodus eingereiht (`collectSteps()`, `stepOrig`), im PDF (dann live
+  erzeugt). Planen merkt die Beilage (`side` im Plan-Eintrag, Wochenplan „… mit Naan“, Einkauf zählt sie mit). Upload-Formular: Auswahl
+  `#sidePicker`, Worker schreibt `sides`/`sides_at`. `recipe-check.js` prüft die Schlüssel. Bei neuen Rezepten ohne Sättigungsbeilage `sides:` setzen.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
@@ -657,6 +666,7 @@ Steht unter dem Rezeptnamen und im PDF.
 **Zwischenüberschriften in Zutaten:** `- { section: "Knusperpanade" }` (Rezeptseite: eigene Gruppen, Kochmodus, PDF;
 Einkaufsliste/Wochenplan überspringen sie; `KOCHBUCH_UTILS.sectionOf()`). Im Formular eine Zeile mit „## “ (oder „*…*“, „…:“).
 Herkunft in `source:` (z. B. „HelloFresh“, „Fallow“; erscheint als „nach …“), nicht als Tag.
+**Beilagen:** fehlt eine Sättigungsbeilage (Reis, Brot, Kartoffeln …), `sides:` aus `_data/sides.yml` setzen (siehe „Beilagen zur Auswahl“).
 **Einheitlicher Stil:** Schritte im Infinitiv („Backofen vorheizen“, nicht „Heize …“), Mengen nur für die Rezept-Portionen
 (keine „[1,5 EL | 2 EL]“, keine Sternchen), keine Markennamen von Gewürzmischungen („Paprika-Gewürzmischung“ statt
 „Hello Paprika“), „Soße“ statt „Sauce“ (außer Eigennamen wie Worcestersauce), Tipps unter `## Tipps` statt als Schritt,

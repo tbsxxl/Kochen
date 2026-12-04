@@ -9,6 +9,7 @@ tags: ["griechisch", "klassiker"]
 time: "ca. 25 Min + 2 Std marinieren"
 image: /recipes/images/souvlaki-mvwdnouz.jpg
 servings: 4
+sides: ["pita", "ofenkartoffeln"]
 ingredients:
   - { qty: 500, unit: "g", item: "Schweinelummer oder Schweinelachs (am Stück)" }
   - { qty: 3, unit: "EL", item: "Olivenöl" }

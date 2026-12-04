@@ -9,6 +9,7 @@ tags: ["high-protein"]
 time: "15–25 Min"
 image: /recipes/images/chicken-korma-mvuzqmo6.jpg
 servings: 2
+sides: ["naan"]
 ingredients:
   - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 150, unit: "g", item: "Jasminreis" }

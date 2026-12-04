@@ -68,6 +68,11 @@ permalink: /neues-rezept/
     <label class="fieldLabel" for="formIn">Backform (optional, z. B. „26 cm“ rund oder „20x30 cm“)</label>
     <input class="fieldInput" id="formIn" maxlength="20" placeholder="nur bei Kuchen, Aufläufen …">
 
+    <div class="fieldLabel" id="sidesLabel">Beilagen zur Auswahl (optional)</div>
+    <div class="chips sidePicker" id="sidePicker" role="group" aria-labelledby="sidesLabel">
+      {%- for s in site.data.sides %}<button type="button" class="pillToggle" data-side="{{ s[0] }}" aria-pressed="false">{{ s[1].name }}</button>{% endfor %}
+    </div>
+
     <label class="fieldLabel" for="tagsIn">Stichwörter (antippen oder mit Komma getrennt eintragen)</label>
     <input class="fieldInput" id="tagsIn" placeholder="z. B. hähnchen, ofen">
     <div class="chips tagPicker" id="tagPicker">

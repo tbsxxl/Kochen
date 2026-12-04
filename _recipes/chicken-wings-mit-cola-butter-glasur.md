@@ -8,6 +8,8 @@ tags: ["ofen", "streetfood"]
 time: "ca. 45 Min"
 image: /recipes/images/chicken-wings-mvuzk5d9.jpg
 servings: 3
+sides: ["krautsalat", "ciabatta"]
+sides_at: 6
 ingredients:
   - { qty: 1, unit: "kg", item: "Chicken Wings" }
   - { qty: 2, unit: "EL", item: "Geräuchertes Paprikapulver" }

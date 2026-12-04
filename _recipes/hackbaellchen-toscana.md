@@ -8,6 +8,8 @@ tags: ["ofen"]
 time: "ca. 55 Min"
 image: /recipes/images/polpette-alla-toscana-mvuzyyj5.jpg
 servings: 3
+sides: ["basmatireis", "spaghetti", "ciabatta"]
+sides_at: 6
 ingredients:
   - { qty: 500, unit: "g", item: "Hackfleisch, gemischt" }
   - { qty: "n. B.", unit: "", item: "Kräuter (Oregano/Thymian/Basilikum)" }

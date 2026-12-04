@@ -9,6 +9,7 @@ tags: ["am-vortag-starten"]
 time: "ca. 20 Min aktiv + 1–2 Tage Vorlauf"
 image: /recipes/images/glazed-pork-belly-mvv0axpd.jpg
 servings: 6
+sides: ["jasminreis"]
 ingredients:
   - { qty: 2, unit: "kg", item: "Schweinebauch, ohne Haut und Knochen" }
   - { qty: 50, unit: "g", item: "grob gemahlener Pfeffer" }

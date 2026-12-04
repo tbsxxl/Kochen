@@ -79,6 +79,55 @@
     formSel.addEventListener("change", ()=>{ renderIngredients(); showBase(); lightTap(); });
   }
   const formFactor = ()=> (formSel && baseArea) ? (formArea(formSel.value) / baseArea || 1) : 1;
+
+  // Beilagen (Dez. 2026): Front Matter `sides:` (Schlüssel aus _data/sides.yml, Mengen je Portion). Die Wahl gilt je Rezept und Gerät
+  // (kochbuch.ui.side); die Beilage hängt als Gruppe „Dazu: …“ an data.ingredients – so laufen Portionen, Zur Liste, Kochmodus, Nährwerte,
+  // Preis und PDF mit. Ihre Schritte stehen unter der Zubereitung (#sideSteps) und im Kochmodus an Stelle `sidesAt` (collectSteps()).
+  const SIDE_KEY = "kochbuch.ui.side";
+  const baseIngs = Array.isArray(data.ingredients) ? data.ingredients.slice() : [];
+  const sides = Array.isArray(data.sides) ? data.sides.filter((s)=> s && s.key) : [];
+  let side = null;
+  function applySide(key){
+    side = sides.find((s)=> s.key === key) || null;
+    data.ingredients = side
+      ? baseIngs.concat([{ section: `Dazu: ${side.name}` }], (side.items || []).map((i)=>{ const q = num(i.qty); return { ...i, qty: q === null ? i.qty : q * baseServings }; }))
+      : baseIngs.slice();
+    window.KOCHBUCH_SIDE = side ? side.key : "";
+  }
+  applySide(((ls.get(SIDE_KEY, {}) || {})[data.id]) || "");
+  const escS = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  function paintSide(){
+    const chips = $("#sideChips");
+    if(chips) chips.innerHTML = [{ key: "", name: "Ohne" }].concat(sides).map((s)=>{
+      const on = (side ? side.key : "") === s.key;
+      return `<button type="button" class="sideChip pressable" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-side="${escS(s.key)}">${escS(s.name)}</button>`;
+    }).join("");
+    let box = $("#sideSteps");
+    const ol = document.querySelector(".recipeBody > ol");
+    if(!box && ol && sides.length){ box = document.createElement("section"); box.id = "sideSteps"; box.className = "sideSteps"; box.setAttribute("aria-labelledby", "sideStepsTitle"); ol.after(box); }
+    if(box){
+      box.hidden = !side;
+      box.innerHTML = side ? `<h3 class="sideStepsTitle" id="sideStepsTitle">Dazu: ${escS(side.name)}${side.time ? ` <span class="sideStepsTime">${escS(side.time)}</span>` : ""}</h3>
+        <div role="list">${(side.steps || []).map((t)=> `<p class="sideStep" role="listitem">${escS(t)}</p>`).join("")}</div>` : "";
+    }
+  }
+  paintSide();
+  $("#sideChips")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-side]"); if(!b) return;
+    const all = { ...(ls.get(SIDE_KEY, {}) || {}) };
+    if(b.dataset.side) all[data.id] = b.dataset.side; else delete all[data.id];
+    ls.set(SIDE_KEY, all);
+    applySide(b.dataset.side);
+    paintSide(); renderIngredients(); paintNutri();
+    try{ renderSubs(); prepData = null; }catch{}
+    $("#sideChips")?.querySelector('[aria-checked="true"]')?.focus();
+    lightTap();
+  });
+  $("#sideChips")?.addEventListener("keydown", (e)=>{
+    if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+    const bs = [...$("#sideChips").querySelectorAll("[data-side]")], i = bs.indexOf(document.activeElement); if(i < 0) return;
+    e.preventDefault(); bs[(i + (/Right|Down/.test(e.key) ? 1 : bs.length - 1)) % bs.length].click();
+  });
   function scaledIngredients(){
     const factor = currentServings() / baseServings * formFactor();
     let ings = Array.isArray(data.ingredients) ? data.ingredients : [];
@@ -226,15 +275,17 @@ function renderGroup(container, items, checks){
 
   // Nährwerte ungefähr (nutrition.js): je Portion, aus den Originalmengen
   const nutriLine = $("#nutriLine");
-  if(nutriLine){
+  function paintNutri(){
+    if(!nutriLine) return;
     // dazu der ungefähre Preis je Portion (KOCHBUCH_UTILS.price, Supermarkt-Durchschnitt)
     const nv = window.KOCHBUCH_NUTRI ? window.KOCHBUCH_NUTRI(data.ingredients, baseServings) : null;
     const items = (Array.isArray(data.ingredients) ? data.ingredients : []).filter((i)=> i && i.item).map((i)=> ({ qty: num(i.qty), unit: i.unit || "", item: i.item }));
     const sum = U.price ? U.price.total(items) : 0;
     const eur = sum ? (sum / baseServings).toFixed(2).replace(".", ",") : "";
     const parts = [nv ? `${nv.kcal}\u00a0kcal · ${nv.protein}\u00a0g Eiweiß` : "", eur ? `ca.\u00a0${eur}\u00a0€` : ""].filter(Boolean);
-    if(parts.length){ nutriLine.textContent = `Pro Portion ungefähr ${parts.join(" · ")}`; nutriLine.hidden = false; }
+    nutriLine.textContent = parts.length ? `Pro Portion ungefähr ${parts.join(" · ")}` : ""; nutriLine.hidden = !parts.length;
   }
+  paintNutri();
 
   // 1) Schritte auf der Rezeptseite abhaken (antippen); gilt 12 Stunden
   const STEPS_KEY = "kochbuch.ui.stepsDone";
@@ -591,7 +642,10 @@ function renderGroup(container, items, checks){
     const b = e.target.closest('[data-day]'); if(!b) return;
     const k = b.dataset.day;
     if(b.classList.contains('isPlanned')) U.plan.remove(k, data.id);
-    else U.plan.add(k, data.id, currentServings());
+    else {
+      U.plan.add(k, data.id, currentServings());
+      if(side){ const p = U.plan.get(); (p[k] || []).forEach((x)=>{ if(x.id === data.id) x.side = side.key; }); U.plan.set(p); }   // Beilage für den Einkauf aus dem Wochenplan
+    }
     applyLeftovers(leftoverOn());
     renderPlanDays();
     successTap();
@@ -698,6 +752,7 @@ const cookOverlay = $("#cookOverlay");
   }
 
   let steps = [];
+  let stepOrig = [];   // je Schritt im Kochmodus die Nummer im Rezept (−1 = Beilage)
   let stepIdx = 0;
   let wakeLock = null;
 
@@ -707,6 +762,13 @@ const cookOverlay = $("#cookOverlay");
     const lis = Array.from(body.querySelectorAll('ol li'));
     // ohne eigene Änderungen (.twNote) – die zeigt der Kochmodus getrennt (#cookTweak)
     const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
+    stepOrig = out.map((_, i)=> i);
+    if(out.length && side && (side.steps || []).length){
+      // Beilage einreihen: an `sides_at`, sonst vor dem Anrichten, sonst ans Ende
+      const at = data.sidesAt > 0 && !side.late ? Math.min(data.sidesAt - 1, out.length)
+        : /servier|anricht|verteil|garnier|dazu passt/i.test(out[out.length - 1]) ? out.length - 1 : out.length;
+      out.splice(at, 0, ...side.steps); stepOrig.splice(at, 0, ...side.steps.map(()=> -1));
+    }
     if(out.length) return out;
     // fallback: paragraphs as steps
     return Array.from(body.querySelectorAll('p'))
@@ -1000,7 +1062,7 @@ const cookOverlay = $("#cookOverlay");
     // eigene Änderung zum Schritt unter dem Schritttext
     let ctw = document.getElementById("cookTweak");
     if(!ctw && cookStepText){ ctw = document.createElement("p"); ctw.id = "cookTweak"; ctw.className = "cookTweak"; cookStepText.after(ctw); }
-    if(ctw){ const t = tweakOf("s" + stepIdx); ctw.hidden = !t; ctw.textContent = t ? `Bei mir: ${t}` : ""; }
+    if(ctw){ const oi = stepOrig.length ? stepOrig[stepIdx] : stepIdx; const t = oi >= 0 ? tweakOf("s" + oi) : ""; ctw.hidden = !t; ctw.textContent = t ? `Bei mir: ${t}` : ""; }
     if(cookPrev) cookPrev.disabled = stepIdx===0 && !hasPrep();
     if(cookNext){
       const last = stepIdx>=total-1;
