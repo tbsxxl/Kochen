@@ -19,11 +19,11 @@ ingredients:
   - { qty: 2, unit: "g", item: "Hühnerbrühe" }
   - { qty: 10, unit: "ml", item: "mittelscharfer Senf" }
   - { qty: 2, unit: "g", item: "Rosmarin, getrocknet" }
-  - { qty: 2, unit: "", item: "Esslöffel Öl" }
+  - { qty: 2, unit: "EL", item: "Öl" }
   - { qty: "", unit: "", item: "nach Geschmack Salz" }
   - { qty: "", unit: "", item: "nach Geschmack Pfeffer" }
-  - { qty: 1, unit: "", item: "Teelöffel Honig" }
-  - { qty: 1, unit: "", item: "Esslöffel Butter" }
+  - { qty: 1, unit: "TL", item: "Honig" }
+  - { qty: 1, unit: "EL", item: "Butter" }
 ---
 
 ## Schritte

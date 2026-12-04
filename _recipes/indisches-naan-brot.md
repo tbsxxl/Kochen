@@ -7,7 +7,7 @@ categories: ["Indisch"]
 tags: ["vegetarisch", "pfanne"]
 time: "ca. 1 Std 55 Min"
 image: /recipes/images/naan-mvv02yy9.jpg
-servings: 1
+servings: 6
 ingredients:
   - { qty: 500, unit: "g", item: "Mehl" }
   - { qty: 150, unit: "ml", item: "Milch, lauwarm" }

@@ -1,0 +1,817 @@
+[
+ {
+  "id": "altbaerlis-kaiserschmarrn-ofen",
+  "nv": {
+   "kcal": 430,
+   "protein": 12
+  },
+  "line": "Pro Portion ungefähr 430 kcal · 12 g Eiweiß · ca. 0,94 €",
+  "unknownP": []
+ },
+ {
+  "id": "american-cookies-wie-bei-subway",
+  "nv": {
+   "kcal": 250,
+   "protein": 3
+  },
+  "line": "Pro Portion ungefähr 250 kcal · 3 g Eiweiß · ca. 0,26 €",
+  "unknownP": [
+   "Natron"
+  ]
+ },
+ {
+  "id": "american-double-smash-burger",
+  "nv": {
+   "kcal": 1060,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 1060 kcal · 40 g Eiweiß · ca. 3,21 €",
+  "unknownP": []
+ },
+ {
+  "id": "aprikosen-haehnchen-mit-piri-piri-gemuese-blumenkohl-vom-ble",
+  "nv": {
+   "kcal": 430,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 430 kcal · 40 g Eiweiß · ca. 2,99 €",
+  "unknownP": []
+ },
+ {
+  "id": "biergulasch",
+  "nv": {
+   "kcal": 300,
+   "protein": 28
+  },
+  "line": "Pro Portion ungefähr 300 kcal · 28 g Eiweiß · ca. 2,76 €",
+  "unknownP": [
+   "Guinness (dunkles Bier)",
+   "Soßenbinder (nach Bedarf)"
+  ]
+ },
+ {
+  "id": "brioche-burger-buns-10-stueck",
+  "nv": {
+   "kcal": 270,
+   "protein": 7
+  },
+  "line": "Pro Portion ungefähr 270 kcal · 7 g Eiweiß · ca. 0,61 €",
+  "unknownP": []
+ },
+ {
+  "id": "buttriges-haehnchen-korma",
+  "nv": {
+   "kcal": 730,
+   "protein": 33
+  },
+  "line": "Pro Portion ungefähr 730 kcal · 33 g Eiweiß · ca. 2,11 €",
+  "unknownP": [
+   "Korma-Paste"
+  ]
+ },
+ {
+  "id": "chef-style-ragu",
+  "nv": {
+   "kcal": 860,
+   "protein": 52
+  },
+  "line": "Pro Portion ungefähr 860 kcal · 52 g Eiweiß · ca. 5,87 €",
+  "unknownP": []
+ },
+ {
+  "id": "chicken-wings-mit-cola-butter-glasur",
+  "nv": {
+   "kcal": 880,
+   "protein": 60
+  },
+  "line": "Pro Portion ungefähr 880 kcal · 60 g Eiweiß · ca. 3,21 €",
+  "unknownP": [
+   "Pfeffermix"
+  ]
+ },
+ {
+  "id": "chipotle-honig-haehnchen",
+  "nv": {
+   "kcal": 500,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 500 kcal · 40 g Eiweiß · ca. 2,63 €",
+  "unknownP": [
+   "Chipotle Paste",
+   "Koriander"
+  ]
+ },
+ {
+  "id": "cremige-gnocchi-pfanne-brokkoli",
+  "nv": {
+   "kcal": 700,
+   "protein": 18
+  },
+  "line": "Pro Portion ungefähr 700 kcal · 18 g Eiweiß · ca. 2,59 €",
+  "unknownP": []
+ },
+ {
+  "id": "cremiger-nudelauflauf-mit-tomaten-und-mozzarella",
+  "nv": {
+   "kcal": 700,
+   "protein": 26
+  },
+  "line": "Pro Portion ungefähr 700 kcal · 26 g Eiweiß · ca. 2,30 €",
+  "unknownP": []
+ },
+ {
+  "id": "crispy-chicken-tenders",
+  "nv": {
+   "kcal": 2350,
+   "protein": 125
+  },
+  "line": "Pro Portion ungefähr 2350 kcal · 125 g Eiweiß · ca. 9,63 €",
+  "unknownP": [
+   "MSG (Mononatriumglutamat)",
+   "MSG (optional)"
+  ]
+ },
+ {
+  "id": "currywurstsosse-mit-cola",
+  "nv": {
+   "kcal": 130,
+   "protein": 1
+  },
+  "line": "Pro Portion ungefähr 130 kcal · 1 g Eiweiß · ca. 0,43 €",
+  "unknownP": []
+ },
+ {
+  "id": "dal-curry-geroesteter-blumenkohl",
+  "nv": {
+   "kcal": 710,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 710 kcal · 19 g Eiweiß · ca. 1,77 €",
+  "unknownP": [
+   "Rote Currypaste/würzige Dalsoße",
+   "Kokosraspeln"
+  ]
+ },
+ {
+  "id": "doppelt-fischfilet-in-mango-sahne-sosse-mit-butter-reis-und",
+  "nv": {
+   "kcal": 1150,
+   "protein": 65
+  },
+  "line": "Pro Portion ungefähr 1150 kcal · 65 g Eiweiß · ca. 10,13 €",
+  "unknownP": []
+ },
+ {
+  "id": "entenbrust-in-suess-salziger-harissa-sosse-mit-drillingen-un",
+  "nv": {
+   "kcal": 960,
+   "protein": 65
+  },
+  "line": "Pro Portion ungefähr 960 kcal · 65 g Eiweiß · ca. 4,56 €",
+  "unknownP": [
+   "Petersilie, glatt"
+  ]
+ },
+ {
+  "id": "fettuccine-dandan-style",
+  "nv": {
+   "kcal": 700,
+   "protein": 35
+  },
+  "line": "Pro Portion ungefähr 700 kcal · 35 g Eiweiß · ca. 4,77 €",
+  "unknownP": [
+   "Fettuccine"
+  ]
+ },
+ {
+  "id": "fischfilet-mit-curry-chili-butter-auf-reis-dazu-stir-fry-gem",
+  "nv": {
+   "kcal": 900,
+   "protein": 32
+  },
+  "line": "Pro Portion ungefähr 900 kcal · 32 g Eiweiß · ca. 0,80 €",
+  "unknownP": [
+   "Pangasius",
+   "Stir Fry Mix"
+  ]
+ },
+ {
+  "id": "fish",
+  "nv": {
+   "kcal": 880,
+   "protein": 50
+  },
+  "line": "Pro Portion ungefähr 880 kcal · 50 g Eiweiß · ca. 5,93 €",
+  "unknownP": [
+   "Dunkles Bier, kalt",
+   "Frischer Dill (oder 1 TL getrocknet)"
+  ]
+ },
+ {
+  "id": "franzoesische-haehnchenbrust-pfefferrahmsosse",
+  "nv": {
+   "kcal": 1300,
+   "protein": 59
+  },
+  "line": "Pro Portion ungefähr 1300 kcal · 59 g Eiweiß · ca. 3,33 €",
+  "unknownP": [
+   "glatte Petersilie"
+  ]
+ },
+ {
+  "id": "grilled-beef-cheese-sandwich",
+  "nv": {
+   "kcal": 860,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 860 kcal · 40 g Eiweiß · ca. 2,60 €",
+  "unknownP": [
+   "Burgersoße"
+  ]
+ },
+ {
+  "id": "hackbaellchen-toscana",
+  "nv": {
+   "kcal": 660,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 660 kcal · 40 g Eiweiß · ca. 2,65 €",
+  "unknownP": [
+   "Italienische Kräuter (TK)",
+   "Mozzarella"
+  ]
+ },
+ {
+  "id": "hackfleisch-tacos",
+  "nv": {
+   "kcal": 770,
+   "protein": 43
+  },
+  "line": "Pro Portion ungefähr 770 kcal · 43 g Eiweiß · ca. 2,05 €",
+  "unknownP": [
+   "Tacoschalen, klein",
+   "Eisbergsalat, zerkleinert"
+  ]
+ },
+ {
+  "id": "haehnchen-mit-parmaschinken-mozzarella-in-tomaten-sahne-sauce-mit-pesto-fries",
+  "nv": {
+   "kcal": 1070,
+   "protein": 63
+  },
+  "line": "Pro Portion ungefähr 1070 kcal · 63 g Eiweiß · ca. 9,84 €",
+  "unknownP": [
+   "Mozzarella",
+   "Italienische Kräuter (oder Oregano/Thymian/Basilikum)",
+   "Pesto"
+  ]
+ },
+ {
+  "id": "haehnchen-quesadilla-mit-karotten-brokkoli",
+  "nv": {
+   "kcal": 620,
+   "protein": 41
+  },
+  "line": "Pro Portion ungefähr 620 kcal · 41 g Eiweiß · ca. 2,86 €",
+  "unknownP": [
+   "Chipotle-Soße, mild"
+  ]
+ },
+ {
+  "id": "haehnchenfilets-in-sticky-orangen-zwiebelsosse-mit-brokkoli",
+  "nv": {
+   "kcal": 710,
+   "protein": 39
+  },
+  "line": "Pro Portion ungefähr 710 kcal · 39 g Eiweiß · ca. 3,11 €",
+  "unknownP": [
+   "Rosmarin, getrocknet"
+  ]
+ },
+ {
+  "id": "haehnchengeschnetzeltes-tomaten-sahnesosse",
+  "nv": {
+   "kcal": 750,
+   "protein": 39
+  },
+  "line": "Pro Portion ungefähr 750 kcal · 39 g Eiweiß · ca. 2,91 €",
+  "unknownP": [
+   "glatte Petersilie"
+  ]
+ },
+ {
+  "id": "haehnchenkeule-kraeutermarinade-gnocchi",
+  "nv": {
+   "kcal": 1090,
+   "protein": 67
+  },
+  "line": "Pro Portion ungefähr 1090 kcal · 67 g Eiweiß · ca. 3,46 €",
+  "unknownP": [
+   "Basilikum"
+  ]
+ },
+ {
+  "id": "haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe",
+  "nv": {
+   "kcal": 990,
+   "protein": 51
+  },
+  "line": "Pro Portion ungefähr 990 kcal · 51 g Eiweiß · ca. 2,48 €",
+  "unknownP": []
+ },
+ {
+  "id": "haehnchenstreifen-sahniges-curry",
+  "nv": {
+   "kcal": 840,
+   "protein": 36
+  },
+  "line": "Pro Portion ungefähr 840 kcal · 36 g Eiweiß · ca. 2,08 €",
+  "unknownP": [
+   "Stir Fry Mix"
+  ]
+ },
+ {
+  "id": "hot-honey-chicken-bao-buns-knusprigen-kartoffelwedges-und-br",
+  "nv": {
+   "kcal": 1180,
+   "protein": 55
+  },
+  "line": "Pro Portion ungefähr 1180 kcal · 55 g Eiweiß · ca. 4,14 €",
+  "unknownP": [
+   "Coleslaw-Mix"
+  ]
+ },
+ {
+  "id": "indisches-butter-chicken-aus-dem-ofen",
+  "nv": {
+   "kcal": 630,
+   "protein": 27
+  },
+  "line": "Pro Portion ungefähr 630 kcal · 27 g Eiweiß · ca. 6,15 €",
+  "unknownP": []
+ },
+ {
+  "id": "indisches-naan-brot",
+  "nv": {
+   "kcal": 390,
+   "protein": 11
+  },
+  "line": "Pro Portion ungefähr 390 kcal · 11 g Eiweiß · ca. 0,33 €",
+  "unknownP": []
+ },
+ {
+  "id": "interstellar-pfirsich-pork-belly",
+  "nv": {
+   "kcal": 1420,
+   "protein": 54
+  },
+  "line": "Pro Portion ungefähr 1420 kcal · 54 g Eiweiß · ca. 4,17 €",
+  "unknownP": []
+ },
+ {
+  "id": "kantonesisches-pork-belly-siu-yuk",
+  "nv": {
+   "kcal": 530,
+   "protein": 29
+  },
+  "line": "Pro Portion ungefähr 530 kcal · 29 g Eiweiß · ca. 1,83 €",
+  "unknownP": []
+ },
+ {
+  "id": "karibischer-haehnchensalat",
+  "nv": {
+   "kcal": 620,
+   "protein": 46
+  },
+  "line": "Pro Portion ungefähr 620 kcal · 46 g Eiweiß · ca. 3,78 €",
+  "unknownP": [
+   "Kiwis"
+  ]
+ },
+ {
+  "id": "keema-matar-curry-haehnchen",
+  "nv": {
+   "kcal": 510,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 510 kcal · 40 g Eiweiß · ca. 2,77 €",
+  "unknownP": [
+   "Koriander/Minze"
+  ]
+ },
+ {
+  "id": "keto-bowl-chipotle-hackfleisch",
+  "nv": {
+   "kcal": 760,
+   "protein": 35
+  },
+  "line": "Pro Portion ungefähr 760 kcal · 35 g Eiweiß · ca. 3,98 €",
+  "unknownP": [
+   "Koriander",
+   "Chipotle Paste"
+  ]
+ },
+ {
+  "id": "klassisches-rindergulasch",
+  "nv": {
+   "kcal": 420,
+   "protein": 33
+  },
+  "line": "Pro Portion ungefähr 420 kcal · 33 g Eiweiß · ca. 5,52 €",
+  "unknownP": [
+   "Majoran, getrocknet"
+  ]
+ },
+ {
+  "id": "korean-fried-chicken-gochujang",
+  "nv": {
+   "kcal": 650,
+   "protein": 39
+  },
+  "line": "Pro Portion ungefähr 650 kcal · 39 g Eiweiß · ca. 3,67 €",
+  "unknownP": [
+   "Kohlrabi"
+  ]
+ },
+ {
+  "id": "kuerbissuppe-aus-hokkaido-mit-kuerbiskernoel-drizzle-servier",
+  "nv": {
+   "kcal": 1060,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 1060 kcal · 19 g Eiweiß · ca. 3,60 €",
+  "unknownP": []
+ },
+ {
+  "id": "lasagne-wie-beim-italiener",
+  "nv": {
+   "kcal": 810,
+   "protein": 40
+  },
+  "line": "Pro Portion ungefähr 810 kcal · 40 g Eiweiß · ca. 4,18 €",
+  "unknownP": [
+   "Fett für die Form"
+  ]
+ },
+ {
+  "id": "marry-me-chicken",
+  "nv": {
+   "kcal": 610,
+   "protein": 41
+  },
+  "line": "Pro Portion ungefähr 610 kcal · 41 g Eiweiß · ca. 3,19 €",
+  "unknownP": [
+   "italienische Kräutermischung"
+  ]
+ },
+ {
+  "id": "marry-me-pueree-mit-geschmorten-rinder-short-ribs",
+  "nv": {
+   "kcal": 1580,
+   "protein": 60
+  },
+  "line": "Pro Portion ungefähr 1580 kcal · 60 g Eiweiß · ca. 9,58 €",
+  "unknownP": [
+   "Thymian",
+   "Thymian"
+  ]
+ },
+ {
+  "id": "mezze-hackpfanne-weiderind",
+  "nv": {
+   "kcal": 710,
+   "protein": 34
+  },
+  "line": "Pro Portion ungefähr 710 kcal · 34 g Eiweiß · ca. 2,42 €",
+  "unknownP": []
+ },
+ {
+  "id": "mozzarella-haehnchen-in-basilikum-sahnesauce",
+  "nv": {
+   "kcal": 700,
+   "protein": 56
+  },
+  "line": "Pro Portion ungefähr 700 kcal · 56 g Eiweiß · ca. 8,04 €",
+  "unknownP": [
+   "Basilikum",
+   "Fett für die Form"
+  ]
+ },
+ {
+  "id": "nashville-hot-chicken",
+  "nv": {
+   "kcal": 990,
+   "protein": 37
+  },
+  "line": "Pro Portion ungefähr 990 kcal · 37 g Eiweiß · ca. 3,68 €",
+  "unknownP": []
+ },
+ {
+  "id": "nigerianischer-jollof-reis-mit-haehnchenkeulen-in-wuerziger",
+  "nv": {
+   "kcal": 880,
+   "protein": 54
+  },
+  "line": "Pro Portion ungefähr 880 kcal · 54 g Eiweiß · ca. 3,39 €",
+  "unknownP": []
+ },
+ {
+  "id": "one-pan-jambalaya-haehnchen",
+  "nv": {
+   "kcal": 670,
+   "protein": 42
+  },
+  "line": "Pro Portion ungefähr 670 kcal · 42 g Eiweiß · ca. 3,31 €",
+  "unknownP": []
+ },
+ {
+  "id": "one-pot-haehnchen-auf-cremiger-pasta-alfredo-mit-brokkoli-un",
+  "nv": {
+   "kcal": 1160,
+   "protein": 54
+  },
+  "line": "Pro Portion ungefähr 1160 kcal · 54 g Eiweiß · ca. 2,93 €",
+  "unknownP": []
+ },
+ {
+  "id": "one-pot-paccheri-pesto-creme",
+  "nv": {
+   "kcal": 930,
+   "protein": 29
+  },
+  "line": "Pro Portion ungefähr 930 kcal · 29 g Eiweiß · ca. 1,46 €",
+  "unknownP": [
+   "Frischecreme",
+   "Basilikum"
+  ]
+ },
+ {
+  "id": "oyakodon-japanische-haehnchen-bowl-mit-ei-auf-reis-in-wuerzi",
+  "nv": {
+   "kcal": 730,
+   "protein": 44
+  },
+  "line": "Pro Portion ungefähr 730 kcal · 44 g Eiweiß · ca. 2,86 €",
+  "unknownP": [
+   "vegane weiße Misopaste"
+  ]
+ },
+ {
+  "id": "pad-kra-pao-mit-ente-kross",
+  "nv": {
+   "kcal": 660,
+   "protein": 33
+  },
+  "line": "Pro Portion ungefähr 660 kcal · 33 g Eiweiß · ca. 4,04 €",
+  "unknownP": [
+   "Thai-Basilikum",
+   "Ketjap Manis"
+  ]
+ },
+ {
+  "id": "pasta-al-pomodoro-haehnchen",
+  "nv": {
+   "kcal": 810,
+   "protein": 49
+  },
+  "line": "Pro Portion ungefähr 810 kcal · 49 g Eiweiß · ca. 3,16 €",
+  "unknownP": [
+   "Petersilie glatt/Basilikum"
+  ]
+ },
+ {
+  "id": "pasta-alla-vodka",
+  "nv": {
+   "kcal": 650,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 650 kcal · 19 g Eiweiß · ca. 0,98 €",
+  "unknownP": [
+   "Wodka"
+  ]
+ },
+ {
+  "id": "pesto-ligurisch",
+  "nv": {
+   "kcal": 110,
+   "protein": 4
+  },
+  "line": "Pro Portion ungefähr 110 kcal · 4 g Eiweiß · ca. 0,35 €",
+  "unknownP": [
+   "Basilikum, frisch"
+  ]
+ },
+ {
+  "id": "philly-cheesesteak-sandwich",
+  "nv": {
+   "kcal": 1220,
+   "protein": 110
+  },
+  "line": "Pro Portion ungefähr 1220 kcal · 110 g Eiweiß · ca. 8,57 €",
+  "unknownP": [
+   "Rib-Eye oder Roastbeef, sehr dünn geschnitten"
+  ]
+ },
+ {
+  "id": "pikanter-blumenkohl-dalsosse",
+  "nv": {
+   "kcal": 650,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 650 kcal · 19 g Eiweiß · ca. 2,07 €",
+  "unknownP": [
+   "würzige Dalsoße",
+   "Kumin, gemahlen"
+  ]
+ },
+ {
+  "id": "pizza-mit-24h-teig-san-marzano-sauce-parmaschinken-rucola",
+  "nv": {
+   "kcal": 630,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 630 kcal · 19 g Eiweiß · ca. 3,04 €",
+  "unknownP": [
+   "Weizenmehl Typ 00 (11–15 % Eiweiß)"
+  ]
+ },
+ {
+  "id": "ragu-di-manzo-paccheri",
+  "nv": {
+   "kcal": 1120,
+   "protein": 59
+  },
+  "line": "Pro Portion ungefähr 1120 kcal · 59 g Eiweiß · ca. 6,94 €",
+  "unknownP": [
+   "Salbei/Thymian"
+  ]
+ },
+ {
+  "id": "reis-bowl-schweinefilet",
+  "nv": {
+   "kcal": 590,
+   "protein": 38
+  },
+  "line": "Pro Portion ungefähr 590 kcal · 38 g Eiweiß · ca. 6,07 €",
+  "unknownP": []
+ },
+ {
+  "id": "rinderhueftsteak-mit-bouillonkartoffeln-und-kraeuterbutter-d",
+  "nv": {
+   "kcal": 780,
+   "protein": 45
+  },
+  "line": "Pro Portion ungefähr 780 kcal · 45 g Eiweiß · ca. 5,98 €",
+  "unknownP": []
+ },
+ {
+  "id": "rindersteak-rigatoni-kampot-pfeffer",
+  "nv": {
+   "kcal": 1010,
+   "protein": 53
+  },
+  "line": "Pro Portion ungefähr 1010 kcal · 53 g Eiweiß · ca. 6,05 €",
+  "unknownP": [
+   "Rosenkohl"
+  ]
+ },
+ {
+  "id": "schaschlik-mit-selbstgemachter-schaschliksosse",
+  "nv": {
+   "kcal": 880,
+   "protein": 44
+  },
+  "line": "Pro Portion ungefähr 880 kcal · 44 g Eiweiß · ca. 4,40 €",
+  "unknownP": []
+ },
+ {
+  "id": "souvlaki-griechische-fleischspiesse",
+  "nv": {
+   "kcal": 290,
+   "protein": 25
+  },
+  "line": "Pro Portion ungefähr 290 kcal · 25 g Eiweiß · ca. 1,30 €",
+  "unknownP": []
+ },
+ {
+  "id": "spaghetti-aglio-e-olio",
+  "nv": {
+   "kcal": 750,
+   "protein": 21
+  },
+  "line": "Pro Portion ungefähr 750 kcal · 21 g Eiweiß · ca. 1,30 €",
+  "unknownP": [
+   "Peperoni",
+   "Basilikum"
+  ]
+ },
+ {
+  "id": "spaghetti-bolognese-ofen-bolognese-mit-rosmarin",
+  "nv": {
+   "kcal": 690,
+   "protein": 29
+  },
+  "line": "Pro Portion ungefähr 690 kcal · 29 g Eiweiß · ca. 3,87 €",
+  "unknownP": [
+   "Frischer Rosmarin"
+  ]
+ },
+ {
+  "id": "spareribs-spirale",
+  "nv": {
+   "kcal": 1750,
+   "protein": 96
+  },
+  "line": "Pro Portion ungefähr 1750 kcal · 96 g Eiweiß · ca. 9,95 €",
+  "unknownP": [
+   "Koriander, gemahlen"
+  ]
+ },
+ {
+  "id": "spicy-sambal-chicken-bowl",
+  "nv": {
+   "kcal": 550,
+   "protein": 42
+  },
+  "line": "Pro Portion ungefähr 550 kcal · 42 g Eiweiß · ca. 3,60 €",
+  "unknownP": []
+ },
+ {
+  "id": "tandoori-blumenkohl-dalsosse",
+  "nv": {
+   "kcal": 760,
+   "protein": 19
+  },
+  "line": "Pro Portion ungefähr 760 kcal · 19 g Eiweiß · ca. 2,83 €",
+  "unknownP": [
+   "würzige Dalsoße",
+   "Haferkochcreme (z. B. Oatly Cuisine)"
+  ]
+ },
+ {
+  "id": "thai-erdnuss-curry-haehnchen",
+  "nv": {
+   "kcal": 540,
+   "protein": 39
+  },
+  "line": "Pro Portion ungefähr 540 kcal · 39 g Eiweiß · ca. 2,33 €",
+  "unknownP": [
+   "Stir Fry Mix",
+   "gelbe Currypaste",
+   "Koriander",
+   "Agavendicksaft"
+  ]
+ },
+ {
+  "id": "tiramisu",
+  "nv": {
+   "kcal": 630,
+   "protein": 12
+  },
+  "line": "Pro Portion ungefähr 630 kcal · 12 g Eiweiß · ca. 1,61 €",
+  "unknownP": []
+ },
+ {
+  "id": "trueffel-pasta",
+  "nv": {
+   "kcal": 810,
+   "protein": 17
+  },
+  "line": "Pro Portion ungefähr 810 kcal · 17 g Eiweiß · ca. 3,09 €",
+  "unknownP": [
+   "Trüffel, frisch"
+  ]
+ },
+ {
+  "id": "tuerkische-rinderhackfleisch-pasta",
+  "nv": {
+   "kcal": 930,
+   "protein": 38
+  },
+  "line": "Pro Portion ungefähr 930 kcal · 38 g Eiweiß · ca. 2,28 €",
+  "unknownP": [
+   "Minze/Petersilie"
+  ]
+ },
+ {
+  "id": "waffelteig-basisrezept",
+  "nv": {
+   "kcal": 250,
+   "protein": 5
+  },
+  "line": "Pro Portion ungefähr 250 kcal · 5 g Eiweiß · ca. 0,24 €",
+  "unknownP": []
+ },
+ {
+  "id": "yangnyeom-tongdak-korean-fried-chicken-doppelt-frittiert",
+  "nv": {
+   "kcal": 740,
+   "protein": 47
+  },
+  "line": "Pro Portion ungefähr 740 kcal · 47 g Eiweiß · ca. 2,23 €",
+  "unknownP": [
+   "Natron",
+   "Chicken-mu (eingelegter Rettich)"
+  ]
+ }
+]

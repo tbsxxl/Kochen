@@ -7,7 +7,7 @@
 // Ohne Namen: alle Rezepte, dann nur Fehler und Warnungen. Mit Namen: auch die Vorbereiten-Liste zum Ansehen.
 //   ✗ Fehler (muss behoben werden)   ! Warnung (ansehen)   · Hinweis
 // Geprüft: Dateiname, Pflichtfelder, Kategorien/Tags aus _data, Zeitformat, Foto + WebP, PDF, Bordeaux-Teller (`CUT`), Bild-Prompt,
-// Einheiten (fremde wie cup/lb, Einheit im Namen), „Sauce“/„[… | …]“/Sternchen/Infinitiv im Text, `prep:` bei Back-/Frittier-/Mehrtagesrezepten, vegan-Tag, Abteilung „Sonstiges“
+// Einheiten (fremde wie cup/lb, Einheit im Namen), „Sauce“/„[… | …]“/Sternchen/Infinitiv im Text, `prep:` bei Back-/Frittier-/Mehrtagesrezepten, vegan-Tag, Abteilung „Sonstiges“, Nährwerte/Preis
 // in der Einkaufsliste (--site), Kochmodus-Schritte ohne Gerät (--site).
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
@@ -55,6 +55,7 @@ for(const name of files){
   ings.forEach((i)=>{
     const u = String(i.unit || "").trim(), it = String(i.item);
     if(!UNITS.test(u)) add(name, "!", `Einheit „${u}“ bei ${it} – in g/ml/EL/TL umrechnen`);
+    if(!u && /^(esslöffel|teelöffel)\s/i.test(it)) add(name, "!", `Einheit im Namen: „${it}“ – unit: "EL"/"TL"`);
     if(!u && /(zehen?|-stangen?|dosen?|packung(en)?|bund)$/i.test(it.split(",")[0].trim())) add(name, "!", `Einheit im Namen: „${it}“ – z. B. { qty: 2, unit: "Zehen", item: "Knoblauch" }`);
   });
 
@@ -144,6 +145,11 @@ for(const name of files){
       errs.length = 0;
       await p.goto(`${BASE}/rezepte/${name}/`, { waitUntil: "load" }); await p.waitForTimeout(200);
       if(!(await p.$("#cookingModeQuick"))){ add(name, "✗", "Rezeptseite ohne Kochen-Knopf (nicht gebaut?)"); continue; }
+      // Nährwerte/Preis (nutrition.js, U.price): welche Zutaten die Tabellen nicht kennen
+      const nu = await p.evaluate(()=> ({ line: document.getElementById("nutriLine")?.textContent || "", why: window.KOCHBUCH_NUTRI ? window.KOCHBUCH_NUTRI(RECIPE_DATA.ingredients, RECIPE_DATA.baseServings, true) : null,
+        price: (RECIPE_DATA.ingredients || []).filter((i)=> i && i.item && window.KOCHBUCH_UTILS.price.of({ qty: Number(i.qty) || null, unit: i.unit || "", item: i.item }) === null).map((i)=> i.item) }));
+      if(!/kcal/.test(nu.line)) add(name, "!", `keine Nährwerte – unbekannt: ${(nu.why && nu.why.miss || []).join(", ") || "Wert außerhalb 40–3000 kcal"} (assets/nutrition.js)`);
+      if(!/€/.test(nu.line)) add(name, "!", `kein Preis – unbekannt: ${nu.price.join(", ")} (PRICES in assets/utils.js)`);
       await p.click("#cookingModeQuick"); await p.waitForTimeout(250);
       if(errs.length) add(name, "✗", "JS-Fehler im Kochmodus: " + errs[0]);
       await p.evaluate(()=> localStorage.clear());
