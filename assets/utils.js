@@ -576,19 +576,19 @@
   // Ungefährer Preis (Dez. 2026, Einkaufsliste „ca. 34 €“, Rezeptseite „≈ 3,20 € pro Portion“, Sortierung „Günstig“): Supermarkt-Durchschnitt, € je kg/l (kg) und je Stück/Dose/Packung (st); nur grob, darum „ca.“
   // Salz, Pfeffer, Gewürze, Öl, Essig zählen nicht (Vorrat). Erst die ersten Treffer zählen – Speziellere stehen oben.
   const PRICES = [
-    [/^(salz|pfeffer|zucker|wasser|zimt|kreuzkümmel|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|pulver|gewürz|essig|(^|[a-zäöü])öl(\s|,|$)/, 0, 0],
+    [/^(zimt|kreuzkümmel|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|salz\b|pfeffer\b|zucker\b|wasser\b|hefe\b|raucharoma|liquid smoke|würzmix|würzkraft|pulver|gewürz|essig|(^|[a-zäöü\s])öl(\s|,|$)/, 0, 0],
     [/hähnchen(brust|filet)/, 13, 0], [/hähnchen(keule|schenkel)|hähnchenflügel|chicken wings/, 7, 0], [/hähnchen|huhn/, 10, 0],
     [/rinderhack|hackfleisch|hack/, 10, 0], [/short rib|rinderbrust|schmorfleisch|rindergulasch|gulasch/, 18, 0], [/steak|hüftsteak|entrecote|rumpsteak|filet/, 35, 0], [/rind/, 20, 0],
-    [/entenbrust|ente/, 22, 0], [/schwein|kotelett|bauch/, 10, 0], [/speck|bacon|pancetta|guanciale/, 18, 0], [/schinken|prosciutto|salami|chorizo/, 22, 0],
+    [/entenbrust|ente/, 22, 0], [/spareribs/, 9, 0], [/schwein|kotelett|bauch/, 10, 0], [/speck|bacon|pancetta|guanciale/, 18, 0], [/schinken|prosciutto|salami|chorizo/, 22, 0],
     [/lachs/, 28, 0], [/garnele|shrimp|scampi/, 25, 0], [/fisch|kabeljau|dorsch|thunfisch/, 20, 1.8],
     [/parmesan|pecorino|grana/, 25, 0], [/mozzarella|burrata/, 10, 1], [/feta|halloumi/, 12, 0], [/käse|cheddar|gouda|emmentaler/, 12, 0],
     [/sahne|schlagsahne|crème|creme fraiche|schmand|saure sahne/, 4.5, 0], [/mascarpone|frischkäse|ricotta/, 7, 0], [/joghurt|quark/, 3, 0],
-    [/kokosmilch/, 4, 1.5], [/milch/, 1.2, 0], [/erdnussbutter/, 8, 0], [/butter/, 9, 0], [/\bei(er)?\b|^eier?$/, 0, 0.3],
+    [/kokosmilch/, 4, 1.5], [/milch/, 1.2, 0], [/erdnussbutter/, 8, 0], [/butter/, 9, 0], [/\bei(er)?\b|^eier?$|eigelb|eiweiß/, 0, 0.3], [/cola|eistee/, 1.2, 0],
     [/tomaten.*(dose|gehackt|geschält|passiert)|passata|stückige tomaten/, 2.5, 1], [/tomatenmark/, 6, 0],
-    [/brühe|fond|bouillon/, 2, 0.5], [/sojasoße|fischsoße|austernsoße|worcester|teriyaki|hoisin|sriracha|gochujang|sambal/, 8, 0], [/honig|ahornsirup/, 12, 0], [/senf|ketchup|mayo/, 5, 0],
+    [/brühe|fond|bouillon/, 2, 0.5], [/sojasoße|fischsoße|austernsoße|worcester|teriyaki|hoisin|sriracha|gochujang|sambal|scharfe soße/, 8, 0], [/konfitüre|marmelade/, 6, 0], [/honig|ahornsirup/, 12, 0], [/senf|ketchup|mayo|bbq/, 5, 0],
     [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|gnocchi|fusilli|orzo/, 2.5, 0], [/reis|basmati|jasmin/, 3, 0], [/linsen|kichererbsen|bohnen/, 3.5, 1],
     [/mehl|grieß|stärke|paniermehl|panko/, 1.5, 0], [/brot|baguette|ciabatta|toast|bun|brötchen|tortilla|wrap|naan|bao/, 5, 0.6],
-    [/löffelbiskuit|biskuit|keks/, 8, 0], [/schokolade|kakao/, 12, 0], [/espresso|kaffee/, 15, 0], [/nüsse|mandel|cashew|erdnuss|pinienkern|walnuss|sesam/, 18, 0], [/wein|marsala|amaretto|likör|rum|cognac/, 8, 0],
+    [/löffelbiskuit|biskuit|keks/, 8, 0], [/schokolade|kakao/, 12, 0], [/espresso|kaffee/, 15, 0], [/nüsse|mandel|cashew|erdnuss|pinienkern|walnuss|sesam/, 18, 0], [/wein|marsala|amaretto|likör|rum|cognac|bourbon|whisk/, 8, 0],
     [/süßkartoffel/, 3, 0.8], [/kartoffel|drilling/, 1.5, 0.15], [/lauchzwiebel|frühlingszwiebel/, 3, 0.8], [/zwiebel|schalotte/, 1.5, 0.15], [/knoblauch/, 8, 0.1], [/ingwer/, 6, 0.5],
     [/tomate|cherrytomate|kirschtomate/, 4, 0.4], [/paprika|spitzpaprika/, 5, 0.8], [/zucchini|aubergine/, 3, 0.8], [/karotte|möhre/, 1.5, 0.15], [/brokkoli|blumenkohl|romanesco/, 3.5, 1.8],
     [/spinat|rucola|salat|pak choi|mangold/, 10, 1.5], [/champignon|pilz/, 7, 0], [/porree|lauch/, 3, 0.8], [/sellerie|fenchel/, 3, 1],
@@ -612,6 +612,8 @@
     if(u === "el") return kg ? kg * q * 0.015 : null;
     if(u === "tl") return kg ? kg * q * 0.005 : null;
     if(/^zehen?$/.test(u)) return 0.1 * q;
+    if(/^leitern?$/.test(u)) return kg ? kg * q : null;   // Spareribs: eine Leiter ≈ 1 kg
+    if(u === "handvoll") return kg ? kg * 0.03 * q : null;
     const n = (roundUp && roundUp(it)) ?? q;
     if(!u || /^(stück|stk\.?|dosen?|bund|knollen?|köpfe|kopf|stangen?|scheiben?)$/.test(u)) return st ? st * (roundUp ? Math.ceil(n - 1e-9) : n) : (kg ? kg * 0.15 * n : null);
     if(/^(packung(en)?|pck\.?|becher|gläser|glas|beutel|flaschen?)$/.test(u)) return (st || kg * 0.25) * (roundUp ? Math.ceil(n - 1e-9) : n);

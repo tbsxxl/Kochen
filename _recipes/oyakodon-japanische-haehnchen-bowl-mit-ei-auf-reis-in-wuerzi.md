@@ -21,7 +21,7 @@ ingredients:
   - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 2, unit: "Stück", item: "Karotte" }
   - { qty: 2, unit: "Stück", item: "Eier" }
-  - { qty: 1, unit: "", item: "Esslöffel Öl" }
+  - { qty: 1, unit: "EL", item: "Öl" }
   - { qty: 450, unit: "ml", item: "Wasser" }
 ---
 

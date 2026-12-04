@@ -23,7 +23,7 @@ ingredients:
   - { qty: 500, unit: "g", item: "Hähnchenkeule in Kräutermarinade" }
   - { qty: "", unit: "", item: "nach Geschmack Salz" }
   - { qty: "", unit: "", item: "nach Geschmack Pfeffer" }
-  - { qty: 1, unit: "", item: "Esslöffel Öl" }
+  - { qty: 1, unit: "EL", item: "Öl" }
   - { qty: 50, unit: "ml", item: "Wasser" }
 ---
 

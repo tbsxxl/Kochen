@@ -4,19 +4,22 @@
   "use strict";
   // [Muster, kcal, Eiweiß g, Stück g] – Speziellere zuerst
   const T = [
-    [/salz|pfeffer|backpulver|natron|hefe|essig|wasser|zitronenschale|lorbeer|nelke|vanille|chiliflocken|gewürz|pulver|kreuzkümmel|kurkuma|zimt|oregano|thymian|rosmarin|muskat|garam|kardamom|koriander(saat|samen)/, 0, 0, 0],
-    [/blätterteig|pizzateig/, 400, 6, 0], [/öl\b|öl$|ghee|schmalz/, 884, 0, 0], [/erdnussbutter/, 590, 25, 0], [/butter/, 740, 0.7, 0], [/margarine/, 720, 0, 0],
+    [/salz|pfeffer|backpulver|natron|hefe|essig|wasser|zitronenschale|lorbeer|raucharoma|liquid smoke|msg|glutamat|würzmix|würzkraft|kumin|nelke|vanille|chiliflocken|gewürz|pulver|kreuzkümmel|kurkuma|zimt|oregano|thymian|rosmarin|muskat|garam|kardamom|koriander(saat|samen)/, 0, 0, 0],
+    [/brühe|fond\b|bouillon/, 5, 0.5, 0], [/scharfe soße|hot sauce|tabasco|redhot/, 20, 1, 0], [/eistee/, 25, 0, 0],
+    [/blätterteig|pizzateig/, 400, 6, 0], [/öl\b|öl$|ghee|schmalz/, 884, 0, 0], [/erdnussbutter/, 590, 25, 0], [/butter(?!milch)/, 740, 0.7, 0], [/margarine/, 720, 0, 0],
     [/hähnchen(brust|filet)|putenbrust|pute/, 110, 23, 150], [/hähnchen(keule|schenkel)|hähnchenflügel|chicken wings|wings/, 190, 18, 200], [/hähnchen|huhn|chicken/, 150, 20, 150],
-    [/rinderhack|hackfleisch|hack/, 250, 18, 0], [/short.?rib|rippe|rinderbrust/, 290, 17, 400], [/steak|hüftsteak|filet|entrecote|rumpsteak|rind/, 170, 21, 200],
-    [/entenbrust|ente/, 200, 19, 300], [/spareribs|schweinebauch|bauch/, 290, 16, 1000], [/schwein|kotelett|nacken|pulled pork/, 180, 20, 0],
-    [/speck|bacon|pancetta|guanciale/, 450, 14, 0], [/schinken|prosciutto/, 250, 25, 15], [/chorizo|salami/, 450, 22, 0],
-    [/lachs/, 200, 20, 125], [/garnele|shrimp|scampi/, 80, 18, 15], [/thunfisch/, 120, 26, 150], [/fisch|kabeljau|dorsch/, 80, 18, 150],
-    [/parmesan|pecorino|grana/, 400, 35, 0], [/mozzarella|burrata/, 250, 18, 125], [/feta|halloumi/, 270, 17, 200], [/cheddar|gouda|emmentaler|käse/, 380, 25, 0],
+    [/rinderhack|hackfleisch|hack/, 250, 18, 0], [/short.?rib|rippe|rinderbrust/, 180, 12, 400], [/steak|hüftsteak|filet|entrecote|rumpsteak|rib.?eye|roastbeef|rind/, 170, 21, 200],
+    [/entenbrust|ente/, 200, 19, 300], [/speck|bacon|pancetta|guanciale/, 450, 14, 0], [/spareribs/, 150, 9, 1000], [/schweinebauch|bauch/, 290, 16, 1000], [/schwein|kotelett|nacken|pulled pork/, 180, 20, 0],
+    [/schinken|prosciutto/, 250, 25, 15], [/chorizo|salami/, 450, 22, 0],
+    [/lachs/, 200, 20, 125], [/garnele|shrimp|scampi/, 80, 18, 15], [/thunfisch/, 120, 26, 150], [/fisch|kabeljau|dorsch|pangasius|seelachs|tilapia/, 85, 17, 150],
+    [/parmesan|pecorino|grana/, 400, 35, 0], [/mozzarella|burrata/, 250, 18, 125], [/feta|halloumi/, 270, 17, 200], [/cheddar|gouda|emmentaler|provolone|käse/, 380, 25, 0],
     [/mascarpone/, 430, 5, 0], [/frischkäse|ricotta/, 250, 7, 0], [/kokosmilch/, 190, 2, 400], [/schlagsahne|sahne|crème|creme fraiche|schmand/, 300, 2.5, 200],
     [/saure sahne|joghurt/, 70, 4, 150], [/quark/, 80, 12, 250], [/buttermilch|milch/, 60, 3.4, 0], [/eigelb/, 330, 16, 18], [/eiweiß/, 50, 11, 33], [/\bei(er)?\b|^eier?$/, 150, 13, 60],
     [/tomaten.*(dose|gehackt|geschält|passiert)|passata|stückige tomaten/, 25, 1.2, 400], [/tomatenmark/, 90, 4.5, 0],
-    [/brühe|fond|bouillon/, 5, 0.5, 0], [/sojasoße|fischsoße|worcester/, 60, 6, 0], [/austernsoße|hoisin|teriyaki|sriracha|ketchup|bbq|sweet chili|gochujang/, 150, 2, 0], [/mayonnaise|mayo/, 680, 1, 0], [/senf/, 100, 6, 0],
-    [/honig|ahornsirup|sirup/, 310, 0.3, 0], [/zucker/, 400, 0, 0], [/cola/, 42, 0, 330], [/wein|marsala/, 85, 0, 0], [/amaretto|likör|rum|cognac/, 250, 0, 0],
+    [/sojasoße|fischsoße|worcester/, 60, 6, 0], [/austernsoße|hoisin|teriyaki|sriracha|ketchup|bbq|sweet chili|gochujang/, 150, 2, 0], [/mayonnaise|mayo/, 680, 1, 0], [/senf/, 100, 6, 0],
+    [/honig|ahornsirup|sirup|agave/, 310, 0.3, 0], [/zucker/, 400, 0, 0], [/cola/, 42, 0, 330], [/wein|marsala/, 85, 0, 0], [/amaretto|likör|rum|cognac|bourbon|whisk/, 250, 0, 0], [/konfitüre|marmelade/, 250, 0.5, 0],
+    [/pesto/, 450, 5, 0], [/miso/, 200, 12, 0], [/currypaste/, 110, 2, 0], [/dalsoße/, 100, 3, 0], [/kochcreme/, 150, 1, 0], [/salsa/, 35, 1.5, 0], [/trüffel/, 30, 6, 0],
+    [/pommes/, 150, 2.5, 0], [/taco/, 470, 7, 12], [/stir fry|wokgemüse|gemüsemischung/, 30, 1.5, 0],
     [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|fusilli|orzo|makkaroni|mie/, 355, 12, 0], [/gnocchi/, 150, 4, 0], [/reis|basmati|jasmin/, 350, 7, 0],
     [/rote linsen|linsen/, 340, 24, 0], [/kichererbsen|bohnen/, 120, 7, 400], [/mehl|grieß/, 350, 10, 0], [/stärke/, 350, 0.5, 0], [/paniermehl|panko/, 370, 11, 0],
     [/brioche|bun|brötchen/, 280, 9, 70], [/baguette|ciabatta|brot|toast/, 260, 8.5, 40], [/tortilla|wrap/, 300, 8, 60], [/naan/, 290, 9, 90], [/bao/, 230, 7, 40],
@@ -29,7 +32,7 @@
     [/chili|jalape/, 40, 2, 10], [/zitrone|limette/, 30, 1, 80], [/orange/, 47, 1, 180], [/apfel|birne/, 52, 0.3, 150], [/banane/, 90, 1, 120], [/mango|ananas|aprikose|beeren/, 55, 0.8, 200],
     [/petersilie|basilikum|schnittlauch|dill|minze|koriander|salbei|kräuter/, 40, 3, 0], [/oliven/, 145, 1, 4], [/kapern/, 25, 2, 0]
   ];
-  const PIECE = { bund: 30, dose: 400, dosen: 400, packung: 200, pck: 200, becher: 200, glas: 300, zehe: 4, zehen: 4, scheibe: 25, scheiben: 25, stange: 200, stangen: 200, knolle: 50, knollen: 50, kopf: 600, köpfe: 600, handvoll: 30, beutel: 125, leiter: 1000, leitern: 1000 };
+  const PIECE = { bund: 30, dose: 400, dosen: 400, packung: 200, pck: 200, becher: 200, glas: 300, zehe: 4, zehen: 4, scheibe: 25, scheiben: 25, stange: 200, stangen: 200, knolle: 50, knollen: 50, kopf: 600, köpfe: 600, handvoll: 30, beutel: 125, leiter: 1000, leitern: 1000, blatt: 15, blätter: 15, kugel: 125, kugeln: 125 };
   function grams(q, unit, name, piece){
     const u = String(unit || "").toLowerCase().replace(/\.$/, "");
     const oil = /öl\b|öl$/.test(name);
@@ -39,9 +42,11 @@
     if(!u || u === "stück" || u === "stk") return piece ? q * piece : null;
     return null;
   }
-  window.KOCHBUCH_NUTRI = function(ings, servings){
-    let kcal = 0, prot = 0, known = 0, all = 0;
+  window.KOCHBUCH_NUTRI = function(ings, servings, why){
+    let kcal = 0, prot = 0, known = 0, all = 0; const miss = [], rows = [];
+    let part = 1;   // Marinade/Panade: das meiste bleibt in der Schüssel
     for(const i of ings || []){
+      if(i && i.section){ part = /^(\S*marinade|\S*panade|(flüssige|trockene|knusprige) panade|panier|mehlmischung|zum wenden)/i.test(i.section) ? 0.35 : 1; continue; }
       if(!i || !i.item) continue;
       const name = String(i.item).toLowerCase().split(/\s(?:oder|zum|für)\s|\(/)[0];
       const q = typeof i.qty === "number" ? i.qty : Number(String(i.qty ?? "").replace(",", "."));
@@ -49,15 +54,16 @@
       if(hit && hit[1] === 0){ continue; }
       if(!isFinite(q) || q <= 0 || String(i.qty ?? "").trim() === "") continue;   // „n. B.“ zählt nicht
       all++;
-      if(!hit) continue;
+      if(!hit){ miss.push(i.item); continue; }
       const g = grams(q, i.unit, name, hit[3]);
-      if(g === null) continue;
-      const gg = /öl\b|öl$/.test(name) && g > 150 ? g * 0.1 : g;   // Frittieröl: nur ein Teil bleibt im Essen
-      known++; kcal += hit[1] * gg / 100; prot += hit[2] * gg / 100;
+      if(g === null){ miss.push(`${i.item} [${i.unit || "ohne Einheit"}]`); continue; }
+      const gg = (/frittier/.test(String(i.item).toLowerCase()) ? g * 0.05 : /öl\b|öl$/.test(name) && g > 150 ? g * 0.1 : g) * part;   // Frittieröl: nur ein Teil bleibt im Essen
+      known++; kcal += hit[1] * gg / 100; prot += hit[2] * gg / 100; if(why) rows.push([i.item, Math.round(gg), Math.round(hit[1] * gg / 100)]);
     }
-    if(!all || known / all < 0.85 || !(servings > 0)) return null;
     const k = kcal / servings;
-    if(k < 150 || k > 1800) return null;   // eher ein Grundrezept (Teig, Soße) oder eine Lücke in der Tabelle
+    if(why) return { rows, miss, share: all ? known / all : 0, kcal: Math.round(k) };   // für tools/nutri-check (welche Zutaten fehlen)
+    if(!all || known / all < 0.85 || !(servings > 0)) return null;
+    if(k < 40 || k > 3000) return null;   // eher eine Lücke in der Tabelle
     return { kcal: Math.round(k / 10) * 10, protein: Math.round(prot / servings) };
   };
 })();
