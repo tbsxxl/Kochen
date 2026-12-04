@@ -10,7 +10,7 @@ time: "30–40 Min"
 image: /recipes/images/gochujang-chicken-mvv03kef.jpg
 servings: 4
 sides: ["kartoffeln-in-sosse"]
-sides_at: 5
+sides_at: 2
 ingredients:
   - { section: "Reis" }
   - { qty: 300, unit: "g", item: "Jasminreis" }

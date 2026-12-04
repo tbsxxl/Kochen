@@ -445,8 +445,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   an, `prep` ersetzt die Vorbereiten-Liste (`applyAf()`/`paintAf()` in recipe.js). Gesetzt bei Fish & Chips (nur die Pommes – Bierteig tropft durch),
   Nashville, Crispy Tenders, Yangnyeom, Hot Honey Bao Buns, Smash Burger. Beilagen in `_data/sides.yml` können `airfryer: { name, time, steps }` haben
   (Ofenkartoffeln → Röstkartoffeln, Pommes, Kartoffeln in der Soße) – gilt nur, wenn das Rezept die Fritteuse nicht selbst belegt. `sides_airfryer:`
-  im Rezept = Beilagen nur mit Fritteuse (Spareribs, Chicken Wings: Ofen ist mit 160/180 °C belegt, Kartoffeln brauchen 220 °C). Gochujang Chicken hat
-  „Kartoffeln in der Soße“ (`sides_at: 5`). Rezeptliste: Filter „Heißluftfritteuse“ (Flag `heissluft`, nur mit Schalter), Schnell-Timer „Pommes (Heißluft)“,
+  im Rezept = Beilagen nur mit Fritteuse (Spareribs, Chicken Wings: Ofen ist mit 160/180 °C belegt, Kartoffeln brauchen 220 °C). Gochujang Chicken und Yangnyeom haben
+  „Kartoffeln in der Soße“ (`sides_at: 2`, früh wegen 25 Min Garzeit; belegt das Rezept selbst die Fritteuse, kommen sie in den Ofen). Rezeptliste: Filter „Heißluftfritteuse“ (Flag `heissluft`, nur mit Schalter), Schnell-Timer „Pommes (Heißluft)“,
   Kochmodus zeigt „Heißluftfritteuse“ als Gerät. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
   JSON-Zeile). `recipe-check.js` prüft die Schritt-Nummern.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
