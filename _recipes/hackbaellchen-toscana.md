@@ -27,6 +27,11 @@ prep:
   - "Mozzarella in Scheiben schneiden"
   - "Soße anrühren: Tomaten, Sahne, Kräuter, Tomatenmark und Zucker"
   - { later: "Reis kochen, während die Bällchen im Ofen sind" }
+airfryer:
+  note: "Braucht eine ofenfeste Form, die in den Korb passt (ca. 20 cm)."
+  steps:
+    "2": "12–15 kleine Bällchen formen, im Korb der Heißluftfritteuse bei 200 °C 6 Min vorbräunen und in eine kleine ofenfeste Form legen, die in den Korb passt."
+    "5": "Form in die Heißluftfritteuse stellen und bei 160 °C 18–22 Min garen, bis die Soße blubbert (Käse nicht zu dunkel werden lassen, sonst mit etwas Folie abdecken)."
 ---
 
 ## Schritte

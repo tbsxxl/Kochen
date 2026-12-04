@@ -36,6 +36,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
       <button class="filterChip" type="button" data-quick="saison" aria-pressed="false" hidden>Saison</button>
       <button class="filterChip" type="button" data-quick="heissluft" aria-pressed="false" hidden>Heißluftfritteuse</button>
+      <button class="filterChip" type="button" data-quick="protein" aria-pressed="false">Viel Eiweiß</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
       <button class="filterChip avoidChip" id="avoidBtn" type="button" aria-haspopup="dialog" aria-controls="avoidSheet"><span id="avoidLabel">Ohne …</span></button>
     </div>
@@ -51,6 +52,7 @@ field_include: recipe-search.html
         <button class="sortMenuItem" data-sort="fav" type="button" role="menuitemradio" aria-checked="false">Favoriten zuerst</button>
         <button class="sortMenuItem" data-sort="rating" type="button" role="menuitemradio" aria-checked="false">Beste Bewertung</button>
         <button class="sortMenuItem" data-sort="cheap" type="button" role="menuitemradio" aria-checked="false">Günstig zuerst</button>
+        <button class="sortMenuItem" data-sort="light" type="button" role="menuitemradio" aria-checked="false">Wenig Kalorien</button>
       </div>
     </div>
   </div>
@@ -187,6 +189,7 @@ field_include: recipe-search.html
   const quickBtns = Array.from(document.querySelectorAll('[data-quick]'));
   quickBtns.forEach(b=> b.addEventListener('click', ()=>{
     const k = b.dataset.quick;
+    if(k === 'protein' && !priceMap){ loadPrices().then(()=> b.click()); return; }   // Nährwerte erst laden
     quick.has(k) ? quick.delete(k) : quick.add(k);
     b.classList.toggle('active', quick.has(k));
     b.setAttribute('aria-pressed', String(quick.has(k)));
@@ -214,6 +217,7 @@ field_include: recipe-search.html
         && (!quick.has('vegan') || flags.includes(' vegan '))
         && (!quick.has('saison') || flags.includes(' saison '))
         && (!quick.has('heissluft') || flags.includes(' heissluft '))
+        && (!quick.has('protein') || ((factMap || {})[id] || {}).protein >= PROTEIN_MIN)
         && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
@@ -230,22 +234,24 @@ field_include: recipe-search.html
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
 
-  // „Günstig zuerst“ (Dez. 2026): Preis je Portion aus /assets/recipes-min.json (`q`, `n`) und KOCHBUCH_UTILS.price
-  let priceMap = null;
+  // „Günstig zuerst“, „Wenig Kalorien“, „Viel Eiweiß“ (Dez. 2026): je Portion aus /assets/recipes-min.json (`q`, `n`)
+  // über KOCHBUCH_NUTRI.facts (nutrition.js: kcal/Eiweiß, utils.js: Preis)
+  const PROTEIN_MIN = 50;   // g Eiweiß je Portion
+  let priceMap = null, factMap = null;
   function loadPrices(){
     return fetch('/assets/recipes-min.json').then((r)=> r.json()).then((all)=>{
-      const P = window.KOCHBUCH_UTILS?.price, T = window.KOCHBUCH_UTILS?.tryNum;
-      priceMap = {};
-      if(!P) return;
+      const N = window.KOCHBUCH_NUTRI;
+      priceMap = {}; factMap = {};
+      if(!N || !N.facts) return;
       for(const [id, r] of Object.entries(all)){
-        const items = (r.q || []).filter((x)=> x && x[2]).map(([q, unit, item])=> ({ qty: T ? T(q) : Number(q), unit: unit || '', item }));
-        const sum = P.total(items);
-        if(sum) priceMap[id] = sum / (Number(r.n) || 1);
+        const f = N.facts(N.fromQ(r.q), r.n);
+        factMap[id] = f;
+        if(f.eur) priceMap[id] = f.eur;
       }
-    }).catch(()=>{ priceMap = {}; });
+    }).catch(()=>{ priceMap = {}; factMap = {}; });
   }
   function sortBy(mode){
-    if(mode === 'cheap' && !priceMap){ loadPrices().then(()=> sortBy('cheap')); return; }
+    if((mode === 'cheap' || mode === 'light') && !priceMap){ loadPrices().then(()=> sortBy(mode)); return; }
     const stats = getStats();
     let notes = {};
     try{ notes = JSON.parse(localStorage.getItem('kochbuch.notes') || '{}') || {}; }catch{}
@@ -257,6 +263,10 @@ field_include: recipe-search.html
       if(mode === 'fav'){ return e.favorite ? 0 : 1; }
       if(mode === 'rating'){ return -(Number((notes[id] || {}).rating) || 0); }
       if(mode === 'cheap'){ return priceMap && priceMap[id] != null ? priceMap[id] : 999; }
+      if(mode === 'light'){   // Hauptgerichte: Soßen, Süßes und Brot stehen hinten
+        const f = (factMap || {})[id], mc = c.getAttribute('data-category') || '';
+        const side = /^(Saucen & Basics|Süßes & Backen)$/.test(mc) || (mc === 'Pizza & Brot' && !/pizza|flammkuchen/i.test(c.getAttribute('data-title') || ''));
+        return (f && f.kcal ? f.kcal : 99999) + (side ? 100000 : 0); }
       return 0;
     };
     const sorted = cards.slice().sort((a,b)=>{
@@ -391,3 +401,5 @@ field_include: recipe-search.html
   apply();
 })();
 </script>
+
+<script defer src="{{ '/assets/nutrition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -24,6 +24,7 @@ const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/
 const SHEETS = [
   { page: RECIPE, open: ['#addToShopping'], sheet: '#pantrySheet', main: '#pantryAdd' },
   { page: RECIPE, open: ['#recipeSegWrap >> text=Zubereitung', '#twAdd'], sheet: '#twSheet', main: '#twSave' },
+  { page: RECIPE, open: ['#nutriLine'], sheet: '#nutriSheet' },
   { page: RECIPE, open: ['#planQuick'], sheet: '#planSheet' },
   { page: RECIPE, open: ['#recipeMoreBtn'], sheet: '#recipeSheet' },
   { page: RECIPE, open: ['#recipeMoreBtn', '#sheetFreezerBtn'], sheet: '#freezerSheet' },

@@ -4257,3 +4257,48 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 /* Heißluftfritteuse (Dez. 2026): Wahl „Garen“ wie die Beilagen, Hinweis darunter; ersetzte Schritte tragen .afStep */
 .afNote{margin:-4px 0 10px;font-size:var(--fs14, .875rem);line-height:1.4;color:var(--sub2)}
 @media (hover:hover) and (pointer:fine){ .sideChip:not([aria-checked="true"]):hover{background:var(--surface2)} }
+
+/* =========================================================
+   56) Nährwerte, Budget, Meal Prep (Dez. 2026)
+   ========================================================= */
+/* Nährwert-Zeile ist ein Knopf → Blatt #nutriSheet mit den Zutaten, die am meisten beitragen */
+button.nutriLine{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;font:inherit;font-size:var(--fs14, .875rem);color:var(--sub2);text-align:left;cursor:pointer}
+button.nutriLine .nutriChev{flex:none;width:.9rem;height:.9rem;margin-left:auto;color:var(--sub2)}
+button.nutriLine:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:6px}
+.nutriTotal{margin:0 0 12px;font-size:var(--fs20, 1.25rem);font-weight:600;color:var(--text)}
+.nutriRows{list-style:none;margin:0;padding:0}
+.nutriRow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nutriName{min-width:0;font-weight:600;color:var(--text)}
+.nutriG{font-weight:400;color:var(--sub2)}
+.nutriKc{text-align:right;font-weight:600}
+.nutriPr{grid-column:2;text-align:right;font-size:var(--fs14, .875rem);color:var(--sub2)}
+.nutriBar{grid-column:1;grid-row:2;align-self:center;height:6px;border-radius:3px;background:var(--fill);overflow:hidden;position:relative}
+.nutriBar::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:3px;background:var(--leaf)}
+.nutriFoot{margin:12px 0 0}
+/* Fritteusen-Hinweis unter Ofen-Schritten (Faustregel) */
+.afHint{display:block;margin-top:6px;font-size:var(--fs14, .875rem);color:var(--leaf);font-weight:600}
+/* Wochenplan: Summe der Woche, Budget für „Woche füllen“ */
+.weekSum{margin:8px 0 0;text-align:center;font-size:var(--fs14, .875rem);color:var(--sub2)}
+.weekFillRow{flex-wrap:wrap}
+.weekBudget{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:var(--fs14, .875rem);color:var(--sub2)}
+.weekBudget select{min-height:44px;padding:0 10px;border:0;border-radius:var(--rPill, 999px);background:var(--fill);color:var(--text);font:inherit;font-size:max(16px, 1rem)}
+/* Meal Prep auf „Zusammen kochen“ */
+.tgModeBtn{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-weight:600;font-size:var(--fs14, .875rem);text-align:left}
+.tgNote{font-size:var(--fs14, .875rem);color:var(--leaf);font-weight:600}
+.tgPrepList{list-style:none;margin:0;padding:0}
+.tgPrep{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.tgCheck{flex:none;width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--sub2)}
+.tgPrep.isDone .tgCheck{border-color:var(--leaf);background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.tgPrep.isDone .tgPrepText{color:var(--sub2);text-decoration:line-through}
+.tgPrepText{flex:1 1 auto;min-width:0;line-height:1.4}
+.tgPrepNs{display:flex;gap:4px;flex:none}
+.tgStoreRow{padding:14px 0;border-bottom:1px solid var(--line)}
+.tgStoreHead{display:flex;align-items:center;gap:8px;font-weight:600}
+.tgStoreCtl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.tgStoreBtn{min-height:44px;padding:0 16px}
+.tgStored,.tgKeep{margin:6px 0 0;font-size:var(--fs14, .875rem);color:var(--sub2)}
+.tgStored{color:var(--leaf);font-weight:600}
+.fzPrepLink{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--leaf);font-weight:600;text-decoration:none}
+.fzPrepLink .ico{flex:none;width:14px;height:14px}
+@media (hover:hover) and (pointer:fine){ .tgPrep:hover{background:var(--fill)} button.nutriLine:hover{color:var(--text)} }
+.tgStoreCtl .planServBtn{width:44px;height:44px}

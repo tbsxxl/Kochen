@@ -153,7 +153,7 @@ layout: default
       <div class="listGroup" id="ingredientsGroup">
         <div id="ingredientsList" style="--ingN:{{ page.ingredients | size }}"></div>
       </div>
-      <p class="nutriLine" id="nutriLine" hidden></p>
+      <button class="nutriLine" id="nutriLine" type="button" aria-haspopup="dialog" hidden></button>
       <details class="subBox" id="subBox" hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
     </div>
 
@@ -296,6 +296,21 @@ layout: default
     </button>
     <div id="planDays"></div>
     <button class="btn action planDone" id="planDone" type="button">Fertig</button>
+  </div>
+</section>
+
+<!-- Nährwerte aufgeschlüsselt (Dez. 2026): welche Zutaten am meisten beitragen -->
+<div class="sheetOverlay" id="nutriSheetOverlay"></div>
+<section class="sheet" id="nutriSheet" aria-labelledby="nutriSheetTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <h2 class="sheetTitle" id="nutriSheetTitle">Pro Portion</h2>
+    <button class="navIconBtn pressable" id="nutriSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody nutriBody">
+    <p class="nutriTotal num" id="nutriTotal"></p>
+    <ul class="nutriRows" id="nutriRows"></ul>
+    <p class="sub nutriFoot">Grob geschätzt aus Durchschnittswerten je 100 g roh. Marinaden und Panaden zählen nur teilweise, Frittieröl kaum.</p>
   </div>
 </section>
 

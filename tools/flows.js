@@ -159,11 +159,32 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.tap('#afChips [data-af="0"]'); await page.waitForTimeout(200);
   check(/frittieren/i.test(await page.evaluate(() => document.querySelectorAll('.recipeBody > ol > li')[4].textContent)), 'Heißluftfritteuse: „Wie im Rezept“ stellt den Schritt nicht wieder her');
   await page.tap('#afChips [data-af="1"]');
+  await go('/rezepte/aprikosen-haehnchen-mit-piri-piri-gemuese-blumenkohl-vom-ble/');
+  check(/Heißluftfritteuse: ca\. \d+ °C/.test(await page.evaluate(() => document.querySelector('.afHint')?.textContent || '')), 'Heißluftfritteuse: Faustregel unter dem Ofen-Schritt fehlt');
   await go('/rezepte/spareribs-spirale/');
   check(await page.$('#sideChips [data-side="pommes"]') !== null, 'Heißluftfritteuse: Pommes bei den Spareribs fehlen');
   await page.evaluate(() => localStorage.removeItem('kochbuch.ui.airfryer'));
   await go('/rezepte/spareribs-spirale/');
   check(await page.$('#sideChips [data-side="pommes"]') === null, 'Heißluftfritteuse aus: Pommes trotzdem angeboten');
+
+  // ---------- Nährwerte, Wochenplan-Summe, Budget, Rezeptliste „Viel Eiweiß“/„Wenig Kalorien“, Meal Prep (Dez. 2026) ----------
+  await go('/rezepte/hackbaellchen-toscana/');
+  await page.tap('#nutriLine'); await page.waitForTimeout(400);
+  check(await page.evaluate(() => document.getElementById('nutriSheet').classList.contains('open') && document.querySelectorAll('#nutriRows .nutriRow').length >= 3), 'Nährwerte: Aufschlüsselung öffnet nicht');
+  await go('/rezeptindex/');
+  await page.tap('[data-quick="protein"]'); await page.waitForTimeout(1200);
+  const prot = await page.evaluate(() => [...document.querySelectorAll('[data-recipe-card]')].filter(c => c.style.display !== 'none').length);
+  check(prot > 3 && prot < 60, `Rezeptliste „Viel Eiweiß“: ${prot} Treffer`);
+  await go('/wochenplan/');
+  await page.selectOption('#weekBudget', '45'); await page.tap('#weekFill'); await page.waitForTimeout(500);
+  check(/€/.test(await page.textContent('#weekSum')) && /kcal/.test(await page.textContent('#weekSum')), 'Wochenplan: Summe der Woche fehlt');
+  await page.evaluate(() => { localStorage.removeItem('kochbuch.plan'); localStorage.removeItem('kochbuch.ui.weekBudget'); });
+  await go('/zusammen-kochen/?prep=1&r=/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/,/rezepte/hackbaellchen-toscana/');
+  await page.waitForTimeout(1200);
+  check(await page.evaluate(() => document.querySelectorAll('.tgPrep').length > 2 && !document.getElementById('tgStore').hidden && document.querySelectorAll('.tgNote').length > 0), 'Meal Prep: Vorbereiten, Ofen-Hinweis oder „wohin damit?“ fehlt');
+  await page.tap('.tgStoreRow [data-st="freezer"]'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kochbuch.freezer') || '{}')).length > 0), 'Meal Prep: Einfrieren landet nicht in der Kühltruhe');
+  await page.evaluate(() => { localStorage.removeItem('kochbuch.freezer'); localStorage.removeItem('kochbuch.ui.together'); });
 
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {

@@ -17,12 +17,13 @@ const BASE = (process.argv[2] || 'http://localhost:8411').replace(/\/$/, '');
 const R = '/rezepte/dal-curry-geroesteter-blumenkohl/', R2 = '/rezepte/spareribs-spirale/';
 const TG = `/zusammen-kochen/?r=${R},${R2}`;
 
-const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/saison/', '/rueckblick/', TG, '/konto/', '/backup/', '/was-koche-ich/', '/menues/', '/menues/?m=qa', R];
+const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/wochenplan/', '/shopping/', '/kuehltruhe/', '/gewuerzschrank/', '/saison/', '/rueckblick/', TG, '/konto/', '/backup/', '/was-koche-ich/', '/menues/', '/menues/?m=qa', R, '/zusammen-kochen/?prep=1&r=/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/,/rezepte/hackbaellchen-toscana/'];
 // Blätter/Überlagerungen: Seite, Auslöser (Klicks nacheinander), was offen sein soll
 const SHEETS = [
   { page: '/', open: ['#moreBtn'], sheet: '#sheet' },
   { page: '/', open: ['#moreBtn', '#skinRow'], sheet: '#skinSheet' },
   { page: R, open: ['#addToShopping'], sheet: '#pantrySheet' },
+  { page: R, open: ['#nutriLine'], sheet: '#nutriSheet' },
   { page: R, open: ['#planQuick'], sheet: '#planSheet' },
   { page: R, open: ['#recipeMoreBtn'], sheet: '#recipeSheet' },
   { page: R, open: ['#recipeSegWrap >> text=Zubereitung', '#twAdd'], sheet: '#twSheet' },

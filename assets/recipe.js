@@ -141,6 +141,33 @@
     });
   }
   paintAf();
+  // Faustregel für Rezepte ohne eigene Fritteusen-Fassung (Dez. 2026): unter Ofen-Schritten „Heißluftfritteuse: ca. 180 °C, 16–20 Min“
+  // (20 °C weniger, Umluft 10 °C, gut 20 % kürzer). Nicht bei Schmorgerichten, Brot/Pizza, großen Formen oder Garzeiten über 60 Min.
+  function afHints(){
+    if(!AF_ON || afVar || (data.sidesAf || []).length) return;   // Fritteuse ist schon für die Beilage belegt
+    const cats = [data.category, ...(data.categories || [])].join("|");
+    if(/Schmorgerichte|Pizza & Brot/.test(cats)) return;
+    const BIG = /(auflaufform|springform|kastenform|backform|tarteform|muffinform|form\b|bräter|schmortopf|dutch oven|gusseisen|lasagne|über nacht|ganze[ns]? (hähnchen|huhn|ente)|oberhitze|grillfunktion|\bStd\b|Stunde)/i;
+    const OVEN = /(backofen|\bofen|vorheiz)/i, GO = /(im (back)?ofen|in den (back)?ofen|backen|rösten|überbacken|garen|knusprig)/i;
+    let temp = 0, umluft = false, inForm = false;
+    afLis.forEach((li)=>{
+      const t = li.textContent;
+      if(BIG.test(t)) inForm = true;   // was einmal in einer Form/einem Bräter ist, bleibt dort
+      const tm = t.match(/(\d{3})\s*°\s*C/);
+      if(tm && OVEN.test(t)){ temp = Number(tm[1]); umluft = /umluft/i.test(t) && !/unterhitze/i.test(t); }
+      if(!temp || !GO.test(t) || inForm) return;
+      if(/(topf|pfanne|\bwok)/i.test(t) && !/(ofen|blech)/i.test(t)) return;
+      const m = t.match(/(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s*Min/); if(!m) return;
+      const a = Number(m[1]), b = Number(m[2] || 0); if(a < 8) return;
+      const f = (x)=> Math.max(3, Math.round(x * 0.78));
+      const deg = Math.max(140, Math.min(200, Math.round((temp - (umluft ? 10 : 20)) / 10) * 10));
+      const p = document.createElement("span"); p.className = "afHint";
+      const turn = /(hähnchen|fleisch|keule|flügel|wings|kartoffel|spalten|würfel|gemüse|blumenkohl|brokkoli|karotte|kürbis)/i.test(t) ? ", zwischendurch wenden" : "";
+      p.textContent = `Heißluftfritteuse: ca. ${deg} °C, ${b ? `${f(a)}–${f(b)}` : f(a)} Min${turn}`;
+      li.appendChild(p);
+    });
+  }
+  afHints();
   $("#afChips")?.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-af]"); if(!b) return;
     afActive = b.dataset.af === "1";
@@ -346,9 +373,27 @@ function renderGroup(container, items, checks){
     const sum = U.price ? U.price.total(items) : 0;
     const eur = sum ? (sum / baseServings).toFixed(2).replace(".", ",") : "";
     const parts = [nv ? `${nv.kcal}\u00a0kcal · ${nv.protein}\u00a0g Eiweiß` : "", eur ? `ca.\u00a0${eur}\u00a0€` : ""].filter(Boolean);
-    nutriLine.textContent = parts.length ? `Pro Portion ungefähr ${parts.join(" · ")}` : ""; nutriLine.hidden = !parts.length;
+    nutriLine.innerHTML = parts.length ? `<span>Pro Portion ungefähr ${escS(parts.join(" · "))}</span><svg class="ico nutriChev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""; nutriLine.hidden = !parts.length;
+    nutriLine.setAttribute("aria-label", parts.length ? `Pro Portion ungefähr ${parts.join(", ")} – aufschlüsseln` : "");
   }
   paintNutri();
+  // Antippen: welche Zutaten tragen am meisten bei (KOCHBUCH_NUTRI mit why = true liefert [Zutat, g, kcal, Eiweiß] fürs ganze Rezept)
+  const nSheet = $("#nutriSheet"), nOv = $("#nutriSheetOverlay");
+  function openNutri(){
+    if(!nSheet || !window.KOCHBUCH_NUTRI) return;
+    const w = window.KOCHBUCH_NUTRI(data.ingredients, baseServings, true), n = baseServings || 1;
+    const rows = w.rows.map(([item, g, kc, pr])=> ({ item, g: g / n, kc: kc / n, pr: (pr || 0) / n })).filter((r)=> r.kc >= 1).sort((a, b)=> b.kc - a.kc);
+    const total = rows.reduce((a, r)=> a + r.kc, 0), prot = rows.reduce((a, r)=> a + r.pr, 0);
+    const top = rows.slice(0, 7), rest = rows.slice(7), max = top[0] ? top[0].kc : 1;
+    const short = (t)=> String(t).split(/,|\(/)[0].trim();
+    const row = (name, g, kc, pr)=> `<li class="nutriRow"><span class="nutriName">${escS(name)}${g ? `<span class="nutriG"> · ${Math.round(g)} g</span>` : ""}</span><span class="nutriKc num">${Math.round(kc)} kcal</span><span class="nutriPr num">${Math.round(pr)} g Eiweiß</span><span class="nutriBar" style="--w:${Math.max(2, Math.round(kc / max * 100))}%" aria-hidden="true"></span></li>`;
+    $("#nutriTotal").textContent = `ca. ${Math.round(total / 10) * 10} kcal · ${Math.round(prot)} g Eiweiß`;
+    $("#nutriRows").innerHTML = top.map((r)=> row(short(r.item), r.g, r.kc, r.pr)).join("") + (rest.length ? row(`${rest.length} weitere Zutaten`, 0, rest.reduce((a, r)=> a + r.kc, 0), rest.reduce((a, r)=> a + r.pr, 0)) : "");
+    nOv?.classList.add("open"); nSheet.classList.add("open"); nSheet.setAttribute("aria-hidden", "false");
+  }
+  function closeNutri(){ nOv?.classList.remove("open"); nSheet?.classList.remove("open"); nSheet?.setAttribute("aria-hidden", "true"); }
+  nutriLine?.addEventListener("click", openNutri);
+  $("#nutriSheetClose")?.addEventListener("click", closeNutri); nOv?.addEventListener("click", closeNutri);
 
   // 1) Schritte auf der Rezeptseite abhaken (antippen); gilt 12 Stunden
   const STEPS_KEY = "kochbuch.ui.stepsDone";
@@ -824,7 +869,7 @@ const cookOverlay = $("#cookOverlay");
     if(!body) return [];
     const lis = Array.from(body.querySelectorAll('ol li'));
     // ohne eigene Änderungen (.twNote) – die zeigt der Kochmodus getrennt (#cookTweak)
-    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
+    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
     stepOrig = out.map((_, i)=> i);
     if(out.length && side && (side.steps || []).length){
       // Beilage einreihen: an `sides_at`, sonst vor dem Anrichten, sonst ans Ende

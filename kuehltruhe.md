@@ -7,6 +7,7 @@ permalink: /kuehltruhe/
 
 <div class="section" style="margin-top:6px">
   <p class="sub">Was du eingefroren hast, das Älteste zuerst.</p>
+  <a class="fzPrepLink pressable" href="{{ '/zusammen-kochen/?prep=1&pick=1' | relative_url }}">Meal Prep: mehrere Gerichte auf einmal vorkochen<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div>
 
 <div class="section">

@@ -23,6 +23,12 @@ ingredients:
   - { qty: 1, unit: "EL", item: "Zucker" }
   - { qty: "", unit: "", item: "Salz" }
   - { qty: "", unit: "", item: "Pfeffer" }
+airfryer:
+  note: "Für einen großen Korb (ab ca. 5 l) – sonst Gemüse und Keulen nacheinander garen."
+  steps:
+    "1": "Karotte nach Belieben schälen und in 1 cm dicke und 5 cm lange Stifte schneiden. Kartoffeln vierteln oder halbieren."
+    "2": "Hähnchenkeulen mit etwas Salz und Pfeffer würzen und mit der Hautseite nach unten in den Korb der Heißluftfritteuse legen."
+    "3": "Kartoffeln, Karottenstifte und Blumenkohl mit 2 EL Öl, Gewürzmischung, Salz und Pfeffer vermengen und um die Keulen verteilen. Bei 190 °C 25–28 Min garen; nach 12 Min die Keulen wenden, das Gemüse schütteln und die gehobelten Karotten dazugeben. Fertig, wenn das Fleisch innen nicht mehr rosa ist."
 ---
 
 ## Schritte
