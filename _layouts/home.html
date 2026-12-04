@@ -65,10 +65,16 @@ layout: default
 (function(){
   try{
     var c = JSON.parse(localStorage.getItem('kochbuch.ui.cooking') || 'null');
-    if(!c || !c.id || !c.total || Date.now() - c.t > 12 * 3600e3) return;
+    if(!c || !c.id || !c.total || (Date.now() - c.t > 12 * 3600e3 && !(c.until && Date.now() < c.until + 12 * 3600e3))) return;
     document.getElementById('continueLink').href = c.id + '?kochen=1';
     document.getElementById('continueTitle').textContent = c.title || 'Rezept';
-    document.getElementById('continueSub').textContent = c.prep ? 'Vorbereiten' : 'Schritt ' + (c.step + 1) + ' von ' + c.total;
+    var sub = c.prep ? 'Vorbereiten' : 'Schritt ' + (c.step + 1) + ' von ' + c.total;
+    if(c.until && Date.now() < c.until){   // pausiert: „Teil 2 morgen um 08:00“
+      var d = new Date(c.until), t0 = new Date(); t0.setHours(0,0,0,0);
+      var diff = Math.round((new Date(c.until).setHours(0,0,0,0) - t0) / 864e5);
+      sub = 'Weiter ' + (diff === 0 ? 'heute' : diff === 1 ? 'morgen' : ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]) + ' um ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' · Schritt ' + (c.step + 1);
+    }
+    document.getElementById('continueSub').textContent = sub;
     if(c.image){ var i = document.getElementById('continueImg'); i.src = c.image; i.hidden = false; }
     var box = document.getElementById('homeContinue');
     box.hidden = false;

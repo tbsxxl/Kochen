@@ -4302,3 +4302,17 @@ button.nutriLine:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;
 .fzPrepLink .ico{flex:none;width:14px;height:14px}
 @media (hover:hover) and (pointer:fine){ .tgPrep:hover{background:var(--fill)} button.nutriLine:hover{color:var(--text)} }
 .tgStoreCtl .planServBtn{width:44px;height:44px}
+/* Kochmodus über mehrere Tage (Dez. 2026): „Lange Pause“ bei Schritten mit ≥ 4 Std Warten (recipe.js renderPause()) */
+.ckPause{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--cLine, var(--line))}
+.ckPauseHead{margin:0 0 4px;font-size:.9375rem;font-weight:600;color:var(--cSub, var(--sub2))}
+.ckPauseText{margin:0 0 10px;line-height:1.45}
+.ckPauseRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ckPauseLbl{font-size:.875rem;color:var(--cSub, var(--sub2))}
+.ckPauseTime{min-height:44px;padding:0 10px;border:0;border-radius:var(--rPill, 999px);background:var(--fill);color:inherit;font:inherit;font-size:max(16px, 1rem);font-variant-numeric:tabular-nums}
+.ckPauseBtn{min-height:44px;padding:0 18px;border:0;border-radius:var(--rPill, 999px);background:var(--cLeaf, var(--leaf));color:var(--onLeaf, #fff);font:inherit;font-weight:600}
+.ckPauseBtn:focus-visible,.ckPauseTime:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPause{border-top-color:rgba(255,255,255,.18)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseHead,html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseLbl{color:var(--a2Sage)}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseTime{background:rgba(255,255,255,.12);color:#fff}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseBtn{background:#fff;color:var(--sFD,#123120)}
+@media (min-width:768px){ html:not(.skin):not(.retro) .cookOverlay.ckNew:not(.isPrep) .ckPause{grid-column:1;grid-row:6;align-self:start} }

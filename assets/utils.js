@@ -444,7 +444,7 @@
   // Wartezeit in einem Schritt (ruhen, marinieren, ziehen, kühlen, gehen lassen) mit mindestens 15 Min → { min, what } oder null
   function stepWait(text){
     const t = String(text || "").toLowerCase();
-    const w = t.match(/(ruhen|marinieren|ziehen|abkühlen|kühlen|kalt stellen|gehen|quellen|einweichen)/);
+    const w = t.match(/(ruhen|marinieren|ziehen|abkühlen|kühlen|kalt stellen|gehen|quellen|einweichen|trocknen)/);
     if(!w) return null;
     const m = stepMinutes(t), night = /über nacht/.test(t) && m < 15;   // „mind. 1 Std, besser über Nacht“ → 1 Std
     if(!night && m < 15) return null;

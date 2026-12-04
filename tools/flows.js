@@ -167,6 +167,18 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await go('/rezepte/spareribs-spirale/');
   check(await page.$('#sideChips [data-side="pommes"]') === null, 'Heißluftfritteuse aus: Pommes trotzdem angeboten');
 
+  // ---------- Kochmodus über mehrere Tage (Dez. 2026): Schritt mit 12 Std Warten → Pausieren, Startseite zeigt „Weiter …“, Kochmodus macht dort weiter ----------
+  await go('/rezepte/kantonesisches-pork-belly-siu-yuk/');
+  await page.tap('#cookingModeQuick'); await page.waitForTimeout(400); await page.tap('#cookNext'); await page.waitForTimeout(150);
+  for (let i = 0; i < 4; i++) { await page.tap('#cookNext'); await page.waitForTimeout(150); }
+  check(await page.evaluate(() => !document.getElementById('ckPause').hidden), 'Kochmodus: „Lange Pause“ fehlt beim Durchtrocknen (Siu Yuk)');
+  await page.tap('#ckPauseGo'); await page.waitForTimeout(300);
+  const ps = await page.evaluate(() => JSON.parse(localStorage.getItem('kochbuch.ui.cooking') || 'null'));
+  check(ps && ps.step === 5 && ps.until > Date.now(), `Kochmodus: Pause nicht gemerkt (${JSON.stringify(ps)})`);
+  await go('/');
+  check(/^Weiter /.test(await page.evaluate(() => document.getElementById('continueSub')?.textContent || '')), 'Startseite: pausiertes Rezept zeigt nicht „Weiter …“');
+  await page.evaluate(() => localStorage.removeItem('kochbuch.ui.cooking'));
+
   // ---------- Nährwerte, Wochenplan-Summe, Budget, Rezeptliste „Viel Eiweiß“/„Wenig Kalorien“, Meal Prep (Dez. 2026) ----------
   await go('/rezepte/hackbaellchen-toscana/');
   await page.tap('#nutriLine'); await page.waitForTimeout(400);

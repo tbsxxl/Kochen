@@ -536,6 +536,13 @@ async function reminderSettings(request, env){
   const cur = (await env.KV.get(`remind:${s.uid}`, "json")) || {};
   if(typeof b.on === "boolean") cur.off = !b.on;
   if(/^\d{2}:\d{2}$/.test(String(b.eat || ""))) cur.eat = b.eat;
+  // Kochmodus über mehrere Tage (Dez. 2026): pausiertes Rezept → Erinnerung zur Startzeit von Teil 2 (planReminders)
+  if(b.cook === null) delete cur.cook;
+  else if(b.cook && typeof b.cook === "object"){
+    const at = Number(b.cook.at), url = String(b.cook.url || "");
+    if(at > Date.now() - 3600e3 && at < Date.now() + 4 * 86400e3 && /^\/rezepte\/[a-z0-9-]+\/$/.test(url))
+      cur.cook = { at, url, title: clean(String(b.cook.title || "")).slice(0, 80), step: Math.max(0, Math.min(99, Number(b.cook.step) || 0)) };
+  }
   await env.KV.put(`remind:${s.uid}`, JSON.stringify(cur));
   return json({ ok: true, on: !cur.off, eat: cur.eat || "19:00" });
 }
@@ -595,8 +602,17 @@ async function planReminders(env, now = Date.now()){
   let sent = 0;
   for(const uid of await getUsers(env)){
     const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
-    if(set.off) continue;
     if(!((await env.KV.get(`push:${uid}`, "json")) || []).length) continue;
+    // Kochmodus pausiert (über Nacht ruhen …): Teil 2 fällig – gilt auch, wenn die Wochenplan-Erinnerungen aus sind
+    if(set.cook && set.cook.at <= now && set.cook.at > now - 20 * 60000){
+      const k = `remsent:${uid}:cook:${set.cook.at}`;
+      if(!(await env.KV.get(k))){
+        await env.KV.put(k, "1", { expirationTtl: 3 * 86400 });
+        sent += await notifyUser(env, uid, { title: `Weiterkochen: ${set.cook.title || "Rezept"}`, body: `Die Pause ist vorbei – weiter mit Schritt ${set.cook.step + 1}.`,
+          url: `${set.cook.url}?kochen=1`, tag: `cook-${set.cook.at}` }, env.SITE_ORIGIN || "https://kochbuch.tobis.workers.dev").catch(() => 0);
+      }
+    }
+    if(set.off) continue;
     const user = await getUser(env, uid); if(!user) continue;
     const hh = await household(env, user);
     const planEntry = hh ? await env.KV.get(sharedKey(hh.id, "kochbuch.plan"), "json") : ((await env.KV.get(`sync:${uid}`, "json")) || {})["kochbuch.plan"];

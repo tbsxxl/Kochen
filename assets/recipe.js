@@ -1121,9 +1121,45 @@ const cookOverlay = $("#cookOverlay");
     ckWhile.innerHTML = `<p class="ckWhileHead">Währenddessen</p>` + js.map((j)=> `<button type="button" class="ckWhileBtn pressable" data-goto="${j}"><span class="ckWhileN">Schritt ${j + 1}</span><span class="ckWhileT">${escHtml(name(j))}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
   }
   ckWhile?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-goto]"); if(!b) return; stepIdx = Number(b.dataset.goto); renderCookStep(); lightTap(); });
+  // Kochmodus über mehrere Tage (Dez. 2026): Schritt mit ≥ 4 Std Warten (über Nacht marinieren, 12 Std trocknen …) bietet „Pausieren“ an.
+  // Der Fortschritt bleibt bis 12 Std nach der Startzeit von Teil 2 (`until`), der Worker erinnert per Mitteilung (`/api/reminders`, cook).
+  const ckPause = $("#ckPause");
+  const whenTxt = (ms)=>{ const d = new Date(ms), t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const day = new Date(); day.setHours(0, 0, 0, 0); const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - day) / 864e5);
+    return `${diff === 0 ? "heute" : diff === 1 ? "morgen" : WD[d.getDay()]} um ${t}`; };
+  function pauseAt(hm, wait){
+    const [h, m] = hm.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0);
+    while(d.getTime() < Date.now() + wait * 60000 * 0.5) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  function renderPause(){
+    if(!ckPause) return;
+    const w = !prepMode && stepIdx < steps.length - 1 ? U.stepWait(steps[stepIdx]) : null;
+    if(!w || w.min < 240){ ckPause.hidden = true; ckPause.innerHTML = ""; return; }
+    let at = Math.ceil((Date.now() + w.min * 60000) / 900000) * 900000;
+    const h0 = new Date(at).getHours(); if(h0 >= 22 || h0 < 7){ const x = new Date(at); if(h0 >= 22) x.setDate(x.getDate() + 1); x.setHours(8, 0, 0, 0); at = x.getTime(); }   // nachts → 8:00
+    const d = new Date(at);
+    const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    ckPause.hidden = false;
+    ckPause.innerHTML = `<p class="ckPauseHead">Lange Pause</p><p class="ckPauseText">Nach diesem Schritt geht es erst ${escHtml(whenTxt(at))} weiter. Pausieren – der Kochmodus macht dann bei Schritt ${stepIdx + 2} weiter.</p>
+      <div class="ckPauseRow"><label class="ckPauseLbl" for="ckPauseTime">Weiter um</label><input class="ckPauseTime" id="ckPauseTime" type="time" step="900" value="${hm}">
+      <button type="button" class="ckPauseBtn pressable" id="ckPauseGo">Pausieren</button></div>`;
+    ckPause.dataset.wait = w.min;
+  }
+  ckPause?.addEventListener("click", (e)=>{
+    if(!e.target.closest("#ckPauseGo")) return;
+    const v = $("#ckPauseTime")?.value || "", wait = Number(ckPause.dataset.wait) || 480;
+    const at = /^\d{2}:\d{2}$/.test(v) ? pauseAt(v, wait) : Date.now() + wait * 60000;
+    const step = Math.min(stepIdx + 1, steps.length - 1);
+    ls.set(COOK_KEY, { id: data.id, url: data.id, title: data.title, image: data.image || "", step, total: steps.length, t: Date.now(), until: at });
+    window.dispatchEvent(new Event("kochbuch:cooking"));
+    fetch("/api/reminders", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cook: { at, url: data.id, title: data.title, step } }) }).catch(()=>{});
+    successTap(); closeCook();
+    UI.toast?.(`Pausiert bis ${whenTxt(at)} – dann geht’s bei Schritt ${step + 1} weiter`);
+  });
   function renderCookStep(){
     if(!cookStepText || !cookStepPill) return;
-    renderEta();
+    renderEta(); renderPause();
     cookOverlay?.classList.toggle("ckNew", ckOn());
     if(prepMode || !ckOn()) ckHide();
     if(prepMode){
@@ -1134,6 +1170,7 @@ const cookOverlay = $("#cookOverlay");
       // Zutaten rechts (iPad) ohne Hervorhebung: die gilt erst für Schritt 1
       cookOverlay?.querySelectorAll(".isStep").forEach((el)=> el.classList.remove("isStep"));
       if(ckWhile) ckWhile.hidden = true;
+      if(ckPause) ckPause.hidden = true;
       cookStepPill.textContent = "Vorbereiten";
       cookStepPill.setAttribute("aria-label", "Vorbereiten, vor Schritt 1");
       if(cookProgressBar) cookProgressBar.style.transform = "scaleX(0)";
@@ -1232,18 +1269,22 @@ const cookOverlay = $("#cookOverlay");
 
   // 3) Fortschritt im Kochmodus merken → Startseite zeigt „Weiter kochen“
   const COOK_KEY = "kochbuch.ui.cooking";
+  // gemerkt: 12 Std seit der letzten Änderung, pausiert bis 12 Std nach der Startzeit von Teil 2
+  const cookAlive = (c)=> !!c && (Date.now() - c.t < 12 * 3600e3 || (c.until && Date.now() < c.until + 12 * 3600e3));
   // force: in der Vorbereitung wurde etwas abgehakt bzw. „Los geht’s“ gedrückt → ab jetzt merken
   function saveCookProgress(force){
     // Nur Reinschauen (Schritt 1, noch nichts gemerkt) startet keine „Kochen läuft“-Kapsel
     const cur = ls.get(COOK_KEY, null);
     if(stepIdx === 0 && !force && !(cur && cur.id === data.id)) return;
+    // pausiert (`until`): bleibt, solange man noch beim Schritt nach der Pause steht
+    const until = cur && cur.id === data.id && cur.until && stepIdx === cur.step ? cur.until : undefined;
     // prep: true = noch bei der Vorbereitung („Weiterkochen“ zeigt „Vorbereiten“ und öffnet wieder diese Seite)
-    ls.set(COOK_KEY, { id: data.id, url: data.id, title: data.title, image: data.image || "", step: stepIdx, total: steps.length, prep: prepMode || undefined, t: Date.now() });
+    ls.set(COOK_KEY, { id: data.id, url: data.id, title: data.title, image: data.image || "", step: stepIdx, total: steps.length, prep: prepMode || undefined, t: Date.now(), until });
     window.dispatchEvent(new Event("kochbuch:cooking"));
   }
   function savedCookStep(){
     const c = ls.get(COOK_KEY, null);
-    return c && c.id === data.id && Date.now() - c.t < 12 * 3600e3 ? c.step : 0;
+    return c && c.id === data.id && cookAlive(c) ? c.step : 0;
   }
 
   function openCook(){
@@ -1256,7 +1297,8 @@ const cookOverlay = $("#cookOverlay");
     rs?.setAttribute('aria-hidden','true');
     steps = collectSteps();
     stepIdx = Math.min(savedCookStep(), Math.max(0, steps.length - 1));
-    if(stepIdx > 0) UI.toast?.(`Weiter bei Schritt ${stepIdx + 1}`);
+    const sv = ls.get(COOK_KEY, null);
+    if(stepIdx > 0) UI.toast?.(sv && sv.id === data.id && sv.until > Date.now() ? `Pausiert bis ${whenTxt(sv.until)} – weiter bei Schritt ${stepIdx + 1}` : `Weiter bei Schritt ${stepIdx + 1}`);
     if(cookTitle) cookTitle.textContent = data.title || 'Kochmodus';
     cookOverlay.classList.add('open');
     cookOverlay.setAttribute('aria-hidden','false');
@@ -1264,7 +1306,7 @@ const cookOverlay = $("#cookOverlay");
     renderCookIngredients();
     prepData = null;
     // Neu begonnen (kein gemerkter Fortschritt) → erst die Vorbereiten-Seite
-    const saved = ls.get(COOK_KEY, null), mine = saved && saved.id === data.id && Date.now() - saved.t < 12 * 3600e3;
+    const saved = ls.get(COOK_KEY, null), mine = saved && saved.id === data.id && cookAlive(saved);
     showPrep(stepIdx === 0 && (!mine || saved.prep));
     requestWakeLock();
     window.dispatchEvent(new CustomEvent("kochbuch:cookmode", { detail: { open: true } }));
@@ -1381,7 +1423,8 @@ const cookOverlay = $("#cookOverlay");
   cookPrev?.addEventListener('click', ()=>{ if(stepIdx === 0){ showPrep(true); lightTap(); return; } stepIdx--; renderCookStep(); lightTap(); });
   cookNext?.addEventListener('click', ()=>{
     if(prepMode){ showPrep(false); saveCookProgress(true); lightTap(); return; }
-    if(cookNext.dataset.last){ try{ localStorage.removeItem(COOK_KEY); }catch{} saveUsed(new Set()); markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
+    if(cookNext.dataset.last){ const wasPaused = !!(ls.get(COOK_KEY, null) || {}).until; try{ localStorage.removeItem(COOK_KEY); }catch{}
+      if(wasPaused) fetch("/api/reminders", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cook: null }) }).catch(()=>{}); saveUsed(new Set()); markCooked(); successTap(); window.dispatchEvent(new Event("kochbuch:cooking"));
       if(cookDone){ showDone(); return; }
       closeCook(); setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280);
       UI.toast?.('Als gekocht gespeichert', { label: 'Bewerten', run: ()=> document.getElementById('notesCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }); return; }

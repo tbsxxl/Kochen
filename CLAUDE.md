@@ -452,6 +452,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   20 °C weniger bzw. Umluft 10 °C, ~22 % kürzer; nicht bei Schmorgerichten, Brot, Formen/Bräter – auch in späteren Schritten –, über 60 Min oder wenn
   `sides_airfryer` die Fritteuse belegt). Fassungen auch bei Siu Yuk, Hackbällchen Toscana, Hähnchenkeulen vom Blech, Souvlaki. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
   JSON-Zeile). `recipe-check.js` prüft die Schritt-Nummern.
+- **Kochmodus über mehrere Tage (Dez. 2026):** Schritt mit ≥ 4 Std Warten (`U.stepWait()`, erkennt auch „trocknen“; Siu Yuk, Interstellar Pork Belly,
+  Tenders, Nashville) zeigt im Kochmodus „Lange Pause“ (`#ckPause`, `renderPause()`): Uhrzeit für Teil 2 (Vorschlag jetzt + Wartezeit, nachts → 8:00),
+  „Pausieren“ merkt `kochbuch.ui.cooking` mit `step` = nächster Schritt und `until`; gültig bis 12 Std nach `until` (`cookAlive()`; auch now-cooking.js,
+  home.html). Bis `until` keine „Kochen läuft“-Kapsel, Startseite „Weiter morgen um 08:00 · Schritt 6“. Erinnerung: `POST /api/reminders { cook: { at, url,
+  title, step } }` (`remind:<uid>.cook`, `null` löscht – bei „Fertig“ und ✕), `planReminders()` schickt „Weiterkochen: …“ (auch bei ausgeschalteten
+  Wochenplan-Erinnerungen, nur mit Push-Abo).
 - **Nährwerte & Budget, Meal Prep (Dez. 2026, Wunsch des Besitzers, Abschnitt 56 in `styles.css`):** `KOCHBUCH_NUTRI.facts(ings, n)` (nutrition.js)
   = `{ kcal, protein, eur }` je Portion, `KOCHBUCH_NUTRI.fromQ(q)` liest die Kurzform aus `recipes-min.json` (Abschnitte dort als `[null, null, null, Name]`,
   damit Marinade/Panade auch hier nur zu 35 % zählen). Nährwert-Zeile auf der Rezeptseite ist ein Knopf → Blatt `#nutriSheet` (Zutaten nach kcal, Balken).
