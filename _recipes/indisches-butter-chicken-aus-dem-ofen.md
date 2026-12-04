@@ -8,6 +8,8 @@ tags: ["ofen"]
 time: "ca. 2 Std"
 image: /recipes/images/butter-chicken-mvuzj9cu.jpg
 servings: 2
+sides: ["basmatireis", "naan"]
+sides_at: 4
 ingredients:
   - { section: "Marinade" }
   - { qty: 500, unit: "g", item: "Hähnchenbrust" }

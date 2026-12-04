@@ -8,6 +8,8 @@ tags: ["ungarisch", "klassiker"]
 time: "ca. 2 Std"
 image: /recipes/images/gulasch-mvuzyhd5.jpg
 servings: 4
+sides: ["kartoffelpueree", "spaetzle", "brot"]
+sides_at: 8
 ingredients:
   - { qty: 600, unit: "g", item: "Rindergulasch (ca. 3×3 cm Stücke)" }
   - { qty: 400, unit: "ml", item: "Rinderfond" }

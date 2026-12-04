@@ -20,6 +20,7 @@ const read = (p)=> fs.readFileSync(path.join(ROOT, p), "utf8");
 const loadYaml = (p)=> yaml.load(read(p));
 const CATS = new Set(loadYaml("_data/categories.yml"));
 const TAGS = new Set(Object.values(loadYaml("_data/tags.yml") || {}).flat());
+const SIDES = loadYaml("_data/sides.yml") || {};
 const BORDEAUX = read("assets/skins/bordeaux.js");
 let PROMPTS = {}; try{ PROMPTS = JSON.parse(read("tools/image-prompts.json")); }catch{}
 const promptKeys = new Set(Array.isArray(PROMPTS) ? PROMPTS.map((p)=> p.file || p.name || p.recipe || p.slug).filter(Boolean) : Object.keys(PROMPTS));
@@ -59,6 +60,9 @@ for(const name of files){
 
   // Kategorien, Tags
   cats.forEach((c)=>{ if(!CATS.has(c)) add(name, "✗", `Kategorie „${c}“ nicht in _data/categories.yml`); });
+  // Beilagen (Dez. 2026): Schlüssel aus _data/sides.yml, sides_at = Schritt-Nummer
+  (fm.sides || []).forEach((k)=>{ if(!SIDES[k]) add(name, "✗", `Beilage „${k}“ nicht in _data/sides.yml`); });
+  if(fm.sides_at && !(fm.sides || []).length) add(name, "!", "sides_at ohne sides");
   (fm.tags || []).forEach((t)=>{ if(!TAGS.has(t)) add(name, "✗", `Tag „${t}“ nicht in _data/tags.yml`); if(CATS.has(t) || cats.some((c)=> c.toLowerCase() === String(t).toLowerCase())) add(name, "!", `Tag „${t}“ doppelt zur Kategorie`); });
   const allText = ings.map((i)=> i.item).join(" ");
   const meatFree = !cats.some((c)=> /Hähnchen|Rind|Hackfleisch|Schwein|Ente|Fisch/.test(c)) && !MEAT.test(allText);

@@ -82,6 +82,7 @@ permalink: /wochenplan/
     "time": {{ r.time | jsonify }},
     "servings": {{ r.servings | default: 1 | jsonify }},
     "ingredients": {{ r.ingredients | jsonify }},
+    "sides": {% if r.sides %}{% include sides-json.html keys=r.sides %}{% else %}[]{% endif %},
     "image": "{% if r.image %}{{ r.image | relative_url }}?v={{ site.image_version }}{% endif %}",
     "srcset": "{% if r.image %}{% include srcset.html src=r.image %}{% endif %}"
   }{% unless forloop.last %},{% endunless %}

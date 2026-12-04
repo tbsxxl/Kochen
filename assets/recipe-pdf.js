@@ -81,6 +81,10 @@
         else if(tag === 'OL') Array.from(el.children).forEach((li, i)=> blocks.push({ type:'step', n: i+1, text: clean(li.textContent) }));
         else if(tag === 'UL') Array.from(el.children).forEach(li => blocks.push({ type:'bullet', text: clean(li.textContent) }));
         else if(tag === 'P' || tag === 'BLOCKQUOTE') blocks.push({ type:'p', text: clean(el.textContent) });
+        else if(el.id === 'sideSteps' && !el.hidden){   // gewählte Beilage (recipe.js)
+          blocks.push({ type:'h', text: clean(el.querySelector('h3')?.firstChild?.textContent || '') });
+          el.querySelectorAll('.sideStep').forEach((p)=> blocks.push({ type:'p', text: clean(p.textContent) }));
+        }
       }
     }
     return { title: clean(data.title), subtitle: clean(data.subtitle || ""), meta: meta.join("  ·  "), ingredients, blocks, image: heroDataUrl() };
@@ -196,10 +200,11 @@
   function prepare(){
     // Eigene Änderungen (kochbuch.notes[id].tw) stehen nur im live erzeugten PDF → dann nicht das vorab erzeugte nehmen
     let tw = ""; try{ tw = JSON.stringify((JSON.parse(localStorage.getItem('kochbuch.notes') || '{}')[data.id] || {}).tw || {}); }catch{}
-    const key = currentKey() + '|' + tw;
+    const sideK = window.KOCHBUCH_SIDE || '';   // gewählte Beilage steht nur im live erzeugten PDF
+    const key = currentKey() + '|' + tw + '|' + sideK;
     if(prepared && prepared.key === key) return Promise.resolve(prepared);
     if(preparing) return preparing;
-    const useStatic = STATIC_PDF && (currentKey() === BASE || !currentKey()) && (tw === '{}' || !tw);
+    const useStatic = STATIC_PDF && (currentKey() === BASE || !currentKey()) && (tw === '{}' || !tw) && !sideK;
     const make = useStatic
       ? staticFile()
       : loadLib().then(()=> new File([build(collect())], fileName(), { type:'application/pdf' }))

@@ -8,6 +8,8 @@ tags: ["one-pot"]
 time: "ca. 1 Std 35 Min"
 image: /recipes/images/biergulasch-mwgfpdqk.jpg
 servings: 4
+sides: ["kartoffelpueree", "spaetzle", "brot"]
+sides_at: 5
 ingredients:
   - { qty: 500, unit: "g", item: "Rindergulasch" }
   - { qty: 1, unit: "", item: "große Zwiebel" }

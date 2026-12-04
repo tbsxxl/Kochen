@@ -141,6 +141,16 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await go('/rezepte/tiramisu/?portionen=7');
   check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
 
+  // ---------- Beilagen (Dez. 2026): Wahl hängt Zutaten, Schritte und Kochmodus an ----------
+  await go('/rezepte/indisches-butter-chicken-aus-dem-ofen/');
+  const before = await page.evaluate(() => document.querySelectorAll('#ingredientsList .uRow').length);
+  await page.tap('[data-side="naan"]'); await page.waitForTimeout(200);
+  const sd = await page.evaluate(() => ({ n: document.querySelectorAll('#ingredientsList .uRow').length, sec: [...document.querySelectorAll('#ingredientsList .ingSection')].map(e => e.textContent).join('|'), steps: !document.querySelector('#sideSteps').hidden }));
+  check(sd.n === before + 2 && /Dazu: Naan/.test(sd.sec), `Beilage: Zutaten fehlen (${before} → ${sd.n}, ${sd.sec})`);
+  check(sd.steps, 'Beilage: Schritte unter der Zubereitung fehlen');
+  await page.tap('[data-side=""]'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.querySelectorAll('#ingredientsList .uRow').length) === before, 'Beilage „Ohne“ nimmt die Zutaten nicht wieder weg');
+
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }

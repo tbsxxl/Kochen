@@ -7,6 +7,8 @@ categories: ["Italienisch"]
 time: "ca. 50 Min"
 image: /recipes/images/mozzarella-haehnchen-mvvbpcmy.jpg
 servings: 4
+sides: ["bandnudeln", "basmatireis", "ciabatta"]
+sides_at: 7
 ingredients:
   - { qty: 4, unit: "", item: "Hühnerbrustfilets" }
   - { qty: "n. B.", unit: "", item: "Salz" }

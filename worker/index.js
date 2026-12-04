@@ -921,6 +921,8 @@ function buildMarkdown(r, imagePath, date, author){
   if(imagePath) lines.push(`image: ${imagePath}`);
   lines.push(`servings: ${r.servings}`);
   if(r.form) lines.push(`form: ${q(r.form)}`);
+  if((r.sides || []).length) lines.push(`sides: [${r.sides.map(q).join(", ")}]`);
+  if((r.sides || []).length && r.sides_at) lines.push(`sides_at: ${r.sides_at}`);
   lines.push("ingredients:");
   for(const i of r.ingredients){
     if(i.section){ lines.push(`  - { section: ${q(i.section)} }`); continue; }
@@ -969,6 +971,8 @@ function validateRecipe(b){
     time: clean(b.time, 160),
     form: /^\d{1,3}(?:[.,]\d)?\s*(?:[x×]\s*\d{1,3}(?:[.,]\d)?\s*)?cm$/i.test(clean(b.form, 20)) ? clean(b.form, 20) : "",
     notes: clean(b.notes, 3000),
+    sides: list(b.sides, 8, 30).filter(s => /^[a-z0-9-]+$/.test(s)),   // Beilagen-Schlüssel aus _data/sides.yml
+    sides_at: Math.max(0, Math.min(40, Math.round(Number(b.sides_at) || 0))),
     prep: (Array.isArray(b.prep) ? b.prep : []).map(p => ({ kind: ["start", "later"].includes(p && p.kind) ? p.kind : "task", text: clean(p && p.text, 200).replace(/\s*\n\s*/g, " ") })).filter(p => p.text).slice(0, 30)
   };
 }
