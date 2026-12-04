@@ -17,6 +17,8 @@ layout: default
     prep: {{ page.prep | default: nil | jsonify }},
     sides: {% if page.sides %}{% include sides-json.html keys=page.sides %}{% else %}[]{% endif %},
     sidesAt: {{ page.sides_at | default: 0 | jsonify }},
+    sidesAf: {% if page.sides_airfryer %}{% include sides-json.html keys=page.sides_airfryer %}{% else %}[]{% endif %},
+    airfryer: {{ page.airfryer | default: nil | jsonify }},
     mealPrep: {% if page.category == "Meal Prep" or page.categories contains "Meal Prep" %}true{% else %}false{% endif %}
   };
 </script>
@@ -141,7 +143,8 @@ layout: default
         </div>
       </div>
       <div class="ingBase" id="ingBase" hidden>Originalrezept: <span id="baseServings"></span> Portionen</div>
-      {% if page.sides %}<div class="sideRow" id="sideRow"><span class="sideLabel" id="sideLabel">Dazu</span><div class="sideChips" id="sideChips" role="radiogroup" aria-labelledby="sideLabel"></div></div>{% endif %}
+      {% if page.airfryer %}<div class="sideRow afRow" id="afRow" hidden><span class="sideLabel" id="afLabel">Garen</span><div class="sideChips" id="afChips" role="radiogroup" aria-labelledby="afLabel"></div></div><p class="afNote" id="afNote" hidden></p>{% endif %}
+      {% if page.sides or page.sides_airfryer %}<div class="sideRow" id="sideRow"{% unless page.sides %} hidden{% endunless %}><span class="sideLabel" id="sideLabel">Dazu</span><div class="sideChips" id="sideChips" role="radiogroup" aria-labelledby="sideLabel"></div></div>{% endif %}
       {% if page.form %}<div class="formRow" id="formRow"><label class="formLabel" for="formSelect">Deine Form</label><select id="formSelect" class="formSelect"></select></div>{% endif %}
       <details class="haveBox" id="haveBox" hidden><summary class="haveSum">Ich habe noch …</summary>
         <div class="haveRow"><select class="formSelect haveSel" id="haveSel" aria-label="Zutat"></select><input class="fieldInput haveQty" id="haveQty" type="text" inputmode="decimal" aria-label="Menge, die du hast" placeholder="Menge"><span class="haveUnit" id="haveUnit"></span></div>

@@ -151,6 +151,20 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.tap('[data-side=""]'); await page.waitForTimeout(200);
   check(await page.evaluate(() => document.querySelectorAll('#ingredientsList .uRow').length) === before, 'Beilage „Ohne“ nimmt die Zutaten nicht wieder weg');
 
+  // ---------- Heißluftfritteuse (Dez. 2026): Schalter unter „Mehr“, Rezept-Variante ersetzt Schritte und Frittieröl, Beilagen nur mit ihr ----------
+  await page.evaluate(() => localStorage.setItem('kochbuch.ui.airfryer', '1'));
+  await go('/rezepte/nashville-hot-chicken/');
+  const af = await page.evaluate(() => ({ row: !document.getElementById('afRow').hidden, step: document.querySelectorAll('.recipeBody > ol > li')[4].textContent, oil: RECIPE_DATA.ingredients.some(i => /zum Frittieren/.test(i.item || '')) }));
+  check(af.row && /Heißluftfritteuse|Korb/.test(af.step) && !af.oil, `Heißluftfritteuse: Variante fehlt (${JSON.stringify(af).slice(0, 120)})`);
+  await page.tap('#afChips [data-af="0"]'); await page.waitForTimeout(200);
+  check(/frittieren/i.test(await page.evaluate(() => document.querySelectorAll('.recipeBody > ol > li')[4].textContent)), 'Heißluftfritteuse: „Wie im Rezept“ stellt den Schritt nicht wieder her');
+  await page.tap('#afChips [data-af="1"]');
+  await go('/rezepte/spareribs-spirale/');
+  check(await page.$('#sideChips [data-side="pommes"]') !== null, 'Heißluftfritteuse: Pommes bei den Spareribs fehlen');
+  await page.evaluate(() => localStorage.removeItem('kochbuch.ui.airfryer'));
+  await go('/rezepte/spareribs-spirale/');
+  check(await page.$('#sideChips [data-side="pommes"]') === null, 'Heißluftfritteuse aus: Pommes trotzdem angeboten');
+
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }

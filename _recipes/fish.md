@@ -39,6 +39,14 @@ prep:
   - "Küchenpapier und Gitter zum Abtropfen bereitlegen"
   - { later: "Backofen auf 95 °C stellen (zum Warmhalten)" }
   - { later: "Frittieröl auf 175 °C erhitzen, wenn alles bereitsteht" }
+airfryer:
+  note: "Pommes aus der Heißluftfritteuse – der Fisch im Bierteig bleibt im Öl, flüssiger Teig tropft in der Heißluftfritteuse durch."
+  add:
+    - { qty: 1, unit: "EL", item: "Öl" }
+  steps:
+    "2": "**Kartoffeln vorbereiten:** In ca. 1 cm dicke Stifte schneiden, ca. 10 Minuten in kaltem Wasser wässern, abgießen und vollständig trocken tupfen. Mit 1 EL Öl und etwas Salz mischen."
+    "6": "**Pommes vorgaren:** Kartoffeln in der Heißluftfritteuse bei 180 °C ca. 12 Minuten garen, zwischendurch schütteln – noch nicht bräunen. Herausnehmen und beiseitestellen."
+    "9": "**Pommes fertig garen:** Pommes in der Heißluftfritteuse bei 200 °C weitere 6–8 Minuten knusprig goldbraun garen, zwischendurch schütteln. Salzen."
 ---
 
 ## Schritte

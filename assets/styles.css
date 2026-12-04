@@ -4254,4 +4254,6 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 .sideStep{margin:0;line-height:1.5}
 .sideStep + .sideStep{margin-top:8px}
 .planSide{font-weight:400;color:var(--sub2)}
+/* Heißluftfritteuse (Dez. 2026): Wahl „Garen“ wie die Beilagen, Hinweis darunter; ersetzte Schritte tragen .afStep */
+.afNote{margin:-4px 0 10px;font-size:var(--fs14, .875rem);line-height:1.4;color:var(--sub2)}
 @media (hover:hover) and (pointer:fine){ .sideChip:not([aria-checked="true"]):hover{background:var(--surface2)} }

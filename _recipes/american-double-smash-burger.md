@@ -32,6 +32,10 @@ ingredients:
   - { qty: 2, unit: "EL", item: "Öl" }
   - { qty: 1, unit: "Prise", item: "Salz" }
   - { qty: 1, unit: "Prise", item: "Pfeffer" }
+airfryer:
+  note: "Kartoffelspalten aus der Heißluftfritteuse – der Ofen bleibt aus."
+  steps:
+    "1": "**Kartoffeln garen**: Kartoffeln längs halbieren und in 2 cm Spalten schneiden. Mit Öl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min goldbraun garen, zwischendurch schütteln."
 ---
 
 ## Schritte

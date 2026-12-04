@@ -35,6 +35,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="veg" aria-pressed="false">Vegetarisch</button>
       <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
       <button class="filterChip" type="button" data-quick="saison" aria-pressed="false" hidden>Saison</button>
+      <button class="filterChip" type="button" data-quick="heissluft" aria-pressed="false" hidden>Heißluftfritteuse</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
       <button class="filterChip avoidChip" id="avoidBtn" type="button" aria-haspopup="dialog" aria-controls="avoidSheet"><span id="avoidLabel">Ohne …</span></button>
     </div>
@@ -134,6 +135,8 @@ field_include: recipe-search.html
   const clearBtn = document.querySelector('#clearSearch');
   const grid = document.querySelector('#recipeGrid');
   const cards = Array.from(document.querySelectorAll('[data-recipe-card]'));
+  // Heißluftfritteuse (Dez. 2026): Filter nur, wenn sie unter „Mehr“ → Einstellungen eingeschaltet ist
+  try{ if(localStorage.getItem('kochbuch.ui.airfryer') === '1'){ const c = document.querySelector('[data-quick="heissluft"]'); if(c) c.hidden = false; } }catch(e){}
   // Saison (Dez. 2026): Rezepte mit Gemüse/Obst, das gerade Saison hat, bekommen „saison“ in data-flags und ein Blatt-Etikett
   const markSeason = (function(){
     const SU = window.KOCHBUCH_UTILS; if(!SU || !SU.seasonOf) return;
@@ -210,6 +213,7 @@ field_include: recipe-search.html
         && (!quick.has('veg') || flags.includes(' veg '))
         && (!quick.has('vegan') || flags.includes(' vegan '))
         && (!quick.has('saison') || flags.includes(' saison '))
+        && (!quick.has('heissluft') || flags.includes(' heissluft '))
         && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);

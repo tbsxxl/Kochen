@@ -1,2 +1,3 @@
-{%- comment -%} Beilagen eines Rezepts als JSON-Liste: [{ key, name, time, items, steps }] (aus _data/sides.yml). Aufruf: include sides-json.html keys=page.sides {%- endcomment -%}
-[{%- for k in include.keys -%}{%- assign s = site.data.sides[k] -%}{%- if s -%}{% unless forloop.first %},{% endunless %}{"key":{{ k | jsonify }},"name":{{ s.name | jsonify }},"time":{{ s.time | jsonify }},"late":{% if s.late %}true{% else %}false{% endif %},"items":{{ s.items | jsonify }},"steps":{{ s.steps | jsonify }}}{%- endif -%}{%- endfor -%}]
+{%- comment -%} Beilagen eines Rezepts als JSON-Liste: [{ key, name, time, late, items, steps, af }] (aus _data/sides.yml; af = Schritte/Zeit für die
+Heißluftfritteuse). Aufruf: include sides-json.html keys=page.sides {%- endcomment -%}
+[{%- for k in include.keys -%}{%- assign s = site.data.sides[k] -%}{%- if s -%}{% unless forloop.first %},{% endunless %}{"key":{{ k | jsonify }},"name":{{ s.name | jsonify }},"time":{{ s.time | jsonify }},"late":{% if s.late %}true{% else %}false{% endif %},"items":{{ s.items | jsonify }},"steps":{{ s.steps | jsonify }},"af":{{ s.airfryer | default: nil | jsonify }}}{%- endif -%}{%- endfor -%}]
