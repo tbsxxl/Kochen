@@ -11,7 +11,9 @@
   function cooking(){
     try{
       const c = JSON.parse(localStorage.getItem(COOK_KEY) || "null");
-      return c && c.id && c.total && Date.now() - c.t < 12 * 3600e3 ? c : null;
+      // pausiert (Kochmodus über mehrere Tage): bis zur Startzeit von Teil 2 keine Kapsel – die Startseite zeigt „Teil 2 …“
+      if(c && c.until && Date.now() < c.until) return null;
+      return c && c.id && c.total && (Date.now() - c.t < 12 * 3600e3 || (c.until && Date.now() < c.until + 12 * 3600e3)) ? c : null;
     }catch{ return null; }
   }
 
@@ -76,6 +78,7 @@
   }
   bar.querySelectorAll("a").forEach(a=> a.addEventListener("click", open));
   $(".nowCookingClose").addEventListener("click", ()=>{
+    try{ const c = JSON.parse(localStorage.getItem(COOK_KEY) || "null"); if(c && c.until) fetch("/api/reminders", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cook: null }) }).catch(()=>{}); }catch{}
     try{ localStorage.removeItem(COOK_KEY); }catch{}
     render();
   });
