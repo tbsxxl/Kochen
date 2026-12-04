@@ -3807,7 +3807,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckBonRows .ckIngBtn{display:grid
 .cookIngRow.isUsed .cookIngName{text-decoration:line-through;opacity:.5}
 .ckIngBtn:focus-visible,.cookStepIng:focus-visible{outline:2px solid var(--cLeaf, var(--leaf));outline-offset:2px;border-radius:6px}
 /* Einkaufsliste: Teilen neben „Bei REWE bestellen“ */
-.shopToolbarBtns{display:flex;gap:8px;flex:none}
+.shopToolbarBtns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto;min-width:0}   /* Knöpfe brechen um statt rechts abgeschnitten (Dez. 2026) */
 /* Wochenplan: Vorschläge aus der Kühltruhe */
 .freezerSuggest .fsRow{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:64px}
 .freezerSuggest .fsRow + .fsRow{border-top:1px solid var(--line)}
