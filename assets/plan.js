@@ -302,7 +302,9 @@
   const isVeg = (r)=> [r.category, ...(r.categories || [])].includes("Vegetarisch") || (r.tags || []).some((t)=> t === "vegetarisch" || t === "vegan");
   let lastFill = null, filling = false;   // lastFill = { before, week }: nur bis zur nächsten eigenen Änderung neu würfelbar
   function freeDays(plan){
-    return weekDates().map((d)=> ({ d, k: U.plan.key(d) })).filter(({ k })=> k >= todayKey && !(plan[k] || []).length);
+    // „Frei lassen“ (kochbuch.ui.weekSkip, z. B. "0" = Sonntag, "6,0" = Wochenende): diese Tage füllt „Woche füllen“ nicht
+    const skip = String(readLS("kochbuch.ui.weekSkip", "") || "").split(",").filter(Boolean).map(Number);
+    return weekDates().map((d)=> ({ d, k: U.plan.key(d) })).filter(({ d, k })=> k >= todayKey && !(plan[k] || []).length && !skip.includes(d.getDay()));
   }
   function fillWeek(){
     let plan = U.plan.get();
@@ -319,7 +321,8 @@
     // „Ohne …“ aus der Rezeptliste (kochbuch.avoid): solche Rezepte nie automatisch einplanen
     const avoidList = U.avoid ? U.avoid.get() : [];
     const avoided = (r)=> avoidList.length && U.avoid.hits([r.title, ...(r.ingredients || []).map((i)=> i && i.item || "")].join(" | "), avoidList).length;
-    const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !recent.has(r.id) && !avoided(r));
+    const sideOnly = (r)=> r.category === "Pizza & Brot" && !/pizza|flammkuchen/i.test(r.title || "");   // Naan, Burger-Buns: kein Abendessen
+    const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !sideOnly(r) && !recent.has(r.id) && !avoided(r));
     let wishes = {}; try{ wishes = JSON.parse(localStorage.getItem("kochbuch.wishes") || "{}") || {}; }catch{}
     const score = (r)=>{
       const rating = Number(notes[r.id]?.rating) || 3;
@@ -394,9 +397,9 @@
     UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant${over} – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
   }
   $("#weekFill")?.addEventListener("click", fillWeek);
-  [["#weekServ", "kochbuch.ui.weekServ", "2"], ["#weekMode", "kochbuch.ui.weekMode", "rest"]].forEach(([sel, key, def])=>{
+  [["#weekServ", "kochbuch.ui.weekServ", "2"], ["#weekMode", "kochbuch.ui.weekMode", "rest"], ["#weekSkip", "kochbuch.ui.weekSkip", ""]].forEach(([sel, key, def])=>{
     const el = $(sel); if(!el) return;
-    el.value = String(readLS(key, def) || def);
+    el.value = String(readLS(key, def) ?? def);
     el.addEventListener("change", ()=>{ try{ localStorage.setItem(key, JSON.stringify(el.value)); }catch{} lastFill = null; renderFill(); });
   });
   const budgetSel = $("#weekBudget");
