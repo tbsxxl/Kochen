@@ -501,6 +501,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Appetit!“ (Kamera). Nur auf dem Gerät: IndexedDB `kochbuch-fotos`, auf 1600 px verkleinert (JPEG), nicht synchronisiert, nicht in der Datensicherung.
   Rezeptseite „So sah’s bei mir aus“ (antippen → Blatt `#myPhotoSheet` mit Löschen + Rückgängig), im Abschluss ersetzt ein Foto von heute das Rezeptfoto,
   „Dein Kochjahr“ zeigt bis zu neun Fotos des Jahres.
+- **Wochenplan „+ Gericht“ (Dez. 2026, Wunsch des Besitzers):** Umschalter „Kochen · Reste · Kühltruhe“ (`#pickMode`) im Blatt `#pickSheet`; Reste = `leftover`, Kühltruhe = `leftover` + `freezer`. Ohne Suche stehen bei Reste/Kühltruhe oben, was im Kühlschrank (`kochbuch.fridge`) bzw. in der Kühltruhe liegt (`data-kind`, Portionen daraus).
 - **Woche füllen (Dez. 2026, `fillWeek()` in plan.js):** füllt die freien Tage ab heute in der angezeigten Woche: zuerst das älteste Gericht
   aus der Kühltruhe (als „Kühltruhe“), Mo–Fr ≤ 35 Min aktiv ohne Wartezeit, Sa gern Wochenendprojekt, keine Hauptkategorie zweimal hintereinander
   oder öfter als zweimal, nichts aus den letzten 14 Tagen, ein vegetarischer Tag, Vorlauf muss noch zu schaffen sein; Gewicht: ★ und lange nicht
