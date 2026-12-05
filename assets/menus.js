@@ -25,6 +25,7 @@
   const params = new URLSearchParams(location.search);
   const icon = (d, w = 2)=> `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const X = icon("M6 6l12 12M18 6L6 18", 2.2), PLUS = icon("M12 5v14M5 12h14", 2.2), MINUS = icon("M5 12h14", 2.2), CHEV = icon("M9 5l7 7-7 7", 2.2), BACK = icon("M15 5l-7 7 7 7", 2.2);
+  const SHARE = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   // Gang aus der Kategorie raten (lässt sich im Menü ändern)
   function guessCourse(r){
@@ -98,9 +99,76 @@
         <button class="btn action pressable" id="mnShop" type="button">Zutaten für ${persons(g)} auf die Liste</button>
         <button class="btn pressable" id="mnPlan" type="button">${m.date ? `Am ${fmtDate(m.date)} einplanen` : "In den Wochenplan"}</button>
         ${items.length >= 2 ? `<a class="btn pressable" id="mnTogether" href="/zusammen-kochen/?r=${encodeURIComponent(items.slice(0, 4).map((i)=> i.id).join(","))}&n=${g}">Zusammen kochen</a>` : ""}
+        <button class="btn btnGhost weekShareBtn pressable" id="mnShare" type="button">${SHARE}Menü als Bild teilen</button>
       </div>` : ""}
       <button class="mnDelete pressable" id="mnDelete" type="button">Menü löschen</button>`;
   }
+
+  // ---------- Menü als Bild teilen (Dez. 2026, wie „Woche als Bild“: 1080 × 1920, Kopf in der Feld-Farbe, Gänge mit Fotos) ----------
+  async function paintMenu(id){
+    const m = get()[id]; if(!m) return null;
+    const g = Math.max(1, Number(m.guests) || 4);
+    const items = (m.items || []).filter((i)=> byId.has(i.id));
+    const groups = COURSES.concat(["Weiteres"]).map((c)=> [c, items.filter((i)=> c === "Weiteres" ? !COURSES.includes(i.course) : i.course === c)]).filter(([, l])=> l.length);
+    const W = 1080, H = 1920, PAD = 72, HEAD = 380, FOOT = 130;
+    const css = (n, d)=> (getComputedStyle(document.documentElement).getPropertyValue(n) || "").trim() || d;
+    const loadImg = (src)=> new Promise((ok)=>{ if(!src) return ok(null); const i = new Image(); i.onload = ()=> ok(i); i.onerror = ()=> ok(null); i.src = src; });
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
+    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
+    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
+    const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, mm = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
+      const [R, G, B] = mm ? [1, 2, 3].map((i)=> parseInt(mm[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
+    const light = lum(field) > 0.6, headBg = light ? text : field, headFg = light ? bg : "#fff";
+    const fit = (t, w)=>{ while(x.measureText(t).width > w && t.length > 4) t = t.slice(0, -2).trimEnd() + "…"; return t; };
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = headBg; x.fillRect(0, 0, W, HEAD);
+    x.fillStyle = headFg; x.textBaseline = "alphabetic";
+    x.font = `600 38px ${sans}`; x.globalAlpha = .75; x.fillText("Menü", PAD, 130); x.globalAlpha = 1;
+    x.font = `700 92px ${serif}`; x.fillText(fit(m.name || "Unser Menü", W - 2 * PAD), PAD, 245);
+    x.font = `500 38px ${sans}`; x.globalAlpha = .85; x.fillText([fmtDate(m.date), persons(g)].filter(Boolean).join(" · "), PAD, 315); x.globalAlpha = 1;
+    // Platz je Gericht: Gänge-Überschriften + Zeilen auf die Fläche verteilen
+    const n = items.length, avail = H - HEAD - FOOT - 60, HH = 80;
+    const rowH = Math.min(230, (avail - groups.length * HH) / Math.max(1, n)), IMG = Math.max(60, Math.min(rowH - 26, 180));
+    let y = HEAD + 50;
+    for(const [course, list] of groups){
+      x.fillStyle = leaf; x.font = `600 36px ${sans}`; x.fillText(course, PAD, y + 48); y += HH;
+      for(const it of list){
+        const r = byId.get(it.id), img = r.image ? await loadImg(r.image) : null, iy = y + (rowH - IMG) / 2;
+        x.save(); x.beginPath(); x.roundRect ? x.roundRect(PAD, iy, IMG, IMG, Math.round(IMG * .15)) : x.rect(PAD, iy, IMG, IMG); x.clip();
+        if(img){ const s2 = Math.max(IMG / img.naturalWidth, IMG / img.naturalHeight), w = img.naturalWidth * s2, h = img.naturalHeight * s2; x.drawImage(img, PAD + (IMG - w) / 2, iy + (IMG - h) / 2, w, h); }
+        else{ x.fillStyle = field; x.fillRect(PAD, iy, IMG, IMG); }
+        x.restore();
+        const tx = PAD + IMG + 40, tw = W - tx - PAD, big = Math.round(Math.min(52, Math.max(34, IMG * .3))), two = r.subtitle && IMG >= 110;
+        x.fillStyle = text; x.font = `700 ${big}px ${serif}`; x.fillText(fit(r.title, tw), tx, iy + IMG / 2 + (two ? -6 : big * .35));
+        if(two){ x.fillStyle = sub; x.font = `500 30px ${sans}`; x.fillText(fit(r.subtitle, tw), tx, iy + IMG / 2 + 42); }
+        y += rowH;
+      }
+    }
+    x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
+    x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
+    x.font = `500 30px ${sans}`; x.textAlign = "right"; x.fillText(location.host, W - PAD, H - FOOT / 2 + 12); x.textAlign = "left";
+    return new Promise((ok)=> c.toBlob(ok, "image/png"));
+  }
+  async function shareMenu(btn){
+    btn.disabled = true;
+    try{
+      const m = get()[curId], blob = await paintMenu(curId);
+      const slug = String(m?.name || "menue").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "menue";
+      const file = new File([blob], `menue-${slug}.png`, { type: "image/png" });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        try{ await navigator.share({ files: [file], title: m?.name || "Unser Menü" }); }catch(e){ if(e && e.name !== "AbortError") throw e; }
+      }else{
+        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        UI.toast?.("Bild gespeichert");
+      }
+    }catch(e){ console.error(e); UI.toast?.("Das Bild ließ sich gerade nicht malen."); }
+    finally{ btn.disabled = false; }
+  }
+  window.KOCHBUCH_MENU_IMAGE = paintMenu;   // für Tests
 
   // Änderungen im Menü
   const mut = (fn)=>{ const all = get(), m = all[curId]; if(!m) return; fn(m); save(curId, m); renderDetail(curId); };
@@ -118,6 +186,7 @@
     if(t.closest("#mnAdd")){ openPick(); return; }
     if(t.closest("#mnShop")){ toShopping(); return; }
     if(t.closest("#mnPlan")){ toPlan(); return; }
+    if(t.closest("#mnShare")){ shareMenu(t.closest("#mnShare")); return; }
     if(t.closest("#mnDelete")){
       const all = get(), m = all[curId], id = curId; delete all[id]; put(all);
       history.pushState(null, "", location.pathname); renderList();

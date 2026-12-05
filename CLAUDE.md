@@ -496,7 +496,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   (synchronisiert, in der Datensicherung; Konflikt: neueres `u` gewinnt) – `{ <id>: { name, guests, date, items: [{ id, course }], u } }`. Gänge Vorspeise/
   Hauptgang/Beilage/Dessert (geraten aus der Kategorie, `guessCourse()`). **Gäste** (1–40) gelten für alles: „Zutaten für n Personen auf die Liste“
   (hochgerechnet), „Am … einplanen“ (alle Gerichte am gewählten Tag mit `servings = Gäste`), „Zusammen kochen“ (`&n=`), Rezeptlinks mit `?portionen=n`
-  (recipe.js übernimmt das nur für diesen Besuch). Rezept → Mehr → „Zu einem Menü hinzufügen“ = `/menues/?add=<rezept>`.
+  (recipe.js übernimmt das nur für diesen Besuch). Rezept → Mehr → „Zu einem Menü hinzufügen“ = `/menues/?add=<rezept>`. „Menü als Bild teilen“ (`#mnShare`, `KOCHBUCH_MENU_IMAGE(id)` in menus.js, 1080 × 1920 wie „Woche als Bild“: Name, Datum, Gäste, Gänge mit Foto + Untertitel).
 - **Eigene Fotos (Dez. 2026, `assets/my-photos.js`):** „Foto von deinem Gericht“ unter „Meine Notizen“ und „Foto von deinem Teller“ im Abschluss „Guten
   Appetit!“ (Kamera). Nur auf dem Gerät: IndexedDB `kochbuch-fotos`, auf 1600 px verkleinert (JPEG), nicht synchronisiert, nicht in der Datensicherung.
   Rezeptseite „So sah’s bei mir aus“ (antippen → Blatt `#myPhotoSheet` mit Löschen + Rückgängig), im Abschluss ersetzt ein Foto von heute das Rezeptfoto,

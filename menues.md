@@ -46,6 +46,7 @@ permalink: /menues/
   {
     "id": "{{ r.url | relative_url }}",
     "title": {{ r.title | jsonify }},
+    "subtitle": {{ r.subtitle | jsonify }},
     "category": {{ r.category | jsonify }},
     "time": {{ r.time | jsonify }},
     "servings": {{ r.servings | default: 1 | jsonify }},

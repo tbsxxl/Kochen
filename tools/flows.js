@@ -138,6 +138,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   check(mn.shop > 5, `Menü: Zutaten kamen nicht auf die Liste (${mn.shop})`);
   check(mn.plan.length === 2 && mn.plan.every(e => e.servings === 7), `Menü: Plan falsch ${JSON.stringify(mn.plan)}`);
   check(/n=7/.test(await page.getAttribute('#mnTogether', 'href') || ''), 'Menü: „Zusammen kochen“ ohne Gästezahl');
+  check(await page.evaluate(async () => { const b = await window.KOCHBUCH_MENU_IMAGE('t1'); return !!b && b.size > 20000; }) && await page.isVisible('#mnShare'), 'Menü: Bild zum Teilen fehlt');
   await go('/rezepte/tiramisu/?portionen=7');
   check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
 
