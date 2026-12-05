@@ -412,7 +412,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Startseite, ★ 4–5 und > 60 Tage nicht gekocht (beides in `assets/home-more.js`, `#homeMore` nach den Kategorien). **Preis** – „ca. 34 €“ über der
   Einkaufsliste (`KOCHBUCH_UTILS.price` = `PRICES`/`priceOf()`/`priceTotal()` in utils.js, Gewürze/Öl zählen nicht, nur bei ≥ 60 % bekannten Artikeln). **Saison-Seite** `/saison/`
   (`assets/season.js`, `seasonList()` in utils.js; „Mehr“ → Küche). **Ohne …** – Rezeptliste blendet Rezepte mit gemiedenen Zutaten aus
-  (`kochbuch.avoid`, synchronisiert, `KOCHBUCH_UTILS.avoid` mit Sammelbegriffen wie Pilze/Nüsse/Scharf); „Woche füllen“ nimmt sie nicht. **Nährwerte** – „Pro Portion ungefähr … kcal · … g Eiweiß“ unter den
+  (`kochbuch.avoid`, synchronisiert, `KOCHBUCH_UTILS.avoid` mit Sammelbegriffen wie Pilze/Nüsse/Scharf; „Ei“/„Eier“ nur als ganzes Wort + Eigelb/Mayo, `AVOID_EGG` – der Besitzer mag kein Ei); „Woche füllen“ nimmt sie nicht. **Nährwerte** – „Pro Portion ungefähr … kcal · … g Eiweiß“ unter den
   Zutaten (`assets/nutrition.js`, Tabelle je 100 g, nur bei ≥ 85 % bekannten Zutaten und 40–3000 kcal; Marinade/Panade-Abschnitte zählen zu 35 %,
   Frittieröl zu 5 %; seit Dez. 2026 zeigen alle Rezepte Nährwerte + Preis – `recipe-check.js --site` warnt mit den unbekannten Zutaten, `KOCHBUCH_NUTRI(ings, n, true)` = Aufschlüsselung). **Prüfung beim Hochladen** – `#uploadWarn`
   über „Veröffentlichen“ (Titel, Untertitel, Zeitformat, Einheiten, Sauce, Infinitiv; blockiert nichts).

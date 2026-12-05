@@ -643,13 +643,15 @@
     milch: "milch|sahne|butter|käse|joghurt|quark|crème|creme|schmand|mascarpone|ricotta|mozzarella|parmesan|feta", alkohol: "wein|rum|likör|amaretto|marsala|cognac|bier|whisk",
     gluten: "mehl|nudel|pasta|spaghetti|brot|panko|paniermehl|bulgur|couscous|weizen|grieß|bun|tortilla|lasagne|biskuit"
   };
+  // Ei: nur ganze Wörter (sonst träfe „ei“ auch Reis/Schwein), dazu Eigelb, Mayo, Eiernudeln
+  const AVOID_EGG = "(^|[^a-zäöüß])eier?([^a-zäöüß]|$)|eigelb|eiweiß|eiklar|hühnerei|rührei|spiegelei|mayo|eiernudel";
   AVOID_ALIAS["nüss"] = AVOID_ALIAS.nuss; AVOID_ALIAS.laktos = AVOID_ALIAS.milch; AVOID_ALIAS.meeresfruecht = AVOID_ALIAS["meeresfrücht"];
   const avoidStem = (w)=> String(w || "").toLowerCase().trim().replace(/(e|en|n|s)$/, "") || String(w || "").toLowerCase().trim();
   const avoid = {
     key: AVOID_KEY,
     get(){ try{ const v = JSON.parse(localStorage.getItem(AVOID_KEY) || "[]"); return Array.isArray(v) ? v.filter((x)=> typeof x === "string" && x.trim()) : []; }catch{ return []; } },
     set(list){ try{ localStorage.setItem(AVOID_KEY, JSON.stringify([...new Set(list.map((x)=> String(x).trim()).filter(Boolean))])); }catch{} window.dispatchEvent(new CustomEvent("kochbuch:avoid")); },
-    pattern(w){ const st = avoidStem(w); const key = Object.keys(AVOID_ALIAS).find((k)=> st.startsWith(k) || k.startsWith(st) && st.length >= 4); return key ? AVOID_ALIAS[key] : st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); },
+    pattern(w){ const st = avoidStem(w); if(st === "ei" || st === "eier") return AVOID_EGG; const key = Object.keys(AVOID_ALIAS).find((k)=> st.startsWith(k) || k.startsWith(st) && st.length >= 4); return key ? AVOID_ALIAS[key] : st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); },
     // Welche der gemiedenen Wörter kommen im Text vor?
     hits(text, list){ const t = String(text || "").toLowerCase(); return (list || avoid.get()).filter((w)=> new RegExp(avoid.pattern(w)).test(t)); }
   };

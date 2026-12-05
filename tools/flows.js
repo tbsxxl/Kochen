@@ -187,6 +187,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.tap('[data-quick="protein"]'); await page.waitForTimeout(1200);
   const prot = await page.evaluate(() => [...document.querySelectorAll('[data-recipe-card]')].filter(c => c.style.display !== 'none').length);
   check(prot > 3 && prot < 60, `Rezeptliste „Viel Eiweiß“: ${prot} Treffer`);
+  await page.evaluate(() => localStorage.removeItem('kochbuch.plan')); // sonst ist am Wochenende evtl. kein Tag frei
   await go('/wochenplan/');
   await page.selectOption('#weekBudget', '45'); await page.tap('#weekFill'); await page.waitForTimeout(500);
   check(/€/.test(await page.textContent('#weekSum')) && /kcal/.test(await page.textContent('#weekSum')), 'Wochenplan: Summe der Woche fehlt');
