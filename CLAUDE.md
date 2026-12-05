@@ -462,7 +462,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   = `{ kcal, protein, eur }` je Portion, `KOCHBUCH_NUTRI.fromQ(q)` liest die Kurzform aus `recipes-min.json` (Abschnitte dort als `[null, null, null, Name]`,
   damit Marinade/Panade auch hier nur zu 35 % zählen). Nährwert-Zeile auf der Rezeptseite ist ein Knopf → Blatt `#nutriSheet` (Zutaten nach kcal, Balken).
   Rezeptliste: Filter „Viel Eiweiß“ (≥ 50 g je Portion, `PROTEIN_MIN`), Sortierung „Wenig Kalorien“ (Soßen/Süßes/Brot hinten). Wochenplan: `#weekSum`
-  „ca. 31 € · Ø 750 kcal · Ø 27 g Eiweiß“ (Reste/Kühltruhe kosten nichts), „Woche füllen“ mit Budget `#weekBudget` (`kochbuch.ui.weekBudget`, je freiem Tag
+  „ca. 31 € · Ø 750 kcal · Ø 27 g Eiweiß“ (Reste/Kühltruhe kosten nichts), „Woche füllen“ mit Kochen-Portionen `#weekServ` (`kochbuch.ui.weekServ`, Standard 2, „0“ = wie im Rezept) und Resten `#weekMode` (`kochbuch.ui.weekMode`, Standard „rest“: zwei freie Folgetage = einmal kochen, am zweiten `leftover` – Wunsch des Besitzers) und Budget `#weekBudget` (`kochbuch.ui.weekBudget`, je freiem Tag
   gleich viel vom Rest, teurere Gerichte verlieren Punkte). **Meal Prep** = Modus von „Zusammen kochen“ (`/zusammen-kochen/?prep=1`, `st.prep`; Einstieg
   Kühltruhe-Seite und Umschalter auf der Seite): alles ab jetzt, oben „Zuerst alles vorbereiten“ (prep.js je Rezept, Gleiches zusammengefasst, Ofen einmal),
   Ofen-Schritte mit Hinweis (`mergeOven()`), unten „Fertig – wohin damit?“ mit Portionen → Kühltruhe (mit Datum) oder Kühlschrank.

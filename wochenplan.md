@@ -28,11 +28,23 @@ permalink: /wochenplan/
 <div class="section weekFillRow" id="weekFillRow" hidden>
   <button class="btn weekFill pressable" id="weekFill" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>Woche füllen</span></button>
   <span class="weekFillHint" id="weekFillHint"></span>
+  <div class="weekOpts">
+  <label class="weekBudget"><span>Kochen</span>
+    <select id="weekServ" aria-label="Portionen beim Kochen">
+      <option value="1">1 Portion</option><option value="2">2 Portionen</option><option value="3">3 Portionen</option><option value="4">4 Portionen</option><option value="6">6 Portionen</option><option value="0">wie im Rezept</option>
+    </select>
+  </label>
+  <label class="weekBudget"><span>Reste</span>
+    <select id="weekMode" aria-label="Reste am nächsten Tag essen">
+      <option value="rest">am nächsten Tag</option><option value="fresh">keine, jeden Tag frisch</option>
+    </select>
+  </label>
   <label class="weekBudget"><span>Budget</span>
     <select id="weekBudget" aria-label="Budget für Woche füllen">
       <option value="">ohne</option><option value="25">höchstens 25 €</option><option value="35">höchstens 35 €</option><option value="45">höchstens 45 €</option><option value="60">höchstens 60 €</option><option value="80">höchstens 80 €</option>
     </select>
   </label>
+  </div>
 </div>
 
 <div class="section">

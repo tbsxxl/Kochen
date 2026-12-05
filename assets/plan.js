@@ -334,7 +334,10 @@
     const budget = Number(readLS("kochbuch.ui.weekBudget", "")) || 0;
     let spent = 0;
     weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r) spent += costOf(e, r); }));
-    const costNew = (r)=> costOf({ id: r.id, servings: Number(r.servings) || 2 }, r);
+    // Portionen und Reste (Dez. 2026, Wunsch des Besitzers: „immer 2 Portionen, 1 Tag frisch, 1 Tag Reste“)
+    const servPref = Number(readLS("kochbuch.ui.weekServ", "2")), restMode = readLS("kochbuch.ui.weekMode", "rest") !== "fresh";
+    const servOf = (r)=> servPref > 0 ? servPref : (Number(r.servings) || 2);
+    const costNew = (r)=> costOf({ id: r.id, servings: servOf(r) }, r);
     // 1) Kühltruhe: ältestes ungeplantes Gericht auf den ersten freien Werktag
     const fz = U.freezer.get();
     const plannedIds = new Set(Object.values(plan).flat().map((e)=> e && e.id));
@@ -347,8 +350,14 @@
     }
     // 2) restliche Tage
     let hasVeg = weekDates().some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.get(e.id) && isVeg(byId.get(e.id))));
-    const rest = days.filter(({ k })=> !filled.includes(k));
-    rest.forEach(({ d, k }, i)=>{
+    const free = days.filter(({ k })=> !filled.includes(k));
+    // Kochtage: mit Resten je zwei aufeinanderfolgende freie Tage = einmal kochen, am zweiten die Reste
+    const rest = [];
+    for(let x = 0; x < free.length; x++){
+      const nx = free[x + 1], pair = restMode && nx && nx.d.getTime() - free[x].d.getTime() < 1.5 * DAY;
+      rest.push({ ...free[x], next: pair ? nx : null }); if(pair) x++;
+    }
+    rest.forEach(({ d, k, next }, i)=>{
       const wd = d.getDay();
       const prev = plan[U.plan.key(new Date(d.getTime() - DAY))]?.[0], prevCat = prev && byId.get(prev.id)?.category;
       const needVeg = !hasVeg && i === rest.length - 1;
@@ -372,9 +381,10 @@
       if(!cand.length) cand = pool.filter((r)=> !used.has(r.id));
       if(!cand.length) return;
       const r = cand.map((r)=> [r, score(r) - (budget ? Math.max(0, costNew(r) - target * 0.8) * 4 : 0)]).sort((a, b)=> b[1] - a[1])[0][0];
-      plan[k] = [{ id: r.id, servings: Number(r.servings) || 2 }];
+      plan[k] = [{ id: r.id, servings: servOf(r) }];
       spent += costNew(r);
       used.add(r.id); catCount[r.category] = (catCount[r.category] || 0) + 1; filled.push(k);
+      if(next){ plan[next.k] = [{ id: r.id, servings: servOf(r), leftover: true }]; filled.push(next.k); }
       if(isVeg(r)) hasVeg = true;
     });
     filling = true; U.plan.set(plan); filling = false;
@@ -384,6 +394,11 @@
     UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant${over} – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
   }
   $("#weekFill")?.addEventListener("click", fillWeek);
+  [["#weekServ", "kochbuch.ui.weekServ", "2"], ["#weekMode", "kochbuch.ui.weekMode", "rest"]].forEach(([sel, key, def])=>{
+    const el = $(sel); if(!el) return;
+    el.value = String(readLS(key, def) || def);
+    el.addEventListener("change", ()=>{ try{ localStorage.setItem(key, JSON.stringify(el.value)); }catch{} lastFill = null; renderFill(); });
+  });
   const budgetSel = $("#weekBudget");
   if(budgetSel){
     budgetSel.value = String(readLS("kochbuch.ui.weekBudget", "") || "");

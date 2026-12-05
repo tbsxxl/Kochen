@@ -190,6 +190,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.evaluate(() => localStorage.removeItem('kochbuch.plan')); // sonst ist am Wochenende evtl. kein Tag frei
   await go('/wochenplan/');
   await page.selectOption('#weekBudget', '45'); await page.tap('#weekFill'); await page.waitForTimeout(500);
+  check(await page.evaluate(() => { const pl = JSON.parse(localStorage.getItem('kochbuch.plan') || '{}'), v = Object.values(pl).flat(); return v.some((e) => e.leftover && !e.freezer) && v.every((e) => e.servings === 2 || e.freezer); }), 'Woche füllen: 2 Portionen + Reste am nächsten Tag fehlen');
   check(/€/.test(await page.textContent('#weekSum')) && /kcal/.test(await page.textContent('#weekSum')), 'Wochenplan: Summe der Woche fehlt');
   await page.evaluate(() => { localStorage.removeItem('kochbuch.plan'); localStorage.removeItem('kochbuch.ui.weekBudget'); });
   await go('/zusammen-kochen/?prep=1&r=/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/,/rezepte/hackbaellchen-toscana/');
