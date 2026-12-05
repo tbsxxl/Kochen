@@ -85,6 +85,11 @@ permalink: /wochenplan/
     <button class="navIconBtn pressable" id="pickClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
+    <div class="segmented pickMode" id="pickMode" role="radiogroup" aria-label="Eintragen als">
+      <button type="button" class="segBtn active" role="radio" aria-checked="true" data-mode="cook">Kochen</button>
+      <button type="button" class="segBtn" role="radio" aria-checked="false" data-mode="rest">Reste</button>
+      <button type="button" class="segBtn" role="radio" aria-checked="false" data-mode="freezer">Kühltruhe</button>
+    </div>
     <div class="searchRow searchRowCompact" style="margin-bottom:8px">
       <input id="pickSearch" type="search" placeholder="Rezept suchen" autocomplete="off" />
     </div>

@@ -518,16 +518,44 @@
   const overlay = $("#pickSheetOverlay"), sheet = $("#pickSheet"), search = $("#pickSearch"), list = $("#pickList");
   let pickDay = null;
   const norm = (s)=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  // Eintragen als (Dez. 2026, Wunsch des Besitzers): Kochen · Reste (`leftover`) · Kühltruhe (`leftover` + `freezer`).
+  // Ohne Suche stehen oben, was gerade in der Kühltruhe bzw. im Kühlschrank liegt (antippen trägt es passend ein).
+  let pickMode = "cook";
+  const pickRow = (r, kind, meta)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}"${kind ? ` data-kind="${kind}"` : ""}>
+      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      <span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span>${meta ? `<span class="pickMeta">${esc(meta)}</span>` : ""}</span>
+    </button>`;
+  const portions = (n)=> `${n} ${n === 1 ? "Portion" : "Portionen"}`;
+  function stock(){
+    let fz = {}; try{ fz = JSON.parse(localStorage.getItem("kochbuch.freezer") || "{}") || {}; }catch{}
+    const fr = U.fridge ? U.fridge.get() : {};
+    const freezer = Object.entries(fz).map(([id, e])=> ({ r: byId.get(trimId(id)), n: Number(e?.portions) || 0 })).filter((x)=> x.r && x.n > 0);
+    const fridge = Object.entries(fr).map(([id, e])=> ({ r: byId.get(trimId(id)), n: Number(e?.portions) || 0, e })).filter((x)=> x.r && x.n > 0 && U.fridge.left(x.e) >= 0);
+    return { freezer, fridge };
+  }
   function renderPick(){
     const q = norm(search.value).trim();
     const hits = recipes.filter(r=> !q || q.split(/\s+/).every(w=> norm(`${r.title} ${r.category}`).includes(w)));
-    list.innerHTML = hits.map(r=>`<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">
-      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
-      <span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span>${r.time ? `<span class="pickMeta">${esc(r.time)}</span>` : ""}</span>
-    </button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+    const { freezer, fridge } = stock();
+    let top = "";
+    if(!q && pickMode !== "cook"){
+      const fzRows = pickMode === "freezer" ? freezer : [], frRows = pickMode === "rest" ? fridge : [];
+      if(fzRows.length) top += `<h3 class="pickGroup">In der Kühltruhe</h3>` + fzRows.map((x)=> pickRow(x.r, "freezer", portions(x.n))).join("");
+      if(frRows.length) top += `<h3 class="pickGroup">Im Kühlschrank</h3>` + frRows.map((x)=> pickRow(x.r, "rest", `${portions(x.n)} · ${U.fridge.label(x.e)}`)).join("");
+      if(top) top += `<h3 class="pickGroup">Alle Rezepte</h3>`;
+    }
+    list.innerHTML = top + (hits.map((r)=> pickRow(r, "", r.time)).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`);
   }
+  $("#pickMode")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-mode]"); if(!b) return;
+    pickMode = b.dataset.mode;
+    $("#pickMode").querySelectorAll("[data-mode]").forEach((x)=>{ const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
+    renderPick();
+  });
   function openPicker(k){
     pickDay = k;
+    // liegt etwas in der Kühltruhe oder im Kühlschrank, beginnt der Umschalter trotzdem bei „Kochen“
+    $("#pickMode")?.querySelector('[data-mode="cook"]')?.click();
     const d = new Date(k + "T12:00:00");
     $("#pickTitle").textContent = `${k === todayKey ? "Heute" : WD[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`;
     search.value = "";
@@ -544,8 +572,17 @@
   search.addEventListener("input", renderPick);
   list.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-pick]"); if(!b || !pickDay) return;
-    const r = byId.get(b.dataset.pick);
-    U.plan.add(pickDay, r.id, r.servings);
+    const r = byId.get(b.dataset.pick); if(!r) return;
+    const kind = b.dataset.kind || pickMode;
+    if(kind === "cook") U.plan.add(pickDay, r.id, r.servings);
+    else{
+      const plan = U.plan.get(), { freezer, fridge } = stock();
+      const have = (kind === "freezer" ? freezer : fridge).find((x)=> x.r.id === r.id);
+      plan[pickDay] = Array.isArray(plan[pickDay]) ? plan[pickDay] : [];
+      const serv = have ? Math.min(have.n, Number(r.servings) || 2) : (Number(readLS("kochbuch.ui.weekServ", "2")) || Number(r.servings) || 2);
+      if(!plan[pickDay].some((x)=> x.id === r.id)) plan[pickDay].push(kind === "freezer" ? { id: r.id, servings: serv, leftover: true, freezer: true } : { id: r.id, servings: serv, leftover: true });
+      U.plan.set(plan);
+    }
     closePicker(); render();
     try{ UI.haptic?.("success"); }catch{}
   });

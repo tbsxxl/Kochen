@@ -188,6 +188,11 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.tap('[data-quick="protein"]'); await page.waitForTimeout(1200);
   const prot = await page.evaluate(() => [...document.querySelectorAll('[data-recipe-card]')].filter(c => c.style.display !== 'none').length);
   check(prot > 3 && prot < 60, `Rezeptliste „Viel Eiweiß“: ${prot} Treffer`);
+  await page.evaluate(() => localStorage.setItem('kochbuch.plan', '{}'));
+  await go('/wochenplan/');
+  await page.tap('#weekNext'); await page.tap('[data-add]'); await page.waitForTimeout(400);
+  await page.tap('[data-mode="rest"]'); await page.fill('#pickSearch', 'tiramisu'); await page.tap('[data-pick]'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('kochbuch.plan') || '{}')).flat().some((e) => e.leftover && /tiramisu/.test(e.id))), 'Wochenplan: als Reste eintragen klappt nicht');
   await page.evaluate(() => localStorage.removeItem('kochbuch.plan'));
   await go('/wochenplan/');
   await page.tap('#weekNext'); await page.selectOption('#weekSkip', '0'); await page.tap('#weekFill'); await page.waitForTimeout(400);
