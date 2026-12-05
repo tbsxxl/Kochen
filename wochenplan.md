@@ -39,6 +39,11 @@ permalink: /wochenplan/
       <option value="rest">am nächsten Tag</option><option value="fresh">keine, jeden Tag frisch</option>
     </select>
   </label>
+  <label class="weekBudget"><span>Frei lassen</span>
+    <select id="weekSkip" aria-label="Tage frei lassen">
+      <option value="">keinen Tag</option><option value="0">Sonntag</option><option value="6">Samstag</option><option value="6,0">Samstag und Sonntag</option><option value="5">Freitag</option>
+    </select>
+  </label>
   <label class="weekBudget"><span>Budget</span>
     <select id="weekBudget" aria-label="Budget für Woche füllen">
       <option value="">ohne</option><option value="25">höchstens 25 €</option><option value="35">höchstens 35 €</option><option value="45">höchstens 45 €</option><option value="60">höchstens 60 €</option><option value="80">höchstens 80 €</option>
