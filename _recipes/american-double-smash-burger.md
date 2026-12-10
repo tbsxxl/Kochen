@@ -6,42 +6,53 @@ date: 2026-09-17
 category: "Burger & Sandwiches"
 categories: ["Hackfleisch", "Amerikanisch"]
 tags: ["streetfood"]
-time: "30–40 Min"
+time: "45–55 Min"
 image: /recipes/images/double-smash-burger-mvuzq1k9.jpg
 servings: 4
 ingredients:
   - { section: "Wedges" }
-  - { qty: 700, unit: "g", item: "Ofenkartoffeln" }
-  - { section: "Pickles" }
-  - { qty: 2, unit: "", item: "kleine Salatgurken" }
-  - { qty: 100, unit: "ml", item: "Wasser" }
-  - { qty: 100, unit: "ml", item: "Weißweinessig" }
-  - { qty: 1, unit: "TL", item: "Salz" }
-  - { qty: 6, unit: "EL", item: "Zucker" }
+  - { qty: 700, unit: "g", item: "Kartoffeln, festkochend" }
+  - { qty: 2, unit: "EL", item: "Öl" }
   - { section: "Schmelzzwiebeln" }
   - { qty: 4, unit: "", item: "Zwiebeln" }
   - { qty: 2, unit: "EL", item: "Butter" }
+  - { qty: 1, unit: "TL", item: "Zucker (für die Bacon-Variante braun)" }
+  - { section: "Optional: BBQ-Bacon-Topping" }
+  - { qty: 150, unit: "g", item: "Bacon (optional)" }
+  - { qty: 4, unit: "EL", item: "BBQ-Soße (optional)" }
+  - { qty: 1, unit: "TL", item: "Apfelessig (optional)" }
+  - { section: "Patties" }
+  - { qty: 600, unit: "g", item: "Rinderhackfleisch" }
+  - { qty: 1, unit: "TL", item: "Pflanzenöl" }
+  - { qty: 8, unit: "Scheiben", item: "Cheddar" }
   - { section: "Burger" }
-  - { qty: 320, unit: "g", item: "vegane Brioche Burger Buns" }
-  - { qty: 500, unit: "g", item: "gemischte Hackfleischzubereitung" }
-  - { qty: 40, unit: "g", item: "geriebener Hartkäse italienischer Art" }
+  - { qty: 4, unit: "", item: "Brioche Burger Buns" }
+  - { qty: 1, unit: "EL", item: "Öl zum Toasten" }
   - { qty: 100, unit: "g", item: "Ketchup" }
   - { qty: 20, unit: "g", item: "mittelscharfer Senf" }
   - { qty: 50, unit: "g", item: "Mayonnaise" }
-  - { section: "Zum Braten und Würzen" }
-  - { qty: 2, unit: "EL", item: "Öl" }
-  - { qty: 1, unit: "Prise", item: "Salz" }
-  - { qty: 1, unit: "Prise", item: "Pfeffer" }
+  - { section: "Zum Würzen" }
+  - { qty: 1, unit: "TL", item: "Salz" }
+  - { qty: 2, unit: "Prisen", item: "schwarzer Pfeffer, frisch gemahlen" }
 airfryer:
   note: "Kartoffelspalten aus der Heißluftfritteuse – der Ofen bleibt aus."
   steps:
-    "1": "**Kartoffeln garen**: Kartoffeln längs halbieren und in 2 cm Spalten schneiden. Mit Öl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min goldbraun garen, zwischendurch schütteln."
+    "1": "**Wedges garen**: Kartoffeln längs halbieren und in 2 cm dicke Spalten schneiden. Mit Öl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min goldbraun garen, zwischendurch schütteln."
 ---
 
 ## Schritte
-1. **Kartoffeln garen**: Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln längs halbieren und in 2 cm Spalten schneiden. Auf einem mit Backpapier belegten Blech mit Öl, Salz und Pfeffer vermengen und 25-30 Min. im Ofen goldbraun backen.
-2. **Für die Pickles**: Gurke in 0,5 cm Scheiben schneiden. Wasser, Essig, Salz und Zucker in einem Topf aufkochen. Gurken zugeben und 1 Min. köcheln lassen, danach auskühlen lassen.
-3. **Für die Schmelzzwiebeln**: Zwiebeln grob würfeln. Butter in einem Topf bei mittlerer Temperatur erhitzen, Zwiebeln darin unterrühren, mit etwas Zucker 10 Min. anschwitzen und mit Salz und Pfeffer abschmecken. Bei Bedarf etwas Wasser zugeben, falls die Zwiebeln am Topf kleben.
-4. **Burger Buns toasten**: Buns waagerecht halbieren. In einer Pfanne Öl erhitzen und die Buns auf der Schnittseite 2 Min. goldbraun toasten.
-5. **Für die Smash Patties**: Hackfleisch in gleichmäßige Bällchen aufteilen. Eine Pfanne ohne Fettzugabe stark erhitzen, die Bällchen hineingeben und mithilfe eines Topfdeckels kräftig andrücken. 1-2 Min. anbraten, wenden, mit Hartkäse bestreuen und weitere 1-2 Min. braten. Mit Salz und Pfeffer würzen und bei Bedarf im Ofen warmhalten. Mit dem restlichen Hackfleisch wiederholen.
-6. **Anrichten**: Pickles abgießen und mit kaltem Wasser abspülen. Buns mit Ketchup und Senf bestreichen, je zwei Patties daraufsetzen und mit Pickles belegen. Burger und Wedges mit Mayonnaise und den restlichen Pickles servieren.
+1. **Wedges backen**: Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln längs halbieren und in ca. 2 cm dicke Spalten schneiden. Auf einem mit Backpapier belegten Blech mit Öl, etwas Salz und Pfeffer vermengen und 25–30 Min. goldbraun backen.
+2. **Option: Bacon auslassen**: Nur für die BBQ-Bacon-Variante: Bacon in Streifen schneiden und in einem Topf ohne Fett 6 Min. knusprig braten. Herausnehmen, das Fett im Topf lassen – es ersetzt im nächsten Schritt die Hälfte der Butter.
+3. **Schmelzzwiebeln**: Zwiebeln schälen und grob würfeln. Butter (bei der Bacon-Variante nur die Hälfte, zusätzlich zum Bacon-Fett) in einem Topf bei mittlerer Hitze schmelzen, Zwiebeln und Zucker unterrühren und 10 Min. weich schmoren, bei der Bacon-Variante 12–15 Min., bis sie goldbraun sind. Mit Salz und Pfeffer abschmecken; setzt etwas an, einen Schluck Wasser zugeben.
+4. **Option: BBQ-Bacon-Topping**: Bacon zurück in den Topf geben, BBQ-Soße und Apfelessig unterrühren und 2–3 Min. einkochen, bis die Masse leicht klebrig ist. Kaum salzen – Bacon und Soße bringen genug mit.
+5. **Hack vorbereiten**: Hackfleisch mit ½ TL Salz und etwas Pfeffer verkneten, in 8 gleich große Kugeln teilen und mit leicht geölten Händen dünn mit Pflanzenöl einreiben. Ein Stück Backpapier in der Größe des Smashers oder eines kleinen Topfbodens zuschneiden.
+6. **Buns toasten**: Buns waagerecht halbieren. Öl in einer Pfanne erhitzen und die Buns auf der Schnittseite 2 Min. goldbraun toasten. Beiseitelegen.
+7. **Patties smashen**: Eine große beschichtete oder gusseiserne Pfanne ohne Fett stark erhitzen. Zwei Kugeln hineinlegen, sofort Backpapier auflegen und mit einem Topf oder Smasher so flach wie möglich drücken – die Ränder dürfen ausfransen. 1–2 Min. braten, bis die Unterseite gut gebräunt ist.
+8. **Wenden und Käse**: Patties wenden, je eine Scheibe Cheddar auflegen und noch 1 Min. braten, bis der Käse schmilzt. Im Ofen neben den Wedges warmhalten. Mit den übrigen Kugeln genauso verfahren, bis 8 Patties fertig sind.
+9. **Burger bauen**: Bun-Unterseiten mit Ketchup (bei der Bacon-Variante nur dünn oder gar nicht) und die Deckel mit Senf bestreichen. Je zwei Patties stapeln, auf die Unterseite setzen, großzügig Schmelzzwiebeln bzw. BBQ-Bacon-Topping darauf verteilen und den Deckel aufsetzen.
+10. **Servieren**: Burger mit den Wedges und Mayonnaise zum Dippen servieren.
+
+## Tipps
+- Die mit „Option“ markierten Schritte und Zutaten machen aus den Schmelzzwiebeln ein BBQ-Bacon-Topping (Bacon Jam). Für die klassische Variante einfach weglassen.
+- Das Topping lässt sich gut vorbereiten und hält im Kühlschrank ein paar Tage.
+- Ganz ohne Gurken – wer mag, legt trotzdem ein paar Pickles dazu.
