@@ -7,7 +7,7 @@ category: "Burger & Sandwiches"
 categories: ["Hackfleisch", "Amerikanisch"]
 tags: ["streetfood"]
 time: "45–55 Min"
-image: /recipes/images/double-smash-burger-mvuzq1k9.jpg
+image: /recipes/images/double-smash-burger-mxhwjvd1.jpg
 servings: 4
 ingredients:
   - { section: "Wedges" }
@@ -34,10 +34,7 @@ ingredients:
   - { section: "Zum Würzen" }
   - { qty: 1, unit: "TL", item: "Salz" }
   - { qty: 2, unit: "Prisen", item: "schwarzer Pfeffer, frisch gemahlen" }
-airfryer:
-  note: "Kartoffelspalten aus der Heißluftfritteuse – der Ofen bleibt aus."
-  steps:
-    "1": "**Wedges garen**: Kartoffeln längs halbieren und in 2 cm dicke Spalten schneiden. Mit Öl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min goldbraun garen, zwischendurch schütteln."
+airfryer: {"note":"Kartoffelspalten aus der Heißluftfritteuse – der Ofen bleibt aus.","steps":{"1":"**Wedges garen**: Kartoffeln längs halbieren und in 2 cm dicke Spalten schneiden. Mit Öl, Salz und Pfeffer vermengen und in der Heißluftfritteuse bei 200 °C ca. 20 Min goldbraun garen, zwischendurch schütteln."}}
 ---
 
 ## Schritte
