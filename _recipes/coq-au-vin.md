@@ -8,16 +8,8 @@ category: "Schmorgerichte"
 categories: ["Hähnchen", "Wochenendprojekt"]
 tags: ["französisch", "klassiker", "am-vortag-starten"]
 time: "ca. 2 Std 30 Min + über Nacht marinieren"
-image: /recipes/images/coq-au-vin.jpg
+image: /recipes/images/coq-au-vin-mxhwj73r.jpg
 servings: 4
-prep:
-  - { start: "Am Vortag: Hähnchen mit Gemüse in Rotwein einlegen (12 Std)" }
-  - "Hähnchenteile aus der Marinade nehmen und trocken tupfen"
-  - "Marinade durch ein Sieb abgießen, Sud auffangen"
-  - "Schalotten schälen und halbieren"
-  - "Speck klein würfeln"
-  - "Champignons putzen, je nach Größe halbieren oder vierteln"
-  - { later: "Kartoffeln fürs Püree schälen und in Stücke schneiden (während das Coq au Vin schmort)" }
 ingredients:
   - { section: "Marinade" }
   - { qty: 4, unit: "", item: "Hähnchenkeulen (je ca. 400 g)" }
@@ -47,6 +39,14 @@ ingredients:
   - { section: "Zum Würzen" }
   - { qty: "", unit: "", item: "Salz" }
   - { qty: "", unit: "", item: "schwarzer Pfeffer, frisch gemahlen" }
+prep:
+  - { start: "Am Vortag: Hähnchen mit Gemüse in Rotwein einlegen (12 Std)" }
+  - "Hähnchenteile aus der Marinade nehmen und trocken tupfen"
+  - "Marinade durch ein Sieb abgießen, Sud auffangen"
+  - "Schalotten schälen und halbieren"
+  - "Speck klein würfeln"
+  - "Champignons putzen, je nach Größe halbieren oder vierteln"
+  - { later: "Kartoffeln fürs Püree schälen und in Stücke schneiden (während das Coq au Vin schmort)" }
 ---
 
 ## Schritte
