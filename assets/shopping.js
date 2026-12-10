@@ -46,7 +46,7 @@
       "paniermehl", "semmelbrösel", "ramen", "udon", "glasnudel", "polenta"],
     "Backen & Süßes": ["mehl", "zucker", "vanille", "schokolade", "kakao", "hefe", "kekse", "löffelbiskuit",
       "gelatine", "rosinen", "mandel", "nüsse", "nuss", "cashew", "walnuss", "pinienkerne", "marmelade", "streusel"],
-    "Getränke": ["wein", "wodka", "likör", "guinness", "=bier", "bier ", "=cola", "wasser", "saft", "sprite", "espresso", "kaffee", "sekt", "=tee",
+    "Getränke": ["wein", "wodka", "likör", "cognac", "brandy", "guinness", "=bier", "bier ", "=cola", "wasser", "saft", "sprite", "espresso", "kaffee", "sekt", "=tee",
       "eistee", "bourbon", "champagner", "amaretto", "rum", "whisky"],
     "Obst & Gemüse": ["zwiebel", "knoblauch", "romanesco", "karotte", "möhre", "sellerie", "paprika", "tomate", "kartoffel",
       "zucchini", "aubergine", "brokkoli", "blumenkohl", "spinat", "salat", "rucola", "gurke", "lauch", "porree",
