@@ -54,6 +54,8 @@
     "korean-fried-chicken-gochujang": { x: 49.5, y: 53.0, rx: 26.5, ry: 35.0 },
     "kuerbissuppe-aus-hokkaido-mit-kuerbiskernoel-drizzle-servier": { x: 50.0, y: 54.0, rx: 25.0, ry: 36.0 },
     "lasagne-wie-beim-italiener": { x: 50.0, y: 51.0, rx: 28.0, ry: 39.0 },
+    "lasagne-bolognese": { x: 48.0, y: 32.0, rx: 32.0, ry: 32.0 },
+    "coq-au-vin": { x: 40.5, y: 42.0, rx: 33.0, ry: 40.0 },
     "marry-me-chicken": { x: 50.0, y: 54.0, rx: 29.0, ry: 34.0 },
     "marry-me-pueree-mit-geschmorten-rinder-short-ribs": { x: 52.0, y: 55.0, rx: 30.0, ry: 37.0 },
     "mezze-hackpfanne-weiderind": { x: 50.0, y: 54.0, rx: 28.0, ry: 36.0 },
