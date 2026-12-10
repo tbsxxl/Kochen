@@ -1,6 +1,6 @@
 ---
 title: "Coq au Vin"
-subtitle: "Hähnchen in Rotwein geschmort, mit Speck und Champignons"
+subtitle: "Hähnchen in Rotwein geschmort, mit Kartoffelpüree"
 source: "Emmi kocht einfach"
 date: 2026-12-10
 author: "Tobi"
@@ -17,6 +17,7 @@ prep:
   - "Schalotten schälen und halbieren"
   - "Speck klein würfeln"
   - "Champignons putzen, je nach Größe halbieren oder vierteln"
+  - { later: "Kartoffeln fürs Püree schälen und in Stücke schneiden (während das Coq au Vin schmort)" }
 ingredients:
   - { section: "Marinade" }
   - { qty: 4, unit: "", item: "Hähnchenkeulen (je ca. 400 g)" }
@@ -38,6 +39,11 @@ ingredients:
   - { qty: 1, unit: "EL", item: "Mehl" }
   - { qty: 50, unit: "ml", item: "Cognac (optional)" }
   - { qty: 1, unit: "EL", item: "Speisestärke (optional)" }
+  - { section: "Kartoffelpüree" }
+  - { qty: 1, unit: "kg", item: "Kartoffeln, mehligkochend" }
+  - { qty: 200, unit: "ml", item: "Milch" }
+  - { qty: 50, unit: "g", item: "Butter" }
+  - { qty: 1, unit: "Prise", item: "Muskatnuss, frisch gerieben" }
   - { section: "Zum Würzen" }
   - { qty: "", unit: "", item: "Salz" }
   - { qty: "", unit: "", item: "schwarzer Pfeffer, frisch gemahlen" }
@@ -55,8 +61,9 @@ ingredients:
 9. **Gemüse anschwitzen**: Schalotten im Bräter anschwitzen, dann das Gemüse aus der Marinade dazugeben und mitbraten. Tomatenmark unterrühren und kurz anrösten, mit Mehl bestäuben und kurz anschwitzen.
 10. **Ablöschen**: Mit Cognac ablöschen und ihn vollständig einkochen lassen (ohne Cognac diesen Schritt weglassen).
 11. **Schmoren**: Hähnchen zurück in den Bräter geben, mit dem Sud der Marinade aufgießen und zugedeckt bei mittlerer Hitze ca. 1 Std. 30 Min. sanft köcheln lassen.
-12. **Fertigstellen**: Champignons in die Soße geben und kurz darin erwärmen. Ist die Soße zu dünn, Speisestärke mit 1 EL kaltem Wasser anrühren und nach und nach in die kochende Soße rühren, bis sie die gewünschte Konsistenz hat. Mit Salz und Pfeffer abschmecken.
+12. **Kartoffelpüree**: In den letzten 30 Min. der Schmorzeit Kartoffeln schälen, in Stücke schneiden und in Salzwasser ca. 20 Min. weich kochen. Abgießen und kurz ausdampfen lassen. Milch und Butter erwärmen, dazugeben und alles zu Püree stampfen. Mit Salz und Muskatnuss abschmecken.
+13. **Fertigstellen**: Champignons in die Soße geben und kurz darin erwärmen. Ist die Soße zu dünn, Speisestärke mit 1 EL kaltem Wasser anrühren und nach und nach in die kochende Soße rühren, bis sie die gewünschte Konsistenz hat. Mit Salz und Pfeffer abschmecken und mit dem Kartoffelpüree servieren.
 
 ## Tipps
 - Statt auf dem Herd lässt sich das Coq au Vin auch im Backofen bei 80 °C Ober-/Unterhitze etwa 3 Std. 30 Min. schmoren.
-- Dazu passt Kartoffelpüree oder Baguette.
+- Statt Püree passt auch Baguette zum Auftunken der Soße.
