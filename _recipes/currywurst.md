@@ -7,13 +7,10 @@ category: "Schwein"
 categories: ["Schnell"]
 tags: ["deutsch", "streetfood", "klassiker"]
 time: "25–30 Min"
+image: /recipes/images/currywurst-mxi4jk64.jpg
 servings: 4
-sides: ["pommes", "brot"]
+sides: ["brot", "pommes"]
 sides_at: 1
-prep:
-  - "Zwiebel schälen und fein würfeln"
-  - "Gewürze (Knoblauch-, Zwiebel-, Paprika- und Currypulver, Salz, Pfeffer) abmessen und bereitstellen"
-  - "Tomatenmark, Worcestershiresauce und Apfelmus bereitstellen"
 ingredients:
   - { section: "Currysoße" }
   - { qty: 1, unit: "EL", item: "Zucker" }
@@ -34,6 +31,10 @@ ingredients:
   - { section: "Zum Würzen" }
   - { qty: 2, unit: "TL", item: "Salz" }
   - { qty: 1, unit: "TL", item: "schwarzer Pfeffer, frisch gemahlen" }
+prep:
+  - "Zwiebel schälen und fein würfeln"
+  - "Gewürze (Knoblauch-, Zwiebel-, Paprika- und Currypulver, Salz, Pfeffer) abmessen und bereitstellen"
+  - "Tomatenmark, Worcestershiresauce und Apfelmus bereitstellen"
 ---
 
 ## Schritte
