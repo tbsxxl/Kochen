@@ -8,15 +8,8 @@ category: "Pasta"
 categories: ["Hackfleisch", "Italienisch", "Meal Prep"]
 tags: ["ofen", "klassiker", "familientauglich"]
 time: "ca. 1 Std 30 Min"
-image: /recipes/images/lasagne-bolognese.jpg
+image: /recipes/images/lasagne-bolognese-mxhw0phn.jpg
 servings: 6
-prep:
-  - { start: "Backofen auf 200 °C Ober-/Unterhitze vorheizen" }
-  - "Parmesan reiben und kalt stellen"
-  - "Pancetta sehr fein würfeln"
-  - "Zwiebeln und Möhre schälen und fein würfeln"
-  - "Staudensellerie waschen und sehr fein würfeln"
-  - "Auflaufform mit Butter einfetten"
 ingredients:
   - { section: "Bolognese" }
   - { qty: 500, unit: "g", item: "gemischtes Hackfleisch (halb Rind, halb Schwein)" }
@@ -43,6 +36,13 @@ ingredients:
   - { qty: 1, unit: "TL", item: "Salz" }
   - { qty: "¼", unit: "TL", item: "schwarzer Pfeffer, frisch gemahlen" }
   - { qty: "", unit: "", item: "Muskatnuss, frisch gerieben" }
+prep:
+  - { start: "Backofen auf 200 °C Ober-/Unterhitze vorheizen" }
+  - "Parmesan reiben und kalt stellen"
+  - "Pancetta sehr fein würfeln"
+  - "Zwiebeln und Möhre schälen und fein würfeln"
+  - "Staudensellerie waschen und sehr fein würfeln"
+  - "Auflaufform mit Butter einfetten"
 ---
 
 ## Schritte
