@@ -35,7 +35,7 @@
       "mozzarella", "parmesan", "pecorino", "grana", "feta", "halloumi", "cheddar", "provolone", "gouda", "leicester",
       "emmentaler", "mascarpone", "ricotta", "burrata", "=ei", "=eier", "eigelb", "eiweiß", "speck", "bacon", "pancetta",
       "guanciale", "schinken", "prosciutto", "frische hefe", "frischhefe", "gnocchi", "tofu", "margarine"],
-    "Fleisch & Fisch": ["^hack", "rinderhack", "schweinehack", "rind", "schwein", "hähnchen", "huhn", "hühner",
+    "Fleisch & Fisch": ["^hack", "rinderhack", "bratwurst", "bratwürst", "würstchen", "schweinehack", "rind", "schwein", "hähnchen", "huhn", "hühner",
       "chicken", "pute", "ente", "lamm", "steak", "filet", "bauch", "wurst", "chorizo", "lachs", "fisch", "kabeljau", "pangasius",
       "garnele", "shrimp", "short rib", "rippchen", "ribs", "wings", "keule", "entrecôte", "rib-eye", "ribeye",
       "roastbeef", "kotelett", "schnitzel", "gulasch", "nacken"],
