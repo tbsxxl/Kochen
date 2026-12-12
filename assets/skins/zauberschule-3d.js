@@ -1,8 +1,14 @@
 // Zauberschule – 3D-Kopf (Dez. 2026, vierte Fassung): eine hohe Halle bei Nacht, deren Decke der Sternenhimmel ist, darunter
 // schweben Hunderte Kerzen, lange Tafeln mit goldenen Kelchen führen nach hinten, hohe Spitzbogenfenster an den Wänden.
 // Die Kamera gleitet langsam durch die Halle, Scrollen hebt den Blick zur Decke. Alles selbst gebaut (Three.js r170).
+// Dez. 2026, hochwertiger: Kerzen (mit Wachstropfen), Kelche, Teller, Maßwerk-Fenster, Bündelpfeiler, Tafeln und Bänke sind echte
+// Modelle aus Blender (tools/blender/zauberschule.py → models/zauberschule.glb, lädt nach; bis dahin einfache Formen), dazu
+// filmische Nachbearbeitung (cx-post.js: Leuchten, Farbstimmung, Vignette, Korn).
 import * as THREE from "../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
+import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
+import { mergeGeometries } from "../vendor/three/BufferGeometryUtils.js";
+import { makePost } from "./cx-post.js";
 
 const TAU = Math.PI * 2;
 const rng = (seed)=>{ let s = seed; return ()=>{ s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
@@ -60,12 +66,14 @@ export function create(canvas, opts){
   const winShape = new THREE.Shape(); winShape.moveTo(-.8, 0); winShape.lineTo(-.8, 4); winShape.absarc(0, 4, .8, Math.PI, Math.PI / 2, true); winShape.absarc(0, 4, .8, Math.PI / 2, 0, true); winShape.lineTo(.8, 0); winShape.closePath();
   const winGeo = new THREE.ShapeGeometry(winShape, 12), winMat = new THREE.MeshBasicMaterial({ color: 0x4a64b8, fog: true });
   const pillarGeo = new THREE.BoxGeometry(.7, HT, .7), pillarMat = new THREE.MeshStandardMaterial({ map: stone, color: 0x7a7064, roughness: .9 });
+  const simple = new THREE.Group(); scene.add(simple);   // einfache Formen, bis die Modelle geladen sind
+  const slots = { win: [], pillar: [] };
   for(let z = 2; z > -LEN + 6; z -= 4.5){
     [-1, 1].forEach((sd)=>{
-      const w = new THREE.Mesh(winGeo, winMat); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * (HW - .02), 4.2, z - 2.2); scene.add(w);
-      // Fenstersprossen
-      for(let k = 1; k < 4; k++){ const bar = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.6), new THREE.MeshBasicMaterial({ color: 0x0a0a12 })); bar.position.set(sd * (HW - .04), 4.2 + k * 1.1, z - 2.2); scene.add(bar); }
-      const p = new THREE.Mesh(pillarGeo, pillarMat); p.position.set(sd * (HW - .35), HT / 2, z); scene.add(p);
+      slots.win.push([sd, z - 2.2]); slots.pillar.push([sd, z]);
+      const w = new THREE.Mesh(winGeo, winMat); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * (HW - .02), 4.2, z - 2.2); simple.add(w);
+      for(let k = 1; k < 4; k++){ const bar = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.6), new THREE.MeshBasicMaterial({ color: 0x0a0a12 })); bar.position.set(sd * (HW - .04), 4.2 + k * 1.1, z - 2.2); simple.add(bar); }
+      const p = new THREE.Mesh(pillarGeo, pillarMat); p.position.set(sd * (HW - .35), HT / 2, z); simple.add(p);
     });
   }
   // Tafeln mit Bänken und goldenen Kelchen und Tellern
@@ -75,8 +83,8 @@ export function create(canvas, opts){
   const plate = new THREE.CylinderGeometry(.18, .16, .02, 24);
   const cups = [], plates = [];
   [-3.4, -1.1, 1.1, 3.4].forEach((x)=>{
-    const t = new THREE.Mesh(new THREE.BoxGeometry(1.2, .12, LEN - 12), wood); t.position.set(x, .8, -LEN / 2 + 6); scene.add(t);
-    [-1, 1].forEach((sd)=>{ const b = new THREE.Mesh(new THREE.BoxGeometry(.4, .08, LEN - 12), wood); b.position.set(x + sd * .9, .45, -LEN / 2 + 6); scene.add(b); });
+    const t = new THREE.Mesh(new THREE.BoxGeometry(1.2, .12, LEN - 12), wood); t.position.set(x, .8, -LEN / 2 + 6); simple.add(t);
+    [-1, 1].forEach((sd)=>{ const b = new THREE.Mesh(new THREE.BoxGeometry(.4, .08, LEN - 12), wood); b.position.set(x + sd * .9, .45, -LEN / 2 + 6); simple.add(b); });
     for(let z = -.5; z > -LEN + 12; z -= 1.1) [-1, 1].forEach((sd)=>{ cups.push([x + sd * .32, .86, z]); plates.push([x + sd * .32, .87, z - .45]); });
   });
   const mtx = new THREE.Matrix4();
@@ -105,18 +113,64 @@ export function create(canvas, opts){
   };
   flames.material.size = .5;
 
+  // ---------- Modelle aus Blender nachladen ----------
+  let disposed = false;
+  new GLTFLoader().load(new URL("./models/zauberschule.glb", import.meta.url).href, (g)=>{
+    if(disposed) return;
+    // Teile mit mehreren Materialien (Kerze: Wachs + Docht, Rahmen: Stein + Blei) kommen als Gruppe – zu einer Geometrie mit Gruppen zusammenfassen
+    const take = (name)=>{
+      const o = g.scene.getObjectByName(name); if(!o) return null;
+      if(o.isMesh) return { geometry: o.geometry, material: o.material };
+      const ms = []; o.traverse((c)=>{ if(c.isMesh) ms.push(c); });
+      return ms.length ? { geometry: mergeGeometries(ms.map((m)=> m.geometry), true), material: ms.map((m)=> m.material) } : null;
+    };
+    const need = ["candle", "goblet", "plate", "windowFrame", "windowGlass", "pillar", "tableTop", "tableLeg", "bench"];
+    const part = Object.fromEntries(need.map((n)=> [n, take(n)]));
+    if(need.some((n)=> !part[n])) return;
+    // Materialien nachschärfen: Gold spiegelt die Umgebung, Glas leuchtet (fürs Bloom), Wachs glimmt warm
+    part.goblet.material.envMapIntensity = 1.4; part.plate.material = part.goblet.material;
+    part.windowGlass.material = new THREE.MeshBasicMaterial({ color: 0x5a78e0, fog: true });
+    const stoneM = pillarMat;   // Stein mit Canvas-Textur aus der einfachen Fassung
+    // Kerzen, Kelche, Teller: Geometrie tauschen (InstancedMesh bleibt)
+    candles.geometry.dispose(); candles.geometry = part.candle.geometry; candles.material = Array.isArray(part.candle.material) ? part.candle.material : [part.candle.material];
+    candles.material.forEach((m)=>{ if(m.name === "wax"){ m.emissive = new THREE.Color(0x5a3010); m.emissiveIntensity = .22; m.roughness = .55; } });
+    cupI.geometry = part.goblet.geometry; cupI.material = part.goblet.material;
+    plI.geometry = part.plate.geometry; plI.material = part.goblet.material;
+    plates.forEach((p, i)=>{ mtx.makeTranslation(p[0], p[1] - .01, p[2]); plI.setMatrixAt(i, mtx); }); plI.instanceMatrix.needsUpdate = true;
+    // Fenster und Pfeiler
+    const fine = new THREE.Group();
+    slots.win.forEach(([sd, z])=>{
+      [part.windowFrame, part.windowGlass].forEach((src, k)=>{
+        const m = new THREE.Mesh(src.geometry, k ? part.windowGlass.material : (Array.isArray(src.material) ? src.material.map((x)=> x.name === "stone" ? stoneM : x) : stoneM));
+        m.rotation.y = -sd * Math.PI / 2; m.position.set(sd * (HW - (k ? .06 : .02)), 2.2, z); fine.add(m);
+      });
+    });
+    slots.pillar.forEach(([sd, z])=>{ const m = new THREE.Mesh(part.pillar.geometry, stoneM); m.position.set(sd * (HW - .45), 0, z); fine.add(m); });
+    // Tafeln: Platte auf Länge gestreckt, Beine alle 4 m, Bänke daneben
+    const L = LEN - 12, zc = -LEN / 2 + 6, woodM = part.tableTop.material;
+    [-3.4, -1.1, 1.1, 3.4].forEach((x)=>{
+      const top = new THREE.Mesh(part.tableTop.geometry, woodM); top.scale.z = L; top.position.set(x, 0, zc); fine.add(top);
+      for(let z = zc + L / 2 - 1; z > zc - L / 2; z -= 4){ const leg = new THREE.Mesh(part.tableLeg.geometry, woodM); leg.position.set(x, 0, z); fine.add(leg); }
+      [-1, 1].forEach((sd)=>{ const b = new THREE.Mesh(part.bench.geometry, woodM); b.scale.z = L; b.position.set(x + sd * .9, 0, zc); fine.add(b); });
+    });
+    scene.add(fine); scene.remove(simple);
+  });
+
+  // Nachbearbeitung: Kerzenflammen und Fenster leuchten, warmes Gold, dunkle Ränder
+  const post = makePost(renderer, scene, camera, { bloom: compact ? .45 : .6, radius: .35, threshold: .9, tint: [1.03, 1, .97], lift: [0, .004, .02], vignette: .4, grain: .018 });
+
   let W = 1, H = 1, mx = 0, my = 0;
   return {
-    resize(w, h, dpr){ W = w; H = h; renderer.setPixelRatio(Math.min(dpr, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix(); },
+    resize(w, h, dpr){ W = w; H = h; const d = Math.min(dpr, 1.75); renderer.setPixelRatio(d); renderer.setSize(w, h, false); post.setSize(w, h, d); camera.aspect = w / h; camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix(); },
     render(t, dt, still, s){
       if(s.near){ mx += (s.px - mx) * .04; my += (s.py - my) * .04; }
       const z = still ? 1 : 2 - ((t * .0004) % 14), sc = s.scroll;
       camera.position.set(mx * .5, 2.4 + sc * 1.5, z + 3);
       camera.lookAt(mx * 1.5, 4.2 + sc * 9 - my * .5, z - 10);
       place(t, still);
-      flames.material.size = 1.1 + (still ? 0 : Math.sin(t * .01) * .06);
-      renderer.render(scene, camera);
+      flames.material.size = .85 + (still ? 0 : Math.sin(t * .01) * .05);
+      post.render(t);
     },
-    dispose(){ renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
+    dispose(){ disposed = true; post.dispose(); renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
   };
 }

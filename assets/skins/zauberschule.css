@@ -320,3 +320,13 @@ html.skin-zauberschule:not(#_x#_y#_z#_w) .recipePageBody{margin-top:0 !important
 
 /* Prüfrunde neue Funktionen (Dez. 2026): Einkaufsmodus-Knopf aktiv = Gold mit Nachtblau */
 html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .shopModeBtn[aria-pressed="true"]{background:#C9A94A !important;color:#0D1530 !important;border-color:#C9A94A !important}
+
+/* Hochwertiger Kopf (Dez. 2026): Halle mit Blender-Modellen und Leuchten darf durchscheinen – Schleier oben/unten dunkler,
+   in der Mitte ein weicher Schatten hinter dem Gericht des Tages, damit der Text ≥ 4,5 : 1 bleibt */
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsHero .cxShade{background:
+  radial-gradient(ellipse 70% 30% at 50% 49%, rgba(13,21,48,.82), rgba(13,21,48,.35) 70%, rgba(13,21,48,0) 100%),
+  linear-gradient(rgba(13,21,48,.72) 0%, rgba(13,21,48,.3) 28%, rgba(13,21,48,.3) 48%, rgba(13,21,48,.8) 70%, rgba(13,21,48,.9) 100%) !important}
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsStar{text-shadow:0 1px 8px rgba(5,8,20,.9)}
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsCenter{text-shadow:0 2px 18px rgba(5,8,20,.85)}
+/* langes Gericht des Tages passt in die Breite (vorher lief „Hähnchengeschnetzeltes“ aus dem Bild) */
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsTitle{font-size:clamp(2rem,10vw,5rem);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;max-width:100%}
