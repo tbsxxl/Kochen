@@ -350,6 +350,16 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Brigade = Bons mit Perforation (`mask`), Titel auf blauem Malerband, Mengen in Monospace. **Keine mehrfachen Innen-Schatten mit Unschärfe
     auf vielen Elementen** (zeichnete in Chromium Teile der Seite nicht mehr) – doppelte Rahmen mit `border` + `outline`/`outline-offset`.
     3D-Szenen mit wenigen Lichtern (höchstens drei Punkt-/Spotlichter).
+  - **Hochwertigere 3D-Köpfe (Dez. 2026, Wunsch des Besitzers: „die Film-/Serien-Skins mit den passenden Werkzeugen hochwertiger“):**
+    Modelle aus **Blender ohne Bildschirm** (`pip install bpy==4.2.0` in einer eigenen venv, ~500 MB, nicht ins Repo), Skript je Skin in
+    `tools/blender/<skin>.py` → `assets/skins/models/<skin>.glb` (ohne Texturen, Stein/Holz bekommen im Browser Canvas-Texturen; Teile mit mehreren
+    Materialien kommen als Gruppe, `take()` in `<skin>-3d.js` fasst sie mit `mergeGeometries` zusammen). Die Szene startet mit einfachen Formen und
+    tauscht sie nach dem Laden (`GLTFLoader`). **Nachbearbeitung** `assets/skins/cx-post.js` (`makePost()`: Bloom in halber Auflösung, Farbstimmung,
+    Vignette, Korn, OutputPass; nach Lemo-Opuscar `core/three/post.js`, MIT; ohne WebGL2 normales Rendern). Three.js-Zusätze r170 liegen flach in
+    `assets/vendor/three/` (Importe auf `./three.module.min.js` umgeschrieben). Poly-Haven-HDRIs sind im Netzwerk gesperrt → `RoomEnvironment`.
+    Testen im headless Chromium nur mit `kochbuch.ui.cineForce = "1"` (sonst Poster). **Zauberschule** zuerst: Kerzen mit Wachstropfen, Kelche,
+    Teller, Maßwerk-Fenster, Bündelpfeiler, Tafeln/Bänke; Schleier nur oben/unten + Schatten hinter dem Gericht des Tages, Titel passt in die Breite
+    (`hyphens:auto`). Die übrigen sechs folgen einzeln.
   - **Brigade** ist hell (Edelstahl) mit Schürzenblau `#2E62A8`; ein dunkler Brigade-Look wurde abgelehnt.
   - Die 3D-Köpfe der Serien-Skins (Three.js, vierte Fassung, siehe oben) sind seit Dez. 2026 wieder da; die älteren 3D-Köpfe waren zuvor entfernt worden.
 - **Leise Bewegung im Standard-Look (Nov. 2026, alle sechs vom Besitzer gewählt; Abschnitt 24 in `styles.css`, nur `html:not(.skin):not(.retro)`):**
