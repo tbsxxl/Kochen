@@ -576,7 +576,7 @@
   // Ungefährer Preis (Dez. 2026, Einkaufsliste „ca. 34 €“, Rezeptseite „≈ 3,20 € pro Portion“, Sortierung „Günstig“): Supermarkt-Durchschnitt, € je kg/l (kg) und je Stück/Dose/Packung (st); nur grob, darum „ca.“
   // Salz, Pfeffer, Gewürze, Öl, Essig zählen nicht (Vorrat). Erst die ersten Treffer zählen – Speziellere stehen oben.
   const PRICES = [
-    [/^(zimt|kreuzkümmel|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|salz\b|pfeffer\b|zucker\b|wasser\b|hefe\b|raucharoma|liquid smoke|würzmix|würzkraft|pulver|gewürz|essig|(^|[a-zäöü\s])öl(\s|,|$)/, 0, 0],
+    [/^(zimt|kreuzkümmel|koriander, gemahlen|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|salz\b|pfeffer\b|zucker\b|wasser\b|hefe\b|raucharoma|liquid smoke|würzmix|würzkraft|pulver|gewürz|essig|(^|[a-zäöü\s])öl(\s|,|$)/, 0, 0],
     [/hähnchen(brust|filet)/, 13, 0], [/hähnchen(keule|schenkel)|hähnchenflügel|chicken wings/, 7, 0], [/hähnchen|huhn/, 10, 0],
     [/rinderhack|hackfleisch|hack/, 10, 0], [/short rib|rinderbrust|schmorfleisch|rindergulasch|gulasch/, 18, 0], [/steak|hüftsteak|entrecote|rumpsteak|filet/, 35, 0], [/rind/, 20, 0],
     [/entenbrust|ente/, 22, 0], [/spareribs/, 9, 0], [/schwein|kotelett|bauch/, 10, 0], [/speck|bacon|pancetta|guanciale/, 18, 0], [/schinken|prosciutto|salami|chorizo/, 22, 0],
@@ -592,9 +592,9 @@
     [/süßkartoffel/, 3, 0.8], [/kartoffel|drilling/, 1.5, 0.15], [/lauchzwiebel|frühlingszwiebel/, 3, 0.8], [/zwiebel|schalotte/, 1.5, 0.15], [/knoblauch/, 8, 0.1], [/ingwer/, 6, 0.5],
     [/tomate|cherrytomate|kirschtomate/, 4, 0.4], [/paprika|spitzpaprika/, 5, 0.8], [/zucchini|aubergine/, 3, 0.8], [/karotte|möhre/, 1.5, 0.15], [/brokkoli|blumenkohl|romanesco/, 3.5, 1.8],
     [/spinat|rucola|salat|pak choi|mangold/, 10, 1.5], [/champignon|pilz/, 7, 0], [/porree|lauch/, 3, 0.8], [/sellerie|fenchel/, 3, 1],
-    [/kürbis/, 2.5, 2.5], [/gurke/, 2, 0.7], [/avocado/, 6, 1.2], [/mais|erbsen/, 3, 1], [/chili|jalape/, 15, 0.3],
+    [/kürbis/, 2.5, 2.5], [/gurke/, 2, 0.7], [/avocado/, 6, 1.2], [/mais|erbsen/, 3, 1], [/chili|jalape|peperoni/, 15, 0.3],
     [/zitrone|limette|orange/, 3, 0.5], [/apfel|birne|banane|mango|ananas|beeren|aprikose/, 3, 0.6],
-    [/petersilie|koriander|basilikum|schnittlauch|dill|minze|thymian|rosmarin|salbei|kräuter/, 0, 1.3]
+    [/petersilie|koriander|basilikum|schnittlauch|dill|minze|thymian|rosmarin|salbei|kräuter/, 60, 1.3]
   ];
   function priceOf(it, roundUp){
     const name = String(it.item || "").toLowerCase();
