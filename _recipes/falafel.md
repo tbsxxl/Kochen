@@ -8,7 +8,7 @@ category: "Knusprig & Frittiert"
 categories: ["Vegetarisch", "Wochenendprojekt"]
 tags: ["vegan", "streetfood", "am-vortag-starten"]
 time: "ca. 1 Std + über Nacht einweichen"
-image: /recipes/images/falafel-mxj2k8qd.jpg
+image: /recipes/images/falafel-mxkr1auk.jpg
 servings: 4
 sides: ["pita"]
 ingredients:
@@ -37,20 +37,7 @@ prep:
   - "Mehl, Backpulver und Gewürze abwiegen"
   - "Teller mit Küchenpapier bereitstellen"
   - { later: "Öl in der Pfanne erhitzen, während die Masse kühlt" }
-airfryer:
-  note: "Werden etwas weniger knusprig als aus der Pfanne, brauchen aber kaum Öl."
-  drop: ["zum Ausbacken"]
-  add:
-    - { qty: 2, unit: "EL", item: "Öl zum Einpinseln" }
-  prep:
-    - "Am Vortag: Kichererbsen in 600 ml Wasser einweichen"
-    - "Zwiebel und Knoblauch schälen, Zwiebel, Knoblauch, Peperoni und Sellerie grob schneiden"
-    - "Koriander und Petersilie waschen und trocken schütteln"
-    - "Mehl, Backpulver und Gewürze abwiegen"
-    - { later: "Heißluftfritteuse auf 190 °C vorheizen, während die Masse kühlt" }
-  steps:
-    "8": "**Falafel garen:** Heißluftfritteuse auf 190 °C vorheizen, den Korb dünn mit Öl einpinseln. Falafel mit Abstand hineinlegen, rundum mit Öl bepinseln und 12–15 Min garen, nach der Hälfte wenden. Je nach Korbgröße in zwei Durchgängen."
-    "9": "**Kurz ruhen lassen:** Falafel 2 Min auf einem Gitter ruhen lassen, damit die Kruste fest wird."
+airfryer: {"note":"Werden etwas weniger knusprig als aus der Pfanne, brauchen aber kaum Öl.","drop":["zum Ausbacken"],"add":[{"qty":2,"unit":"EL","item":"Öl zum Einpinseln"}],"prep":["Am Vortag: Kichererbsen in 600 ml Wasser einweichen","Zwiebel und Knoblauch schälen, Zwiebel, Knoblauch, Peperoni und Sellerie grob schneiden","Koriander und Petersilie waschen und trocken schütteln","Mehl, Backpulver und Gewürze abwiegen",{"later":"Heißluftfritteuse auf 190 °C vorheizen, während die Masse kühlt"}],"steps":{"8":"**Falafel garen:** Heißluftfritteuse auf 190 °C vorheizen, den Korb dünn mit Öl einpinseln. Falafel mit Abstand hineinlegen, rundum mit Öl bepinseln und 12–15 Min garen, nach der Hälfte wenden. Je nach Korbgröße in zwei Durchgängen.","9":"**Kurz ruhen lassen:** Falafel 2 Min auf einem Gitter ruhen lassen, damit die Kruste fest wird."}}
 ---
 
 ## Schritte
