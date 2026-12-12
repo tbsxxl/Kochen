@@ -96,14 +96,29 @@
   const baseIngs0 = Array.isArray(data.ingredients) ? data.ingredients.slice() : [];
   const basePrep = data.prep;
   let baseIngs = baseIngs0.slice();
+  // Varianten (Dez. 2026, z. B. Nashville „Hähnchen: Schenkel · Brust“): Front Matter `variants:` [{ name, note, swap: [{ from, qty, unit, item }],
+  // steps: { "<Nr>": Text }, af_steps (gilt zusammen mit der Heißluftfritteuse), prep }], `variant_label`/`variant_base` für die Beschriftung.
+  // Wahl je Rezept und Gerät (kochbuch.ui.variant, 0 = wie im Rezept). Tauscht Zutaten und Schritte wie die Heißluftfritteuse.
+  const VARS = Array.isArray(data.variants) ? data.variants.filter((v)=> v && v.name) : [];
+  const VAR_KEY = "kochbuch.ui.variant";
+  let varIdx = Math.max(0, Math.min(VARS.length, Number((ls.get(VAR_KEY, {}) || {})[data.id]) || 0));
+  const curVar = ()=> varIdx ? VARS[varIdx - 1] : null;
   function applyAf(){
+    const v = curVar(), low = (x)=> String(x || "").toLowerCase();
+    let ings = baseIngs0.map((i)=>{
+      if(!v || !i || i.section) return i;
+      const w = (v.swap || []).find((s)=> s && s.from && low(i.item).includes(low(s.from)));
+      return w ? { ...i, qty: w.qty ?? i.qty, unit: w.unit ?? i.unit, item: w.item ?? i.item } : i;
+    });
     if(afActive){
-      const drop = (afVar.drop || []).map((d)=> String(d).toLowerCase());
-      baseIngs = baseIngs0.filter((i)=> (i && i.section) || !drop.some((d)=> String((i && i.item) || "").toLowerCase().includes(d)));
-      if((afVar.add || []).length) baseIngs = baseIngs.concat([{ section: "Für die Heißluftfritteuse" }], afVar.add);
-      data.prep = afVar.prep || basePrep;
-    }else{ baseIngs = baseIngs0.slice(); data.prep = basePrep; }
+      const drop = (afVar.drop || []).map(low);
+      ings = ings.filter((i)=> (i && i.section) || !drop.some((d)=> low(i && i.item).includes(d)));
+      if((afVar.add || []).length) ings = ings.concat([{ section: "Für die Heißluftfritteuse" }], afVar.add);
+      data.prep = (v && v.af_prep) || afVar.prep || (v && v.prep) || basePrep;
+    }else data.prep = (v && v.prep) || basePrep;
+    baseIngs = ings;
     window.KOCHBUCH_AF = afActive ? "1" : "";
+    window.KOCHBUCH_VAR = v ? String(varIdx) : "";
   }
   applyAf();
   const sideList = ()=> (Array.isArray(data.sides) ? data.sides : []).concat(AF_ON && Array.isArray(data.sidesAf) ? data.sidesAf : [])
@@ -123,9 +138,31 @@
   const escS = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const afLis = Array.from(document.querySelectorAll(".recipeBody > ol > li"));
   const afOrig = afLis.map((li)=> li.innerHTML);
+  // Schritt-Texte: Fritteusen-Fassung der Variante → Fritteuse → Variante → Rezept
+  function paintSteps(){
+    const v = curVar();
+    afLis.forEach((li, i)=>{
+      const n = String(i + 1);
+      const ta = afActive ? ((v && v.af_steps && v.af_steps[n]) || afVar.steps[n] || "") : "";
+      const t = ta || (v && v.steps && v.steps[n]) || "";
+      const key = t ? `${ta ? "a" : "v"}${varIdx}` : "";
+      if((li.dataset.af || "") !== key){ li.querySelector(".twNote")?.remove(); li.innerHTML = t ? escS(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") : afOrig[i]; li.dataset.af = key; }
+      li.classList.toggle("afStep", !!ta);
+      li.classList.toggle("varStep", !!t && !ta);
+    });
+  }
+  function paintVar(){
+    const row = $("#varRow"); if(!row) return;
+    row.hidden = !VARS.length;
+    const chips = $("#varChips");
+    if(chips) chips.innerHTML = [data.variantBase || "Wie im Rezept"].concat(VARS.map((v)=> v.name)).map((n, k)=>
+      `<button type="button" class="sideChip pressable" role="radio" aria-checked="${k === varIdx}" tabindex="${k === varIdx ? 0 : -1}" data-var="${k}">${escS(n)}</button>`).join("");
+    const note = $("#varNote"), v = curVar();
+    if(note){ note.hidden = !(v && v.note); note.textContent = v && v.note ? v.note : ""; }
+  }
   function paintAf(){
     const row = $("#afRow"), note = $("#afNote");
-    if(!afVar){ if(row) row.hidden = true; return; }
+    if(!afVar){ if(row) row.hidden = true; paintSteps(); return; }
     if(row) row.hidden = false;
     const chips = $("#afChips");
     if(chips) chips.innerHTML = [["0", "Wie im Rezept"], ["1", "Heißluftfritteuse"]].map(([v, n])=>{
@@ -133,14 +170,9 @@
       return `<button type="button" class="sideChip pressable" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-af="${v}">${n}</button>`;
     }).join("");
     if(note){ note.hidden = !(afActive && afVar.note); note.textContent = afActive && afVar.note ? afVar.note : ""; }
-    afLis.forEach((li, i)=>{
-      const t = afActive ? afVar.steps[String(i + 1)] : "";
-      const html = t ? escS(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") : afOrig[i];
-      if(li.dataset.af !== (t ? "1" : "")){ li.querySelector(".twNote")?.remove(); li.innerHTML = html; li.dataset.af = t ? "1" : ""; }
-      li.classList.toggle("afStep", !!t);
-    });
+    paintSteps();
   }
-  paintAf();
+  paintAf(); paintVar();
   // Faustregel für Rezepte ohne eigene Fritteusen-Fassung (Dez. 2026): unter Ofen-Schritten „Heißluftfritteuse: ca. 180 °C, 16–20 Min“
   // (20 °C weniger, Umluft 10 °C, gut 20 % kürzer). Nicht bei Schmorgerichten, Brot/Pizza, großen Formen oder Garzeiten über 60 Min.
   function afHints(){
@@ -179,6 +211,23 @@
     try{ paintStepTweaks(); renderSubs(); prepData = null; }catch{}
     $("#afChips")?.querySelector('[aria-checked="true"]')?.focus();
     lightTap();
+  });
+  $("#varChips")?.addEventListener("click", (e)=>{
+    const b = e.target.closest("[data-var]"); if(!b) return;
+    varIdx = Number(b.dataset.var) || 0;
+    const all = { ...(ls.get(VAR_KEY, {}) || {}) };
+    if(varIdx) all[data.id] = varIdx; else delete all[data.id];
+    ls.set(VAR_KEY, all);
+    applyAf(); applySide(side ? side.key : "");
+    paintAf(); paintVar(); paintSide(); renderIngredients(); paintNutri();
+    try{ paintStepTweaks(); renderSubs(); prepData = null; }catch{}
+    $("#varChips")?.querySelector('[aria-checked="true"]')?.focus();
+    lightTap();
+  });
+  $("#varChips")?.addEventListener("keydown", (e)=>{
+    if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+    const bs = [...$("#varChips").querySelectorAll("[data-var]")], i = bs.indexOf(document.activeElement); if(i < 0) return;
+    e.preventDefault(); bs[(i + (/Left|Up/.test(e.key) ? bs.length - 1 : 1)) % bs.length].click();
   });
   $("#afChips")?.addEventListener("keydown", (e)=>{
     if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;

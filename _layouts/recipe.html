@@ -19,6 +19,9 @@ layout: default
     sidesAt: {{ page.sides_at | default: 0 | jsonify }},
     sidesAf: {% if page.sides_airfryer %}{% include sides-json.html keys=page.sides_airfryer %}{% else %}[]{% endif %},
     airfryer: {{ page.airfryer | default: nil | jsonify }},
+    variants: {{ page.variants | default: nil | jsonify }},
+    variantLabel: {{ page.variant_label | default: "Variante" | jsonify }},
+    variantBase: {{ page.variant_base | default: "Wie im Rezept" | jsonify }},
     mealPrep: {% if page.category == "Meal Prep" or page.categories contains "Meal Prep" %}true{% else %}false{% endif %}
   };
 </script>
@@ -143,6 +146,7 @@ layout: default
         </div>
       </div>
       <div class="ingBase" id="ingBase" hidden>Originalrezept: <span id="baseServings"></span> Portionen</div>
+      {% if page.variants %}<div class="sideRow varRow" id="varRow"><span class="sideLabel" id="varLabel">{{ page.variant_label | default: "Variante" }}</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% endif %}
       {% if page.airfryer %}<div class="sideRow afRow" id="afRow" hidden><span class="sideLabel" id="afLabel">Garen</span><div class="sideChips" id="afChips" role="radiogroup" aria-labelledby="afLabel"></div></div><p class="afNote" id="afNote" hidden></p>{% endif %}
       {% if page.sides or page.sides_airfryer %}<div class="sideRow" id="sideRow"{% unless page.sides %} hidden{% endunless %}><span class="sideLabel" id="sideLabel">Dazu</span><div class="sideChips" id="sideChips" role="radiogroup" aria-labelledby="sideLabel"></div></div>{% endif %}
       {% if page.form %}<div class="formRow" id="formRow"><label class="formLabel" for="formSelect">Deine Form</label><select id="formSelect" class="formSelect"></select></div>{% endif %}
