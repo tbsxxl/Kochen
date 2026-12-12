@@ -359,7 +359,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     `assets/vendor/three/` (Importe auf `./three.module.min.js` umgeschrieben). Poly-Haven-HDRIs sind im Netzwerk gesperrt → `RoomEnvironment`.
     Testen im headless Chromium nur mit `kochbuch.ui.cineForce = "1"` (sonst Poster). **Zauberschule** zuerst: Kerzen mit Wachstropfen, Kelche,
     Teller, Maßwerk-Fenster, Bündelpfeiler, Tafeln/Bänke; Schleier nur oben/unten + Schatten hinter dem Gericht des Tages, Titel passt in die Breite
-    (`hyphens:auto`). Die übrigen sechs folgen einzeln.
+    (`hyphens:auto`). **Bleiglas** (zweite Runde, Besitzer: „Mach besser, nutze die Repos“): Lanzettfenster und Rosette als Canvas-Texturen aus dem
+    Glasmaler-Kern von Lemo-Opuscar (`assets/skins/stained-glass.js` = deren `styles/stained-glass/demo/glass.js`, MIT, mit Herkunft im Kopf;
+    Motive in `zauberschule-glass.js`: Voronoi-Mosaik, Rundbilder mit Stern/Kelch, Windeisen), Mondlicht-Strahlen (additive Flächen), Flamme als Tropfen
+    über dem Docht. Blender-Skript wendet vor dem Export die Lage an (`transform_apply`), sonst sitzen die Teile im Browser verschoben.
+    Die übrigen sechs folgen einzeln; passende Lemo-Opuscar-Stile als Werkzeugkiste: art-deco (Zwei Städte), scifi-toon/midcentury-toon (Jahr 3000),
+    lowpoly-island (Insel), dark-documentary/silent-film (Akte), engraving/map-explainer (Nordwall), precise-mechanism/white-model (Brigade).
   - **Brigade** ist hell (Edelstahl) mit Schürzenblau `#2E62A8`; ein dunkler Brigade-Look wurde abgelehnt.
   - Die 3D-Köpfe der Serien-Skins (Three.js, vierte Fassung, siehe oben) sind seit Dez. 2026 wieder da; die älteren 3D-Köpfe waren zuvor entfernt worden.
 - **Leise Bewegung im Standard-Look (Nov. 2026, alle sechs vom Besitzer gewählt; Abschnitt 24 in `styles.css`, nur `html:not(.skin):not(.retro)`):**

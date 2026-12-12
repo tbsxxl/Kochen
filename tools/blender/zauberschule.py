@@ -130,13 +130,7 @@ def bar(name, a, b, t, d, material):
     bpy.ops.mesh.primitive_cube_add(size=1, location=((x1 + x2) / 2, (y1 + y2) / 2, 0))
     o = bpy.context.active_object; o.scale = (L, t, d); o.rotation_euler = (0, 0, math.atan2(y2 - y1, x2 - x1))
     bpy.ops.object.transform_apply(scale=True, rotation=True); o.data.materials.append(material); return o
-parts = [bar("m", (0, 0), (0, H + 0.2), 0.09, 0.16, STONE)]
-for k in range(1, 6): parts.append(bar("h", (-W / 2, k * 0.62), (W / 2, k * 0.62), 0.025, 0.05, LEAD))
-# Vierpass oben
-bpy.ops.mesh.primitive_torus_add(major_radius=0.28, minor_radius=0.035, major_segments=36, minor_segments=8, location=(0, H + 0.62, 0), rotation=(math.pi / 2, 0, 0))
-t = bpy.context.active_object; t.data.materials.append(STONE); parts.append(t)
-for o in parts: o.select_set(True)
-win.select_set(True); bpy.context.view_layer.objects.active = win; bpy.ops.object.join(); win.name = "windowFrame"
+# Das Glas (Bleiglas-Textur im Browser) bringt Bleiruten und Windeisen selbst mit – der Rahmen bleibt schlicht
 # Glas als eigene Fläche (leuchtet)
 cu_pts = hole
 glass = outline_mesh("windowGlass", cu_pts, [], 0.01, GLASS)
@@ -171,6 +165,10 @@ def table():
     bpy.ops.object.transform_apply(scale=True); finish(b, "bench", WOOD, smooth=False, bevel=0.012)
 table()
 
+# Lage in die Geometrie übernehmen (der Browser nutzt nur die Geometrie, nicht die Knoten-Lage)
+for o in bpy.data.objects: o.select_set(o.type == "MESH")
+bpy.context.view_layer.objects.active = next(o for o in bpy.data.objects if o.type == "MESH")
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 # glTF: Y nach oben (der Exporter dreht Z→Y)
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_yup=True, export_normals=True,
                           export_materials="EXPORT", export_cameras=False, export_lights=False)

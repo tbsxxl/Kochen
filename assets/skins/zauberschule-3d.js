@@ -9,6 +9,7 @@ import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
 import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
 import { mergeGeometries } from "../vendor/three/BufferGeometryUtils.js";
 import { makePost } from "./cx-post.js";
+import { lancetTexture, roseTexture, shaftTexture } from "./zauberschule-glass.js";
 
 const TAU = Math.PI * 2;
 const rng = (seed)=>{ let s = seed; return ()=>{ s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
@@ -31,10 +32,11 @@ function stoneTexture(){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 function flameTexture(){
+  // Flamme als schmaler Tropfen über dem Docht, Hof klein und um die Flamme (nicht darunter) – das Leuchten macht cx-post.js
   const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");
-  let q = g.createRadialGradient(32, 80, 0, 32, 80, 31); q.addColorStop(0, "rgba(255,200,120,.45)"); q.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 128);
-  q = g.createRadialGradient(32, 78, 0, 32, 70, 22); q.addColorStop(0, "rgba(255,255,235,1)"); q.addColorStop(.5, "rgba(255,210,120,.9)"); q.addColorStop(1, "rgba(255,140,40,0)");
-  g.fillStyle = q; g.beginPath(); g.moveTo(32, 40); g.quadraticCurveTo(46, 70, 32, 96); g.quadraticCurveTo(18, 70, 32, 40); g.fill();
+  let q = g.createRadialGradient(32, 64, 0, 32, 64, 24); q.addColorStop(0, "rgba(255,190,110,.35)"); q.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 128);
+  q = g.createRadialGradient(32, 70, 0, 32, 62, 18); q.addColorStop(0, "rgba(255,255,240,1)"); q.addColorStop(.45, "rgba(255,214,130,.95)"); q.addColorStop(1, "rgba(255,140,40,0)");
+  g.fillStyle = q; g.beginPath(); g.moveTo(32, 38); g.quadraticCurveTo(42, 64, 32, 80); g.quadraticCurveTo(22, 64, 32, 38); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -59,20 +61,31 @@ export function create(canvas, opts){
   const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: .95, color: 0x9a8f80 });
   [-1, 1].forEach((sd)=>{ const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, HT), wallMat); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * HW, HT / 2, -LEN / 2 + 4); scene.add(w); });
   const end = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, HT), wallMat); end.position.set(0, HT / 2, -LEN + 4); scene.add(end);
-  const rose = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshBasicMaterial({ color: 0xffc070, fog: false, transparent: true, opacity: .75 })); rose.position.set(0, 7.5, -LEN + 4.05); scene.add(rose);
-  for(let k = 0; k < 12; k++){ const sp = new THREE.Mesh(new THREE.BoxGeometry(.08, 4.4, .05), new THREE.MeshBasicMaterial({ color: 0x1a120a })); sp.rotation.z = k / 12 * Math.PI; sp.position.set(0, 7.5, -LEN + 4.1); scene.add(sp); }
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.12, 48), new THREE.MeshBasicMaterial({ color: 0x1a120a })); ring.position.set(0, 7.5, -LEN + 4.12); scene.add(ring);
+  // Rosette aus Bleiglas (zauberschule-glass.js, Glasmaler-Kern aus Lemo-Opuscar)
+  const tex = (c)=>{ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const glow = (map)=> new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, color: new THREE.Color(1.55, 1.5, 1.45) });
+  const rose = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), glow(tex(roseTexture()))); rose.position.set(0, 7.5, -LEN + 4.05); scene.add(rose);
   // Spitzbogenfenster (leuchten blau), Säulen dazwischen
   const winShape = new THREE.Shape(); winShape.moveTo(-.8, 0); winShape.lineTo(-.8, 4); winShape.absarc(0, 4, .8, Math.PI, Math.PI / 2, true); winShape.absarc(0, 4, .8, Math.PI / 2, 0, true); winShape.lineTo(.8, 0); winShape.closePath();
   const winGeo = new THREE.ShapeGeometry(winShape, 12), winMat = new THREE.MeshBasicMaterial({ color: 0x4a64b8, fog: true });
   const pillarGeo = new THREE.BoxGeometry(.7, HT, .7), pillarMat = new THREE.MeshStandardMaterial({ map: stone, color: 0x7a7064, roughness: .9 });
   const simple = new THREE.Group(); scene.add(simple);   // einfache Formen, bis die Modelle geladen sind
+  // Bleiglas-Lanzetten (drei verschiedene Mosaike im Wechsel); Fläche 1,6 × 5 m, Spitzbogen über die Transparenz der Textur
+  const glassGeo = new THREE.PlaneGeometry(1.6, 5), glassMats = [1, 2, 3].map((k)=> glow(tex(lancetTexture(k))));
+  // Mondlicht fällt durch die Fenster der linken Seite schräg in die Halle (additive, weiche Flächen)
+  const shaftTex = tex(shaftTexture()), shaftMat = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x9fb8ff, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const shaft = (z)=>{
+    const g = new THREE.BufferGeometry(), x0 = -HW + .08, x1 = -HW + 5.2;
+    g.setAttribute("position", new THREE.Float32BufferAttribute([x0, 7.2, z - .75, x0, 7.2, z + .75, x1, .02, z + 1.9, x1, .02, z - .4], 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    const m = new THREE.Mesh(g, shaftMat); m.renderOrder = 2; scene.add(m);
+  };
   const slots = { win: [], pillar: [] };
   for(let z = 2; z > -LEN + 6; z -= 4.5){
     [-1, 1].forEach((sd)=>{
       slots.win.push([sd, z - 2.2]); slots.pillar.push([sd, z]);
-      const w = new THREE.Mesh(winGeo, winMat); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * (HW - .02), 4.2, z - 2.2); simple.add(w);
-      for(let k = 1; k < 4; k++){ const bar = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.6), new THREE.MeshBasicMaterial({ color: 0x0a0a12 })); bar.position.set(sd * (HW - .04), 4.2 + k * 1.1, z - 2.2); simple.add(bar); }
+      if(sd < 0 && slots.win.length % 4 === 1) shaft(z - 2.2);
+      const w = new THREE.Mesh(glassGeo, glassMats[(slots.win.length - 1) % glassMats.length]); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * (HW - .06), 2.2 + 2.5, z - 2.2); scene.add(w);
       const p = new THREE.Mesh(pillarGeo, pillarMat); p.position.set(sd * (HW - .35), HT / 2, z); simple.add(p);
     });
   }
@@ -107,7 +120,7 @@ export function create(canvas, opts){
     C.forEach((c, i)=>{
       const y = c.y + (still ? 0 : Math.sin(t * .0009 + c.ph) * .12);
       mtx.makeScale(c.s, c.s, c.s); mtx.setPosition(c.x, y, c.z); candles.setMatrixAt(i, mtx);
-      fl[i * 3] = c.x; fl[i * 3 + 1] = y + .06; fl[i * 3 + 2] = c.z;
+      fl[i * 3] = c.x; fl[i * 3 + 1] = y + .05 * c.s; fl[i * 3 + 2] = c.z;
     });
     candles.instanceMatrix.needsUpdate = true; flGeo.attributes.position.needsUpdate = true;
   };
@@ -133,17 +146,16 @@ export function create(canvas, opts){
     const stoneM = pillarMat;   // Stein mit Canvas-Textur aus der einfachen Fassung
     // Kerzen, Kelche, Teller: Geometrie tauschen (InstancedMesh bleibt)
     candles.geometry.dispose(); candles.geometry = part.candle.geometry; candles.material = Array.isArray(part.candle.material) ? part.candle.material : [part.candle.material];
-    candles.material.forEach((m)=>{ if(m.name === "wax"){ m.emissive = new THREE.Color(0x5a3010); m.emissiveIntensity = .22; m.roughness = .55; } });
+    candles.material.forEach((m)=>{ if(m.name === "wax"){ m.emissive = new THREE.Color(0x5a3010); m.emissiveIntensity = .12; m.roughness = .6; m.color = new THREE.Color(0xE8DCC4); } });
     cupI.geometry = part.goblet.geometry; cupI.material = part.goblet.material;
     plI.geometry = part.plate.geometry; plI.material = part.goblet.material;
     plates.forEach((p, i)=>{ mtx.makeTranslation(p[0], p[1] - .01, p[2]); plI.setMatrixAt(i, mtx); }); plI.instanceMatrix.needsUpdate = true;
     // Fenster und Pfeiler
     const fine = new THREE.Group();
     slots.win.forEach(([sd, z])=>{
-      [part.windowFrame, part.windowGlass].forEach((src, k)=>{
-        const m = new THREE.Mesh(src.geometry, k ? part.windowGlass.material : (Array.isArray(src.material) ? src.material.map((x)=> x.name === "stone" ? stoneM : x) : stoneM));
-        m.rotation.y = -sd * Math.PI / 2; m.position.set(sd * (HW - (k ? .06 : .02)), 2.2, z); fine.add(m);
-      });
+      const src = part.windowFrame;
+      const m = new THREE.Mesh(src.geometry, Array.isArray(src.material) ? src.material.map((x)=> x.name === "stone" ? stoneM : x) : stoneM);
+      m.rotation.y = -sd * Math.PI / 2; m.position.set(sd * (HW - .02), 2.2, z); fine.add(m);
     });
     slots.pillar.forEach(([sd, z])=>{ const m = new THREE.Mesh(part.pillar.geometry, stoneM); m.position.set(sd * (HW - .45), 0, z); fine.add(m); });
     // Tafeln: Platte auf Länge gestreckt, Beine alle 4 m, Bänke daneben
@@ -168,7 +180,7 @@ export function create(canvas, opts){
       camera.position.set(mx * .5, 2.4 + sc * 1.5, z + 3);
       camera.lookAt(mx * 1.5, 4.2 + sc * 9 - my * .5, z - 10);
       place(t, still);
-      flames.material.size = .85 + (still ? 0 : Math.sin(t * .01) * .05);
+      flames.material.size = .55 + (still ? 0 : Math.sin(t * .013) * .04);
       post.render(t);
     },
     dispose(){ disposed = true; post.dispose(); renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
