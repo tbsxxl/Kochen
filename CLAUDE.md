@@ -467,6 +467,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   20 °C weniger bzw. Umluft 10 °C, ~22 % kürzer; nicht bei Schmorgerichten, Brot, Formen/Bräter – auch in späteren Schritten –, über 60 Min oder wenn
   `sides_airfryer` die Fritteuse belegt). Fassungen auch bei Siu Yuk, Hackbällchen Toscana, Hähnchenkeulen vom Blech, Souvlaki. Bearbeiten behält `airfryer`/`sides_airfryer` (upload.js reicht sie durch, Worker `cleanAirfryer()`, als
   JSON-Zeile). `recipe-check.js` prüft die Schritt-Nummern.
+- **Varianten (Dez. 2026, Wunsch des Besitzers, zuerst Nashville „Hähnchen: Schenkel · Brust“):** Front Matter `variant_label`, `variant_base` und
+  `variants: [{ name, note, swap: [{ from, qty, unit, item }], steps: { "<Nr>": Text }, af_steps, prep, af_prep }]`. Zeile `#varRow` unter den Portionen,
+  Wahl je Rezept und Gerät (`kochbuch.ui.variant`). `applyAf()`/`paintSteps()` in recipe.js tauschen Zutaten (Name enthält `from`), Schritte und Vorbereiten
+  (mit Fritteuse: `af_steps`/`af_prep` vor der Fritteusen-Fassung) – gilt für Liste, Nährwerte, Kochmodus und PDF (live, `KOCHBUCH_VAR`). Wochenplan/Einkauf
+  aus dem Plan kennen die Variante nicht. Bearbeiten reicht sie durch (upload.js, Worker `cleanVariants()`).
 - **Kochmodus über mehrere Tage (Dez. 2026):** Schritt mit ≥ 4 Std Warten (`U.stepWait()`, erkennt auch „trocknen“; Siu Yuk, Interstellar Pork Belly,
   Tenders, Nashville) zeigt im Kochmodus „Lange Pause“ (`#ckPause`, `renderPause()`): Uhrzeit für Teil 2 (Vorschlag jetzt + Wartezeit, nachts → 8:00),
   „Pausieren“ merkt `kochbuch.ui.cooking` mit `step` = nächster Schritt und `until`; gültig bis 12 Std nach `until` (`cookAlive()`; auch now-cooking.js,

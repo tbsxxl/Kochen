@@ -200,7 +200,7 @@
   function prepare(){
     // Eigene Änderungen (kochbuch.notes[id].tw) stehen nur im live erzeugten PDF → dann nicht das vorab erzeugte nehmen
     let tw = ""; try{ tw = JSON.stringify((JSON.parse(localStorage.getItem('kochbuch.notes') || '{}')[data.id] || {}).tw || {}); }catch{}
-    const sideK = (window.KOCHBUCH_SIDE || '') + (window.KOCHBUCH_AF ? '|af' : '');   // Beilage/Heißluftfritteuse nur im live erzeugten PDF   // gewählte Beilage steht nur im live erzeugten PDF
+    const sideK = (window.KOCHBUCH_SIDE || '') + (window.KOCHBUCH_AF ? '|af' : '') + (window.KOCHBUCH_VAR ? '|v' + window.KOCHBUCH_VAR : '');   // Beilage/Heißluftfritteuse nur im live erzeugten PDF   // gewählte Beilage steht nur im live erzeugten PDF
     const key = currentKey() + '|' + tw + '|' + sideK;
     if(prepared && prepared.key === key) return Promise.resolve(prepared);
     if(preparing) return preparing;

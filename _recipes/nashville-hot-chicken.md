@@ -41,6 +41,30 @@ prep:
   - "Gewürze für die Cayenne-Glasur in einer hitzefesten Schüssel abwiegen"
   - "Gitter zum Abtropfen, Toastbrot und Essiggurken bereitlegen"
   - { later: "Öl auf 165 °C erhitzen, während die Panade anzieht" }
+variant_label: "Hähnchen"
+variant_base: "Schenkel"
+variants:
+  - name: "Brust"
+    note: "Hähnchenbrust gart schneller und bleibt saftig, wenn sie gleichmäßig dick ist – darum halbieren und kürzer frittieren."
+    swap:
+      - { from: "Hähnchenschenkel", qty: 4, unit: "", item: "Hähnchenbrustfilets (ca. 800 g)" }
+    prep:
+      - "Mind. 2 Std vorher: Hähnchenbrust halbieren und in Buttermilch marinieren"
+      - "Panade mischen"
+      - "Gewürze für die Cayenne-Glasur in einer hitzefesten Schüssel abwiegen"
+      - "Gitter zum Abtropfen, Toastbrot und Essiggurken bereitlegen"
+      - { later: "Öl auf 165 °C erhitzen, während die Panade anzieht" }
+    af_prep:
+      - "Mind. 2 Std vorher: Hähnchenbrust halbieren und in Buttermilch marinieren"
+      - "Panade mischen"
+      - "Gewürze für die Cayenne-Glasur in einer hitzefesten Schüssel abwiegen"
+      - "Gitter, Toastbrot und Essiggurken bereitlegen"
+      - { later: "Heißluftfritteuse auf 190 °C vorheizen, während die Panade anzieht" }
+    steps:
+      "1": "**Hähnchen marinieren:** Hähnchenbrustfilets quer halbieren (oder waagerecht aufschneiden), sodass 8 gleich dicke Stücke von ca. 2 cm entstehen. Buttermilch, scharfe Soße und Salz verrühren, das Hähnchen darin vollständig eintauchen und abgedeckt im Kühlschrank marinieren — mindestens 2 Stunden, höchstens über Nacht."
+      "5": "**Hähnchen frittieren:** Hähnchenstücke portionsweise ins heiße Öl geben und goldbraun und knusprig frittieren, bis die Kerntemperatur 72–74 °C erreicht (ca. 6–8 Minuten). Nicht länger, sonst wird die Brust trocken."
+    af_steps:
+      "5": "**Hähnchen garen:** Hähnchenstücke mit Abstand in den Korb legen und rundum mit Öl einsprühen, bis keine mehligen Stellen mehr zu sehen sind. Bei 190 °C ca. 12–15 Minuten garen, nach der Hälfte wenden und trockene Stellen erneut einsprühen, bis die Kerntemperatur 72–74 °C erreicht. Je nach Korbgröße in zwei Durchgängen."
 airfryer:
   drop: ["zum Frittieren", "aus der Fritteuse"]
   add:

@@ -14,6 +14,7 @@
   const BACK_URL = /^\/rezepte\//.test(params.get("zurueck") || "") ? params.get("zurueck") : "/";
   const editing = !!EDIT_PATH;
   let editSidesAt = 0;   // sides_at des bearbeiteten Rezepts bleibt erhalten
+  let editVar = null, editVarLabel = "", editVarBase = "";   // Varianten (z. B. Hähnchenbrust) bleiben beim Bearbeiten erhalten
   let editAf = null, editSidesAf = [];   // airfryer-Variante und sides_airfryer bleiben beim Bearbeiten erhalten
   const SUG_ID = params.get("vorschlag") || "";               // Besitzer prüft einen Vorschlag
   const reviewing = !editing && !!SUG_ID;
@@ -287,6 +288,7 @@
       sides_at: editing && editSidesAt ? editSidesAt : 0,
       sides_airfryer: editing ? editSidesAf : [],
       airfryer: editing ? editAf : null,
+      variants: editing ? editVar : null, variant_label: editing ? editVarLabel : "", variant_base: editing ? editVarBase : "",
       tags: $("#tagsIn").value.split(",").map(s=>s.trim()).filter(Boolean),
       ingredients: ingredients(),
       steps: editing ? [] : steps(),
@@ -395,6 +397,7 @@
     $("#servIn").value = fm.servings || "";
     if($("#formIn")) $("#formIn").value = fm.form || "";
     editSidesAt = Number(fm.sides_at) || 0;
+    editVar = Array.isArray(fm.variants) ? fm.variants : null; editVarLabel = fm.variant_label || ""; editVarBase = fm.variant_base || "";
     editAf = fm.airfryer || null; editSidesAf = Array.isArray(fm.sides_airfryer) ? fm.sides_airfryer : [];
     document.querySelectorAll("#sidePicker [data-side]").forEach((b)=>{ const on = (fm.sides || []).includes(b.dataset.side); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("pillToggleActive", on); });
     $("#tagsIn").value = (fm.tags || []).join(", ");
