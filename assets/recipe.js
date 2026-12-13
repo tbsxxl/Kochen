@@ -1139,10 +1139,12 @@ const cookOverlay = $("#cookOverlay");
     const end = new Date(Date.now() + rest * 60000);
     const dur = (m)=>{ const h = Math.floor(m / 60), r = m % 60; return h ? `${h} Std${r ? ` ${r} Min` : ""}` : `${r} Min`; };
     const hm = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`;
-    let txt = `Noch ca. ${dur(rest)} · fertig um ${hm}`;
+    // Teile bleiben beim Umbrechen zusammen (Durchsicht Dez. 2026: „fertig um | 19:15“ stand getrennt)
+    const parts = [`Noch ca. ${dur(rest)}`, `fertig um ${hm}`];
     const wi = steps.findIndex((t, i)=> (prepMode ? i >= 0 : i > stepIdx) && U.stepWait(t));
-    if(wi >= 0){ const w = U.stepWait(steps[wi]); txt += ` · Schritt ${wi + 1}: ${/nacht/i.test(w.what) ? w.what : `${dur(w.min)} ${w.what}`}`; }
-    cookEta.textContent = txt; cookEta.hidden = false;
+    if(wi >= 0){ const w = U.stepWait(steps[wi]); parts.push(`Schritt ${wi + 1}: ${/nacht/i.test(w.what) ? w.what : `${dur(w.min)} ${w.what}`}`); }
+    const escE = (x)=> String(x).replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    cookEta.innerHTML = parts.map((x, i)=> `<span class="etaPart">${escE(x)}${i < parts.length - 1 ? " ·" : ""}</span>`).join(" "); cookEta.hidden = false;
   }
   setInterval(()=>{ if(cookOverlay?.classList.contains("open")) renderEta(); }, 30000);
 

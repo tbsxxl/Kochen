@@ -38,6 +38,7 @@ const SHEETS = [
   { page: '/zusammen-kochen/?r=/rezepte/spareribs-spirale/,/rezepte/tiramisu/', open: ['#tgAdd'], sheet: '#tgPickSheet' },
   { page: '/menues/', open: ['#mnNew', '#mnAdd'], sheet: '#mnPickSheet' },
   { page: '/wochenplan/', open: ['#weekToShopping'], sheet: '#shopDaysSheet', main: '#shopDaysGo' },
+  { page: '/wochenplan/', open: ['#weekNext', '#weekOptsBtn'], sheet: '#weekOptsSheet', main: '#weekOptsDone' },
   { page: '/', open: ['#moreBtn', '#quickTimerRow'], sheet: '#quickTimerSheet', main: '#quickTimerGo' },
   { page: '/', open: ['[data-quick-timer]'], sheet: '#quickTimerSheet', main: '#quickTimerGo' }
 ];

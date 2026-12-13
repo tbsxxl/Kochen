@@ -47,7 +47,24 @@
     const m = t.match(/^([^.:!?]{3,42}):\s+([\s\S]+)$/);
     if(m && m[1].split(/\s+/).length <= 6 && !/\d/.test(m[1]) && !START.has(m[1].trim().toLowerCase())) return { title: m[1].replace(/\*+/g, "").trim(), body: m[2].trim() };
     const safe = t.replace(ABBR, (x)=> x.replace(".", "\u2024"));
-    const first = (safe.split(/[.!?;]\s+/)[0] || safe).replace(/\u2024/g, ".").replace(/[.!?;]+$/, "").replace(/\([^)]*\)/g, " ");
+    const sents = safe.split(/[.!?;]\s+/).map((x)=> x.replace(/\u2024/g, ".").replace(/[.!?;]+$/, "").replace(/\([^)]*\)/g, " "));
+    // Durchsicht Dez. 2026: Steht die Garzeit des Schritts nicht im ersten Satz („Wasser erhitzen. … Blumenkohl 20–25 Min garen“), zählt das Garen
+    const LONG = /(\d+)\s*(?:[–-]\s*\d+\s*)?(Min|Std)\b/, COOK = /(garen|backen|rösten|braten|schmoren|köcheln|kochen|frittieren|grillen|ausbacken)\b/;
+    const longIn = (x)=>{ const m = x.match(LONG); return m && (m[2] === "Std" || Number(m[1]) >= 8) && COOK.test(x); };
+    if(sents.length > 1 && !LONG.test(sents[0])){
+      const k = sents.findIndex((x, i)=> i > 0 && longIn(x));
+      if(k > 0){
+        const segs = sents[k].split(/,\s*|\s+und\s+/), seg = segs.find((x)=> longIn(x)) || segs.find((x)=> LONG.test(x));
+        const a = fromSentence(seg || sents[k]), b = fromSentence(sents[k]);
+        const verb = a.v ? a.v.w : "";
+        const ok = (n)=> n && !/^(abgedeckt|zugedeckt|bedeckt|offen|anschließend|danach|dann)$/i.test(n) ? n : null;
+        const noun = ok(a.noun) || ok(b.noun) || ok(fromSentence(sents[0]).noun);
+        if(verb && COOK.test(verb)){ let ti = noun ? `${noun} ${verb}` : cap(verb); if(ti.length > 34) ti = ti.slice(0, 32).replace(/\s+\S*$/, "") + " …"; return { title: ti, body: t }; }
+      }
+    }
+    return { title: fromSentence(sents[0] || t).ti, body: t };
+  }
+  function fromSentence(first){
     // nur an einem Komma kürzen, wenn davor schon ein Tun steht („Öl erhitzen, Zwiebeln anschwitzen“), nicht in Aufzählungen
     let clause = first.replace(/\//g, " ");
     let parts = clause.split(/,\s*/);
@@ -83,7 +100,7 @@
     const how = v && v.i > 0 && HOW.has(clean(ws[v.i - 1]).toLowerCase()) ? clean(ws[v.i - 1]).toLowerCase() + " " : "";
     let ti = v ? (noun ? `${noun} ${how}${v.w}` : withNoun ? `Mit ${withNoun} ${v.w}` : cap(how + v.w)) : ws.slice(0, 3).join(" ");
     if(ti.length > 34) ti = ti.slice(0, 32).replace(/\s+\S*$/, "") + " …";
-    return { title: ti, body: t };
+    return { ti, noun, v };
   }
 
   // ---------- Gerät und Hitze ----------

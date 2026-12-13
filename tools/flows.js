@@ -195,12 +195,12 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   check(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('kochbuch.plan') || '{}')).flat().some((e) => e.leftover && /tiramisu/.test(e.id))), 'Wochenplan: als Reste eintragen klappt nicht');
   await page.evaluate(() => localStorage.removeItem('kochbuch.plan'));
   await go('/wochenplan/');
-  await page.tap('#weekNext'); await page.selectOption('#weekSkip', '0'); await page.tap('#weekFill'); await page.waitForTimeout(400);
+  await page.tap('#weekNext'); await page.tap('#weekOptsBtn'); await page.waitForTimeout(300); await page.selectOption('#weekSkip', '0'); await page.tap('#weekOptsDone'); await page.waitForTimeout(300); await page.tap('#weekFill'); await page.waitForTimeout(400);
   check(await page.evaluate(() => { const pl = JSON.parse(localStorage.getItem('kochbuch.plan') || '{}'), ks = Object.keys(pl).filter((k) => (pl[k] || []).length); return ks.length === 6 && ks.every((k) => new Date(k + 'T12:00').getDay() !== 0); }), 'Woche füllen: Sonntag frei lassen klappt nicht');
   await page.evaluate(() => localStorage.removeItem('kochbuch.ui.weekSkip'));
   await page.evaluate(() => localStorage.removeItem('kochbuch.plan')); // sonst ist am Wochenende evtl. kein Tag frei
   await go('/wochenplan/');
-  await page.selectOption('#weekBudget', '45'); await page.tap('#weekFill'); await page.waitForTimeout(500);
+  await page.tap('#weekNext'); await page.tap('#weekOptsBtn'); await page.waitForTimeout(300); await page.selectOption('#weekBudget', '45'); await page.tap('#weekOptsDone'); await page.waitForTimeout(300); await page.tap('#weekFill'); await page.waitForTimeout(500);
   check(await page.evaluate(() => { const pl = JSON.parse(localStorage.getItem('kochbuch.plan') || '{}'), v = Object.values(pl).flat(); return v.some((e) => e.leftover && !e.freezer) && v.every((e) => e.servings === 2 || e.freezer); }), 'Woche füllen: 2 Portionen + Reste am nächsten Tag fehlen');
   check(/kcal/.test(await page.textContent('#weekSum')), 'Wochenplan: Summe der Woche fehlt');
   await page.evaluate(() => { localStorage.removeItem('kochbuch.plan'); localStorage.removeItem('kochbuch.ui.weekBudget'); });
