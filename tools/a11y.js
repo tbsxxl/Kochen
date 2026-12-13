@@ -35,6 +35,7 @@ const SHEETS = [
   { page: '/menues/?m=qa', open: ['#mnAdd'], sheet: '#mnPickSheet' },
   { page: '/menues/?add=' + R, open: [], sheet: '#mnAddSheet' },
   { page: '/wochenplan/', open: ['#weekToShopping'], sheet: '#shopDaysSheet' },
+  { page: '/wochenplan/', open: ['#weekNext', '#weekOptsBtn'], sheet: '#weekOptsSheet' },
   { page: '/', open: ['#moreBtn', '#quickTimerRow'], sheet: '#quickTimerSheet' }
 ];
 

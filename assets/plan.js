@@ -420,6 +420,14 @@
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });
 
+  // Optionen für „Woche füllen“ im Blatt (Dez. 2026, Durchsicht: vorher standen vier Auswahlfelder vor dem Plan)
+  const woOverlay = $("#weekOptsOverlay"), woSheet = $("#weekOptsSheet");
+  const closeWeekOpts = ()=>{ woOverlay?.classList.remove("open"); woSheet?.classList.remove("open"); woSheet?.setAttribute("aria-hidden", "true"); document.body.classList.remove("noScroll"); };
+  $("#weekOptsBtn")?.addEventListener("click", ()=>{ woOverlay.classList.add("open"); woSheet.classList.add("open"); woSheet.setAttribute("aria-hidden", "false"); document.body.classList.add("noScroll"); });
+  woOverlay?.addEventListener("click", closeWeekOpts);
+  $("#weekOptsClose")?.addEventListener("click", closeWeekOpts);
+  $("#weekOptsDone")?.addEventListener("click", closeWeekOpts);
+
   // Einkaufen (Dez. 2026): erst wählen, für welche Tage – z. B. nur Mo–Mi, der Rest wird später gekauft
   const sdOverlay = $("#shopDaysOverlay"), sdSheet = $("#shopDaysSheet"), sdList = $("#shopDaysList"), sdGo = $("#shopDaysGo");
   let sdPick = new Set();

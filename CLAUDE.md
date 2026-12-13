@@ -486,6 +486,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   gleich viel vom Rest, teurere Gerichte verlieren Punkte). **Meal Prep** = Modus von „Zusammen kochen“ (`/zusammen-kochen/?prep=1`, `st.prep`; Einstieg
   Kühltruhe-Seite und Umschalter auf der Seite): alles ab jetzt, oben „Zuerst alles vorbereiten“ (prep.js je Rezept, Gleiches zusammengefasst, Ofen einmal),
   Ofen-Schritte mit Hinweis (`mergeOven()`), unten „Fertig – wohin damit?“ mit Portionen → Kühltruhe (mit Datum) oder Kühlschrank.
+- **Durchsicht mit impeccable (Dez. 2026, alle fünf Punkte vom Besitzer gewählt, Abschnitt 57 in `styles.css`):** Startseite: Zutaten suchen · Überrasch
+  mich · Timer stellen als leise Textknöpfe (nur „Kochen“ gefüllt), leeres „Morgen“ kleiner/leiser. Wochenplan: Optionen für „Woche füllen“ im Blatt
+  `#weekOptsSheet` (runder Knopf `#weekOptsBtn` neben „Woche füllen“), der Plan steht wieder oben. Kochmodus: Überschrift nimmt den Satz mit der Garzeit
+  (≥ 8 Min/Std + garen/backen/köcheln …), wenn der erste Satz keine Zeit hat (`title()`/`fromSentence()` in cook-scene.js: Dal „Blumenkohl garen“ statt
+  „Wasser erhitzen“); Restzeit-Zeile bricht nur zwischen ganzen Teilen um (`.etaPart`). Blatt-Titel „Mehr“/„Skin“ sind `h2`.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

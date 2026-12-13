@@ -4328,3 +4328,24 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseBtn{background:#fff;color
 .pickMode .segBtn{min-height:44px}
 .pickGroup{margin:14px 4px 4px;font-size:var(--fs14, .875rem);font-weight:600;color:var(--sub2)}
 .pickGroup:first-child{margin-top:4px}
+
+/* ==========================================================================
+   57. Durchsicht mit impeccable (Dez. 2026, Besitzer: „alle“)
+   - Startseite: Nebenaktionen als leise Textknöpfe in einer Reihe, nur „Kochen“ ist gefüllt; leerer „Morgen“ kleiner und leiser
+   - Wochenplan: Optionen für „Woche füllen“ im Blatt #weekOptsSheet statt vor dem Plan
+   - Kochmodus: Restzeit-Zeile gleichmäßig umbrechen
+   ========================================================================== */
+html:not(.skin):not(.retro) body.layout-home .homeQuick{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+html:not(.skin):not(.retro) body.layout-home .homeQuickBtn{min-height:44px;padding:0;gap:7px;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:var(--fs15, .9375rem);font-weight:500;color:var(--onField);cursor:pointer}
+html:not(.skin):not(.retro) body.layout-home .homeQuickBtn svg{width:18px;height:18px;flex:0 0 18px;color:var(--sA,#BFE8CB)}
+@media (hover:hover) and (pointer:fine){ html:not(.skin):not(.retro) body.layout-home .homeQuickBtn:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px} }
+html:not(.skin):not(.retro) body.layout-home .homeQuickBtn:focus-visible{outline:2px solid var(--sA,#BFE8CB);outline-offset:3px;border-radius:6px}
+html:not(.skin):not(.retro) .stdRow.isFree b{font-size:var(--fs16, 1rem);font-weight:400;color:var(--onField2)}
+.weekFillRow .weekOptsBtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--rPill);background:none;color:var(--leaf);font-weight:500}
+.weekFillRow .weekOptsBtn .ico{width:20px;height:20px}
+.weekFillRow .weekOptsBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.weekFillRow{flex-wrap:nowrap}
+.weekOptsBody{display:flex;flex-direction:column;gap:16px}
+.weekOptsBody .weekOpts{background:var(--fill)}
+.cookEta{text-wrap:balance}
+.cookEta .etaPart{white-space:nowrap}
