@@ -188,6 +188,12 @@ permalink: /konto/
         <button class="btn secondary accountBtn" id="icalBtn" type="button">Kalender abonnieren</button>
         <button class="btn btnGhost accountBtn" id="icalNew" type="button" hidden>Neuen Link erzeugen</button>
       </div>
+      ${owner ? `
+      <div class="card cardPad accountCard" id="planPublicCard">
+        <h2 class="h2 accountTitle">Wochenplan im Widget</h2>
+        <p class="sub">Damit das Widget auf dem Home-Bildschirm zeigt, was du heute und in den nächsten Tagen kochst. Solange das an ist, kann jeder mit der Adresse die geplanten Gerichte ohne Anmeldung sehen${me.household ? ' – auch die der anderen im Haushalt' : ''}.</p>
+        <button class="sheetRow timerNotifyRow" id="planPublicBtn" type="button" role="switch" aria-checked="${me.planPublic ? 'true' : 'false'}"><span>Wochenplan fürs Widget freigeben</span><span class="sheetSwitch" aria-hidden="true"></span></button>
+      </div>` : ''}
 
       <div class="card cardPad accountCard">
         <h2 class="h2 accountTitle">Datensicherung</h2>
@@ -305,6 +311,18 @@ permalink: /konto/
     }
     icalBtn?.addEventListener('click', ()=> ical(false));
     icalNew?.addEventListener('click', ()=>{ if(confirm('Neuen Link erzeugen? Bestehende Abos zeigen dann keine Änderungen mehr.')) ical(true); });
+
+    // Wochenplan fürs Widget (Dez. 2026): Freigabe liegt beim Server (planpublic), nur der Besitzer kann sie ändern
+    document.getElementById('planPublicBtn')?.addEventListener('click', async (e)=>{
+      const btn = e.currentTarget, on = btn.getAttribute('aria-checked') !== 'true';
+      btn.disabled = true;
+      try{
+        const r = await A().api('/api/plan-public', { method: 'POST', body: { on } });
+        btn.setAttribute('aria-checked', r.on ? 'true' : 'false');
+        toast(r.on ? 'Wochenplan fürs Widget freigegeben' : 'Wochenplan nicht mehr freigegeben');
+      }catch(ex){ showError(ex); }
+      btn.disabled = false;
+    });
 
     host.querySelectorAll('.memberRemove').forEach(b=> b.addEventListener('click', async ()=>{
       if(!confirm(`${b.dataset.name} entfernen? Das Profil und seine gespeicherten Daten werden gelöscht.`)) return;

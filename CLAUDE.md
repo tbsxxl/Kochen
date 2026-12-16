@@ -95,6 +95,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   (marinieren/Teig/über Nacht) → zur Startzeit (nachts → Vorabend 21:00), 30 Min vor dem Anfangen. Zeiten in Europe/Berlin (`berlinMs()`), Rezeptzeiten
   aus `/assets/recipes-min.json` (über `env.ASSETS`), Essenszeit + Ein/Aus in `remind:<uid>` (`POST /api/reminders`; account.js schickt `eatTime` nach dem
   Sync, Schalter unter Konto → Mitteilungen), jede Erinnerung einmal (`remsent:<uid>:<tag>:<id>:<art>`, 3 Tage).
+- **Wochenplan fürs Home-Bildschirm-Widget (Dez. 2026):** `GET /api/plan-public` ohne Anmeldung, nur wenn der Besitzer unter Konto →
+  „Wochenplan im Widget“ freigibt (KV `planpublic` = uid, Standard aus; `POST` nur Besitzer). Antwort `{ on, days: { "JJJJ-MM-TT": [{ id, t, leftover?, freezer? }] } }`
+  für heute + 6 Tage. Öffentlich lesbar: keine weiteren Felder (Namen, Portionen, Essenszeit) ergänzen. Test: `tools/plan-public-check.mjs`.
 - Speicher: KV-Binding `KV` (ohne id, Wrangler legt es beim Deploy an).
 - Lokal testen: `.dev.vars` mit `SETUP_CODE`, `GITHUB_TOKEN`, optional `GITHUB_API` (Mock), dann `npx wrangler dev`
   und in Playwright einen virtuellen Authenticator (CDP `WebAuthn.addVirtualAuthenticator`) nutzen; Adresse `localhost`, nicht 127.0.0.1.

@@ -63,6 +63,8 @@ async function route(request, env, url){
   if(p === "/api/reminders" && m === "POST") return reminderSettings(request, env);
   if(p === "/api/ical" && m === "POST") return icalToken(request, env, url);
   if(p === "/api/plan.ics" && m === "GET") return icalFeed(request, env, url);
+  if(p === "/api/plan-public" && m === "POST") return planPublicSet(request, env);
+  if(p === "/api/plan-public" && m === "GET") return planPublicGet(env);
   if(p === "/api/export" && m === "GET") return exportAll(request, env);
   if(p === "/api/push/key" && m === "GET") return json({ key: (await vapidKeys(env)).publicKey });
   if(p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
@@ -236,6 +238,7 @@ async function me(request, env, url){
   }
   if(s.user.role === "owner"){
     out.pendingSuggestions = await pendingCount(env);
+    out.planPublic = !!(await env.KV.get(PLAN_PUBLIC));
     const users = await Promise.all((await getUsers(env)).map(uid => getUser(env, uid)));
     out.members = users.filter(u => u && u.role !== "owner").map(u => ({ uid: u.uid, name: u.name, created: u.created }));
   }
@@ -594,6 +597,36 @@ async function icalFeed(request, env, url){
   }
   lines.push("END:VCALENDAR");
   return new Response(lines.join("\r\n") + "\r\n", { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store" } });
+}
+// ---------- Wochenplan fürs Home-Bildschirm-Widget (Dez. 2026) ----------
+// Ohne Anmeldung lesbar, darum nur nach Freigabe durch den Besitzer (Konto → „Wochenplan im Widget“, Standard aus).
+// Gibt nur heute + 6 Tage mit Rezept, Titel und „Reste“/„Kühltruhe“ aus: keine Namen, Portionen, Essenszeit oder Notizen.
+// KV `planpublic` = uid des Besitzers; fehlt der Schlüssel, ist nichts freigegeben. Antwort dann 200 mit on:false (das Widget verträgt kein 4xx).
+const PLAN_PUBLIC = "planpublic";
+async function planPublicSet(request, env){
+  const s = await requireOwner(request, env);
+  const b = await readJson(request, 1000);
+  if(typeof b.on !== "boolean") fail("Ungültige Einstellung.");
+  if(b.on) await env.KV.put(PLAN_PUBLIC, s.uid);
+  else await env.KV.delete(PLAN_PUBLIC);
+  return json({ ok: true, on: b.on });
+}
+async function planPublicGet(env, now = Date.now()){
+  const uid = await env.KV.get(PLAN_PUBLIC);
+  const user = uid ? await getUser(env, uid) : null;
+  if(!user) return json({ on: false, days: {} });
+  const hh = await household(env, user);
+  const planEntry = hh ? await env.KV.get(sharedKey(hh.id, "kochbuch.plan"), "json") : ((await env.KV.get(`sync:${uid}`, "json")) || {})["kochbuch.plan"];
+  const plan = (planEntry && planEntry.v) || {};
+  const recipes = env.ASSETS ? await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({})) : {};
+  const [y, m, d] = dayKey(now).split("-").map(Number), days = {};
+  for(let i = 0; i < 7; i++){
+    const day = new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10);
+    const dishes = (Array.isArray(plan[day]) ? plan[day] : []).filter(e => e && Object.hasOwn(recipes, e.id))
+      .map(e => ({ id: e.id, t: recipes[e.id].t, ...(e.leftover ? { leftover: true } : {}), ...(e.freezer ? { freezer: true } : {}) }));
+    if(dishes.length) days[day] = dishes;
+  }
+  return json({ on: true, days });
 }
 async function planReminders(env, now = Date.now()){
   if(!env.ASSETS) return 0;
