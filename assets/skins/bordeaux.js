@@ -57,6 +57,7 @@
     "lasagne-bolognese": { x: 48.0, y: 32.0, rx: 32.0, ry: 32.0 },
     "coq-au-vin": { x: 40.5, y: 42.0, rx: 33.0, ry: 40.0 },
     "falafel": { x: 51.0, y: 44.0, rx: 40.0, ry: 47.0 },
+    "gochujang-aioli": { x: 53.0, y: 52.0, rx: 36.0, ry: 35.0 },
     "marry-me-chicken": { x: 50.0, y: 54.0, rx: 29.0, ry: 34.0 },
     "marry-me-pueree-mit-geschmorten-rinder-short-ribs": { x: 52.0, y: 55.0, rx: 30.0, ry: 37.0 },
     "mezze-hackpfanne-weiderind": { x: 50.0, y: 54.0, rx: 28.0, ry: 36.0 },
