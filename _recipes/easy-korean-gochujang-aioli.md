@@ -7,7 +7,7 @@ category: "Asiatisch"
 categories: ["Saucen & Basics"]
 tags: ["Gochujang Aioli"]
 time: "ca. 2 Min"
-image: /recipes/images/easy-korean-gochujang-aioli.jpg
+image: /recipes/images/easy-korean-gochujang-aioli-mxq3ow7a.jpg
 servings: 8
 ingredients:
   - { qty: 0.5, unit: "", item: "cup or 8 tablespoons mayonnaise" }
