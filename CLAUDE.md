@@ -522,7 +522,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Foto (`.recipeActions`, Abschnitt 23 in `assets/styles.css`, wie „Wiedergabe“ unter einem Album in Apple Music):
   **Kochen** als grüne Kapsel, daneben runde Knöpfe Favorit · Planen · Zur Liste · Mehr (Gekocht, Kühltruhe, PDF,
   Drucken, Bearbeiten). Die IDs (`#cookingModeQuick`, `#favQuick`, …) nutzen recipe.js und die Tests.
-- Planen (Kalender-Knopf unter dem Foto): Blatt mit 10 Tagen, mehrere antippbar; Schalter „Einmal kochen, Reste essen“ markiert alle
+- Planen (Kalender-Knopf unter dem Foto): Blatt mit 14 Tagen, „Weitere 2 Wochen“ bis 8 Wochen (`planRange` in recipe.js, Zeilen „Woche ab …“), mehrere antippbar;
+  Hinweis, Reste-Schalter und Tage scrollen gemeinsam (`.planScroll`), „Fertig“ steht fest darunter; Schalter „Einmal kochen, Reste essen“ markiert alle
   außer dem frühesten Tag mit `leftover: true` (Wochenplan zeigt „Reste“, Einkaufen zählt sie nicht). Standard an bei
   „Meal Prep“ (`RECIPE_DATA.mealPrep`). Tags auf der Rezeptseite = antippbare Kapseln (`/rezeptindex/?q=<tag>`), Infos
   (Zeit, Portionen, Favorit, Bewertung, Kühltruhe) als ruhige Zeile mit Symbolen.
