@@ -10,7 +10,7 @@ time: "30–40 Min"
 image: /recipes/images/marry-me-chicken-mvvblq6o.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet in Lake" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet (2 Stück)" }
   - { qty: 500, unit: "g", item: "Kartoffeln, festkochend" }
   - { qty: 250, unit: "g", item: "Brokkoli" }
   - { qty: 1, unit: "", item: "Zwiebel" }
