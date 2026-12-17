@@ -406,7 +406,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   nach „Fertig“ geleert; `toggleUsed()`/`paintUsed()` in recipe.js, Zeilen tragen `data-used-idx`). Zutaten ohne Menge zeigen „nach Bedarf“.
 - **Dez. 2026, Wunsch des Besitzers (4–7 der zweiten Ideenliste):** Fotos der geplanten Gerichte (heute + 7 Tage) offline – utils.js meldet
   sie dem Service Worker (`postMessage({type:"planned"})`), der sie im eigenen Speicher `…-planned` hält (Bildliste in `offline.json` unter
-  `images`). Einkaufsliste „Teilen“ (`#shopShare`, Text nach Abteilung, sonst Zwischenablage). Wochenplan „Aus der Kühltruhe“ (`#freezerSuggest`
+  `images`). Einkaufsliste „Teilen“ (`#shopShare`, Text nach Abteilung, sonst Zwischenablage) und „Als Bild“ (`#shopShareImg`, `KOCHBUCH_SHOP_IMAGE()` in shopping.js,
+  1080 × 1920 wie „Woche als Bild“: offene Artikel nach Laden-Reihenfolge, Kreise zum Abhaken, Mengen rechts; viele Artikel → zwei Spalten, Rest „+ n weitere“). Wochenplan „Aus der Kühltruhe“ (`#freezerSuggest`
   in plan.js: bis 3 ungeplante Gerichte, älteste zuerst, „Für Mi“ = nächster freier Tag, Eintrag `leftover`+`freezer`, im Plan „Kühltruhe“).
   „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, nur im Menü „Mehr“ – einen Hinweis auf der Startseite hat der Besitzer abgelehnt):
   Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
@@ -562,7 +563,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 - **Saison (Dez. 2026):** `seasonOf(text, monat)` in utils.js (`SEASON`: nur Obst/Gemüse mit deutlicher Saison, keine Lookbehind-Regexe). Rezeptliste: Filter
   „Saison“ + Etikett `.metaSeason` (aus `data-haystack`, nach DOMContentLoaded); Rezeptseite „Saison: Kürbis“ (`#seasonPill`); „Woche füllen“ +12 Punkte.
 - **Als Bild teilen (Dez. 2026, `assets/share-image.js`):** Rezept → Mehr → „Als Bild teilen“: Canvas 1080 × 1920 (Foto, Fraunces-Titel, Untertitel, Zeit ·
-  Portionen, Zutaten ein- oder zweispaltig, Fuß in `--field` bzw. bei hellem Feld in `--text`), Teilen-Menü, sonst Download. `KOCHBUCH_SHARE_IMAGE()` für Tests.
+  Portionen, Zutaten ein- oder zweispaltig, Fuß in `--field` bzw. bei hellem Feld in `--text`, ohne Adresse), Teilen-Menü, sonst Download. `KOCHBUCH_SHARE_IMAGE()` für Tests.
 - **Timer ansagen (Dez. 2026):** beim Ablauf `speechSynthesis` „Nudeln kochen – fertig. Rezept.“ (`speak()` in cook-timer.js), Schalter unter
   „Mehr“ (`#toggleTimerVoice`, `kochbuch.ui.timerVoice = "0"` = aus).
 - **Timer auf der Startseite (Dez. 2026, Wunsch des Besitzers):** solange ein Kochtimer läuft, zeigt die Startseite unter den
