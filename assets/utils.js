@@ -931,9 +931,35 @@
     setTimeout(()=>URL.revokeObjectURL(url), 60000);
   }
 
+  // Etwas fliegt zum Tab (Dez. 2026, Abschnitt 60): kleines Rezeptfoto im Bogen vom Knopf zu „Liste“/„Plan“, dort nickt das Symbol.
+  // Nur Standard-Look, nicht bei „Bewegung reduzieren“, nur wenn der Tab sichtbar ist.
+  function flyTo(fromEl, href, img){
+    try{
+      if(!fromEl || document.documentElement.matches('.skin, .retro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const tab = [...document.querySelectorAll('.tabbar a.tabItem')].find((a)=> new URL(a.href, location.href).pathname === href);
+      if(!tab) return;
+      const a = fromEl.getBoundingClientRect(), b = (tab.querySelector('.tabIcon') || tab).getBoundingClientRect();
+      if(!b.width || b.top > innerHeight) return;
+      const S = 44, x0 = a.left + a.width / 2 - S / 2, y0 = a.top + a.height / 2 - S / 2;
+      const dx = b.left + b.width / 2 - S / 2 - x0, dy = b.top + b.height / 2 - S / 2 - y0, lift = Math.min(120, Math.abs(dy) * .35 + 40);
+      const d = document.createElement('div'); d.className = 'flyDot'; d.setAttribute('aria-hidden', 'true');
+      d.style.left = x0 + 'px'; d.style.top = y0 + 'px';
+      if(img) d.style.backgroundImage = `url("${img}")`;
+      document.body.append(d);
+      const run = d.animate([
+        { transform: 'translate3d(0,0,0) scale(.6)', opacity: 0 },
+        { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, offset: .12 },
+        { transform: `translate3d(${dx * .5}px,${dy * .5 - lift}px,0) scale(.85)`, opacity: 1, offset: .5 },
+        { transform: `translate3d(${dx}px,${dy}px,0) scale(.3)`, opacity: .4 }
+      ], { duration: 560, easing: 'cubic-bezier(.65,0,.35,1)' });
+      run.onfinish = ()=>{ d.remove(); (tab.querySelector('.tabIcon') || tab).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); };
+      run.oncancel = ()=> d.remove();
+    }catch{}
+  }
   window.KOCHBUCH_UI = {
     haptic,
     toast,
+    flyTo,
     saveFile,
     pop(el){ replayClass(el, 'uiPop'); },
     pulse(el){ replayClass(el, 'uiPulse'); },

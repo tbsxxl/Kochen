@@ -284,6 +284,20 @@ layout: default
       el('stdSay').innerHTML = todayPlanned
         ? `${esc(wd)}. Heute gibt es <em>${esc(today.title)}</em>.`
         : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <em>${esc(today.title)}</em>?`;
+      // beim ersten Öffnen am Tag baut sich der Satz Wort für Wort auf (Abschnitt 60 in styles.css); danach steht er sofort da
+      try{
+        const dayKey = new Date().toDateString(), say = el('stdSay');
+        if(localStorage.getItem('kochbuch.ui.sayDay') !== dayKey && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.matches('.skin, .retro')){
+          localStorage.setItem('kochbuch.ui.sayDay', dayKey);
+          let i = 0;
+          const walk = (node)=>{ [...node.childNodes].forEach((n)=>{
+            if(n.nodeType === 3){ const frag = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((w)=>{ if(!w) return; if(/^\s+$/.test(w)){ frag.append(w); return; } const s = document.createElement('span'); s.className = 'sayW'; s.style.setProperty('--i', i++); s.textContent = w; frag.append(s); }); n.replaceWith(frag); }
+            else if(n.nodeType === 1) walk(n);
+          }); };
+          walk(say); say.classList.add('sayIn');
+          setTimeout(()=> say.classList.remove('sayIn'), i * 55 + 700);   // danach wieder normaler Text (Silbentrennung langer Namen)
+        }
+      }catch(e){}
       const td = el('stdToday');
       td.href = today.url; td.querySelector('b').textContent = today.title; td.querySelector('small').textContent = meta(today);
       td.querySelector('.stdK').textContent = todayPlanned ? 'Heute' : 'Vorschlag';

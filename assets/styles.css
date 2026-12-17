@@ -4409,3 +4409,20 @@ html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(5){animation-
    passt es nicht neben die Zeit, rutscht es in die nächste Zeile */
 html:not(.listCards) .grid .recipeMeta:has(.metaSeason){flex-wrap:wrap;row-gap:2px;min-width:0}
 html:not(.listCards) .grid .recipeMeta .metaSeason{flex:none}
+
+/* ==========================================================================
+   60. Noch mehr Bewegung (Dez. 2026, Besitzer: „jo“), nur Standard-Look, bei „Bewegung reduzieren“ aus
+   - Zur Liste / Planen: Rezeptfoto fliegt zum Tab (.flyDot, UI.flyTo() in utils.js), Symbol nickt
+   - Woche füllen: gefüllte Tage nacheinander (plan.js), neuer Einkaufsartikel per FLIP (shopping.js), Timer-Zahl beim Start (recipe.js)
+   - Tagessatz auf der Startseite: einmal am Tag Wort für Wort (.sayW, home.html)
+   - Timer abgelaufen: Hinweis federt einmal sanft
+   ========================================================================== */
+.flyDot{position:fixed;z-index:6500;width:44px;height:44px;border-radius:50%;pointer-events:none;background:var(--leaf) center/cover no-repeat;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);will-change:transform,opacity}
+@keyframes sayW{from{opacity:0;transform:translate3d(0,.35em,0)}to{opacity:1;transform:none}}
+html:not(.skin):not(.retro) .stdSay.sayIn .sayW{display:inline-block;max-width:100%;overflow-wrap:anywhere;animation:sayW .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i) * 55ms + 80ms)}
+html:not(.skin):not(.retro) .timerAlert.open .timerAlertCard{transition:transform .5s cubic-bezier(.34,1.3,.64,1)}
+@media (prefers-reduced-motion: reduce){
+  html:not(.skin):not(.retro) .stdSay.sayIn .sayW{animation:none}
+  html:not(.skin):not(.retro) .timerAlert.open .timerAlertCard{transition:none}
+}

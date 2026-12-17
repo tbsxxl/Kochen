@@ -505,6 +505,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `html.sheetOpen` aus `bindDialogs()`, Ursprung Bildschirmmitte über `--sheetY`; nicht bei offenem Kochmodus). Dafür hebt `liftSheets()` jetzt auch die Blätter
   aus `<main>` (Rezeptseite) ans Ende von `<body>`. Kochmodus wächst aus dem „Kochen“-Knopf (`--ckOrigin` in `openCook()`), Fortschrittslinie gleitet (.42 s),
   „Guten Appetit!“-Sterne nacheinander mit leichtem Federn (`.starsIn`, 1,2 s, danach normales Antippen).
+- **Noch mehr Bewegung (Dez. 2026, Besitzer: „jo“, Abschnitt 60 in `styles.css`, nur Standard-Look):** „Zur Liste“/„Planen“ → Rezeptfoto fliegt im Bogen
+  zum Tab, Symbol nickt (`UI.flyTo(el, "/shopping/", bild)` in utils.js). „Woche füllen“: gefüllte Tage nacheinander (50 ms). Neuer Einkaufsartikel per FLIP
+  (`flipRender()`, Zeilen nach Namen verglichen). Tagessatz der Startseite einmal am Tag Wort für Wort (`.sayW`, `kochbuch.ui.sayDay`). Timer-Zahl zoomt beim Start
+  herein, Ablauf-Hinweis federt einmal.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

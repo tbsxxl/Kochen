@@ -716,7 +716,8 @@ function renderGroup(container, items, checks){
     pantryOverlay?.classList.add("open"); pantrySheet?.classList.add("open"); pantrySheet?.setAttribute("aria-hidden", "false");
   }
   function closePantry(){ pantryOverlay?.classList.remove("open"); pantrySheet?.classList.remove("open"); pantrySheet?.setAttribute("aria-hidden", "true"); }
-  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste"); } });
+  const flyImg = ()=> document.querySelector(".recipeHeroImg")?.currentSrc || data.image || "";
+  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste"); UI.flyTo?.(addBtn, "/shopping/", flyImg()); } });
   $("#pantrySheetClose")?.addEventListener("click", closePantry);
   pantryOverlay?.addEventListener("click", closePantry);
   pantryAdd?.addEventListener("click", ()=>{
@@ -726,7 +727,7 @@ function renderGroup(container, items, checks){
     ls.set("kochbuch.ui.pantry", mem);
     closePantry();
     const done = need.length ? `${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste` : "Alles da – nichts auf die Liste";
-    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); successTap(); pop(addBtn); }
+    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); successTap(); setTimeout(()=> UI.flyTo?.(addBtn, "/shopping/", flyImg()), 260); }
     // Gewürzschrank lernt mit (Dez. 2026): Abgehaktes, das in den Schrank gehört, einmal anbieten – je Zutat nur einmal fragen
     const asked = ls.get("kochbuch.ui.spiceAsked", {});
     const cand = items.filter((i)=> pantryHave.has(i.idx) && U.spices.candidate(i.item) && !U.spices.has(i.item) && !asked[U.spices.key(i.item)]);
@@ -810,6 +811,7 @@ function renderGroup(container, items, checks){
   $("#planDone")?.addEventListener('click', ()=>{
     const n = myDays(U.plan.get()).length;
     closePlanSheet();
+    if(n) setTimeout(()=> UI.flyTo?.($("#planQuick"), "/wochenplan/", flyImg()), 260);
     if(n) UI.toast?.(n === 1 ? "Eingeplant" : `An ${n} Tagen eingeplant${leftoverOn() ? " – einmal kochen" : ""}`);
   });
   planLeftover?.addEventListener('click', ()=>{
@@ -1058,12 +1060,15 @@ const cookOverlay = $("#cookOverlay");
       return;
     }
     if(ckTimer.dataset.state === state) return;   // nichts geändert (z. B. Schritt neu gezeichnet) → Knöpfe behalten
+    const wasGo = (ckTimer.dataset.state || "").startsWith("go|");
     ckTimer.dataset.state = state;
     if(run){
       ckTimer.classList.toggle("isDone", !!run.done);
       ckTimer.innerHTML = `<output class="ckTime">${run.done ? "Fertig" : mmss(run.left)}</output>
         <div class="ckTimerBtns">${run.done ? "" : `<button type="button" class="ckTBtn" data-ck="plus">+1 Min</button>`}<button type="button" class="ckTBtn" data-ck="stop">${run.done ? "OK" : "Beenden"}</button></div>
         <span class="ckTimerBar" style="transform:scaleX(${run.done ? 1 : Math.min(1, 1 - run.left / run.total).toFixed(3)})"></span>`;
+      // gerade gestartet: die Zahl kommt mit leichtem Heranzoomen herein (Abschnitt 60)
+      if(wasGo && !run.done && !matchMedia("(prefers-reduced-motion: reduce)").matches) ckTimer.querySelector(".ckTime")?.animate?.([{ opacity: .3, transform: "scale(.92)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.23,1,.32,1)" });
       ckTimer.dataset.id = run.id;
     }else{
       ckTimer.classList.remove("isDone");
