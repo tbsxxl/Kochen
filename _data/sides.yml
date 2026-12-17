@@ -90,6 +90,20 @@ ofenkartoffeln:
     time: "ca. 25 Min"
     steps:
       - "Röstkartoffeln: Drillinge halbieren, mit Olivenöl, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min goldbraun garen, nach der Hälfte schütteln."
+kartoffelspalten:
+  name: "Kartoffelspalten"
+  time: "ca. 35 Min"
+  items:
+    - { qty: 250, unit: "g", item: "Kartoffeln, festkochend" }
+    - { qty: 1, unit: "EL", item: "Olivenöl" }
+    - { qty: 0.5, unit: "TL", item: "Paprikapulver, edelsüß" }
+  steps:
+    - "Kartoffelspalten: Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln waschen, längs in Spalten schneiden, mit Olivenöl, Paprikapulver, Salz und Pfeffer mischen und auf einem mit Backpapier belegten Blech ca. 25–30 Min goldbraun backen, nach der Hälfte wenden."
+  airfryer:
+    name: "Kartoffelspalten"
+    time: "ca. 25 Min"
+    steps:
+      - "Kartoffelspalten: Kartoffeln waschen, längs in Spalten schneiden, mit Olivenöl, Paprikapulver, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 18–22 Min goldbraun garen, nach der Hälfte schütteln."
 pommes:
   name: "Pommes"
   time: "ca. 45 Min"

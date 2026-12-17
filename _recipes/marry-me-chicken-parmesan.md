@@ -8,7 +8,8 @@ categories: ["Amerikanisch", "Schnell"]
 tags: ["high-protein"]
 time: "ca. 25 Min"
 servings: 2
-sides: ["bandnudeln", "basmatireis"]
+sides: ["ciabatta", "kartoffelspalten"]
+sides_at: 1
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 1, unit: "Prise", item: "Salz" }
