@@ -10,7 +10,7 @@ time: "20–30 Min"
 image: /recipes/images/chipotle-hack-bowl-mvv05o68.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "gemischte Hackfleischzubereitung" }
+  - { qty: 350, unit: "g", item: "gemischte Hackfleischzubereitung" }
   - { qty: 250, unit: "g", item: "Tomate" }
   - { qty: 1, unit: "", item: "Avocado" }
   - { qty: 1, unit: "", item: "Salatherz (Romana)" }

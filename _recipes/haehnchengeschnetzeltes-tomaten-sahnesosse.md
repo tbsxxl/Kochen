@@ -9,7 +9,7 @@ time: "25–35 Min"
 image: /recipes/images/haehnchengeschnetzeltes-in-tomaten-sahnesosse-mvv0e700.jpg
 servings: 4
 ingredients:
-  - { qty: 500, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 700, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 300, unit: "g", item: "Basmatireis" }
   - { qty: 2, unit: "Stangen", item: "Porree" }
   - { qty: 4, unit: "", item: "Karotten" }

@@ -10,7 +10,7 @@ time: "ca. 25 Min"
 image: /recipes/images/haehnchen-in-orangen-zwiebelsosse-mwseaw68.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähncheninnenbrustfilet" }
+  - { qty: 350, unit: "g", item: "Hähncheninnenbrustfilet" }
   - { qty: 1, unit: "Stück", item: "Brokkoli" }
   - { qty: 1, unit: "Stück", item: "Orange" }
   - { qty: 600, unit: "g", item: "vorw. festk. Kartoffeln" }

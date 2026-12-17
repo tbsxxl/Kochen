@@ -10,7 +10,7 @@ time: "15–25 Min"
 image: /recipes/images/chicken-curry-mvv0a7yl.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes, mariniert" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes, mariniert" }
   - { qty: 260, unit: "g", item: "Buschbohnen" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
   - { qty: 1, unit: "", item: "Tomate" }

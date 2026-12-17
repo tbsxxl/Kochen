@@ -10,7 +10,7 @@ time: "ca. 45 Min"
 image: /recipes/images/rinderhueftsteak-mit-kraeuterbutter-mvwdq735.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hüftsteak vom Weiderind" }
+  - { qty: 400, unit: "g", item: "Hüftsteak vom Weiderind" }
   - { qty: 400, unit: "g", item: "Kartoffeln (vorwiegend festkochend)" }
   - { qty: 4, unit: "g", item: "Hühnerbrühe (Pulver)" }
   - { qty: 300, unit: "ml", item: "Wasser" }

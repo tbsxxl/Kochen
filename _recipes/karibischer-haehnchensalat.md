@@ -10,7 +10,7 @@ time: "20–30 Min"
 image: /recipes/images/karibischer-haehnchensalat-mvv04l3x.jpg
 servings: 4
 ingredients:
-  - { qty: 500, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 700, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 780, unit: "g", item: "schwarze Bohnen" }
   - { qty: 250, unit: "g", item: "rote Kirschtomaten" }
   - { qty: 2, unit: "", item: "Kiwis" }
