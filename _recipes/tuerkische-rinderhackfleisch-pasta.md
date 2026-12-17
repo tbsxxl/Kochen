@@ -11,7 +11,7 @@ image: /recipes/images/k-ymal-makarna-mvwdl9hq.jpg
 servings: 4
 ingredients:
   - { section: "Hack-Tomatensoße" }
-  - { qty: 400, unit: "g", item: "Hackfleischzubereitung vom Weiderind" }
+  - { qty: 700, unit: "g", item: "Hackfleischzubereitung vom Weiderind" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
   - { qty: 4, unit: "Zehen", item: "Knoblauch" }
   - { qty: 70, unit: "g", item: "Tomatenmark" }
