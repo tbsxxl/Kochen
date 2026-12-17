@@ -392,6 +392,11 @@
     });
     filling = true; U.plan.set(plan); filling = false;
     lastFill = { before, week: weekStart.getTime() }; render();
+    // die eben gefüllten Tage nacheinander einblenden (Abschnitt 60), 50 ms Abstand
+    if(!document.documentElement.matches(".skin, .retro") && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const order = [...new Set(filled)].sort();
+      order.forEach((k, i)=> document.querySelectorAll(`.planEntry[data-day="${k}"]`).forEach((el)=> el.animate?.([{ opacity: 0, transform: "translate3d(0,8px,0)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 50, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" })));
+    }
     try{ UI.haptic?.("success"); }catch{}
     const over = budget && spent > budget + 0.5 ? ` · ca. ${Math.round(spent)} €, etwas über dem Budget` : budget ? ` · ca. ${Math.round(spent)} €` : "";
     UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant${over} – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });

@@ -275,7 +275,7 @@
   // Nach dem Abhaken neu aufbauen und jede Zeile von ihrer alten an die neue Stelle gleiten lassen (Dez. 2026, Durchsicht A4, FLIP nur mit transform):
   // der abgehakte Artikel wandert sichtbar nach „Erledigt“, die Lücke schließt sich weich
   function flipRender(){
-    const key = (el)=> el.classList.contains("uRow") ? "r" + el.dataset.id : "h" + (el.firstChild?.textContent || "");
+    const key = (el)=> el.classList.contains("uRow") ? "r" + (el.querySelector(".uName")?.textContent || el.dataset.id) : "h" + (el.firstChild?.textContent || "");
     const els = ()=> [...listEl.querySelectorAll(".uRow[data-id], .shopSectionHead")];
     const before = new Map(els().map((el)=> [key(el), el.getBoundingClientRect().top]));
     render();
@@ -594,7 +594,7 @@
     }
     countItem(t);
     addInput.value = "";
-    render();
+    flipRender();   // neuer Artikel blendet an seinem Platz ein, die anderen machen weich Platz (Abschnitt 60)
     renderSuggest();
     UI.haptic?.("light");
     addInput.focus();
