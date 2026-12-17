@@ -20,6 +20,7 @@ layout: default
     sidesAf: {% if page.sides_airfryer %}{% include sides-json.html keys=page.sides_airfryer %}{% else %}[]{% endif %},
     airfryer: {{ page.airfryer | default: nil | jsonify }},
     variants: {{ page.variants | default: nil | jsonify }},
+    subs: {{ page.subs | default: nil | jsonify }},
     variantLabel: {{ page.variant_label | default: "Variante" | jsonify }},
     variantBase: {{ page.variant_base | default: "Wie im Rezept" | jsonify }},
     mealPrep: {% if page.category == "Meal Prep" or page.categories contains "Meal Prep" %}true{% else %}false{% endif %}

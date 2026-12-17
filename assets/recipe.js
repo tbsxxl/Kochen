@@ -319,7 +319,9 @@ function renderSubs(){
   const seen = new Set(), rows = [];
   for(const it of scaledIngredients()){
     if(it.section) continue;
-    const tip = U.subFor(it.item), k = U.shopName(it.item).toLowerCase();
+    // eigene Ersatz-Tipps des Rezepts (Front Matter `subs: [{ for, tip }]`, z. B. die HelloFresh-Zutaten) vor den allgemeinen
+    const own = (Array.isArray(data.subs) ? data.subs : []).find((s)=> s && s.for && String(it.item).toLowerCase().includes(String(s.for).toLowerCase()));
+    const tip = (own && own.tip) || U.subFor(it.item), k = U.shopName(it.item).toLowerCase();
     if(!tip || seen.has(k)) continue; seen.add(k);
     rows.push(`<li><span class="subName">${escH(U.shopName(it.item))}</span><span class="subTip">${escH(tip)}</span></li>`);
   }

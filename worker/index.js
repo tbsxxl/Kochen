@@ -990,6 +990,7 @@ function buildMarkdown(r, imagePath, date, author){
     if(r.variant_base) lines.push(`variant_base: ${q(r.variant_base)}`);
     lines.push(`variants: ${JSON.stringify(r.variants)}`);
   }
+  if(r.subs) lines.push(`subs: ${JSON.stringify(r.subs)}`);
   // Bearbeiten: Zubereitung wird als Markdown-Text 1:1 übernommen
   if(r.markdown){ lines.push("---", "", r.markdown, ""); return lines.join("\n"); }
   lines.push("---", "", "## Schritte");
@@ -1033,7 +1034,8 @@ function validateRecipe(b){
     sides_at: Math.max(0, Math.min(40, Math.round(Number(b.sides_at) || 0))),
     sides_airfryer: list(b.sides_airfryer, 8, 30).filter(s => /^[a-z0-9-]+$/.test(s)),
     airfryer: cleanAirfryer(b.airfryer, ingItem),   // Variante für die Heißluftfritteuse (nur beim Bearbeiten unverändert durchgereicht)
-    variants: cleanVariants(b.variants, ingItem),   // Varianten wie „Hähnchenbrust statt Schenkel“ (nur beim Bearbeiten durchgereicht)
+    variants: cleanVariants(b.variants, ingItem),
+    subs: ((a)=> a.length ? a : null)((Array.isArray(b.subs) ? b.subs : []).slice(0, 20).map((x)=> x && clean(x.for, 60) && clean(x.tip, 300) ? { for: clean(x.for, 60), tip: clean(x.tip, 300) } : null).filter(Boolean)),   // eigene Ersatz-Tipps (nur beim Bearbeiten durchgereicht)
     variant_label: clean(b.variant_label, 30),
     variant_base: clean(b.variant_base, 40),
     prep: (Array.isArray(b.prep) ? b.prep : []).map(p => ({ kind: ["start", "later"].includes(p && p.kind) ? p.kind : "task", text: clean(p && p.text, 200).replace(/\s*\n\s*/g, " ") })).filter(p => p.text).slice(0, 30)
