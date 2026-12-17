@@ -7,8 +7,9 @@ category: "Hähnchen"
 categories: ["Amerikanisch", "Schnell"]
 tags: ["high-protein"]
 time: "ca. 25 Min"
+image: /recipes/images/marry-me-chicken-mxs0zvu2.jpg
 servings: 2
-sides: ["bandnudeln", "basmatireis"]
+sides: ["basmatireis", "bandnudeln"]
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 1, unit: "Prise", item: "Salz" }
