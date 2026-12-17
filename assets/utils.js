@@ -1021,6 +1021,12 @@
       };
       new MutationObserver(()=>{
         const open = dlg.classList.contains('open');
+        // Blätter (nicht der Kochmodus): Seite dahinter rückt leicht zurück wie in iOS (Abschnitt 59 in styles.css)
+        if(dlg.classList.contains('sheet')){
+          const root = document.documentElement;
+          if(open && !root.classList.contains('sheetOpen')){ root.style.setProperty('--sheetY', (window.scrollY || 0) + 'px'); root.classList.add('sheetOpen'); }
+          else if(!open && !document.querySelector('.sheet.open')) root.classList.remove('sheetOpen');
+        }
         if(open && !locked.length){
           opener = document.activeElement;
           for(let el = dlg; el && el !== document.body; el = el.parentElement){
@@ -1056,13 +1062,42 @@
   // Blätter aus dem Seiteninhalt ans Ende von <body> (Dez. 2026): auf Feld-Seiten ist .pageContent eine eigene Ebene (z-index 1),
   // darin lagen Blätter trotz z-index 2100 unter der Tab-Leiste (1300). Das Overlay davor wandert mit (bindDialogs braucht es als Vorgänger).
   function liftSheets(){
-    document.querySelectorAll('.pageContent .sheet').forEach((sh)=>{
+    document.querySelectorAll('.pageContent .sheet, .appMain .sheet').forEach((sh)=>{   // seit Dez. 2026 auch aus <main> (Seite dahinter rückt zurück, Abschnitt 59)
       const ov = sh.previousElementSibling && sh.previousElementSibling.classList.contains('sheetOverlay') ? sh.previousElementSibling : null;
       if(ov) document.body.append(ov);
       document.body.append(sh);
     });
   }
-  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs();
+  // Umschalter mit gleitender Markierung (Dez. 2026, Durchsicht A2; nur Standard-Look): eine Fläche .segThumb hinter den Knöpfen übernimmt
+  // Farbe/Schatten/Rundung des aktiven Knopfs und gleitet per transform zum neuen (260 ms, --easeSheet). Der aktive Knopf selbst wird dann durchsichtig.
+  function bindSegGlide(){
+    const std = ()=> !document.documentElement.matches(".skin, .retro");
+    document.querySelectorAll(".segmented, .cookTabs").forEach((box)=>{
+      if(box.dataset.glide) return; box.dataset.glide = "1";
+      const thumb = document.createElement("span"); thumb.className = "segThumb"; thumb.setAttribute("aria-hidden", "true");
+      box.prepend(thumb);
+      let shown = false;
+      const place = (animate)=>{
+        const act = box.querySelector(".segBtn.active, .cookTab.active");
+        if(!std() || !act || !box.offsetWidth){ box.classList.remove("segGlide"); thumb.style.opacity = "0"; shown = false; return; }
+        box.classList.remove("segGlide");
+        act.style.transition = "none";   // sonst liest man mitten im Farbübergang des Knopfs (durchsichtig)
+        const cs = getComputedStyle(act);
+        thumb.style.backgroundColor = cs.backgroundColor; thumb.style.backgroundImage = cs.backgroundImage; thumb.style.boxShadow = cs.boxShadow; thumb.style.borderRadius = cs.borderRadius;
+        act.style.transition = "";
+        thumb.style.width = act.offsetWidth + "px"; thumb.style.height = act.offsetHeight + "px"; thumb.style.top = act.offsetTop + "px";
+        thumb.style.transition = animate && shown ? "" : "none";
+        thumb.style.transform = `translate3d(${act.offsetLeft}px,0,0)`; thumb.style.opacity = "1";
+        box.classList.add("segGlide"); shown = true;
+        if(thumb.style.transition === "none"){ void thumb.offsetWidth; thumb.style.transition = ""; }
+      };
+      new MutationObserver((ms)=>{ if(ms.some((m)=> m.target !== box && m.target !== thumb)) place(true); }).observe(box, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      try{ new ResizeObserver(()=> place(false)).observe(box); }catch{}
+      matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ()=> place(false));
+      place(false);
+    });
+  }
+  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

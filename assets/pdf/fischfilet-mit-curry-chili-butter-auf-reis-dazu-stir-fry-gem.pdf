@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 5654
+/Length 5666
 >>
 stream
 0.5670000000000001 w
@@ -234,8 +234,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-522.5519685039371325 191.4096850393700606 Td
-(n. B.) Tj
+486.7519685039370643 191.4096850393700606 Td
+(nach Bedarf) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -253,8 +253,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-522.5519685039371325 171.5671653543306547 Td
-(n. B.) Tj
+486.7519685039370643 171.5671653543306547 Td
+(nach Bedarf) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -344,7 +344,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 6083
+/Length 6079
 >>
 stream
 0.5669291338582678 w
@@ -376,7 +376,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 755.1498425196849666 Td
 (350 ml Wasser mit 1/4 TL Salz in einem kleinen Topf mit Deckel aufkochen. Reis zugeben und bei) Tj
-T* (niedriger Hitze ca. 12 Min. abgedeckt köcheln lassen, bis das Wasser vom Reis aufgesogen ist.) Tj
+T* (niedriger Hitze ca. 12 Min abgedeckt köcheln lassen, bis das Wasser vom Reis aufgesogen ist.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 721.7010236220471597 m
@@ -419,9 +419,9 @@ BT
 12.0749999999999993 TL
 0.145 0.165 0.153 rg
 76.5354330708661479 681.4490551181102092 Td
-(In einer großen Pfanne mit Deckel 1 EL Öl erhitzen. Stir Fry Mix 4–5 Min. anbraten. Pfanneninhalt) Tj
-T* (mit Kochsahne, Sojasoße, restlicher Curry-Gewürzmischung, Brühepulver und 100 ml Wasser) Tj
-T* (ablöschen und 2–3 Min. abgedeckt köcheln lassen, bis die Soße leicht eingedickt ist. Mit Salz und) Tj
+(In einer großen Pfanne mit Deckel 1 EL Öl erhitzen. Stir Fry Mix 4–5 Min anbraten. Pfanneninhalt mit) Tj
+T* (Kochsahne, Sojasoße, restlicher Curry-Gewürzmischung, Brühepulver und 100 ml Wasser) Tj
+T* (ablöschen und 2–3 Min abgedeckt köcheln lassen, bis die Soße leicht eingedickt ist. Mit Salz und) Tj
 T* (Pfeffer abschmecken. Soße ggf. warmhalten.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -443,7 +443,7 @@ BT
 12.0749999999999993 TL
 0.145 0.165 0.153 rg
 76.5354330708661479 616.2522047244094665 Td
-(In einer zweiten großen Pfanne 1 EL Öl erhitzen. Fisch 1–2 Min. je Seite braten, bis er innen nicht) Tj
+(In einer zweiten großen Pfanne 1 EL Öl erhitzen. Fisch 1–2 Min je Seite braten, bis er innen nicht) Tj
 T* (mehr glasig ist. 1 EL Butter und nach Belieben Chili-Mix \(Achtung: scharf!\) zugeben und den Fisch) Tj
 T* (damit beträufeln.) Tj
 ET
@@ -747,7 +747,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261030213858-00'00')
+/CreationDate (D:20261217183931-00'00')
 >>
 endobj
 23 0 obj
@@ -761,36 +761,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000012130 00000 n 
-0000030871 00000 n 
+0000012138 00000 n 
+0000030879 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
-0000005858 00000 n 
-0000005995 00000 n 
-0000012193 00000 n 
-0000012318 00000 n 
-0000012448 00000 n 
-0000012581 00000 n 
-0000012719 00000 n 
-0000012843 00000 n 
-0000012972 00000 n 
-0000013104 00000 n 
-0000013240 00000 n 
-0000013368 00000 n 
-0000013495 00000 n 
-0000013624 00000 n 
-0000013757 00000 n 
-0000013859 00000 n 
-0000013955 00000 n 
-0000031132 00000 n 
-0000031218 00000 n 
+0000005870 00000 n 
+0000006007 00000 n 
+0000012201 00000 n 
+0000012326 00000 n 
+0000012456 00000 n 
+0000012589 00000 n 
+0000012727 00000 n 
+0000012851 00000 n 
+0000012980 00000 n 
+0000013112 00000 n 
+0000013248 00000 n 
+0000013376 00000 n 
+0000013503 00000 n 
+0000013632 00000 n 
+0000013765 00000 n 
+0000013867 00000 n 
+0000013963 00000 n 
+0000031140 00000 n 
+0000031226 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <0B3C6F33048A022B2A6F792F5EA157D8> <0B3C6F33048A022B2A6F792F5EA157D8> ]
+/ID [ <1DA9C40A9BCE5F9B07AF116BD87E8EF1> <1DA9C40A9BCE5F9B07AF116BD87E8EF1> ]
 >>
 startxref
-31322
+31330
 %%EOF

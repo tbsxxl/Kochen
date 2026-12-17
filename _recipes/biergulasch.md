@@ -31,5 +31,5 @@ ingredients:
 1. Zwiebel hacken, Knoblauch pressen und Karotte reiben.
 2. Butterschmalz in einer tiefen Pfanne oder einem Bräter erhitzen. Gulasch darin scharf anbraten und mit Salz, Pfeffer und Paprikapulver würzen.
 3. Sobald das Fleisch Farbe angenommen hat und die Flüssigkeit verdampft ist, Zwiebel, Knoblauch, Karotte, Senf und Tomatenmark zugeben und kurz weiterbraten.
-4. Mit dem Bier ablöschen und einkochen lassen. Mit der Gemüsebrühe auffüllen und mit Deckel ca. 1 Std. köcheln lassen.
-5. Etwa 5 Min. vor Ende der Garzeit Crème fraîche einrühren und nach Bedarf mit etwas Soßenbinder andicken. Vor dem Servieren noch einmal abschmecken.
+4. Mit dem Bier ablöschen und einkochen lassen. Mit der Gemüsebrühe auffüllen und mit Deckel ca. 1 Std köcheln lassen.
+5. Etwa 5 Min vor Ende der Garzeit Crème fraîche einrühren und nach Bedarf mit etwas Soßenbinder andicken. Vor dem Servieren noch einmal abschmecken.

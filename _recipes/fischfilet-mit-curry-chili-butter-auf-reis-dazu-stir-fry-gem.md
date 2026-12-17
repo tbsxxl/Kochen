@@ -28,9 +28,9 @@ ingredients:
 ---
 
 ## Schritte
-1. 350 ml Wasser mit ¼ TL Salz in einem kleinen Topf mit Deckel aufkochen. Reis zugeben und bei niedriger Hitze ca. 12 Min. abgedeckt köcheln lassen, bis das Wasser vom Reis aufgesogen ist.
+1. 350 ml Wasser mit ¼ TL Salz in einem kleinen Topf mit Deckel aufkochen. Reis zugeben und bei niedriger Hitze ca. 12 Min abgedeckt köcheln lassen, bis das Wasser vom Reis aufgesogen ist.
 2. In einer großen Schüssel Fisch mit der Hälfte der Curry-Gewürzmischung, 1 EL Öl, 1 EL Mehl, Salz und Pfeffer vermengen.
-3. In einer großen Pfanne mit Deckel 1 EL Öl erhitzen. Stir Fry Mix 4–5 Min. anbraten. Pfanneninhalt mit Kochsahne, Sojasoße, restlicher Curry-Gewürzmischung, Brühepulver und 100 ml Wasser ablöschen und 2–3 Min. abgedeckt köcheln lassen, bis die Soße leicht eingedickt ist. Mit Salz und Pfeffer abschmecken. Soße ggf. warmhalten.
-4. In einer zweiten großen Pfanne 1 EL Öl erhitzen. Fisch 1–2 Min. je Seite braten, bis er innen nicht mehr glasig ist. 1 EL Butter und nach Belieben Chili-Mix (Achtung: scharf!) zugeben und den Fisch damit beträufeln.
+3. In einer großen Pfanne mit Deckel 1 EL Öl erhitzen. Stir Fry Mix 4–5 Min anbraten. Pfanneninhalt mit Kochsahne, Sojasoße, restlicher Curry-Gewürzmischung, Brühepulver und 100 ml Wasser ablöschen und 2–3 Min abgedeckt köcheln lassen, bis die Soße leicht eingedickt ist. Mit Salz und Pfeffer abschmecken. Soße ggf. warmhalten.
+4. In einer zweiten großen Pfanne 1 EL Öl erhitzen. Fisch 1–2 Min je Seite braten, bis er innen nicht mehr glasig ist. 1 EL Butter und nach Belieben Chili-Mix (Achtung: scharf!) zugeben und den Fisch damit beträufeln.
 5. Unter den fertig gegarten Reis 1 EL Butter rühren.
 6. Reis mit Gemüse, Fisch und Chili-Butter auf Tellern anrichten.

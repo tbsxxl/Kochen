@@ -78,7 +78,7 @@
       for(const el of body.children){
         const tag = el.tagName;
         if(/^H[1-6]$/.test(tag)) blocks.push({ type:'h', text: clean(el.textContent) });
-        else if(tag === 'OL') Array.from(el.children).forEach((li, i)=> blocks.push({ type:'step', n: i+1, text: clean(li.textContent) }));
+        else if(tag === 'OL') Array.from(el.children).forEach((li, i)=>{ const c = li.cloneNode(true); c.querySelectorAll('.stepHead').forEach((n)=> n.remove()); blocks.push({ type:'step', n: i+1, text: clean(c.textContent) }); });
         else if(tag === 'UL') Array.from(el.children).forEach(li => blocks.push({ type:'bullet', text: clean(li.textContent) }));
         else if(tag === 'P' || tag === 'BLOCKQUOTE') blocks.push({ type:'p', text: clean(el.textContent) });
         else if(el.id === 'sideSteps' && !el.hidden){   // gewählte Beilage (recipe.js)

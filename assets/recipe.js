@@ -150,7 +150,26 @@
       li.classList.toggle("afStep", !!ta);
       li.classList.toggle("varStep", !!t && !ta);
     });
+    paintHeads();
   }
+  // Kurze Überschrift über langen Schritten ohne eigene (Dez. 2026, Durchsicht U1): „Blumenkohl garen“ aus derselben Erkennung wie im Kochmodus.
+  // Nur Anzeige (aria-hidden, Text steht im Schritt) – collectSteps(), PDF und Zusammen-kochen lassen .stepHead weg.
+  function paintHeads(){
+    const CSc = window.KOCHBUCH_COOKSCENE; if(!CSc) return;
+    afLis.forEach((li)=>{
+      li.querySelector(".stepHead")?.remove();
+      const first = li.firstElementChild?.tagName === "P" ? li.firstElementChild : li;
+      if(/^\s*<strong>/i.test(first.innerHTML)) return;
+      const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint").forEach((n)=> n.remove());
+      const text = c.textContent.replace(/\s+/g, " ").trim();
+      if(text.length < 160) return;
+      const t = CSc.analyze(text).title;
+      if(!t || t.length < 4 || /…$/.test(t)) return;
+      const h = document.createElement("span"); h.className = "stepHead"; h.setAttribute("aria-hidden", "true"); h.textContent = t;
+      first.prepend(h);
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintHeads, { once: true }); else setTimeout(paintHeads, 0);
   function paintVar(){
     const row = $("#varRow"); if(!row) return;
     row.hidden = !VARS.length;
@@ -300,7 +319,9 @@ function renderSubs(){
   const seen = new Set(), rows = [];
   for(const it of scaledIngredients()){
     if(it.section) continue;
-    const tip = U.subFor(it.item), k = U.shopName(it.item).toLowerCase();
+    // eigene Ersatz-Tipps des Rezepts (Front Matter `subs: [{ for, tip }]`, z. B. die HelloFresh-Zutaten) vor den allgemeinen
+    const own = (Array.isArray(data.subs) ? data.subs : []).find((s)=> s && s.for && String(it.item).toLowerCase().includes(String(s.for).toLowerCase()));
+    const tip = (own && own.tip) || U.subFor(it.item), k = U.shopName(it.item).toLowerCase();
     if(!tip || seen.has(k)) continue; seen.add(k);
     rows.push(`<li><span class="subName">${escH(U.shopName(it.item))}</span><span class="subTip">${escH(tip)}</span></li>`);
   }
@@ -918,7 +939,7 @@ const cookOverlay = $("#cookOverlay");
     if(!body) return [];
     const lis = Array.from(body.querySelectorAll('ol li'));
     // ohne eigene Änderungen (.twNote) – die zeigt der Kochmodus getrennt (#cookTweak)
-    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
+    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
     stepOrig = out.map((_, i)=> i);
     if(out.length && side && (side.steps || []).length){
       // Beilage einreihen: an `sides_at`, sonst vor dem Anrichten, sonst ans Ende
@@ -1208,8 +1229,23 @@ const cookOverlay = $("#cookOverlay");
     successTap(); closeCook();
     UI.toast?.(`Pausiert bis ${whenTxt(at)} – dann geht’s bei Schritt ${step + 1} weiter`);
   });
+  // Schrittwechsel (Dez. 2026, Durchsicht A1): der neue Schritt gleitet aus der Richtung herein (vor = von rechts), 240 ms;
+  // nicht beim Öffnen, nicht bei Pfeiltasten (ckKeyNav), bei „Bewegung reduzieren“ nur kurzes Einblenden
+  let ckLast = null, ckKeyNav = false;
+  function ckSlide(){
+    const dir = ckLast === null || prepMode ? 0 : Math.sign(stepIdx - ckLast);
+    ckLast = prepMode ? null : stepIdx;
+    if(!dir || ckKeyNav || !cookPanelSteps?.animate || !cookOverlay?.classList.contains("open")) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try{
+      cookPanelSteps.getAnimations?.().forEach((a)=> a.cancel());
+      cookPanelSteps.animate(calm ? [{ opacity: .4 }, { opacity: 1 }] : [{ opacity: 0, transform: `translate3d(${dir * 16}px,0,0)` }, { opacity: 1, transform: "none" }],
+        { duration: calm ? 160 : 240, easing: "cubic-bezier(.23,1,.32,1)" });
+    }catch{}
+  }
   function renderCookStep(){
     if(!cookStepText || !cookStepPill) return;
+    ckSlide();
     renderEta(); renderPause();
     cookOverlay?.classList.toggle("ckNew", ckOn());
     if(prepMode || !ckOn()) ckHide();
@@ -1351,6 +1387,12 @@ const cookOverlay = $("#cookOverlay");
     const sv = ls.get(COOK_KEY, null);
     if(stepIdx > 0) UI.toast?.(sv && sv.id === data.id && sv.until > Date.now() ? `Pausiert bis ${whenTxt(sv.until)} – weiter bei Schritt ${stepIdx + 1}` : `Weiter bei Schritt ${stepIdx + 1}`);
     if(cookTitle) cookTitle.textContent = data.title || 'Kochmodus';
+    // wächst aus dem „Kochen“-Knopf heraus (Abschnitt 59 in styles.css), sonst von unten
+    try{
+      const r = cookingQuick?.getBoundingClientRect();
+      cookOverlay.style.setProperty('--ckOrigin', r && r.width && r.bottom > 0 && r.top < innerHeight ? `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px` : '50% 100%');
+      void cookOverlay.offsetWidth;
+    }catch{}
     cookOverlay.classList.add('open');
     cookOverlay.setAttribute('aria-hidden','false');
     document.body.classList.add('noScroll');
@@ -1365,6 +1407,7 @@ const cookOverlay = $("#cookOverlay");
   window.KOCHBUCH_OPENCOOK = openCook;
   function closeCook(){
     try{ voiceStop(); }catch{}
+    ckLast = null;
     cookOverlay?.classList.remove('open');
     cookOverlay?.setAttribute('aria-hidden','true');
     document.body.classList.remove('noScroll');
@@ -1423,6 +1466,7 @@ const cookOverlay = $("#cookOverlay");
     paintDoneStars();
     const cs = currentServings(); leftN = cs >= 4 ? Math.floor(cs / 2) : 1; renderLeft();
     cookDone.hidden = false; cookOverlay.classList.add("isDone");
+    cookDone.classList.add("starsIn"); setTimeout(()=> cookDone.classList.remove("starsIn"), 1200);   // Sterne nacheinander (Abschnitt 59), danach frei fürs Antippen
     requestAnimationFrame(()=> requestAnimationFrame(()=> cookDone.classList.add("in")));
     setTimeout(()=> cookDone.querySelector(".cdTitle")?.focus({ preventScroll: true }), 60);
   }
@@ -1506,8 +1550,8 @@ const cookOverlay = $("#cookOverlay");
   document.addEventListener('keydown', (e)=>{
     if(!cookOverlay?.classList.contains('open')) return;
     if(e.key === 'Escape') closeCook();
-    if(e.key === 'ArrowRight') { stepIdx++; renderCookStep(); }
-    if(e.key === 'ArrowLeft') { stepIdx--; renderCookStep(); }
+    if(e.key === 'ArrowRight') { stepIdx++; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
+    if(e.key === 'ArrowLeft') { stepIdx--; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
   });
 
   // Timer: Leiste im Kochmodus + kleiner Hinweis auf der Rezeptseite, solange einer läuft

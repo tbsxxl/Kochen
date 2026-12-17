@@ -34,9 +34,9 @@ airfryer:
 ## Schritte
 1. Backofen auf 220 °C Ober-/Unterhitze (200 °C Umluft) vorheizen. Karotte nach Belieben schälen und in 1 cm dicke und 5 cm lange Stifte schneiden. Kartoffeln vierteln oder halbieren.
 2. Hähnchenkeulen auf eine Hälfte eines mit Backpapier belegten Backblechs legen.
-3. Kartoffeln, Karottenstifte, Blumenkohl und gehobelte Karotten neben die Hähnchenkeulen auf das Backblech geben, mit 2 EL Öl, Gewürzmischung, Salz und Pfeffer vermengen und alles zusammen im Ofen 30–35 Min. backen, bis das Fleisch innen nicht mehr rosa ist.
+3. Kartoffeln, Karottenstifte, Blumenkohl und gehobelte Karotten neben die Hähnchenkeulen auf das Backblech geben, mit 2 EL Öl, Gewürzmischung, Salz und Pfeffer vermengen und alles zusammen im Ofen 30–35 Min backen, bis das Fleisch innen nicht mehr rosa ist.
 4. Währenddessen Zwiebel halbieren und in feine Streifen schneiden. In einer großen Schüssel Zwiebel, 2 EL Essig, 1 EL Zucker, Salz und Pfeffer vermengen und bis zum Servieren ziehen lassen.
 5. Gemüse auf tiefe Teller verteilen. Hähnchenkeulen darauf anrichten, eingelegte Zwiebeln darübergeben und mit Mayonnaise servieren.
 
 ## Tipps
-- Für knusprige Haut am Ende für weitere 3–5 Min. die Grillfunktion des Ofens einschalten.
+- Für knusprige Haut am Ende für weitere 3–5 Min die Grillfunktion des Ofens einschalten.

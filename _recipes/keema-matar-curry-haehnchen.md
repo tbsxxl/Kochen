@@ -24,6 +24,6 @@ ingredients:
 
 ## Schritte
 1. Zwiebeln würfeln. Tomate in 2 cm Würfel schneiden. Knoblauch abziehen. Enden der Buschbohnen abschneiden.
-2. In einer großen Pfanne mit Deckel Öl erhitzen. Hähnchengeschnetzeltes, Buschbohnen, Zwiebel, Knoblauch und Ingwerpaste darin 2 Min. scharf anbraten. Tomaten und Curry-Gewürzmischung hinzugeben und 30 Sek. anschwitzen. Pfanneninhalt mit Wasser ablöschen, aufkochen und abgedeckt 5 Min. köcheln lassen.
+2. In einer großen Pfanne mit Deckel Öl erhitzen. Hähnchengeschnetzeltes, Buschbohnen, Zwiebel, Knoblauch und Ingwerpaste darin 2 Min scharf anbraten. Tomaten und Curry-Gewürzmischung hinzugeben und 30 Sek. anschwitzen. Pfanneninhalt mit Wasser ablöschen, aufkochen und abgedeckt 5 Min köcheln lassen.
 3. In der zweiten großen Pfanne etwas Butter erhitzen. Naan-Brot darin von beiden Seiten kurz erwärmen. Joghurt und etwas Butter in die große Pfanne mit dem Curry geben und mit Salz und Pfeffer abschmecken.
 4. Curry auf tiefe Teller verteilen, mit Kräutern toppen und mit Naan-Brot servieren.

@@ -313,7 +313,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 6185
+/Length 6181
 >>
 stream
 0.5669291338582678 w
@@ -361,7 +361,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 729.6380314960629221 Td
 (Kartoffeln in eine Auflaufform geben und mit der kochenden Brühe aus dem Topf übergießen. Im) Tj
-T* (Ofen 30–35 Min. backen, bis sie innen gar sind.) Tj
+T* (Ofen 30–35 Min backen, bis sie innen gar sind.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 696.1892125984251152 m
@@ -404,8 +404,8 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 670.1104724409448181 Td
 (Steak rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und das Steak je Seite 2–3 Min.) Tj
-T* (\(rare\), 3–4 Min. \(medium\) oder 4–6 Min. \(well done\) braten. In Alufolie wickeln und mind. 5 Min.) Tj
-T* (ruhen lassen.) Tj
+T* (\(rare\), 3–4 Min. \(medium\) oder 4–6 Min. \(well done\) braten. In Alufolie wickeln und mind. 5 Min ruhen) Tj
+T* (lassen.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 622.4884251968503577 m
@@ -427,8 +427,8 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 619.086850393700729 Td
 (1 EL Öl im großen Topf aus Schritt 1 erhitzen. Knoblauch hineinpressen, Tomatenwürfel zugeben) Tj
-T* (und 2–3 Min. farblos anschwitzen. Bohnen, 2 EL Wasser und die Hälfte der Kräuterbutter zugeben) Tj
-T* (und unter gelegentlichem Rühren 4–6 Min. köcheln lassen. Spinat unterrühren und mit Salz und) Tj
+T* (und 2–3 Min farblos anschwitzen. Bohnen, 2 EL Wasser und die Hälfte der Kräuterbutter zugeben) Tj
+T* (und unter gelegentlichem Rühren 4–6 Min köcheln lassen. Spinat unterrühren und mit Salz und) Tj
 T* (Pfeffer abschmecken.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -718,7 +718,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261217144639-00'00')
+/CreationDate (D:20261217183937-00'00')
 >>
 endobj
 23 0 obj
@@ -732,36 +732,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000011765 00000 n 
-0000030818 00000 n 
+0000011761 00000 n 
+0000030814 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
 0000005391 00000 n 
 0000005528 00000 n 
-0000011828 00000 n 
-0000011953 00000 n 
-0000012083 00000 n 
-0000012216 00000 n 
-0000012354 00000 n 
-0000012478 00000 n 
-0000012607 00000 n 
-0000012739 00000 n 
-0000012875 00000 n 
-0000013003 00000 n 
-0000013130 00000 n 
-0000013259 00000 n 
-0000013392 00000 n 
-0000013494 00000 n 
-0000013590 00000 n 
-0000031079 00000 n 
-0000031165 00000 n 
+0000011824 00000 n 
+0000011949 00000 n 
+0000012079 00000 n 
+0000012212 00000 n 
+0000012350 00000 n 
+0000012474 00000 n 
+0000012603 00000 n 
+0000012735 00000 n 
+0000012871 00000 n 
+0000012999 00000 n 
+0000013126 00000 n 
+0000013255 00000 n 
+0000013388 00000 n 
+0000013490 00000 n 
+0000013586 00000 n 
+0000031075 00000 n 
+0000031161 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <982D02CFEB82E5126B278C0648D06DAE> <982D02CFEB82E5126B278C0648D06DAE> ]
+/ID [ <7F200EC93226DD8A983AC0E835B71343> <7F200EC93226DD8A983AC0E835B71343> ]
 >>
 startxref
-31269
+31265
 %%EOF

@@ -28,6 +28,6 @@ ingredients:
 1. Tomate in 0,5 cm Würfel schneiden. Zwiebeln fein würfeln. Koriander grob hacken. Limette heiß waschen und in Spalten schneiden. Avocado entkernen und in mundgerechte Stücke schneiden.
 2. In einer kleinen Schüssel Tomate, Hälfte Koriander, Saft von Limettenvierteln, Hälfte Zwiebel, Salz und Pfeffer zu einer Salsa vermengen.
 3. In einer zweiten kleinen Schüssel saure Sahne und Limettenabrieb vermengen, mit Salz und Pfeffer würzen.
-4. Eine große Pfanne ohne Fettzugabe erhitzen. Hackfleisch und restliche Zwiebeln darin 4–5 Min. anbraten. Chipotle Paste und Hälfte Tomatenmark zugeben und 30 Sek. anbraten.
-5. Pfanneninhalt mit Wasser ablöschen und 1 Min. kochen. Mit Salz und Pfeffer abschmecken.
+4. Eine große Pfanne ohne Fettzugabe erhitzen. Hackfleisch und restliche Zwiebeln darin 4–5 Min anbraten. Chipotle Paste und Hälfte Tomatenmark zugeben und 30 Sek. anbraten.
+5. Pfanneninhalt mit Wasser ablöschen und 1 Min kochen. Mit Salz und Pfeffer abschmecken.
 6. Salat auf tiefe Teller verteilen. Chipotle-Hackfleisch, Salsa, Avocado, geriebenen Cheddar und Olivenöl beträufeln, darauf anrichten und nach Belieben mit restlichem Koriander und Chili-Mix toppen.

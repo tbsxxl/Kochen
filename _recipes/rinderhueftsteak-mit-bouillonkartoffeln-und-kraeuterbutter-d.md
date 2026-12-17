@@ -26,8 +26,8 @@ ingredients:
 
 ## Schritte
 1. Backofen auf 220 °C Ober-/Unterhitze (200 °C Umluft) vorheizen. Wasser im Wasserkocher erhitzen. Kartoffeln waschen, nach Belieben schälen und in 2 cm große Würfel schneiden. 300 ml heißes Wasser in einem großen Topf mit der Hühnerbrühe verrühren, salzen und aufkochen.
-2. Kartoffeln in eine Auflaufform geben und mit der kochenden Brühe aus dem Topf übergießen. Im Ofen 30–35 Min. backen, bis sie innen gar sind.
+2. Kartoffeln in eine Auflaufform geben und mit der kochenden Brühe aus dem Topf übergießen. Im Ofen 30–35 Min backen, bis sie innen gar sind.
 3. Tomate in 1 cm große Würfel schneiden. Knoblauch abziehen. Bohnen in einem Sieb abgießen.
-4. Steak rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und das Steak je Seite 2–3 Min. (rare), 3–4 Min. (medium) oder 4–6 Min. (well done) braten. In Alufolie wickeln und mind. 5 Min. ruhen lassen.
-5. 1 EL Öl im großen Topf aus Schritt 1 erhitzen. Knoblauch hineinpressen, Tomatenwürfel zugeben und 2–3 Min. farblos anschwitzen. Bohnen, 2 EL Wasser und die Hälfte der Kräuterbutter zugeben und unter gelegentlichem Rühren 4–6 Min. köcheln lassen. Spinat unterrühren und mit Salz und Pfeffer abschmecken.
+4. Steak rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und das Steak je Seite 2–3 Min. (rare), 3–4 Min. (medium) oder 4–6 Min. (well done) braten. In Alufolie wickeln und mind. 5 Min ruhen lassen.
+5. 1 EL Öl im großen Topf aus Schritt 1 erhitzen. Knoblauch hineinpressen, Tomatenwürfel zugeben und 2–3 Min farblos anschwitzen. Bohnen, 2 EL Wasser und die Hälfte der Kräuterbutter zugeben und unter gelegentlichem Rühren 4–6 Min köcheln lassen. Spinat unterrühren und mit Salz und Pfeffer abschmecken.
 6. Steak in Streifen schneiden. Kartoffeln und Bohnengemüse auf Tellern anrichten, Steakstreifen darauflegen und mit der restlichen Kräuterbutter belegen.

@@ -422,7 +422,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Abhaken (gekauft) zurück in den Schrank.
 - **Zweite Ideenliste (Dez. 2026, alle zehn vom Besitzer gewählt, Abschnitt 53 in `styles.css`):**
   **Ersatz** – „Fehlt etwas?“ unter den Zutaten und im Zutaten-Reiter des Kochmodus (`#subBox`/`#cookSubBox`, `renderSubs()` in recipe.js, Tabelle `SUBS` +
-  `subFor()` in utils.js). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
+  `subFor()` in utils.js; eigene Tipps je Rezept per Front Matter `subs: [{ for, tip }]` gehen vor – z. B. Marry Me Chicken (Original nach Delish) mit den
+  HelloFresh-Zutaten als Ersatz; Worker/upload.js reichen `subs` beim Bearbeiten durch). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
   Fläche (`formFactor()` in recipe.js); im Formular Feld „Backform“, Worker übernimmt `form` (gesetzt bei Tiramisu, Lasagne, Nudelauflauf).
   **Währenddessen** – Schritt mit ≥ 8 Min Garzeit ohne Zutun (`PASSIVE`) zeigt die nächsten ein bis zwei Schritte zum Springen (`#ckWhile`, `whileSteps()`),
   bis zu einem Schritt, der das Ergebnis braucht (`NEEDS`). **Kühlschrank-Reste** – `KOCHBUCH_UTILS.fridge` (`kochbuch.fridge`, synchronisiert, 3 Tage),
@@ -494,6 +495,16 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `#weekOptsSheet` (runder Knopf `#weekOptsBtn` neben „Woche füllen“), der Plan steht wieder oben. Kochmodus: Überschrift nimmt den Satz mit der Garzeit
   (≥ 8 Min/Std + garen/backen/köcheln …), wenn der erste Satz keine Zeit hat (`title()`/`fromSentence()` in cook-scene.js: Dal „Blumenkohl garen“ statt
   „Wasser erhitzen“); Restzeit-Zeile bricht nur zwischen ganzen Teilen um (`.etaPart`). Blatt-Titel „Mehr“/„Skin“ sind `h2`.
+- **Zweite Durchsicht (Dez. 2026, Besitzer: „alle“, Abschnitt 58 in `styles.css`):** Kochmodus-Schrittwechsel gleitet aus der Richtung herein (`ckSlide()`
+  in recipe.js, 240 ms, nicht bei Pfeiltasten/beim Öffnen). Umschalter (`.segmented`, `.cookTabs`) mit gleitender Markierung `.segThumb` (`bindSegGlide()` in
+  utils.js, nur Standard-Look; liest Farbe/Schatten des aktiven Knopfs). Aufklapper (`details`) blenden ihren Inhalt ein. Einkaufsliste: abgehakte Zeile
+  gleitet nach „Erledigt“ (`flipRender()` in shopping.js, FLIP mit transform), Knopfleiste in einer Zeile (Einkaufen vorn, Teilen/REWE rund). Lange Schritte
+  (≥ 160 Zeichen, ohne eigene **Überschrift**) zeigen eine kurze `.stepHead` aus `KOCHBUCH_COOKSCENE.analyze()` (`paintHeads()` in recipe.js; aria-hidden,
+  collectSteps/PDF lassen sie weg). Zeitangaben in allen Rezepten „Min“/„Std“ ohne Punkt mitten im Satz.
+- **Edle Bewegung (Dez. 2026, Besitzer: „Jo“, Abschnitt 59 in `styles.css`, nur Standard-Look):** offenes Blatt → `.appMain` rückt zurück (scale .955,
+  `html.sheetOpen` aus `bindDialogs()`, Ursprung Bildschirmmitte über `--sheetY`; nicht bei offenem Kochmodus). Dafür hebt `liftSheets()` jetzt auch die Blätter
+  aus `<main>` (Rezeptseite) ans Ende von `<body>`. Kochmodus wächst aus dem „Kochen“-Knopf (`--ckOrigin` in `openCook()`), Fortschrittslinie gleitet (.42 s),
+  „Guten Appetit!“-Sterne nacheinander mit leichtem Federn (`.starsIn`, 1,2 s, danach normales Antippen).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

@@ -20,7 +20,7 @@ ingredients:
   - { qty: 1, unit: "Prise", item: "schwarzer Pfeffer aus der Mühle" }
 prep:
   - "2 Std vorher: Fleisch schneiden und marinieren (Schritte 1–3)"
-  - "Holzspieße 10 Min. in Wasser einweichen"
+  - "Holzspieße 10 Min in Wasser einweichen"
   - { later: "Tzatziki und Krautsalat anrichten, während die Spieße grillen" }
 airfryer:
   note: "Kurze Spieße nehmen (oder kürzen), damit sie in den Korb passen."
@@ -31,7 +31,7 @@ airfryer:
 ## Schritte
 1. Fleisch trocken tupfen und in 0,5–1 cm dicke Scheiben schneiden. Je nach Größe jede Scheibe entlang der Faser halbieren oder dritteln.
 2. **Marinade**: Knoblauch fein würfeln und mit Olivenöl, Zitronensaft, Oregano, Salz und Pfeffer in einer Schüssel verrühren.
-3. Fleisch in der Marinade wenden, abdecken und 2 Std. im Kühlschrank marinieren.
-4. Holzspieße 10 Min. in Wasser einweichen. Je 3–4 Fleischstücke dicht nebeneinander aufstecken.
-5. In der Grillpfanne oder auf dem Grill rundum insgesamt 8–10 Min. grillen.
+3. Fleisch in der Marinade wenden, abdecken und 2 Std im Kühlschrank marinieren.
+4. Holzspieße 10 Min in Wasser einweichen. Je 3–4 Fleischstücke dicht nebeneinander aufstecken.
+5. In der Grillpfanne oder auf dem Grill rundum insgesamt 8–10 Min grillen.
 6. Mit Tzatziki und griechischem Krautsalat servieren.

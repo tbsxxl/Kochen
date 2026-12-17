@@ -31,10 +31,10 @@ prep:
 
 ## Schritte
 1. Zwiebel schälen und fein hacken. Knoblauch fein hacken.
-2. Olivenöl in einer großen, tiefen Pfanne oder einem gusseisernen Bräter bei mittlerer Hitze erhitzen. Zwiebel 3 Min. andünsten, dann Knoblauch, Chiliflocken und Oregano zugeben und ca. 1 Min. dünsten. Tomatenmark gründlich einrühren, Wodka angießen und 2–3 Min. köcheln lassen, bis die Flüssigkeit um die Hälfte reduziert ist.
-3. Tomaten in die Soße geben, mit dem Kochlöffel oder einem Kartoffelstampfer zerkleinern und alles gut verrühren. Die Soße 12–15 Min. kochen lassen, bis sie leicht eindickt.
-4. Währenddessen einen großen Topf Wasser aufsetzen, salzen und zum Kochen bringen. Rigatoni 2 Min. kürzer als auf der Packung angegeben kochen und abgießen, dabei ca. 200 ml vom Kochwasser auffangen.
-5. Sahne in die Soße einrühren und aufkochen. Abgetropfte Rigatoni und 100 ml Kochwasser in die Soße geben und 2–3 Min. köcheln lassen, bis die Soße eindickt und die Pasta gar ist.
+2. Olivenöl in einer großen, tiefen Pfanne oder einem gusseisernen Bräter bei mittlerer Hitze erhitzen. Zwiebel 3 Min andünsten, dann Knoblauch, Chiliflocken und Oregano zugeben und ca. 1 Min dünsten. Tomatenmark gründlich einrühren, Wodka angießen und 2–3 Min köcheln lassen, bis die Flüssigkeit um die Hälfte reduziert ist.
+3. Tomaten in die Soße geben, mit dem Kochlöffel oder einem Kartoffelstampfer zerkleinern und alles gut verrühren. Die Soße 12–15 Min kochen lassen, bis sie leicht eindickt.
+4. Währenddessen einen großen Topf Wasser aufsetzen, salzen und zum Kochen bringen. Rigatoni 2 Min kürzer als auf der Packung angegeben kochen und abgießen, dabei ca. 200 ml vom Kochwasser auffangen.
+5. Sahne in die Soße einrühren und aufkochen. Abgetropfte Rigatoni und 100 ml Kochwasser in die Soße geben und 2–3 Min köcheln lassen, bis die Soße eindickt und die Pasta gar ist.
 6. Pecorino unterrühren, bis sich alles gut verbunden hat. Mit Pfeffer würzen und bei Bedarf mit Salz abschmecken.
 7. Pasta auf tiefe Teller verteilen und nach Belieben mit weiterem Pecorino bestreuen.
 

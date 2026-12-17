@@ -4349,3 +4349,63 @@ html:not(.skin):not(.retro) .stdRow.isFree b{font-size:var(--fs16, 1rem);font-we
 .weekOptsBody .weekOpts{background:var(--fill)}
 .cookEta{text-wrap:balance}
 .cookEta .etaPart{white-space:nowrap}
+
+/* ==========================================================================
+   58. Zweite Durchsicht (Dez. 2026, Besitzer: „alle“): edle Bewegung + Bedienung, nur Standard-Look wo nicht anders vermerkt
+   A2 Umschalter mit gleitender Markierung (.segThumb aus bindSegGlide() in utils.js)
+   A3 Aufklapper blenden ihren Inhalt weich ein
+   U1 kurze Überschrift über langen Schritten (.stepHead aus paintHeads() in recipe.js)
+   U2 Einkaufsliste: Knopfleiste in einer Zeile – „Einkaufen“ vorn, Teilen und REWE als runde Symbolknöpfe
+   (A1 Schrittwechsel und A4 Abhaken laufen per WAAPI in recipe.js/shopping.js)
+   ========================================================================== */
+.segThumb{display:none}
+html:not(.skin):not(.retro) :is(.segmented, .cookTabs){position:relative}
+html:not(.skin):not(.retro) .segThumb{display:block;position:absolute;left:0;z-index:0;pointer-events:none;opacity:0;
+  transition:transform .26s var(--easeSheet), opacity .2s ease}
+html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab){position:relative;z-index:1;transition:color .26s var(--easeSheet)}
+html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab).active{background:transparent !important;box-shadow:none !important}
+@media (prefers-reduced-motion: reduce){ html:not(.skin):not(.retro) .segThumb{transition:opacity .15s ease} }
+
+@keyframes detIn{from{opacity:0;transform:translate3d(0,-4px,0)}to{opacity:1;transform:none}}
+@keyframes detFade{from{opacity:0}to{opacity:1}}
+details[open] > :not(summary){animation:detIn .22s var(--easeIn) both}
+@media (prefers-reduced-motion: reduce){ details[open] > :not(summary){animation:detFade .15s ease both} }
+
+.stepHead{display:none}
+html:not(.skin):not(.retro) .stepHead{display:block;margin:0 0 3px;font-weight:600;font-size:var(--fs16, 1rem);line-height:1.3;color:var(--text)}
+html:not(.skin):not(.retro) .recipeBody ol > li.stepDone .stepHead{color:inherit}
+
+html:not(.skin):not(.retro) .shopToolbarBtns #shopModeBtn{order:-1}
+html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #reweStart){width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #reweStart) svg{width:20px;height:20px}
+
+/* ==========================================================================
+   59. Edle Bewegung (Dez. 2026, Besitzer: „Jo“ zu allen vier), nur Standard-Look
+   - Blatt offen: Seite dahinter rückt zurück wie in iOS (html.sheetOpen aus bindDialogs(), Ursprung = Bildschirmmitte über --sheetY)
+   - Kochmodus wächst aus dem „Kochen“-Knopf (--ckOrigin aus openCook())
+   - Fortschrittslinie gleitet weich zur neuen Länge
+   - „Guten Appetit!“: Sterne erscheinen nacheinander mit leichtem Federn (einmaliger Moment)
+   ========================================================================== */
+html:not(.skin):not(.retro) .appMain{transform-origin:50% calc(var(--sheetY, 0px) + 50vh);transition:transform .3s var(--easeIn)}
+html.sheetOpen:not(.skin):not(.retro):not(:has(.cookOverlay.open)) .appMain{transform:scale(.955);transition:transform .42s var(--easeSheet)}
+html.sheetOpen:not(.skin):not(.retro) .recipeBack{opacity:0;transition:opacity .2s ease}
+html:not(.skin):not(.retro) .cookOverlay{transform-origin:var(--ckOrigin, 50% 100%)}
+html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:scale(.94)}
+html:not(.skin):not(.retro) .cookProgressBar{transition:transform .3s var(--easeIn)}
+@keyframes cdStarIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:cdStarIn .48s cubic-bezier(.34,1.45,.64,1) both}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(1){animation-delay:.22s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(2){animation-delay:.28s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(3){animation-delay:.34s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(4){animation-delay:.40s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(5){animation-delay:.46s}
+@media (prefers-reduced-motion: reduce){
+  html.sheetOpen:not(.skin):not(.retro) .appMain{transform:none}
+  html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:none}
+  html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:none}
+}
+
+/* Rasteransicht (Dez. 2026, Bildschirmfoto des Besitzers): „Saison“ ragte bei langen Zeiten („ca. 2 Std 30 Min + …“) über den Kartenrand –
+   passt es nicht neben die Zeit, rutscht es in die nächste Zeile */
+html:not(.listCards) .grid .recipeMeta:has(.metaSeason){flex-wrap:wrap;row-gap:2px;min-width:0}
+html:not(.listCards) .grid .recipeMeta .metaSeason{flex:none}

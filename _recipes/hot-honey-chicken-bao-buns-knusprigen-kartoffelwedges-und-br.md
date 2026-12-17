@@ -39,13 +39,13 @@ airfryer:
 ---
 
 ## Schritte
-1. Backofen auf 220 °C Ober-/Unterhitze (200 °C Umluft) vorheizen. Reichlich Wasser im Wasserkocher erhitzen. Kartoffeln halbieren und in Spalten schneiden. Kartoffeln auf einem mit Backpapier belegten Backblech verteilen, mit 1 EL Olivenöl, Salz und Pfeffer vermengen und 25–30 Min. im Ofen garen.
+1. Backofen auf 220 °C Ober-/Unterhitze (200 °C Umluft) vorheizen. Reichlich Wasser im Wasserkocher erhitzen. Kartoffeln halbieren und in Spalten schneiden. Kartoffeln auf einem mit Backpapier belegten Backblech verteilen, mit 1 EL Olivenöl, Salz und Pfeffer vermengen und 25–30 Min im Ofen garen.
 2. Zitrone vierteln. In einer kleinen Schüssel Sriracha, Mayonnaise und 1 EL Honig vermengen. In einer großen Schüssel Maisstärke, Piri-Piri-Gewürzmischung, Salz und Pfeffer vermengen.
-3. In einer großen Schüssel Coleslaw-Mix mit heißem Wasser übergießen, 5 Min. ziehen lassen, durch ein Sieb abgießen und mit kaltem Wasser abspülen. Mit 1 EL Olivenöl, Saft von 2 Zitronenspalten, Salz, Pfeffer und Zucker vermengen.
+3. In einer großen Schüssel Coleslaw-Mix mit heißem Wasser übergießen, 5 Min ziehen lassen, durch ein Sieb abgießen und mit kaltem Wasser abspülen. Mit 1 EL Olivenöl, Saft von 2 Zitronenspalten, Salz, Pfeffer und Zucker vermengen.
 4. Nach der Hälfte der Garzeit Kartoffeln mit Hartkäse bestreuen. Brokkolini daneben auf das Backblech geben und für die restliche Zeit mitgaren.
-5. Hähnchen in 1 cm breite Streifen schneiden, in die Schüssel mit der Stärke geben und vermengen. In einer großen Pfanne 3 EL Öl erhitzen. Hähnchen darin 3–4 Min. goldbraun anbraten.
-6. Bao Buns mit etwas Wasser beträufeln, locker in Alufolie einwickeln und 3–4 Min. im Ofen aufbacken.
+5. Hähnchen in 1 cm breite Streifen schneiden, in die Schüssel mit der Stärke geben und vermengen. In einer großen Pfanne 3 EL Öl erhitzen. Hähnchen darin 3–4 Min goldbraun anbraten.
+6. Bao Buns mit etwas Wasser beträufeln, locker in Alufolie einwickeln und 3–4 Min im Ofen aufbacken.
 7. Coleslaw und Hähnchen in die Bao Buns geben und mit der Hot-Honey-Mayo toppen. Brokkolini, Kartoffelspalten und restlichen Coleslaw daneben anrichten. Mit restlichen Zitronenspalten servieren.
 
 ## Tipps
-- Mit Mikrowelle: Bao Buns abgedeckt bei 800 Watt 1 Min. erwärmen statt im Ofen aufzubacken.
+- Mit Mikrowelle: Bao Buns abgedeckt bei 800 Watt 1 Min erwärmen statt im Ofen aufzubacken.

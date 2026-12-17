@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 6039
+/Length 6032
 >>
 stream
 0.5670000000000001 w
@@ -158,8 +158,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-515.4519685039371097 270.7797637795274568 Td
-(0,5 TL) Tj
+523.6519685039370415 270.7797637795274568 Td
+(½ TL) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -177,8 +177,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-509.9519685039371097 250.9372440944881646 Td
-(0,25 TL) Tj
+515.4519685039371097 250.9372440944881646 Td
+(1/4 TL) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -196,8 +196,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-509.9519685039371097 231.0947244094487587 Td
-(0,25 TL) Tj
+515.4519685039371097 231.0947244094487587 Td
+(1/4 TL) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -234,8 +234,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-515.4519685039371097 191.4096850393700606 Td
-(0,5 TL) Tj
+523.6519685039370415 191.4096850393700606 Td
+(½ TL) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -289,7 +289,7 @@ BT
 76.5354330708661479 109.2049606299210609 Td
 (Blanchieren: Einen großen Topf zur Hälfte mit Wasser füllen und aufkochen. Daneben eine Schüssel) Tj
 T* (mit Eiswasser bereitstellen. Den Schweinebauch mit der Schwarte nach unten vorsichtig ins) Tj
-T* (kochende Wasser geben und etwa 1 Min. blanchieren, bis die Schwarte die Farbe wechselt. Wenden) Tj
+T* (kochende Wasser geben und etwa 1 Min blanchieren, bis die Schwarte die Farbe wechselt. Wenden) Tj
 T* (und weitere 45 Sek. garen, bis das Fleisch von rosa zu grau wechselt.) Tj
 ET
 BT
@@ -318,7 +318,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 5819
+/Length 5814
 >>
 stream
 0.5669291338582678 w
@@ -390,7 +390,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 664.4411811023621794 Td
 (Schwarte trocknen: Den Bauch mit der Schwarte nach oben drehen, großzügig mit grobem Meersalz) Tj
-T* (bestreuen und 10 Min. unabgedeckt ruhen lassen. Das Salz mit einem Messer abschaben und die) Tj
+T* (bestreuen und 10 Min unabgedeckt ruhen lassen. Das Salz mit einem Messer abschaben und die) Tj
 T* (Schwarte trockentupfen. Den Reisessig mit dem Rücken eines Löffels gleichmäßig auf der Schwarte) Tj
 T* (verteilen.) Tj
 ET
@@ -416,7 +416,7 @@ BT
 (Kühl ruhen lassen: Zwei Lagen Alufolie übereinanderlegen, die 8-10 cm größer sind als der Bauch.) Tj
 T* (Den Bauch mit der Schwarte nach oben in die Mitte legen und die Ränder der Folie zu einer Wanne) Tj
 T* (hochfalten, die bis zur Schwarte reicht; Ecken gut zusammendrücken. Auf ein Blech setzen und) Tj
-T* (mindestens 12 Std. im Kühlschrank durchtrocknen lassen.) Tj
+T* (mindestens 12 Std im Kühlschrank durchtrocknen lassen.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 537.4490551181102092 m
@@ -438,9 +438,9 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 534.0474803149605805 Td
 (Rösten: Backofen auf 190 °C vorheizen. 200 ml Wasser in eine tiefe Fettpfanne geben, ein Gitter) Tj
-T* (daraufsetzen und den Bauch mitsamt Folienwanne daraufstellen. Bei 175 °C 20 Min. rösten, dann) Tj
-T* (die Temperatur auf 200 °C erhöhen und weitere 35 Min. rösten, bis die Schwarte knusprig ist.) Tj
-T* (Vorsichtig aus dem Ofen nehmen, 1 Std. ruhen lassen und erst dann aufschneiden.) Tj
+T* (daraufsetzen und den Bauch mitsamt Folienwanne daraufstellen. Bei 175 °C 20 Min rösten, dann die) Tj
+T* (Temperatur auf 200 °C erhöhen und weitere 35 Min rösten, bis die Schwarte knusprig ist. Vorsichtig) Tj
+T* (aus dem Ofen nehmen, 1 Std ruhen lassen und erst dann aufschneiden.) Tj
 ET
 BT
 /F1 8 Tf
@@ -709,7 +709,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261030213858-00'00')
+/CreationDate (D:20261217183933-00'00')
 >>
 endobj
 23 0 obj
@@ -723,36 +723,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000012251 00000 n 
-0000030351 00000 n 
+0000012239 00000 n 
+0000030339 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
-0000006243 00000 n 
-0000006380 00000 n 
-0000012314 00000 n 
-0000012439 00000 n 
-0000012569 00000 n 
-0000012702 00000 n 
-0000012840 00000 n 
-0000012964 00000 n 
-0000013093 00000 n 
-0000013225 00000 n 
-0000013361 00000 n 
-0000013489 00000 n 
-0000013616 00000 n 
-0000013745 00000 n 
-0000013878 00000 n 
-0000013980 00000 n 
-0000014076 00000 n 
-0000030612 00000 n 
-0000030698 00000 n 
+0000006236 00000 n 
+0000006373 00000 n 
+0000012302 00000 n 
+0000012427 00000 n 
+0000012557 00000 n 
+0000012690 00000 n 
+0000012828 00000 n 
+0000012952 00000 n 
+0000013081 00000 n 
+0000013213 00000 n 
+0000013349 00000 n 
+0000013477 00000 n 
+0000013604 00000 n 
+0000013733 00000 n 
+0000013866 00000 n 
+0000013968 00000 n 
+0000014064 00000 n 
+0000030600 00000 n 
+0000030686 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <9BC27C0E4A2F193306569C072E4EC0F7> <9BC27C0E4A2F193306569C072E4EC0F7> ]
+/ID [ <4460A104B2C1162273286B43AD52CA86> <4460A104B2C1162273286B43AD52CA86> ]
 >>
 startxref
-30802
+30790
 %%EOF
