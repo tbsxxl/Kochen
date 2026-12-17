@@ -422,8 +422,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Abhaken (gekauft) zurück in den Schrank.
 - **Zweite Ideenliste (Dez. 2026, alle zehn vom Besitzer gewählt, Abschnitt 53 in `styles.css`):**
   **Ersatz** – „Fehlt etwas?“ unter den Zutaten und im Zutaten-Reiter des Kochmodus (`#subBox`/`#cookSubBox`, `renderSubs()` in recipe.js, Tabelle `SUBS` +
-  `subFor()` in utils.js; eigene Tipps je Rezept per Front Matter `subs: [{ for, tip }]` gehen vor – z. B. Marry Me Chicken (Original nach Delish) mit den
-  HelloFresh-Zutaten als Ersatz; Worker/upload.js reichen `subs` beim Bearbeiten durch). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
+  `subFor()` in utils.js; eigene Tipps je Rezept per Front Matter `subs: [{ for, tip }]` gehen vor (z. B. `- { for: "Sahne", tip: "…" }`);
+  Worker/upload.js reichen `subs` beim Bearbeiten durch. Marry Me Chicken gibt es zweimal: `marry-me-chicken` = HelloFresh, `marry-me-chicken-parmesan` = nach
+  Little Sunny Kitchen (Schritte in eigenen Worten – deren Text darf nicht kopiert werden)). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
   Fläche (`formFactor()` in recipe.js); im Formular Feld „Backform“, Worker übernimmt `form` (gesetzt bei Tiramisu, Lasagne, Nudelauflauf).
   **Währenddessen** – Schritt mit ≥ 8 Min Garzeit ohne Zutun (`PASSIVE`) zeigt die nächsten ein bis zwei Schritte zum Springen (`#ckWhile`, `whileSteps()`),
   bis zu einem Schritt, der das Ergebnis braucht (`NEEDS`). **Kühlschrank-Reste** – `KOCHBUCH_UTILS.fridge` (`kochbuch.fridge`, synchronisiert, 3 Tage),
