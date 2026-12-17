@@ -19,12 +19,12 @@ ingredients:
   - { qty: 1, unit: "TL", item: "Feines Salz" }
   - { qty: "optional", unit: "", item: "Basilikumblätter (4–6 Stück)" }
   - { qty: "optional", unit: "", item: "Olivenöl (1 TL)" }
-  - { section: "Belag (pro Pizza)" }
-  - { qty: "80–100", unit: "g", item: "Mozzarella" }
-  - { qty: 3, unit: "Scheiben", item: "Parmaschinken" }
-  - { qty: 1, unit: "Handvoll", item: "Rucola" }
+  - { section: "Belag" }
+  - { qty: 600, unit: "g", item: "Mozzarella" }
+  - { qty: 18, unit: "Scheiben", item: "Parmaschinken" }
+  - { qty: 150, unit: "g", item: "Rucola" }
   - { qty: "n. B.", unit: "", item: "Frisch geriebener Parmesan" }
-  - { qty: 1, unit: "EL", item: "Hochwertiges Olivenöl" }
+  - { qty: 6, unit: "EL", item: "Hochwertiges Olivenöl" }
 prep:
   - "Am Vortag: Teig kneten und 24 Std im Kühlschrank reifen lassen"
   - "2–3 Std vorher: Teiglinge portionieren und bei Raumtemperatur entspannen lassen"
@@ -42,9 +42,9 @@ prep:
 5. 2–3 Stunden vor dem Backen bei Raumtemperatur entspannen lassen.
 6. Soße: Tomaten per Hand zerdrücken oder grob pürieren. Salz einrühren, optional Basilikum und Olivenöl zugeben. Nicht vorkochen.
 7. Teigling von innen nach außen drücken (Rand luftig lassen).
-8. 60–80 g Soße dünn auftragen und Mozzarella verteilen.
+8. 60–80 g Soße dünn auftragen und ca. 100 g Mozzarella verteilen.
 9. Backen: Haushaltsbackofen (250–300 °C, Stein/Stahl) 6–9 Min oder Pizzaofen (400–450 °C) 60–90 Sek.
-10. Nach dem Backen Parmaschinken auflegen, Rucola verteilen, Parmesan darüber reiben und mit Olivenöl beträufeln.
+10. Nach dem Backen 3 Scheiben Parmaschinken auflegen, eine Handvoll Rucola verteilen, Parmesan darüber reiben und mit 1 EL Olivenöl beträufeln.
 
 ## Tipps
 

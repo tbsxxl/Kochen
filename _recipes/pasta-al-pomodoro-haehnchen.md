@@ -13,7 +13,7 @@ ingredients:
   - { section: "Pasta" }
   - { qty: 250, unit: "g", item: "Penne" }
   - { section: "Hähnchen-Tomatensoße" }
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 4, unit: "g", item: "Paprika-Gewürzmischung" }
   - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 390, unit: "g", item: "Hühnerbrühe" }

@@ -20,7 +20,7 @@ ingredients:
   - { qty: 40, unit: "ml", item: "Sojasoße" }
   - { qty: 16, unit: "g", item: "Worcestersauce" }
   - { qty: 32, unit: "g", item: "Maisstärke" }
-  - { qty: 480, unit: "g", item: "Entenbrust" }
+  - { qty: 700, unit: "g", item: "Entenbrust" }
   - { qty: 600, unit: "ml", item: "Wasser, für den Reis" }
   - { qty: 200, unit: "ml", item: "Wasser, für die Soße" }
   - { qty: 2, unit: "TL", item: "Zucker" }
