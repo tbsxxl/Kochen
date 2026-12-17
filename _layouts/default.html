@@ -415,9 +415,21 @@
     }
     apply();
 
+    // Abschnitt 61 (Dez. 2026): Hell/Dunkel und Farbwelt breiten sich als Kreis vom angetippten Knopf aus (View Transitions, nur Standard-Look)
+    function reveal(btn, fn){
+      const h = document.documentElement;
+      if (!document.startViewTransition || h.classList.contains('skin') || h.classList.contains('retro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn();
+      const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      h.style.setProperty('--rvX', x + 'px'); h.style.setProperty('--rvY', y + 'px');
+      h.style.setProperty('--rvR', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+      h.classList.add('themeReveal');
+      try { document.startViewTransition(fn).finished.finally(()=> h.classList.remove('themeReveal')); }
+      catch(e){ h.classList.remove('themeReveal'); fn(); }
+    }
     themeOpts.forEach(b=> b.addEventListener('click', ()=>{
+      if (b.classList.contains('active')) return;
       if (b.dataset.themeOpt === 'auto') { try{ localStorage.removeItem(themeKey); }catch{} } else set(themeKey, b.dataset.themeOpt);
-      apply();
+      reveal(b, apply);   // gespeichert ist sofort, umgefärbt wird im Übergang (ein Bild später)
     }));
     darkMq?.addEventListener?.('change', apply);
     listOpts.forEach(b=> b.addEventListener('click', ()=>{
@@ -459,7 +471,7 @@
     });
     skinOverlay?.addEventListener('click', closeSkin);
     document.getElementById('skinClose')?.addEventListener('click', closeSkin);
-    document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ set('kochbuch.ui.stdColor', b.dataset.stdOpt); apply(); }));
+    document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ if (b.getAttribute('aria-checked') === 'true') return; set('kochbuch.ui.stdColor', b.dataset.stdOpt); reveal(b, apply); }));
     skinOpts.forEach(b=> b.addEventListener('click', ()=>{
       if (b.dataset.skinOpt === 'standard') { try{ localStorage.removeItem(skinKey); }catch{} } else set(skinKey, b.dataset.skinOpt);
       apply();

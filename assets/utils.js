@@ -913,6 +913,8 @@
       b.addEventListener('click', ()=>{ el.classList.remove('show'); try{ action.run(); }catch{} });
       el.appendChild(b);
     }
+    // Ablauf-Linie (Abschnitt 61): zeigt, wie lange „Rückgängig“ noch geht
+    if(action){ const t = document.createElement('span'); t.className = 'uiToastTime'; t.setAttribute('aria-hidden','true'); el.appendChild(t); }
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(()=> el.classList.remove('show'), action ? 5000 : 2400);
@@ -956,8 +958,25 @@
       run.oncancel = ()=> d.remove();
     }catch{}
   }
+  // Abschnitt 61 (Dez. 2026): nur Standard-Look und ohne „Bewegung reduzieren“
+  const calm = ()=>{ const h = document.documentElement; return h.classList.contains('skin') || h.classList.contains('retro') || matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  // Zahl rollt: dir > 0 = neue Zahl kommt von unten (mehr), < 0 von oben (weniger)
+  function roll(el, dir){
+    if(!el || !dir || calm() || !el.animate) return;
+    el.animate([{ transform: `translate3d(0,${dir > 0 ? '.5em' : '-.5em'},0)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+  }
+  // Sterne füllen sich nacheinander bis zum gewählten (nur beim Erhöhen)
+  function starsFill(stars, from, to){
+    if(calm()) return false;
+    let any = false;
+    stars.forEach((b)=>{ const n = Number(b.dataset.star); if(n > from && n <= to && b.animate){ any = true;
+      b.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.14)', offset: .55 }, { transform: 'scale(1)' }], { duration: 300, delay: (n - from - 1) * 45, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); } });
+    return any;
+  }
   window.KOCHBUCH_UI = {
     haptic,
+    roll,
+    starsFill,
     toast,
     flyTo,
     saveFile,

@@ -119,6 +119,10 @@
     const removed = !f[id] && (act === 'remove' || act === 'minus');
     setFreezer(f);
     render();
+    if(!removed && (act === 'plus' || act === 'minus')){
+      const card = [...host.querySelectorAll('[data-id]')].find((c)=> c.getAttribute('data-id') === id);
+      window.KOCHBUCH_UI?.roll?.(card?.querySelector('.stepVal'), act === 'plus' ? 1 : -1);
+    }
     if(removed && window.KOCHBUCH_UI?.toast){
       const saved = { ...entry, portions: act === 'minus' ? 1 : entry.portions };
       window.KOCHBUCH_UI.toast('Aus der Kühltruhe entfernt', { label: 'Rückgängig', run: ()=>{

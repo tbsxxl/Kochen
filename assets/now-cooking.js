@@ -34,6 +34,20 @@
   $(".nowCookingImg").addEventListener("error", ()=>{ $(".nowCookingImg").hidden = true; $(".nowCookingEgg").hidden = false; });
 
   let target = "";
+  // Abschnitt 61 (Dez. 2026): Kapsel gleitet von unten herein und beim Ausblenden wieder hinunter (Standard-Look)
+  let outTimer = 0;
+  function slide(show){
+    const h = document.documentElement;
+    const calm = h.classList.contains("skin") || h.classList.contains("retro") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const visible = !bar.hidden && !bar.classList.contains("ncOut");
+    if(show === visible) return;
+    clearTimeout(outTimer);
+    if(show){ bar.classList.remove("ncOut"); bar.hidden = false; if(!calm && seen){ bar.classList.remove("ncIn"); void bar.offsetWidth; bar.classList.add("ncIn"); } return; }
+    if(calm || bar.hidden){ bar.hidden = true; return; }
+    bar.classList.remove("ncIn"); bar.classList.add("ncOut");
+    outTimer = setTimeout(()=>{ bar.hidden = true; bar.classList.remove("ncOut"); }, 220);
+  }
+  let seen = false; setTimeout(()=>{ seen = true; }, 600);   // beim Seitenaufbau steht sie einfach da
   function render(){
     const c = cooking();
     const timers = T ? T.list() : [];
@@ -41,7 +55,7 @@
     // (außer es läuft ein Timer, dessen Restzeit sie zeigt).
     const here = c && !timers.length && (window.RECIPE_DATA && window.RECIPE_DATA.id === c.id);
     const show = !cookOpen && !here && (c || timers.length);
-    bar.hidden = !show;
+    slide(!!show);
     document.body.classList.toggle("hasNowCooking", !!show);
     if(!show) return;
 

@@ -403,6 +403,7 @@ function renderGroup(container, items, checks){
     showBase();
     if(n !== prev){
       lightTap();
+      UI.roll?.(servingsInput, n - prev);
     }
   }
 
@@ -456,9 +457,10 @@ function renderGroup(container, items, checks){
     const total = rows.reduce((a, r)=> a + r.kc, 0), prot = rows.reduce((a, r)=> a + r.pr, 0);
     const top = rows.slice(0, 7), rest = rows.slice(7), max = top[0] ? top[0].kc : 1;
     const short = (t)=> String(t).split(/,|\(/)[0].trim();
-    const row = (name, g, kc, pr)=> `<li class="nutriRow"><span class="nutriName">${escS(name)}${g ? `<span class="nutriG"> · ${Math.round(g)} g</span>` : ""}</span><span class="nutriKc num">${Math.round(kc)} kcal</span><span class="nutriPr num">${Math.round(pr)} g Eiweiß</span><span class="nutriBar" style="--w:${Math.max(2, Math.round(kc / max * 100))}%" aria-hidden="true"></span></li>`;
+    const row = (name, g, kc, pr)=> `<li class="nutriRow"><span class="nutriName">${escS(name)}${g ? `<span class="nutriG"> · ${Math.round(g)} g</span>` : ""}</span><span class="nutriKc num">${Math.round(kc)} kcal</span><span class="nutriPr num">${Math.round(pr)} g Eiweiß</span><span class="nutriBar" style="--w:${Math.max(2, Math.round(kc / max * 100))}%;--s:${Math.max(2, Math.round(kc / max * 100)) / 100}" aria-hidden="true"></span></li>`;
     $("#nutriTotal").textContent = `ca. ${Math.round(total / 10) * 10} kcal · ${Math.round(prot)} g Eiweiß`;
     $("#nutriRows").innerHTML = top.map((r)=> row(short(r.item), r.g, r.kc, r.pr)).join("") + (rest.length ? row(`${rest.length} weitere Zutaten`, 0, rest.reduce((a, r)=> a + r.kc, 0), rest.reduce((a, r)=> a + r.pr, 0)) : "");
+    $("#nutriRows").querySelectorAll(".nutriBar").forEach((b, i)=> b.style.setProperty("--i", i));
     nOv?.classList.add("open"); nSheet.classList.add("open"); nSheet.setAttribute("aria-hidden", "false");
   }
   function closeNutri(){ nOv?.classList.remove("open"); nSheet?.classList.remove("open"); nSheet?.setAttribute("aria-hidden", "true"); }
@@ -933,7 +935,17 @@ const cookOverlay = $("#cookOverlay");
   const USED_KEY = "kochbuch.ui.ingUsed";
   function usedSet(){ const e = (ls.get(USED_KEY, {}) || {})[data.id]; return e && Date.now() - e.t < 12 * 3600e3 ? new Set(e.idx || []) : new Set(); }
   function saveUsed(set){ const all = ls.get(USED_KEY, {}) || {}; if(set.size) all[data.id] = { t: Date.now(), idx: [...set] }; else delete all[data.id]; ls.set(USED_KEY, all); }
-  function toggleUsed(idx){ const u = usedSet(); u.has(idx) ? u.delete(idx) : u.add(idx); saveUsed(u); paintUsed(); lightTap(); }
+  function toggleUsed(idx){
+    const u = usedSet(), on = !u.has(idx); on ? u.add(idx) : u.delete(idx); saveUsed(u); paintUsed(); lightTap();
+    // Abschnitt 61: der Strich zeichnet sich von links nach rechts (nur einzeilige Namen, sonst sofort durchgestrichen)
+    const h = document.documentElement;
+    if(!on || h.classList.contains("skin") || h.classList.contains("retro") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(`#cookOverlay [data-used-idx="${idx}"]`).forEach((el)=>{
+      const name = el.querySelector(".cookIngName, span"); if(!name || name.getClientRects().length !== 1) return;
+      el.classList.remove("strikeNow"); void el.offsetWidth; el.classList.add("strikeNow");
+      setTimeout(()=> el.classList.remove("strikeNow"), 420);
+    });
+  }
   function paintUsed(){
     const u = usedSet();
     document.querySelectorAll("#cookOverlay [data-used-idx]").forEach((el)=>{
@@ -1460,7 +1472,7 @@ const cookOverlay = $("#cookOverlay");
   $("#cdLeft")?.addEventListener("click", (ev)=>{
     const b = ev.target.closest("[data-left]"); if(!b) return;
     const a = b.dataset.left;
-    if(a === "minus" || a === "plus"){ leftN = Math.max(1, Math.min(20, leftN + (a === "plus" ? 1 : -1))); lightTap(); renderLeft(); return; }
+    if(a === "minus" || a === "plus"){ const was = leftN; leftN = Math.max(1, Math.min(20, leftN + (a === "plus" ? 1 : -1))); lightTap(); renderLeft(); UI.roll?.($("#cdLeftN"), leftN - was); return; }
     if(a === "freeze"){
       const f = U.freezer.get(); U.freezer.setCount(data.id, (Number(f[data.id]?.portions) || 0) + leftN, f); U.freezer.set(f);
       if(typeof window.updateFavBadges === "function") window.updateFavBadges();
@@ -1492,7 +1504,9 @@ const cookOverlay = $("#cookOverlay");
   cookDone?.addEventListener("click", (ev)=>{
     const b = ev.target.closest(".cdStar"); if(!b) return;
     const n = Number(b.dataset.star);
-    saveNote({ rating: noteEntry().rating === n ? 0 : n }); renderNotes(); paintDoneStars(); lightTap(); pop(b);
+    const was = noteEntry().rating || 0, now = was === n ? 0 : n;
+    saveNote({ rating: now }); renderNotes(); paintDoneStars(); lightTap();
+    if(!(now > was && UI.starsFill?.(cookDone.querySelectorAll(".cdStar"), was, now))) pop(b);
   });
   $("#cookDoneClose")?.addEventListener("click", ()=>{ closeCook(); hideDone(); setTimeout(()=>{ pop(cookingQuick); flash(statsLine); }, 280); UI.toast?.("Als gekocht gespeichert"); });
   // Sprachsteuerung (Dez. 2026, „ohne Hände“): mit nassen Händen „weiter“, „zurück“, „Timer“ oder „vorlesen“ sagen.
@@ -1614,8 +1628,10 @@ const cookOverlay = $("#cookOverlay");
   starsEl?.addEventListener("click", (ev)=>{
     const b = ev.target.closest(".star"); if(!b) return;
     const n = Number(b.dataset.star);
-    saveNote({ rating: noteEntry().rating === n ? 0 : n });   // gleicher Stern nochmal = Bewertung entfernen
-    renderNotes(); lightTap(); pop(b);
+    const was = noteEntry().rating || 0, now = was === n ? 0 : n;
+    saveNote({ rating: now });   // gleicher Stern nochmal = Bewertung entfernen
+    renderNotes(); lightTap();
+    if(!(now > was && UI.starsFill?.(starsEl.querySelectorAll(".star"), was, now))) pop(b);
   });
   let noteTimer = null;
   notesText?.addEventListener("input", ()=>{

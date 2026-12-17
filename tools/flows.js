@@ -121,7 +121,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
 
   // ---------- Einstellungen ----------
   await page.tap('#moreBtn'); await page.waitForTimeout(300);
-  await page.tap('[data-theme-opt="dark"]');
+  await page.tap('[data-theme-opt="dark"]'); await page.waitForTimeout(700);   // Kreis-Übergang (Abschnitt 61) färbt ein Bild später um
   check(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark'), 'Darstellung „Dunkel“ wirkt nicht');
   await page.tap('[data-list-opt="cards"]');
   check(await page.evaluate(() => getComputedStyle(document.querySelector('#recipeGrid')).gridTemplateColumns.split(' ').length === 1), 'Rezeptliste „Karten“ wirkt nicht');
