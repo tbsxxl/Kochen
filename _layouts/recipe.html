@@ -294,12 +294,14 @@ layout: default
     <button class="navIconBtn pressable" id="planSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody planSheetBody">
+    <div class="planScroll">
     <p class="planSheetHint">Du kannst auch mehrere Tage wählen.</p>
     <button class="sheetRow planLeftoverRow" id="planLeftover" type="button" role="switch" aria-checked="false" disabled>
       <span class="planLeftoverText"><span>Einmal kochen, Reste essen</span><span class="planLeftoverSub">Ab zwei Tagen: eingekauft wird nur für den ersten Tag.</span></span>
       <span class="sheetSwitch" aria-hidden="true"></span>
     </button>
     <div id="planDays"></div>
+    </div>
     <button class="btn action planDone" id="planDone" type="button">Fertig</button>
   </div>
 </section>

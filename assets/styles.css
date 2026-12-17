@@ -4426,3 +4426,14 @@ html:not(.skin):not(.retro) .timerAlert.open .timerAlertCard{transition:transfor
   html:not(.skin):not(.retro) .stdSay.sayIn .sayW{animation:none}
   html:not(.skin):not(.retro) .timerAlert.open .timerAlertCard{transition:none}
 }
+
+/* Planen-Blatt (Dez. 2026, Wunsch des Besitzers): bis 8 Wochen im Voraus, Wochen-Zwischenzeilen, „Weitere 2 Wochen“.
+   Der Schalter „Einmal kochen, Reste essen“ darf in der Spalte nicht schrumpfen (Hinweistext ragte sonst aus der Fläche). */
+.planSheetBody > .planDone{flex-shrink:0}
+/* Hinweis, Schalter und Tage scrollen gemeinsam – nichts wird gequetscht, „Fertig“ bleibt sichtbar (auch bei 200 % Schrift) */
+.planSheetBody .planScroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.planSheetBody .planScroll #planDays{overflow:visible;min-height:auto}
+.planSheetBody .planScroll > *{flex-shrink:0}
+.planWeekHead{margin:14px 12px 2px;font-size:var(--fs14, .875rem);font-weight:600;color:var(--sub2)}
+.planMore{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:var(--rPill, 999px);
+  background:var(--fill);color:var(--leaf);font:inherit;font-weight:600}

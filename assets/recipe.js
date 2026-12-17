@@ -765,14 +765,21 @@ function renderGroup(container, items, checks){
     U.plan.set(plan);
   }
   function leftoverOn(){ return planLeftover?.getAttribute('aria-checked') === 'true'; }
+  // Weiter im Voraus planen (Dez. 2026, Wunsch des Besitzers): erst 14 Tage, „Weitere 2 Wochen“ bis 8 Wochen; ab der zweiten Woche Zwischenzeilen je Woche
+  const PLAN_STEP = 14, PLAN_MAX = 56;
+  let planRange = PLAN_STEP;
   function renderPlanDays(){
     const plan = U.plan.get();
     const today = new Date(); today.setHours(12,0,0,0);
     const mine = myDays(plan);
+    // schon geplante spätere Tage immer zeigen
+    const far = mine.length ? Math.round((new Date(mine[mine.length - 1] + "T12:00:00") - today) / 86400000) + 1 : 0;
+    if(far > planRange) planRange = Math.min(PLAN_MAX, Math.ceil(far / PLAN_STEP) * PLAN_STEP);
     let html = "";
-    for(let i=0;i<10;i++){
+    for(let i=0;i<planRange;i++){
       const d = new Date(today.getTime() + i*86400000);
       const k = U.plan.key(d);
+      if(i >= 7 && d.getDay() === 1) html += `<div class="planWeekHead" aria-hidden="true">Woche ab ${d.getDate()}.${d.getMonth()+1}.</div>`;
       const entries = plan[k] || [];
       const own = entries.find(e=>e.id === data.id);
       const others = entries.length - (own ? 1 : 0);
@@ -784,11 +791,13 @@ function renderGroup(container, items, checks){
         <span class="planDayCheck" aria-hidden="true"></span>
       </button>`;
     }
+    if(planRange < PLAN_MAX) html += `<button class="planMore pressable" type="button" data-plan-more>Weitere 2 Wochen</button>`;
     if(planDays) planDays.innerHTML = html;
     // Schalter immer sichtbar (kein Springen der Liste beim Antippen), erst ab zwei Tagen bedienbar
     if(planLeftover) planLeftover.disabled = mine.length < 2;
   }
   function openPlanSheet(){
+    planRange = PLAN_STEP;
     document.getElementById('recipeSheetOverlay')?.classList.remove('open');
     const rs = document.getElementById('recipeSheet');
     rs?.classList.remove('open'); rs?.setAttribute('aria-hidden','true');
@@ -819,6 +828,10 @@ function renderGroup(container, items, checks){
     applyLeftovers(leftoverOn()); renderPlanDays(); lightTap();
   });
   planDays?.addEventListener('click', (e)=>{
+    if(e.target.closest('[data-plan-more]')){
+      const sc = planDays.closest('.planScroll') || planDays, y = sc.scrollTop; planRange = Math.min(PLAN_MAX, planRange + PLAN_STEP); renderPlanDays(); sc.scrollTop = y;
+      planDays.querySelectorAll('.planDay')[planRange - PLAN_STEP]?.focus({ preventScroll: true }); lightTap(); return;
+    }
     const b = e.target.closest('[data-day]'); if(!b) return;
     const k = b.dataset.day;
     if(b.classList.contains('isPlanned')) U.plan.remove(k, data.id);
