@@ -491,6 +491,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `#weekOptsSheet` (runder Knopf `#weekOptsBtn` neben „Woche füllen“), der Plan steht wieder oben. Kochmodus: Überschrift nimmt den Satz mit der Garzeit
   (≥ 8 Min/Std + garen/backen/köcheln …), wenn der erste Satz keine Zeit hat (`title()`/`fromSentence()` in cook-scene.js: Dal „Blumenkohl garen“ statt
   „Wasser erhitzen“); Restzeit-Zeile bricht nur zwischen ganzen Teilen um (`.etaPart`). Blatt-Titel „Mehr“/„Skin“ sind `h2`.
+- **Zweite Durchsicht (Dez. 2026, Besitzer: „alle“, Abschnitt 58 in `styles.css`):** Kochmodus-Schrittwechsel gleitet aus der Richtung herein (`ckSlide()`
+  in recipe.js, 240 ms, nicht bei Pfeiltasten/beim Öffnen). Umschalter (`.segmented`, `.cookTabs`) mit gleitender Markierung `.segThumb` (`bindSegGlide()` in
+  utils.js, nur Standard-Look; liest Farbe/Schatten des aktiven Knopfs). Aufklapper (`details`) blenden ihren Inhalt ein. Einkaufsliste: abgehakte Zeile
+  gleitet nach „Erledigt“ (`flipRender()` in shopping.js, FLIP mit transform), Knopfleiste in einer Zeile (Einkaufen vorn, Teilen/REWE rund). Lange Schritte
+  (≥ 160 Zeichen, ohne eigene **Überschrift**) zeigen eine kurze `.stepHead` aus `KOCHBUCH_COOKSCENE.analyze()` (`paintHeads()` in recipe.js; aria-hidden,
+  collectSteps/PDF lassen sie weg). Zeitangaben in allen Rezepten „Min“/„Std“ ohne Punkt mitten im Satz.
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern

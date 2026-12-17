@@ -265,11 +265,27 @@
           row.setAttribute("aria-checked", now ? "true" : "false");
           const lead = row.querySelector(".uLead > span");
           if(lead) lead.innerHTML = now ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "";
-          setTimeout(render, 220);
+          setTimeout(flipRender, 240);
         } else render();
       },
     });
     group.querySelectorAll(".uRow").forEach((row, idx)=> enhanceRow(row, items[idx]));
+  }
+
+  // Nach dem Abhaken neu aufbauen und jede Zeile von ihrer alten an die neue Stelle gleiten lassen (Dez. 2026, Durchsicht A4, FLIP nur mit transform):
+  // der abgehakte Artikel wandert sichtbar nach „Erledigt“, die Lücke schließt sich weich
+  function flipRender(){
+    const key = (el)=> el.classList.contains("uRow") ? "r" + el.dataset.id : "h" + (el.firstChild?.textContent || "");
+    const els = ()=> [...listEl.querySelectorAll(".uRow[data-id], .shopSectionHead")];
+    const before = new Map(els().map((el)=> [key(el), el.getBoundingClientRect().top]));
+    render();
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    els().forEach((el)=>{
+      const top = before.get(key(el));
+      if(top === undefined){ el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return; }
+      const dy = top - el.getBoundingClientRect().top;
+      if(Math.abs(dy) > 1) el.animate?.([{ transform: `translate3d(0,${dy}px,0)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.32,.72,0,1)" });
+    });
   }
 
   // ---------- Gesten: nach links wischen = löschen, lange drücken / Menge antippen = bearbeiten ----------

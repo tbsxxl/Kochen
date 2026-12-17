@@ -23,9 +23,9 @@ ingredients:
 ---
 
 ## Schritte
-1. Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln halbieren und in 1 cm Spalten schneiden. Kartoffeln auf einem mit Backpapier belegten Backblech verteilen, mit Öl, der Hälfte der Kräutermischung, Salz und Pfeffer vermengen und im Backofen 25–30 Min. garen, bis sie goldbraun sind.
+1. Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln halbieren und in 1 cm Spalten schneiden. Kartoffeln auf einem mit Backpapier belegten Backblech verteilen, mit Öl, der Hälfte der Kräutermischung, Salz und Pfeffer vermengen und im Backofen 25–30 Min garen, bis sie goldbraun sind.
 2. Zwiebel halbieren und in feine Streifen schneiden. Knoblauch fein hacken. Tomate grob würfeln. Brokkoli in mundgerechte Röschen teilen.
-3. In einer großen Pfanne Öl erhitzen. Brokkoli darin 5–6 Min. anbraten, mit Wasser ablöschen und 3–5 Min. köcheln lassen, bis der Brokkoli gar und das Wasser verdampft ist.
-4. Hähnchenbrust salzen. In einer großen Pfanne etwas Öl erhitzen. Hähnchenbrust und Zwiebel 2–3 Min. je Seite anbraten. Knoblauch zugeben und alles mit 1 EL Mehl bestäuben.
-5. Pfanneninhalt mit Tomatenwürfeln, Hühnerbrühe, restlicher Kräutermischung und 50 ml Wasser ablöschen, abgedeckt 4–6 Min. köcheln lassen, bis eine cremige Konsistenz entsteht. Crème fraîche und Tomatenpesto unterrühren, Hähnchen in Scheiben schneiden und zurück in die Soße geben, bis es nicht mehr rosa ist. Mit Salz und Pfeffer abschmecken.
+3. In einer großen Pfanne Öl erhitzen. Brokkoli darin 5–6 Min anbraten, mit Wasser ablöschen und 3–5 Min köcheln lassen, bis der Brokkoli gar und das Wasser verdampft ist.
+4. Hähnchenbrust salzen. In einer großen Pfanne etwas Öl erhitzen. Hähnchenbrust und Zwiebel 2–3 Min je Seite anbraten. Knoblauch zugeben und alles mit 1 EL Mehl bestäuben.
+5. Pfanneninhalt mit Tomatenwürfeln, Hühnerbrühe, restlicher Kräutermischung und 50 ml Wasser ablöschen, abgedeckt 4–6 Min köcheln lassen, bis eine cremige Konsistenz entsteht. Crème fraîche und Tomatenpesto unterrühren, Hähnchen in Scheiben schneiden und zurück in die Soße geben, bis es nicht mehr rosa ist. Mit Salz und Pfeffer abschmecken.
 6. Kartoffeln, Brokkoli und Hähnchen auf Teller anrichten. Mit der Soße servieren.

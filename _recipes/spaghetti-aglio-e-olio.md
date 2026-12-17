@@ -34,7 +34,7 @@ prep:
 1. Spaghetti nach Packungsanleitung in Salzwasser kochen.
 2. Währenddessen Hartkäse fein reiben. Tomate in kleine Würfel schneiden und in eine Schüssel geben. Knoblauch klein schneiden, mit dem Salz bestreuen, kurz warten und zerdrücken, dann in die Schüssel geben.
 3. Peperoni entkernen und in feine Ringe schneiden. Peperoni, Petersilie, Basilikum, Oregano und Gemüsebrühpulver in die Schüssel geben und vermengen.
-4. Spaghetti gut abtropfen lassen und in einer heißen Pfanne höchstens 1 Min. schwenken. Den Inhalt der Schüssel zugeben und gut durchschwenken, dann den geriebenen Hartkäse unterheben, bis er die Würzmischung mit den Nudeln bindet.
+4. Spaghetti gut abtropfen lassen und in einer heißen Pfanne höchstens 1 Min schwenken. Den Inhalt der Schüssel zugeben und gut durchschwenken, dann den geriebenen Hartkäse unterheben, bis er die Würzmischung mit den Nudeln bindet.
 5. Pfanne vom Herd nehmen, das kalte Olivenöl darübergeben und vermischen.
 6. Auf Teller verteilen, nach Belieben mit weiterem Hartkäse bestreuen und mit einem Basilikumblatt garnieren.
 

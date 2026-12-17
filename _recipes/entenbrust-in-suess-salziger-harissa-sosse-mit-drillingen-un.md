@@ -27,7 +27,7 @@ ingredients:
 ## Schritte
 1. Backofen auf 220 °C Ober-/Unterhitze (200 °C Umluft) vorheizen. Kartoffeln in 2 cm Würfel schneiden. Zucchini längs halbieren und in 2 cm Halbmonde schneiden. Kartoffeln und Zucchini auf einem mit Backpapier belegten Backblech verteilen, mit 1 EL Öl, Paprika-Gewürzmischung, Salz und Pfeffer vermengen.
 2. Knoblauch fein hacken. Zwiebel fein würfeln. Petersilie grob hacken.
-3. Haut der Entenbrust im Abstand von 1 cm rautenförmig einritzen. Entenbrust von beiden Seiten salzen und mit der Hautseite nach unten in eine große, kalte Pfanne geben. Pfanne erhitzen und Entenbrust darin 3–4 Min. anbraten, bis die Haut goldbraun ist. Dann wenden und weitere 2–3 Min. anbraten. Entenbrust auf das Backblech geben und im Backofen 12–14 Min. garen, bis das Fleisch innen nur noch leicht rosa ist.
-4. Die Pfanne mit dem Bratensatz erneut erhitzen. Knoblauch, Zwiebel und Harissa-Gewürz darin 2–3 Min. farblos anschwitzen. Pfanneninhalt mit 1 TL Honig und 100 ml Wasser ablöschen und 2–3 Min. einköcheln. Mit Salz und Pfeffer würzen.
+3. Haut der Entenbrust im Abstand von 1 cm rautenförmig einritzen. Entenbrust von beiden Seiten salzen und mit der Hautseite nach unten in eine große, kalte Pfanne geben. Pfanne erhitzen und Entenbrust darin 3–4 Min anbraten, bis die Haut goldbraun ist. Dann wenden und weitere 2–3 Min anbraten. Entenbrust auf das Backblech geben und im Backofen 12–14 Min garen, bis das Fleisch innen nur noch leicht rosa ist.
+4. Die Pfanne mit dem Bratensatz erneut erhitzen. Knoblauch, Zwiebel und Harissa-Gewürz darin 2–3 Min farblos anschwitzen. Pfanneninhalt mit 1 TL Honig und 100 ml Wasser ablöschen und 2–3 Min einköcheln. Mit Salz und Pfeffer würzen.
 5. Entenbrust in Scheiben schneiden.
 6. Kartoffeln, Zucchini und Entenbrust auf Teller verteilen. Mit der Soße beträufeln und mit Petersilie bestreuen.

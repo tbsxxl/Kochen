@@ -39,9 +39,9 @@ ingredients:
 ---
 
 ## Schritte
-1. **Reis kochen**: Wasser aufkochen, salzen und den Reis darin bei niedriger Hitze 10 Min. abgedeckt köcheln lassen. Vom Herd nehmen und weitere 10 Min. abgedeckt ziehen lassen.
+1. **Reis kochen**: Wasser aufkochen, salzen und den Reis darin bei niedriger Hitze 10 Min abgedeckt köcheln lassen. Vom Herd nehmen und weitere 10 Min abgedeckt ziehen lassen.
 2. **Für die Frühlingszwiebel**: Weißen Teil in feine Ringe schneiden. Grünen Teil quer in 4 cm Stücke und dann längs in feine Streifen schneiden. In eine Schüssel mit eiskaltem Wasser geben und bis zum Servieren kaltstellen (kräuselt sich und wird milder).
 3. **Für den Kohlrabi**: Kohlrabi schälen, halbieren und in feine Scheiben schneiden. Limetten waschen, etwas Schale abreiben und die Limetten vierteln. Kohlrabi, Limettenabrieb, -saft, Sesamöl und Salz in einer Schüssel vermengen.
 4. **Für die Soße**: Gochujang, Sojasoße, Sesamsamen, Wasser, Honig und Balsamicoessig in einem Gefäß zu einer Soße verrühren.
-5. **Hähnchen anbraten**: Öl in einer Pfanne erhitzen. Hähnchen darin 3-4 Min. rundum goldbraun anbraten. Weißen Teil der Frühlingszwiebel zugeben und 1 Min. mitbraten. Mit der Soße ablöschen und 1-2 Min. einkochen lassen, bis sie eindickt.
+5. **Hähnchen anbraten**: Öl in einer Pfanne erhitzen. Hähnchen darin 3-4 Min rundum goldbraun anbraten. Weißen Teil der Frühlingszwiebel zugeben und 1 Min mitbraten. Mit der Soße ablöschen und 1-2 Min einkochen lassen, bis sie eindickt.
 6. **Anrichten**: Grünen Teil der Frühlingszwiebel abgießen und mit dem Limettendressing vermengen. Reis, Hähnchen und Kohlrabi-Salat auf Tellern anrichten und mit den Frühlingszwiebeln toppen.

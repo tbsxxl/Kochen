@@ -27,9 +27,9 @@ ingredients:
 ---
 
 ## Schritte
-1. Reichlich Wasser im Wasserkocher erhitzen. 300 ml heißes Wasser mit etwas Salz in einem kleinen Topf mit Deckel aufkochen. Reis zugeben und bei niedriger Hitze 10 Min. abgedeckt köcheln lassen, dann vom Herd nehmen und abgedeckt 10 Min. ziehen lassen.
+1. Reichlich Wasser im Wasserkocher erhitzen. 300 ml heißes Wasser mit etwas Salz in einem kleinen Topf mit Deckel aufkochen. Reis zugeben und bei niedriger Hitze 10 Min abgedeckt köcheln lassen, dann vom Herd nehmen und abgedeckt 10 Min ziehen lassen.
 2. Blumenkohl in mundgerechte Röschen teilen. Schalotte fein würfeln.
-3. Einen großen Topf mit heißem Wasser füllen, salzen und aufkochen. Blumenkohl darin 5–6 Min. garen, sodass er noch leicht Biss hat. In ein Sieb abgießen und warm halten.
-4. Fisch rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und den Fisch 2–3 Min. je Seite goldbraun braten. Aus der Pfanne nehmen.
-5. 1 EL Butter in derselben Pfanne erhitzen. Schalotte und Curry-Gewürzmischung darin 1–2 Min. anschwitzen. Mit Mango-Chutney, Kochsahne und 100 ml Wasser ablöschen und 1 Min. köcheln lassen. Mit Salz, Pfeffer und Essig abschmecken. Fisch zurück in die Pfanne geben und erwärmen.
+3. Einen großen Topf mit heißem Wasser füllen, salzen und aufkochen. Blumenkohl darin 5–6 Min garen, sodass er noch leicht Biss hat. In ein Sieb abgießen und warm halten.
+4. Fisch rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und den Fisch 2–3 Min je Seite goldbraun braten. Aus der Pfanne nehmen.
+5. 1 EL Butter in derselben Pfanne erhitzen. Schalotte und Curry-Gewürzmischung darin 1–2 Min anschwitzen. Mit Mango-Chutney, Kochsahne und 100 ml Wasser ablöschen und 1 Min köcheln lassen. Mit Salz, Pfeffer und Essig abschmecken. Fisch zurück in die Pfanne geben und erwärmen.
 6. 1 EL Butter unter den Reis heben. Blumenkohl salzen. Je die Hälfte des Reises in eine kleine Schüssel drücken und auf einen Teller stürzen. Blumenkohl und Fisch mit Soße daneben anrichten.

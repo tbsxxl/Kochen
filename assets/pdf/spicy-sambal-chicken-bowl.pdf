@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 5910
+/Length 5905
 >>
 stream
 0.5670000000000001 w
@@ -196,8 +196,8 @@ BT
 /F2 10 Tf
 11.5 TL
 0.145 0.165 0.153 rg
-530.4519685039369961 231.0947244094487587 Td
-(0,5) Tj
+538.6519685039370415 231.0947244094487587 Td
+(½) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -231,8 +231,8 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 168.7325196850392786 Td
 (In einen großen Topf mit Deckel Wasser füllen, salzen und aufkochen lassen. Reis zugeben und bei) Tj
-T* (niedriger Hitze 10 Min. abgedeckt köcheln lassen. Frühlingszwiebel in Ringe schneiden; Mais und die) Tj
-T* (Hälfte der Ringe in den letzten 4 Min. zum Reis geben.) Tj
+T* (niedriger Hitze 10 Min abgedeckt köcheln lassen. Frühlingszwiebel in Ringe schneiden; Mais und die) Tj
+T* (Hälfte der Ringe in den letzten 4 Min zum Reis geben.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 121.1104724409447613 m
@@ -254,7 +254,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 117.7088976377951894 Td
 (Hähnchen in Streifen schneiden und in einer Schüssel mit einem Drittel Sambal Badjak, Salz und) Tj
-T* (Pfeffer vermengen. In einer großen Pfanne Öl erhitzen und das Hähnchen 4–5 Min. braten, bis es) Tj
+T* (Pfeffer vermengen. In einer großen Pfanne Öl erhitzen und das Hähnchen 4–5 Min braten, bis es) Tj
 T* (innen nicht mehr glasig ist. Restliches Sambal unterrühren.) Tj
 ET
 BT
@@ -602,7 +602,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261031123244-00'00')
+/CreationDate (D:20261217180746-00'00')
 >>
 endobj
 23 0 obj
@@ -616,36 +616,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000007727 00000 n 
-0000027117 00000 n 
+0000007722 00000 n 
+0000027112 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
-0000006114 00000 n 
-0000006251 00000 n 
-0000007790 00000 n 
-0000007915 00000 n 
-0000008045 00000 n 
-0000008178 00000 n 
-0000008316 00000 n 
-0000008440 00000 n 
-0000008569 00000 n 
-0000008701 00000 n 
-0000008837 00000 n 
-0000008965 00000 n 
-0000009092 00000 n 
-0000009221 00000 n 
-0000009354 00000 n 
-0000009456 00000 n 
-0000009552 00000 n 
-0000027378 00000 n 
-0000027464 00000 n 
+0000006109 00000 n 
+0000006246 00000 n 
+0000007785 00000 n 
+0000007910 00000 n 
+0000008040 00000 n 
+0000008173 00000 n 
+0000008311 00000 n 
+0000008435 00000 n 
+0000008564 00000 n 
+0000008696 00000 n 
+0000008832 00000 n 
+0000008960 00000 n 
+0000009087 00000 n 
+0000009216 00000 n 
+0000009349 00000 n 
+0000009451 00000 n 
+0000009547 00000 n 
+0000027373 00000 n 
+0000027459 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <8D69606E6B218F52B0E78C1D204F4EBE> <8D69606E6B218F52B0E78C1D204F4EBE> ]
+/ID [ <A6E0DBF57FF05D13CECF835898F46B6A> <A6E0DBF57FF05D13CECF835898F46B6A> ]
 >>
 startxref
-27568
+27563
 %%EOF

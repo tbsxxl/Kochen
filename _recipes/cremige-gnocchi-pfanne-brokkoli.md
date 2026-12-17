@@ -25,7 +25,7 @@ ingredients:
 ## Schritte
 1. Brokkoli in mundgerechte Röschen teilen. Zwiebel in feine Ringe schneiden. Knoblauch abziehen. Basilikum in feine Streifen schneiden.
 2. In einem hohen Rührgefäß Wasser, Kochsahne, Brühepulver und Tomatenpesto miteinander vermengen.
-3. In einer großen Pfanne Öl bei mittlerer Hitze erhitzen. Gnocchi darin 6–8 Min. anbraten und gelegentlich umrühren, bis sie knusprig und leicht gebräunt sind.
-4. In einer zweiten großen Pfanne Olivenöl erhitzen. Brokkoli, Zwiebel und Champignons darin 5–6 Min. anbraten. Mit Wasser ablöschen, köcheln lassen, bis der Brokkoli gar und das Wasser verdampft ist. Knoblauch dazu pressen und 1 weitere Minute anbraten.
+3. In einer großen Pfanne Öl bei mittlerer Hitze erhitzen. Gnocchi darin 6–8 Min anbraten und gelegentlich umrühren, bis sie knusprig und leicht gebräunt sind.
+4. In einer zweiten großen Pfanne Olivenöl erhitzen. Brokkoli, Zwiebel und Champignons darin 5–6 Min anbraten. Mit Wasser ablöschen, köcheln lassen, bis der Brokkoli gar und das Wasser verdampft ist. Knoblauch dazu pressen und 1 weitere Minute anbraten.
 5. Hitze reduzieren, Gnocchi in die Pfanne mit dem vorbereiteten Gemüse geben und mit der vorbereiteten Soße ablöschen. Hälfte Basilikumstreifen unterrühren und einköcheln lassen.
 6. Gnocchi auf tiefe Teller verteilen, restliches Basilikum darüberstreuen und mit Hartkäse toppen.

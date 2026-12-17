@@ -34,7 +34,7 @@ ingredients:
 ## Schritte
 1. **Zu Beginn**: Reichlich Wasser in einem Topf salzen und aufkochen.
 2. **Vorbereitungen**: Zwiebel fein würfeln, Knoblauch fein hacken.
-3. **Hackfleisch braten**: Hackfleisch, Zwiebel und Knoblauch ohne Fettzugabe in einer Pfanne mit Deckel 3-4 Min. anbraten, bis das Hackfleisch krümelig ist. Tomatenmark und die Gewürzmischung zugeben und 1 Min. weiterbraten. Hitze reduzieren, Kirschtomaten, Brühepulver und Wasser zugeben und 12 Min. abgedeckt köcheln lassen. Mit Oregano, einer Prise Zucker, Salz und Pfeffer abschmecken.
-4. **Fusilli kochen**: Fusilli ins kochende Wasser geben und 10-11 Min. bissfest garen, danach durch ein Sieb abgießen.
+3. **Hackfleisch braten**: Hackfleisch, Zwiebel und Knoblauch ohne Fettzugabe in einer Pfanne mit Deckel 3-4 Min anbraten, bis das Hackfleisch krümelig ist. Tomatenmark und die Gewürzmischung zugeben und 1 Min weiterbraten. Hitze reduzieren, Kirschtomaten, Brühepulver und Wasser zugeben und 12 Min abgedeckt köcheln lassen. Mit Oregano, einer Prise Zucker, Salz und Pfeffer abschmecken.
+4. **Fusilli kochen**: Fusilli ins kochende Wasser geben und 10-11 Min bissfest garen, danach durch ein Sieb abgießen.
 5. **Für den Dip**: Kräuter fein hacken und mit dem Joghurt verrühren. Mit Salz und Pfeffer abschmecken.
 6. **Anrichten**: Fusilli auf Tellern verteilen, die Hack-Tomaten-Pfanne darübergeben und mit dem Kräuter-Joghurt toppen.

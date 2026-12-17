@@ -25,6 +25,6 @@ ingredients:
 ---
 
 ## Schritte
-1. Reichlich Wasser im Wasserkocher erhitzen. In einen großen Topf mit Deckel 1.000 ml heißes Wasser füllen und leicht salzen. Reis hineinrühren, aufkochen und 10 Min. abgedeckt kochen. Durch ein Sieb abgießen. Zwiebel in Streifen schneiden. Karotte längs halbieren und in feine Halbmonde schneiden.
-2. In einem Messbecher 150 ml heißes Wasser, Miso-Paste, Sojasoße, Sweet Chili Soße und Hühnerbrühe vermengen. In einer großen Pfanne 1 EL Öl erhitzen. Zwiebel, Karotte und Hähnchen darin 2–3 Min. scharf anbraten. Pfanneninhalt mit vorbereiteter Brühe ablöschen und 5 Min. köcheln lassen. Tipp: Verwende für 3 und 4 Personen 2 Pfannen.
-3. Spinat hinzugeben, kurz verrühren und 1–2 Min. garen, bis er eingefallen ist. Reis auf tiefe Teller verteilen. Hähnchen-Pfanne auf den Reis geben und mit Sesam bestreuen.
+1. Reichlich Wasser im Wasserkocher erhitzen. In einen großen Topf mit Deckel 1.000 ml heißes Wasser füllen und leicht salzen. Reis hineinrühren, aufkochen und 10 Min abgedeckt kochen. Durch ein Sieb abgießen. Zwiebel in Streifen schneiden. Karotte längs halbieren und in feine Halbmonde schneiden.
+2. In einem Messbecher 150 ml heißes Wasser, Miso-Paste, Sojasoße, Sweet Chili Soße und Hühnerbrühe vermengen. In einer großen Pfanne 1 EL Öl erhitzen. Zwiebel, Karotte und Hähnchen darin 2–3 Min scharf anbraten. Pfanneninhalt mit vorbereiteter Brühe ablöschen und 5 Min köcheln lassen. Tipp: Verwende für 3 und 4 Personen 2 Pfannen.
+3. Spinat hinzugeben, kurz verrühren und 1–2 Min garen, bis er eingefallen ist. Reis auf tiefe Teller verteilen. Hähnchen-Pfanne auf den Reis geben und mit Sesam bestreuen.

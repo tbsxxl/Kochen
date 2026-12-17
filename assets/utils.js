@@ -1062,7 +1062,36 @@
       document.body.append(sh);
     });
   }
-  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs();
+  // Umschalter mit gleitender Markierung (Dez. 2026, Durchsicht A2; nur Standard-Look): eine Fläche .segThumb hinter den Knöpfen übernimmt
+  // Farbe/Schatten/Rundung des aktiven Knopfs und gleitet per transform zum neuen (260 ms, --easeSheet). Der aktive Knopf selbst wird dann durchsichtig.
+  function bindSegGlide(){
+    const std = ()=> !document.documentElement.matches(".skin, .retro");
+    document.querySelectorAll(".segmented, .cookTabs").forEach((box)=>{
+      if(box.dataset.glide) return; box.dataset.glide = "1";
+      const thumb = document.createElement("span"); thumb.className = "segThumb"; thumb.setAttribute("aria-hidden", "true");
+      box.prepend(thumb);
+      let shown = false;
+      const place = (animate)=>{
+        const act = box.querySelector(".segBtn.active, .cookTab.active");
+        if(!std() || !act || !box.offsetWidth){ box.classList.remove("segGlide"); thumb.style.opacity = "0"; shown = false; return; }
+        box.classList.remove("segGlide");
+        act.style.transition = "none";   // sonst liest man mitten im Farbübergang des Knopfs (durchsichtig)
+        const cs = getComputedStyle(act);
+        thumb.style.backgroundColor = cs.backgroundColor; thumb.style.backgroundImage = cs.backgroundImage; thumb.style.boxShadow = cs.boxShadow; thumb.style.borderRadius = cs.borderRadius;
+        act.style.transition = "";
+        thumb.style.width = act.offsetWidth + "px"; thumb.style.height = act.offsetHeight + "px"; thumb.style.top = act.offsetTop + "px";
+        thumb.style.transition = animate && shown ? "" : "none";
+        thumb.style.transform = `translate3d(${act.offsetLeft}px,0,0)`; thumb.style.opacity = "1";
+        box.classList.add("segGlide"); shown = true;
+        if(thumb.style.transition === "none"){ void thumb.offsetWidth; thumb.style.transition = ""; }
+      };
+      new MutationObserver((ms)=>{ if(ms.some((m)=> m.target !== box && m.target !== thumb)) place(true); }).observe(box, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      try{ new ResizeObserver(()=> place(false)).observe(box); }catch{}
+      matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ()=> place(false));
+      place(false);
+    });
+  }
+  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
