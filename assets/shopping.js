@@ -679,7 +679,16 @@
     const after = before.filter(keep);
     const n = before.length - after.length;
     if(!n) return;
-    setList(after); render();
+    const done = ()=>{ setList(after); render(); };
+    // Abschnitt 61: die gelöschten Zeilen gleiten nacheinander hinaus, dann wird die Liste neu aufgebaut
+    const h = document.documentElement;
+    const gone = [...listEl.querySelectorAll(".uRow[data-id]")].filter((r)=> keep === undefined || !keep({ checked: r.classList.contains("checked") }));
+    if(!gone.length || !gone[0].animate || h.classList.contains("skin") || h.classList.contains("retro") || matchMedia("(prefers-reduced-motion: reduce)").matches) done();
+    else {
+      const vis = gone.filter((r)=>{ const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }).slice(0, 14);
+      vis.forEach((r, i)=> r.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(32px,0,0)", opacity: 0 }], { duration: 200, delay: i * 35, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }));
+      setTimeout(done, 200 + Math.max(0, vis.length - 1) * 35);
+    }
     UI.toast?.(text(n), { label: "Rückgängig", run: ()=>{ setList(before); render(); } });
   }
   clearCheckedBtn?.addEventListener("click", ()=> clearWithUndo(x=>!x.checked, n=> n === 1 ? "1 erledigter Artikel gelöscht" : `${n} erledigte Artikel gelöscht`));
@@ -701,7 +710,15 @@
   // Sync: neue Einträge vom anderen Gerät bzw. aus der gemeinsamen Liste ohne Neuladen anzeigen.
   // Bei einer gemeinsamen Liste regelmäßig nachsehen, solange die Seite offen ist.
   window.KOCHBUCH_LIVE_REFRESH = true;
-  window.addEventListener("kochbuch:synced", ()=>{ if(!editing && !rSheet?.classList.contains("open")) render(); });
+  window.addEventListener("kochbuch:synced", ()=>{
+    if(editing || rSheet?.classList.contains("open")) return;
+    // Abschnitt 61: was ein anderes Haushaltsmitglied neu eingetragen hat, leuchtet kurz auf
+    const names = ()=> [...listEl.querySelectorAll(".uRow[data-id]:not(.checked)")].map((r)=> [r, r.querySelector(".uName")?.textContent || ""]);
+    const had = new Set(names().map((x)=> x[1]));
+    render();
+    if(!had.size) return;
+    names().forEach(([r, n])=>{ if(n && !had.has(n)){ r.classList.remove("syncNew"); void r.offsetWidth; r.classList.add("syncNew"); setTimeout(()=> r.classList.remove("syncNew"), 1900); } });
+  });
   let lastOk = Date.now();
   function syncWarn(on){
     let el = document.getElementById("shopSyncWarn");

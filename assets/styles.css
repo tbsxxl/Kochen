@@ -4437,3 +4437,55 @@ html:not(.skin):not(.retro) .timerAlert.open .timerAlertCard{transition:transfor
 .planWeekHead{margin:14px 12px 2px;font-size:var(--fs14, .875rem);font-weight:600;color:var(--sub2)}
 .planMore{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:var(--rPill, 999px);
   background:var(--fill);color:var(--leaf);font:inherit;font-weight:600}
+
+/* ==== 61. Zehn weitere Bewegungen (Dez. 2026, Besitzer: „Alle“; nur Standard-Look, nur transform/opacity, „Bewegung reduzieren“ = aus) ====
+   Zahlen rollen (UI.roll), Sterne füllen sich nacheinander (UI.starsFill), Erledigte gleiten hinaus (shopping.js) – per WAAPI.
+   Hier: Strich über verwendeten Zutaten, Ablauf-Linie im „Rückgängig“-Hinweis, Kapsel „Kochen läuft“, Nährwert-Balken,
+   neue Einträge aus der gemeinsamen Liste, Timer-Ende als weicher Ring statt Blinken, Kreis beim Wechsel von Hell/Dunkel/Farbe. */
+/* 2 · Strich zeichnet sich von links nach rechts (danach wieder normales text-decoration, das auch umbrochene Namen trifft) */
+html:not(.skin):not(.retro) .strikeNow .cookIngName,html:not(.skin):not(.retro) .ckIngBtn.strikeNow span:first-child{position:relative;text-decoration:none !important}
+html:not(.skin):not(.retro) .strikeNow .cookIngName::after,html:not(.skin):not(.retro) .ckIngBtn.strikeNow span:first-child::after{
+  content:"";position:absolute;left:0;right:0;top:52%;height:1.5px;background:currentColor;border-radius:1px;
+  transform-origin:left center;animation:strikeDraw .32s cubic-bezier(.23,1,.32,1) both}
+@keyframes strikeDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 4 · „Rückgängig“-Hinweis: dünne Linie läuft in 5 s ab */
+.uiToastTime{display:none}
+html:not(.skin):not(.retro) .uiToast.hasAction .uiToastTime{display:block;position:absolute;left:20px;right:20px;bottom:5px;height:2px;border-radius:1px;
+  background:currentColor;opacity:.3;transform-origin:left center;animation:toastTime 5s linear forwards}
+@keyframes toastTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* 6 · Kapsel „Kochen läuft“ gleitet herein/hinaus (eigene translate-Eigenschaft, damit die tabbarMin-Verschiebung bleibt) */
+html:not(.skin):not(.retro) .nowCooking.ncIn{animation:ncIn .34s cubic-bezier(.32,.72,0,1) both}
+html:not(.skin):not(.retro) .nowCooking.ncOut{animation:ncOut .22s cubic-bezier(.23,1,.32,1) both;pointer-events:none}
+@keyframes ncIn{from{translate:0 140%;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes ncOut{from{translate:0 0;opacity:1}to{translate:0 140%;opacity:0}}
+/* 8 · Nährwert-Balken wachsen beim Öffnen nacheinander */
+html:not(.skin):not(.retro) .nutriBar::after{width:100%;transform-origin:left center;transform:scaleX(var(--s,1))}
+html:not(.skin):not(.retro) #nutriSheet.open .nutriBar::after{animation:nutriGrow .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms + 160ms)}
+@keyframes nutriGrow{from{transform:scaleX(0)}to{transform:scaleX(var(--s,1))}}
+/* 9 · Neu aus der gemeinsamen Einkaufsliste: kurz hinterlegt, dann ausgeblendet */
+html:not(.skin):not(.retro) .uRow.syncNew{position:relative}
+html:not(.skin):not(.retro) .uRow.syncNew::before{content:"";position:absolute;inset:0;background:var(--sA,#BFE8CB);pointer-events:none;animation:syncGlow 1.8s cubic-bezier(.23,1,.32,1) both}
+html[data-theme="dark"]:not(.skin):not(.retro) .uRow.syncNew::before{background:var(--sLD,#7EC48A)}
+@keyframes syncGlow{from{opacity:.45}to{opacity:0}}
+/* 10 · Timer abgelaufen: weicher Ring alle 2,4 s statt Blinken */
+html:not(.skin):not(.retro) .cookTimer.isDone{animation:none}
+html:not(.skin):not(.retro) .cookTimer.isDone::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);
+  pointer-events:none;animation:timerRingIn 2.4s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes timerRingIn{0%{opacity:0}15%{opacity:1}70%,100%{opacity:0}}
+html:not(.skin):not(.retro) .timerAlertIcon{animation:none;position:relative}
+html:not(.skin):not(.retro) .timerAlertIcon::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px #E8753D;pointer-events:none;
+  animation:timerRing 2.4s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes timerRing{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.7);opacity:0}}
+/* 7 · Hell/Dunkel und Farbwelt: neue Ansicht wächst als Kreis vom Knopf (clip-path, nur während html.themeReveal) */
+html.themeReveal::view-transition-old(root){animation:none}
+html.themeReveal::view-transition-new(root){animation:themeReveal .5s cubic-bezier(.77,0,.175,1) both}
+html.themeReveal::view-transition-group(*){animation:none}
+@keyframes themeReveal{from{clip-path:circle(0 at var(--rvX,50%) var(--rvY,50%))}to{clip-path:circle(var(--rvR,150vmax) at var(--rvX,50%) var(--rvY,50%))}}
+@media (prefers-reduced-motion: reduce){
+  html:not(.skin):not(.retro) .uiToast.hasAction .uiToastTime{animation:none;display:none}
+  html:not(.skin):not(.retro) .nowCooking.ncIn,html:not(.skin):not(.retro) .nowCooking.ncOut,
+  html:not(.skin):not(.retro) #nutriSheet.open .nutriBar::after,html:not(.skin):not(.retro) .strikeNow .cookIngName::after,
+  html:not(.skin):not(.retro) .ckIngBtn.strikeNow span:first-child::after{animation:none}
+  html:not(.skin):not(.retro) .cookTimer.isDone::after{animation:none;opacity:1}
+  html:not(.skin):not(.retro) .timerAlertIcon::after{animation:none;opacity:0}
+}

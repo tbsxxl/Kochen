@@ -511,6 +511,13 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   zum Tab, Symbol nickt (`UI.flyTo(el, "/shopping/", bild)` in utils.js). „Woche füllen“: gefüllte Tage nacheinander (50 ms). Neuer Einkaufsartikel per FLIP
   (`flipRender()`, Zeilen nach Namen verglichen). Tagessatz der Startseite einmal am Tag Wort für Wort (`.sayW`, `kochbuch.ui.sayDay`). Timer-Zahl zoomt beim Start
   herein, Ablauf-Hinweis federt einmal.
+- **Zehn weitere Bewegungen (Dez. 2026, Besitzer: „Alle“, Abschnitt 61 in `styles.css`, nur Standard-Look, aus bei „Bewegung reduzieren“):** Zahlen rollen
+  bei +/− (`UI.roll(el, richtung)`: Portionen, Kühltruhe, „Etwas übrig?“), Sterne füllen sich nacheinander (`UI.starsFill()`, Notizen + Abschluss), Strich über
+  verwendeten Zutaten zeichnet sich von links (`.strikeNow`, nur einzeilige Namen), „Rückgängig“-Hinweis mit ablaufender Linie (`.uiToastTime`, 5 s),
+  „Erledigte/Alles löschen“ lässt die Zeilen nacheinander hinausgleiten (`clearWithUndo`), Kapsel „Kochen läuft“ gleitet herein/hinaus (`slide()` in
+  now-cooking.js, `.ncIn`/`.ncOut` über die Eigenschaft `translate`), Nährwert-Balken wachsen (`--s`, `--i`), neue Einträge aus der gemeinsamen Liste leuchten
+  kurz (`.syncNew`), Timer-Ende als weicher Ring statt Blinken, Hell/Dunkel und Farbwelt breiten sich als Kreis vom Knopf aus (`reveal()` in
+  `_layouts/default.html`, `startViewTransition` + `html.themeReveal`; beim Skin-Wechsel nicht, weil dessen CSS/Skript erst nachlädt).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
