@@ -9,7 +9,8 @@ tags: ["high-protein"]
 time: "ca. 25 Min"
 image: /recipes/images/marry-me-chicken-mxs0zvu2.jpg
 servings: 2
-sides: ["basmatireis", "bandnudeln"]
+sides: ["ciabatta", "kartoffelspalten"]
+sides_at: 1
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 1, unit: "Prise", item: "Salz" }
