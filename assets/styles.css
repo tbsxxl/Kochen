@@ -4404,3 +4404,8 @@ html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(5){animation-
   html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:none}
   html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:none}
 }
+
+/* Rasteransicht (Dez. 2026, Bildschirmfoto des Besitzers): „Saison“ ragte bei langen Zeiten („ca. 2 Std 30 Min + …“) über den Kartenrand –
+   passt es nicht neben die Zeit, rutscht es in die nächste Zeile */
+html:not(.listCards) .grid .recipeMeta:has(.metaSeason){flex-wrap:wrap;row-gap:2px;min-width:0}
+html:not(.listCards) .grid .recipeMeta .metaSeason{flex:none}
