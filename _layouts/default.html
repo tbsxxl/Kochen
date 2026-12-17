@@ -428,10 +428,8 @@
     }
     themeOpts.forEach(b=> b.addEventListener('click', ()=>{
       if (b.classList.contains('active')) return;
-      reveal(b, ()=>{
-        if (b.dataset.themeOpt === 'auto') { try{ localStorage.removeItem(themeKey); }catch{} } else set(themeKey, b.dataset.themeOpt);
-        apply();
-      });
+      if (b.dataset.themeOpt === 'auto') { try{ localStorage.removeItem(themeKey); }catch{} } else set(themeKey, b.dataset.themeOpt);
+      reveal(b, apply);   // gespeichert ist sofort, umgefärbt wird im Übergang (ein Bild später)
     }));
     darkMq?.addEventListener?.('change', apply);
     listOpts.forEach(b=> b.addEventListener('click', ()=>{
@@ -473,7 +471,7 @@
     });
     skinOverlay?.addEventListener('click', closeSkin);
     document.getElementById('skinClose')?.addEventListener('click', closeSkin);
-    document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ if (b.getAttribute('aria-checked') === 'true') return; reveal(b, ()=>{ set('kochbuch.ui.stdColor', b.dataset.stdOpt); apply(); }); }));
+    document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ if (b.getAttribute('aria-checked') === 'true') return; set('kochbuch.ui.stdColor', b.dataset.stdOpt); reveal(b, apply); }));
     skinOpts.forEach(b=> b.addEventListener('click', ()=>{
       if (b.dataset.skinOpt === 'standard') { try{ localStorage.removeItem(skinKey); }catch{} } else set(skinKey, b.dataset.skinOpt);
       apply();
