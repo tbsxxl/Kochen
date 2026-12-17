@@ -10,7 +10,7 @@ time: "15–25 Min"
 image: /recipes/images/haehnchenstreifen-in-sahnigem-curry-mvv0fc3y.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 150, unit: "g", item: "Jasminreis" }
   - { qty: 300, unit: "g", item: "Stir Fry Mix" }
   - { qty: 6, unit: "g", item: "Curry-Gewürzmischung" }

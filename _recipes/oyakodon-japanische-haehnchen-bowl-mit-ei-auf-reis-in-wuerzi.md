@@ -18,7 +18,7 @@ ingredients:
   - { qty: 100, unit: "g", item: "Babyspinat" }
   - { qty: 20, unit: "ml", item: "Sojasoße" }
   - { qty: 4, unit: "g", item: "Hühnerbrühe" }
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 2, unit: "Stück", item: "Karotte" }
   - { qty: 1, unit: "EL", item: "Öl" }
   - { qty: 450, unit: "ml", item: "Wasser" }

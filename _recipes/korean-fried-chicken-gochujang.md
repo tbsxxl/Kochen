@@ -27,7 +27,7 @@ ingredients:
   - { qty: 2, unit: "TL", item: "Honig" }
   - { qty: 2, unit: "TL", item: "Balsamicoessig" }
   - { section: "Hähnchen" }
-  - { qty: 500, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 700, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 16, unit: "g", item: "Maisstärke" }
   - { qty: 2, unit: "Zehen", item: "Knoblauch" }
   - { qty: 4, unit: "g", item: "milder Chili-Mix" }

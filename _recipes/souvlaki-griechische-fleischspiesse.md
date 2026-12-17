@@ -11,7 +11,7 @@ image: /recipes/images/souvlaki-mvwdnouz.jpg
 servings: 4
 sides: ["pita", "ofenkartoffeln"]
 ingredients:
-  - { qty: 500, unit: "g", item: "Schweinelummer oder Schweinelachs (am Stück)" }
+  - { qty: 700, unit: "g", item: "Schweinelummer oder Schweinelachs (am Stück)" }
   - { qty: 3, unit: "EL", item: "Olivenöl" }
   - { qty: 2, unit: "EL", item: "Zitronensaft (frisch gepresst)" }
   - { qty: 1, unit: "Zehe", item: "Knoblauch" }

@@ -18,7 +18,7 @@ ingredients:
   - { qty: 40, unit: "g", item: "geröstete, gesalzene Erdnüsse" }
   - { qty: 1, unit: "Prise", item: "Salz" }
   - { section: "Dan-Dan-Fleisch" }
-  - { qty: 500, unit: "g", item: "gemischte Hackfleischzubereitung" }
+  - { qty: 700, unit: "g", item: "gemischte Hackfleischzubereitung" }
   - { qty: 4, unit: "", item: "Frühlingszwiebeln" }
   - { qty: 800, unit: "g", item: "Pak Choi" }
   - { qty: 120, unit: "g", item: "Hoisinsoße" }

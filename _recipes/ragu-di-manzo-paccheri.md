@@ -11,7 +11,7 @@ image: /recipes/images/ragu-di-manzo-mvvbw2mo.jpg
 servings: 4
 ingredients:
   - { section: "Ragù" }
-  - { qty: 500, unit: "g", item: "Hüftsteak vom Weiderind" }
+  - { qty: 700, unit: "g", item: "Hüftsteak vom Weiderind" }
   - { qty: 35, unit: "g", item: "Tomatenmark" }
   - { qty: 2, unit: "", item: "Karotten" }
   - { qty: 2, unit: "", item: "Zwiebeln" }

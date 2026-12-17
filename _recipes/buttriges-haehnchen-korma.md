@@ -11,7 +11,7 @@ image: /recipes/images/chicken-korma-mvuzqmo6.jpg
 servings: 2
 sides: ["naan"]
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 150, unit: "g", item: "Jasminreis" }
   - { qty: 35, unit: "g", item: "Babyspinat" }
   - { qty: 10, unit: "g", item: "Korma-Paste" }

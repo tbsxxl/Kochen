@@ -10,7 +10,7 @@ time: "15–25 Min"
 image: /recipes/images/sambal-chicken-bowl-mvwds4ym.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 140, unit: "g", item: "Mais" }
   - { qty: 1, unit: "", item: "Salatherz (Romana)" }

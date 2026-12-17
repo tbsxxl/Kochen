@@ -97,7 +97,7 @@ BT
 11.5 TL
 0.145 0.165 0.153 rg
 518.851968503937087 293.4569291338582389 Td
-(250 g) Tj
+(350 g) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -289,7 +289,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 6064
+/Length 6068
 >>
 stream
 0.5669291338582678 w
@@ -321,7 +321,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 755.1498425196849666 Td
 (Reichlich Wasser in einem großen Topf aufkochen und kräftig salzen. Pasta hinzugeben und 10–11) Tj
-T* (Min bissfest garen.) Tj
+T* (Min. bissfest garen.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 721.7010236220471597 m
@@ -365,8 +365,8 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 681.4490551181102092 Td
 (In einer großen Pfanne mit Deckel Öl erhitzen. Hähnchengeschnetzeltes mit der) Tj
-T* (Paprika-Gewürzmischung 3–4 Min anbraten. Knoblauch und Brühepulver kurz mitbraten, mit Wasser) Tj
-T* (und den Tomaten ablöschen und abgedeckt köcheln lassen.) Tj
+T* (Paprika-Gewürzmischung 3–4 Min. anbraten. Knoblauch und Brühepulver kurz mitbraten, mit) Tj
+T* (Wasser und den Tomaten ablöschen und abgedeckt köcheln lassen.) Tj
 ET
 0.98 0.89 0.84 rg
 68.031496062992133 633.827007874015635 m
@@ -387,7 +387,7 @@ BT
 12.0749999999999993 TL
 0.145 0.165 0.153 rg
 76.5354330708661479 630.42543307086612 Td
-(In einer zweiten großen Pfanne 1 EL Öl bei mittlerer Temperatur erhitzen. Panko 2–3 Min unter) Tj
+(In einer zweiten großen Pfanne 1 EL Öl bei mittlerer Temperatur erhitzen. Panko 2–3 Min. unter) Tj
 T* (Rühren goldbraun rösten. Kurz abkühlen lassen und mit etwas geriebenem Hartkäse und der Hälfte) Tj
 T* (der Kräuter mischen.) Tj
 ET
@@ -411,7 +411,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 579.4018110236220309 Td
 (Pasta nach der Garzeit durch ein Sieb abgießen, in die Soße geben und verrühren. Restlichen) Tj
-T* (Hartkäse darüber verteilen und 1–2 Min abgedeckt köcheln lassen. Mit Salz und Pfeffer) Tj
+T* (Hartkäse darüber verteilen und 1–2 Min. abgedeckt köcheln lassen. Mit Salz und Pfeffer) Tj
 T* (abschmecken.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -720,7 +720,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261217180745-00'00')
+/CreationDate (D:20261217150648-00'00')
 >>
 endobj
 23 0 obj
@@ -734,36 +734,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000011176 00000 n 
-0000032231 00000 n 
+0000011180 00000 n 
+0000032235 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
 0000004923 00000 n 
 0000005060 00000 n 
-0000011239 00000 n 
-0000011364 00000 n 
-0000011494 00000 n 
-0000011627 00000 n 
-0000011765 00000 n 
-0000011889 00000 n 
-0000012018 00000 n 
-0000012150 00000 n 
-0000012286 00000 n 
-0000012414 00000 n 
-0000012541 00000 n 
-0000012670 00000 n 
-0000012803 00000 n 
-0000012905 00000 n 
-0000013001 00000 n 
-0000032492 00000 n 
-0000032578 00000 n 
+0000011243 00000 n 
+0000011368 00000 n 
+0000011498 00000 n 
+0000011631 00000 n 
+0000011769 00000 n 
+0000011893 00000 n 
+0000012022 00000 n 
+0000012154 00000 n 
+0000012290 00000 n 
+0000012418 00000 n 
+0000012545 00000 n 
+0000012674 00000 n 
+0000012807 00000 n 
+0000012909 00000 n 
+0000013005 00000 n 
+0000032496 00000 n 
+0000032582 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <638E473891F3F5238994A6A43425B627> <638E473891F3F5238994A6A43425B627> ]
+/ID [ <12C14E92076CCD8487489C57DDEB902A> <12C14E92076CCD8487489C57DDEB902A> ]
 >>
 startxref
-32682
+32686
 %%EOF

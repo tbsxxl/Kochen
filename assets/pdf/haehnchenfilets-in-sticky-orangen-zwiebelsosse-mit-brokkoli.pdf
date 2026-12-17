@@ -64,7 +64,7 @@ BT
 11.5 TL
 0.145 0.165 0.153 rg
 518.851968503937087 369.9923622047243725 Td
-(250 g) Tj
+(350 g) Tj
 ET
 0.9 0.87 0.83 RG
 0.5669291338582678 w
@@ -330,7 +330,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 6212
+/Length 6217
 >>
 stream
 0.5669291338582678 w
@@ -362,7 +362,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 755.1498425196849666 Td
 (Kartoffeln halbieren und in 1 cm Spalten schneiden. Kartoffeln auf einem mit Backpapier belegten) Tj
-T* (Backblech verteilen, mit 1 EL Öl, Rosmarin, Salz und Pfeffer vermengen und im Ofen 25–30 Min) Tj
+T* (Backblech verteilen, mit 1 EL Öl, Rosmarin, Salz und Pfeffer vermengen und im Ofen 25–30 Min.) Tj
 T* (goldbraun backen.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -385,7 +385,7 @@ BT
 0.145 0.165 0.153 rg
 76.5354330708661479 704.1262204724408775 Td
 (Zwiebel halbieren und in feine Streifen schneiden. Brokkoli in kleine Röschen teilen. In einen großen) Tj
-T* (Topf reichlich heißes Wasser füllen, salzen und aufkochen lassen. Brokkoli zugeben und 4–6 Min) Tj
+T* (Topf reichlich heißes Wasser füllen, salzen und aufkochen lassen. Brokkoli zugeben und 4–6 Min.) Tj
 T* (garen, bis er weich ist.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -429,7 +429,7 @@ BT
 12.0749999999999993 TL
 0.145 0.165 0.153 rg
 76.5354330708661479 616.2522047244094665 Td
-(Hähncheninnenfilets salzen. In einer großen Pfanne 1 EL Öl erhitzen. Innenfilets rundum 4–5 Min) Tj
+(Hähncheninnenfilets salzen. In einer großen Pfanne 1 EL Öl erhitzen. Innenfilets rundum 4–5 Min.) Tj
 T* (braten, bis das Fleisch innen nicht mehr rosa ist. Herausnehmen.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -451,8 +451,8 @@ BT
 12.0749999999999993 TL
 0.145 0.165 0.153 rg
 76.5354330708661479 579.4018110236220309 Td
-(In der großen Pfanne 1 EL Butter zerlassen. Zwiebel darin 3–4 Min anschwitzen. Mit der) Tj
-T* (vorbereiteten Soße ablöschen und weitere 2–3 Min köcheln lassen, bis die Soße leicht eindickt. Zum) Tj
+(In der großen Pfanne 1 EL Butter zerlassen. Zwiebel darin 3–4 Min. anschwitzen. Mit der) Tj
+T* (vorbereiteten Soße ablöschen und weitere 2–3 Min. köcheln lassen, bis die Soße leicht eindickt. Zum) Tj
 T* (Schluss Hähnchen zurück in die Pfanne geben.) Tj
 ET
 0.98 0.89 0.84 rg
@@ -747,7 +747,7 @@ endobj
 22 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261217180741-00'00')
+/CreationDate (D:20261217144637-00'00')
 >>
 endobj
 23 0 obj
@@ -761,36 +761,36 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000012131 00000 n 
-0000029885 00000 n 
+0000012136 00000 n 
+0000029890 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
 0000005730 00000 n 
 0000005867 00000 n 
-0000012194 00000 n 
-0000012319 00000 n 
-0000012449 00000 n 
-0000012582 00000 n 
-0000012720 00000 n 
-0000012844 00000 n 
-0000012973 00000 n 
-0000013105 00000 n 
-0000013241 00000 n 
-0000013369 00000 n 
-0000013496 00000 n 
-0000013625 00000 n 
-0000013758 00000 n 
-0000013860 00000 n 
-0000013956 00000 n 
-0000030146 00000 n 
-0000030232 00000 n 
+0000012199 00000 n 
+0000012324 00000 n 
+0000012454 00000 n 
+0000012587 00000 n 
+0000012725 00000 n 
+0000012849 00000 n 
+0000012978 00000 n 
+0000013110 00000 n 
+0000013246 00000 n 
+0000013374 00000 n 
+0000013501 00000 n 
+0000013630 00000 n 
+0000013763 00000 n 
+0000013865 00000 n 
+0000013961 00000 n 
+0000030151 00000 n 
+0000030237 00000 n 
 trailer
 <<
 /Size 24
 /Root 23 0 R
 /Info 22 0 R
-/ID [ <00E1F5153310ED3701E746ED236AC344> <00E1F5153310ED3701E746ED236AC344> ]
+/ID [ <54CC6F6A04F5BEE55642299F9781E0BC> <54CC6F6A04F5BEE55642299F9781E0BC> ]
 >>
 startxref
-30336
+30341
 %%EOF

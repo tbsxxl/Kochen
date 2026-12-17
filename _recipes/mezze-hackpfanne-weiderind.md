@@ -9,7 +9,7 @@ time: "25–35 Min"
 image: /recipes/images/k-ymal-pilav-mvvboo2u.jpg
 servings: 2
 ingredients:
-  - { qty: 200, unit: "g", item: "Hackfleischzubereitung vom Weiderind" }
+  - { qty: 350, unit: "g", item: "Hackfleischzubereitung vom Weiderind" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 1, unit: "", item: "Karotte" }
   - { qty: 1, unit: "", item: "Gurke" }

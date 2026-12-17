@@ -11,7 +11,7 @@ time: "ca. 30 Min"
 image: /recipes/images/aprikosen-haehnchen-vom-blech-mvwdtyd4.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 50, unit: "g", item: "Aprikosenchutney" }
   - { qty: 1, unit: "", item: "rote Zwiebel" }
   - { qty: 1, unit: "", item: "Blumenkohl" }

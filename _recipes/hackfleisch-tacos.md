@@ -12,7 +12,7 @@ ingredients:
   - { qty: 1, unit: "EL", item: "Öl" }
   - { qty: 1, unit: "", item: "Zwiebel" }
   - { qty: 2, unit: "Zehen", item: "Knoblauch" }
-  - { qty: 500, unit: "g", item: "Rinderhack, mager" }
+  - { qty: 700, unit: "g", item: "Rinderhack, mager" }
   - { qty: 2, unit: "EL", item: "Tomatenmark" }
   - { qty: 0.5, unit: "TL", item: "Chilipulver" }
   - { qty: 1, unit: "TL", item: "Paprikapulver" }

@@ -11,7 +11,7 @@ time: "ca. 25 Min"
 image: /recipes/images/chicken-alfredo-mwf3a3aj.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchengeschnetzeltes" }
+  - { qty: 350, unit: "g", item: "Hähnchengeschnetzeltes" }
   - { qty: 270, unit: "g", item: "Penne" }
   - { qty: 250, unit: "g", item: "Brokkoli" }
   - { qty: 2, unit: "", item: "Zwiebeln" }

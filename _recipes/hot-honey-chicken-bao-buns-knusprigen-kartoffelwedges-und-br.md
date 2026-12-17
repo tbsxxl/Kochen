@@ -11,7 +11,7 @@ time: "ca. 35 Min"
 image: /recipes/images/hot-honey-chicken-bao-buns-mwf35w9c.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 300, unit: "g", item: "Bao Buns" }
   - { qty: 350, unit: "g", item: "Ofenkartoffeln" }
   - { qty: 1, unit: "Packung", item: "Brokkolini" }

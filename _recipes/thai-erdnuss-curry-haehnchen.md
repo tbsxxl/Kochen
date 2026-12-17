@@ -10,7 +10,7 @@ time: "15–25 Min"
 image: /recipes/images/massaman-curry-mvwdt5of.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Bio-Hähnchenbruststreifen" }
+  - { qty: 350, unit: "g", item: "Bio-Hähnchenbruststreifen" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 300, unit: "g", item: "Stir Fry Mix" }
   - { qty: 25, unit: "g", item: "gelbe Currypaste" }

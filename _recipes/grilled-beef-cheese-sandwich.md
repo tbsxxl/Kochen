@@ -10,7 +10,7 @@ time: "35–45 Min"
 image: /recipes/images/patty-melt-mvv00on3.jpg
 servings: 2
 ingredients:
-  - { qty: 200, unit: "g", item: "Rinderhackfleisch" }
+  - { qty: 350, unit: "g", item: "Rinderhackfleisch" }
   - { qty: 300, unit: "g", item: "Mini-Fladenbrote" }
   - { qty: 50, unit: "g", item: "geriebener Cheddar" }
   - { qty: 2, unit: "", item: "Zwiebeln" }
