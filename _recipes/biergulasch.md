@@ -11,7 +11,7 @@ servings: 4
 sides: ["kartoffelpueree", "spaetzle", "brot"]
 sides_at: 5
 ingredients:
-  - { qty: 500, unit: "g", item: "Rindergulasch" }
+  - { qty: 700, unit: "g", item: "Rindergulasch" }
   - { qty: 1, unit: "", item: "große Zwiebel" }
   - { qty: 1, unit: "Zehe", item: "Knoblauch" }
   - { qty: 1, unit: "", item: "Karotte" }

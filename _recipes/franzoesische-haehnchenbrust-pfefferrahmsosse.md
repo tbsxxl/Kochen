@@ -9,7 +9,7 @@ time: "25–35 Min"
 image: /recipes/images/haehnchenbrust-in-pfefferrahmsosse-mvuzvlxo.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 400, unit: "g", item: "Kartoffeln, mehligkochend" }
   - { qty: 1, unit: "", item: "Romanesco" }
   - { qty: 150, unit: "g", item: "Kochsahne" }

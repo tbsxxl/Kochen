@@ -10,7 +10,7 @@ time: "30–40 Min"
 image: /recipes/images/chipotle-honig-haehnchen-mvuzm431.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Hähnchenbrustfilet in Lake" }
+  - { qty: 350, unit: "g", item: "Hähnchenbrustfilet in Lake" }
   - { qty: 500, unit: "g", item: "Kartoffeln" }
   - { qty: 100, unit: "g", item: "Mais" }
   - { qty: 1, unit: "", item: "Zwiebel" }

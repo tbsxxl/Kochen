@@ -10,7 +10,7 @@ time: "30–40 Min"
 image: /recipes/images/schweinefilet-reis-bowl-mvvbwxsc.jpg
 servings: 2
 ingredients:
-  - { qty: 250, unit: "g", item: "Schweinefilet" }
+  - { qty: 350, unit: "g", item: "Schweinefilet" }
   - { qty: 150, unit: "g", item: "Basmatireis" }
   - { qty: 250, unit: "g", item: "Brokkoli" }
   - { qty: 1, unit: "", item: "Gurke" }
