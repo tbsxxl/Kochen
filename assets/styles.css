@@ -4362,8 +4362,8 @@ html:not(.skin):not(.retro) .stdRow.isFree b{font-size:var(--fs16, 1rem);font-we
 html:not(.skin):not(.retro) :is(.segmented, .cookTabs){position:relative}
 html:not(.skin):not(.retro) .segThumb{display:block;position:absolute;left:0;z-index:0;pointer-events:none;opacity:0;
   transition:transform .26s var(--easeSheet), opacity .2s ease}
-html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab){position:relative;z-index:1}
-html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab).active{background:transparent !important;box-shadow:none !important;transition:color .2s ease}
+html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab){position:relative;z-index:1;transition:color .26s var(--easeSheet)}
+html:not(.skin):not(.retro) .segGlide > :is(.segBtn, .cookTab).active{background:transparent !important;box-shadow:none !important}
 @media (prefers-reduced-motion: reduce){ html:not(.skin):not(.retro) .segThumb{transition:opacity .15s ease} }
 
 @keyframes detIn{from{opacity:0;transform:translate3d(0,-4px,0)}to{opacity:1;transform:none}}
@@ -4391,8 +4391,8 @@ html.sheetOpen:not(.skin):not(.retro):not(:has(.cookOverlay.open)) .appMain{tran
 html.sheetOpen:not(.skin):not(.retro) .recipeBack{opacity:0;transition:opacity .2s ease}
 html:not(.skin):not(.retro) .cookOverlay{transform-origin:var(--ckOrigin, 50% 100%)}
 html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:scale(.94)}
-html:not(.skin):not(.retro) .cookProgressBar{transition:transform .42s var(--easeSheet)}
-@keyframes cdStarIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+html:not(.skin):not(.retro) .cookProgressBar{transition:transform .3s var(--easeIn)}
+@keyframes cdStarIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:cdStarIn .48s cubic-bezier(.34,1.45,.64,1) both}
 html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(1){animation-delay:.22s}
 html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(2){animation-delay:.28s}
