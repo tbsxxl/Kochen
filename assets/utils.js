@@ -1021,6 +1021,12 @@
       };
       new MutationObserver(()=>{
         const open = dlg.classList.contains('open');
+        // Blätter (nicht der Kochmodus): Seite dahinter rückt leicht zurück wie in iOS (Abschnitt 59 in styles.css)
+        if(dlg.classList.contains('sheet')){
+          const root = document.documentElement;
+          if(open && !root.classList.contains('sheetOpen')){ root.style.setProperty('--sheetY', (window.scrollY || 0) + 'px'); root.classList.add('sheetOpen'); }
+          else if(!open && !document.querySelector('.sheet.open')) root.classList.remove('sheetOpen');
+        }
         if(open && !locked.length){
           opener = document.activeElement;
           for(let el = dlg; el && el !== document.body; el = el.parentElement){
@@ -1056,7 +1062,7 @@
   // Blätter aus dem Seiteninhalt ans Ende von <body> (Dez. 2026): auf Feld-Seiten ist .pageContent eine eigene Ebene (z-index 1),
   // darin lagen Blätter trotz z-index 2100 unter der Tab-Leiste (1300). Das Overlay davor wandert mit (bindDialogs braucht es als Vorgänger).
   function liftSheets(){
-    document.querySelectorAll('.pageContent .sheet').forEach((sh)=>{
+    document.querySelectorAll('.pageContent .sheet, .appMain .sheet').forEach((sh)=>{   // seit Dez. 2026 auch aus <main> (Seite dahinter rückt zurück, Abschnitt 59)
       const ov = sh.previousElementSibling && sh.previousElementSibling.classList.contains('sheetOverlay') ? sh.previousElementSibling : null;
       if(ov) document.body.append(ov);
       document.body.append(sh);

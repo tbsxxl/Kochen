@@ -1385,6 +1385,12 @@ const cookOverlay = $("#cookOverlay");
     const sv = ls.get(COOK_KEY, null);
     if(stepIdx > 0) UI.toast?.(sv && sv.id === data.id && sv.until > Date.now() ? `Pausiert bis ${whenTxt(sv.until)} – weiter bei Schritt ${stepIdx + 1}` : `Weiter bei Schritt ${stepIdx + 1}`);
     if(cookTitle) cookTitle.textContent = data.title || 'Kochmodus';
+    // wächst aus dem „Kochen“-Knopf heraus (Abschnitt 59 in styles.css), sonst von unten
+    try{
+      const r = cookingQuick?.getBoundingClientRect();
+      cookOverlay.style.setProperty('--ckOrigin', r && r.width && r.bottom > 0 && r.top < innerHeight ? `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px` : '50% 100%');
+      void cookOverlay.offsetWidth;
+    }catch{}
     cookOverlay.classList.add('open');
     cookOverlay.setAttribute('aria-hidden','false');
     document.body.classList.add('noScroll');
@@ -1458,6 +1464,7 @@ const cookOverlay = $("#cookOverlay");
     paintDoneStars();
     const cs = currentServings(); leftN = cs >= 4 ? Math.floor(cs / 2) : 1; renderLeft();
     cookDone.hidden = false; cookOverlay.classList.add("isDone");
+    cookDone.classList.add("starsIn"); setTimeout(()=> cookDone.classList.remove("starsIn"), 1200);   // Sterne nacheinander (Abschnitt 59), danach frei fürs Antippen
     requestAnimationFrame(()=> requestAnimationFrame(()=> cookDone.classList.add("in")));
     setTimeout(()=> cookDone.querySelector(".cdTitle")?.focus({ preventScroll: true }), 60);
   }

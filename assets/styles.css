@@ -4378,3 +4378,29 @@ html:not(.skin):not(.retro) .recipeBody ol > li.stepDone .stepHead{color:inherit
 html:not(.skin):not(.retro) .shopToolbarBtns #shopModeBtn{order:-1}
 html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #reweStart){width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
 html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #reweStart) svg{width:20px;height:20px}
+
+/* ==========================================================================
+   59. Edle Bewegung (Dez. 2026, Besitzer: „Jo“ zu allen vier), nur Standard-Look
+   - Blatt offen: Seite dahinter rückt zurück wie in iOS (html.sheetOpen aus bindDialogs(), Ursprung = Bildschirmmitte über --sheetY)
+   - Kochmodus wächst aus dem „Kochen“-Knopf (--ckOrigin aus openCook())
+   - Fortschrittslinie gleitet weich zur neuen Länge
+   - „Guten Appetit!“: Sterne erscheinen nacheinander mit leichtem Federn (einmaliger Moment)
+   ========================================================================== */
+html:not(.skin):not(.retro) .appMain{transform-origin:50% calc(var(--sheetY, 0px) + 50vh);transition:transform .3s var(--easeIn)}
+html.sheetOpen:not(.skin):not(.retro):not(:has(.cookOverlay.open)) .appMain{transform:scale(.955);transition:transform .42s var(--easeSheet)}
+html.sheetOpen:not(.skin):not(.retro) .recipeBack{opacity:0;transition:opacity .2s ease}
+html:not(.skin):not(.retro) .cookOverlay{transform-origin:var(--ckOrigin, 50% 100%)}
+html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:scale(.94)}
+html:not(.skin):not(.retro) .cookProgressBar{transition:transform .42s var(--easeSheet)}
+@keyframes cdStarIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:cdStarIn .48s cubic-bezier(.34,1.45,.64,1) both}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(1){animation-delay:.22s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(2){animation-delay:.28s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(3){animation-delay:.34s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(4){animation-delay:.40s}
+html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar:nth-child(5){animation-delay:.46s}
+@media (prefers-reduced-motion: reduce){
+  html.sheetOpen:not(.skin):not(.retro) .appMain{transform:none}
+  html:not(.skin):not(.retro) .cookOverlay:not(.open){transform:none}
+  html:not(.skin):not(.retro) .cookDone.in.starsIn .cdStar{animation:none}
+}

@@ -500,6 +500,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   gleitet nach „Erledigt“ (`flipRender()` in shopping.js, FLIP mit transform), Knopfleiste in einer Zeile (Einkaufen vorn, Teilen/REWE rund). Lange Schritte
   (≥ 160 Zeichen, ohne eigene **Überschrift**) zeigen eine kurze `.stepHead` aus `KOCHBUCH_COOKSCENE.analyze()` (`paintHeads()` in recipe.js; aria-hidden,
   collectSteps/PDF lassen sie weg). Zeitangaben in allen Rezepten „Min“/„Std“ ohne Punkt mitten im Satz.
+- **Edle Bewegung (Dez. 2026, Besitzer: „Jo“, Abschnitt 59 in `styles.css`, nur Standard-Look):** offenes Blatt → `.appMain` rückt zurück (scale .955,
+  `html.sheetOpen` aus `bindDialogs()`, Ursprung Bildschirmmitte über `--sheetY`; nicht bei offenem Kochmodus). Dafür hebt `liftSheets()` jetzt auch die Blätter
+  aus `<main>` (Rezeptseite) ans Ende von `<body>`. Kochmodus wächst aus dem „Kochen“-Knopf (`--ckOrigin` in `openCook()`), Fortschrittslinie gleitet (.42 s),
+  „Guten Appetit!“-Sterne nacheinander mit leichtem Federn (`.starsIn`, 1,2 s, danach normales Antippen).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
