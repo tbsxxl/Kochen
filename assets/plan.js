@@ -508,7 +508,7 @@
     }
     x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
     x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
-    x.font = `500 30px ${sans}`; x.textAlign = "right"; x.fillText(location.host, W - PAD, H - FOOT / 2 + 12); x.textAlign = "left";
+    // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }
   $("#weekShare")?.addEventListener("click", async ()=>{

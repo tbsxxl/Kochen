@@ -75,7 +75,7 @@
     const light = lum(field) > 0.6;
     x.fillStyle = light ? text : field; x.fillRect(0, footerY - 40, W, H - footerY + 40);
     x.fillStyle = light ? bg : "#fff"; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, footerY + 22);
-    x.font = `500 30px ${sans}`; x.textAlign = "right"; x.fillText(location.host, W - PAD, footerY + 20); x.textAlign = "left";
+    // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }
 
