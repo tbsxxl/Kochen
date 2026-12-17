@@ -1,6 +1,6 @@
 ---
 title: "Marry Me Chicken"
-subtitle: "Hähnchen in Parmesan-Tomaten-Sahnesoße"
+subtitle: "Hähnchen in cremiger Tomatensoße mit Ofenkartoffeln"
 source: "HelloFresh"
 date: 2026-08-25
 category: "Hähnchen"
