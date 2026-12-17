@@ -7,6 +7,7 @@ category: "Hähnchen"
 categories: ["Amerikanisch", "Schnell"]
 tags: ["high-protein"]
 time: "ca. 25 Min"
+image: /recipes/images/marry-me-chicken-mxs0zvu2.jpg
 servings: 2
 sides: ["ciabatta", "kartoffelspalten"]
 sides_at: 1
