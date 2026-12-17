@@ -505,6 +505,79 @@
       await navigator.clipboard.writeText(text); UI.toast?.("Liste kopiert – zum Einfügen bereit");
     }catch(e){ if(e && e.name !== "AbortError"){ try{ await navigator.clipboard.writeText(text); UI.toast?.("Liste kopiert"); }catch{} } }
   });
+  // Einkaufsliste als Bild (Dez. 2026, Wunsch des Besitzers): 1080 × 1920 wie „Woche als Bild“ – offene Artikel nach Abteilung (Laden-Reihenfolge),
+  // leere Kreise zum Abhaken, Mengen rechts; viele Artikel → zwei Spalten und kleinere Schrift, Rest als „+ n weitere“
+  async function paintShop(){
+    const W = 1080, H = 1920, PAD = 72, HEAD = 330, FOOT = 130;
+    const css = (n, d)=> (getComputedStyle(document.documentElement).getPropertyValue(n) || "").trim() || d;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
+    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
+    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
+    const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, m = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
+      const [R, G, B] = m ? [1, 2, 3].map((i)=> parseInt(m[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
+    const light = lum(field) > 0.6, headBg = light ? text : field, headFg = light ? bg : "#fff";
+    const open = getList().filter((it)=> !it.checked);
+    const groups = shopOrder().map((sec)=> ({ sec, its: open.filter((it)=> sectionOf(it.item) === sec).sort((a, b)=> String(a.item).localeCompare(String(b.item), "de")) })).filter((g)=> g.its.length);
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = headBg; x.fillRect(0, 0, W, HEAD);
+    x.fillStyle = headFg; x.textBaseline = "alphabetic";
+    const price = priceText(open);
+    x.font = `600 38px ${sans}`; x.globalAlpha = .75; x.fillText([`${open.length} ${open.length === 1 ? "Artikel" : "Artikel"}`, price].filter(Boolean).join(" · "), PAD, 130); x.globalAlpha = 1;
+    x.font = `700 86px ${serif}`; x.fillText("Einkaufsliste", PAD, 240);
+    // Zeilen: Abteilungs-Überschrift zählt wie 1,5 Zeilen
+    const rows = []; groups.forEach((g, gi)=>{ rows.push({ head: g.sec, gap: gi > 0 }); g.its.forEach((it)=> rows.push({ it })); });
+    const AREA = H - HEAD - FOOT - 100, units = rows.reduce((a, r)=> a + (r.head ? (r.gap ? 1.9 : 1.4) : 1), 0);
+    let cols = units * 76 <= AREA ? 1 : 2, L = cols === 1 ? 76 : Math.max(46, Math.min(70, AREA * 2 / units));
+    const colW = cols === 1 ? W - PAD * 2 : (W - PAD * 2 - 56) / 2, fs = Math.round(L * .5);
+    const fit = (t, w)=>{ t = String(t); while(x.measureText(t).width > w && t.length > 3) t = t.slice(0, -2).trimEnd() + "…"; return t; };
+    let col = 0, y = HEAD + 70, shown = 0;
+    const left = ()=> PAD + col * (colW + 56);
+    let curSec = "";
+    for(const r of rows){
+      const h = r.head ? L * (r.gap ? 1.9 : 1.4) : L;
+      if(y + h > H - FOOT - 30){
+        if(col + 1 < cols){ col++; y = HEAD + 70;
+          // Abteilung läuft in der neuen Spalte weiter → Überschrift dort wiederholen
+          if(!r.head && curSec){ x.fillStyle = leaf; x.font = `600 ${Math.round(fs * .82)}px ${sans}`; x.fillText(fit(curSec, colW), left(), y + L * .55); y += L * .9; }
+        } else break;
+      }
+      if(r.head) curSec = r.head;
+      if(r.head){
+        if(r.gap && y > HEAD + 70) y += L * .5;
+        x.fillStyle = leaf; x.font = `600 ${Math.round(fs * .82)}px ${sans}`; x.fillText(fit(r.head, colW), left(), y + L * .55); y += L * .9; continue;
+      }
+      const qty = shownQty(r.it) || "", cx = left() + fs * .55, cy = y + L * .5 - fs * .32;
+      x.strokeStyle = sub; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, fs * .45, 0, Math.PI * 2); x.stroke();
+      x.font = `500 ${fs}px ${sans}`; const qw = qty ? x.measureText(qty).width + 20 : 0;
+      x.fillStyle = sub; x.textAlign = "right"; if(qty) x.fillText(qty, left() + colW, y + L * .5); x.textAlign = "left";
+      x.fillStyle = text; x.fillText(fit(r.it.item, colW - fs * 1.6 - qw), left() + fs * 1.5, y + L * .5);
+      y += L; shown++;
+    }
+    const rest = open.length - shown;
+    if(rest > 0){ x.fillStyle = sub; x.font = `600 ${fs}px ${sans}`; x.fillText(`+ ${rest} weitere`, left(), Math.min(y + L * .5, H - FOOT - 24)); }
+    x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
+    x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
+    return new Promise((ok)=> c.toBlob(ok, "image/png"));
+  }
+  window.KOCHBUCH_SHOP_IMAGE = paintShop;   // für Tests
+  document.querySelector("#shopShareImg")?.addEventListener("click", async (ev)=>{
+    const btn = ev.currentTarget; if(!getList().some((it)=> !it.checked)) return;
+    btn.disabled = true;
+    try{
+      const blob = await paintShop(), file = new File([blob], "einkaufsliste.png", { type: "image/png" });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        try{ await navigator.share({ files: [file], title: "Einkaufsliste" }); }catch(e){ if(e && e.name !== "AbortError") throw e; }
+      }else{
+        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        UI.toast?.("Bild gespeichert");
+      }
+    }catch(e){ console.error(e); UI.toast?.("Das Bild ließ sich gerade nicht malen."); }
+    finally{ btn.disabled = false; }
+  });
   document.querySelector("#reweStart")?.addEventListener("click", reweOpen);
   document.querySelector("#reweClose")?.addEventListener("click", reweClose);
   rOverlay?.addEventListener("click", reweClose);
