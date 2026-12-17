@@ -451,7 +451,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   plan.js, 1080 × 1920). **Wünsche**: Rezept → Mehr → „Hätte ich gern“ (`kochbuch.wishes = { <rezept>: { by, u } }`, im Haushalt geteilt), Wochenplan
   zeigt „Gewünscht“ mit „Für Sa“, „Woche füllen“ +45 Punkte, „Gekocht“ erfüllt den Wunsch.
 - **Beilagen zur Auswahl (Dez. 2026, Wunsch des Besitzers, Abschnitt 55 in `styles.css`):** Sammlung in `_data/sides.yml` (Basmati-/Jasminreis,
-  Naan, Ciabatta, Bauernbrot, Spaghetti, Bandnudeln, Kartoffelpüree, Spätzle, Ofenkartoffeln, Kartoffelspalten, Krautsalat, Pita; Mengen je **eine** Portion, Schritte
+  Naan, Ciabatta, Bauernbrot, Spaghetti, Bandnudeln, Kartoffelpüree, Spätzle, Ofenkartoffeln, Parmesan-Kartoffelspalten, Krautsalat, Pita; Mengen je **eine** Portion, Schritte
   „Name: …“, `late: true` = kurz vor dem Servieren). Rezepte wählen per `sides: ["basmatireis", "naan"]`, optional `sides_at: 4` (Beilagen-Schritte vor
   Schritt 4, gilt nicht für `late`; sonst vor dem Anrichten-/Servieren-Schritt, sonst ans Ende). JSON über `_includes/sides-json.html` in `RECIPE_DATA.sides`
   und im Wochenplan. Rezeptseite: „Dazu: Ohne · …“ (`#sideChips`, `kochbuch.ui.side` je Rezept und Gerät) unter den Portionen; die Wahl hängt

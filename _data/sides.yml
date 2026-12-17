@@ -91,19 +91,23 @@ ofenkartoffeln:
     steps:
       - "Röstkartoffeln: Drillinge halbieren, mit Olivenöl, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min goldbraun garen, nach der Hälfte schütteln."
 kartoffelspalten:
-  name: "Kartoffelspalten"
+  name: "Parmesan-Kartoffelspalten"
   time: "ca. 35 Min"
   items:
     - { qty: 250, unit: "g", item: "Kartoffeln, festkochend" }
     - { qty: 1, unit: "EL", item: "Olivenöl" }
-    - { qty: 0.5, unit: "TL", item: "Paprikapulver, edelsüß" }
+    - { qty: 1, unit: "TL", item: "Speisestärke" }
+    - { qty: 0.5, unit: "TL", item: "Paprikapulver, geräuchert" }
+    - { qty: 0.5, unit: "TL", item: "Knoblauchpulver" }
+    - { qty: 0.5, unit: "TL", item: "Italienische Kräutermischung" }
+    - { qty: 10, unit: "g", item: "Parmesan, gerieben" }
   steps:
-    - "Kartoffelspalten: Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln waschen, längs in Spalten schneiden, mit Olivenöl, Paprikapulver, Salz und Pfeffer mischen und auf einem mit Backpapier belegten Blech ca. 25–30 Min goldbraun backen, nach der Hälfte wenden."
+    - "Kartoffelspalten: Backofen auf 220 °C Ober-/Unterhitze vorheizen. Kartoffeln waschen, längs in Spalten schneiden und trocken tupfen. Mit Olivenöl, Speisestärke, geräuchertem Paprikapulver, Knoblauchpulver, Kräutern, Salz und Pfeffer mischen und mit Abstand auf ein mit Backpapier belegtes Blech legen. Ca. 25 Min backen, wenden, mit Parmesan bestreuen und weitere 5–8 Min backen, bis sie knusprig und der Käse goldbraun ist."
   airfryer:
-    name: "Kartoffelspalten"
+    name: "Parmesan-Kartoffelspalten"
     time: "ca. 25 Min"
     steps:
-      - "Kartoffelspalten: Kartoffeln waschen, längs in Spalten schneiden, mit Olivenöl, Paprikapulver, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 18–22 Min goldbraun garen, nach der Hälfte schütteln."
+      - "Kartoffelspalten: Kartoffeln waschen, längs in Spalten schneiden und trocken tupfen. Mit Olivenöl, Speisestärke, geräuchertem Paprikapulver, Knoblauchpulver, Kräutern, Salz und Pfeffer mischen und in der Heißluftfritteuse bei 200 °C ca. 16 Min garen, dabei einmal schütteln. Mit Parmesan bestreuen und weitere 3–4 Min garen, bis der Käse goldbraun ist."
 pommes:
   name: "Pommes"
   time: "ca. 45 Min"
