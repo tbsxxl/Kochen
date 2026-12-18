@@ -87,7 +87,7 @@
       if (!want) return drop();
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = want; l.setAttribute('data-skin-css', s);
       l.onload = l.onerror = drop;
-      (old.length ? old[old.length - 1] : main).after(l);
+      (old.length ? old[old.length - 1] : (document.getElementById('cookCss') || main)).after(l);
     };
     try { window.KOCHBUCH_APPLY_SKIN(); } catch(e){}
     window.KOCHBUCH_RENAMED = {{ site.data.renamed | jsonify }};
@@ -118,6 +118,36 @@
         e.viewTransition.finished.finally(function(){ R.classList.remove('vtSnap'); });
       });
       window.addEventListener('pageshow', function(e){ if (e.persisted) R.classList.remove('vtSnap'); });
+      // Dez. 2026 (50er-Liste Nr. 27/28, nur Standard-Look): die aktive Tab-Kapsel gleitet zum neuen Tab (Name „tabpill“), und mit dem
+      // Rezeptfoto fliegt auch der Rezeptname zwischen Karte und Rezeptseite („ttl-…“). Namen nur während des Wechsels.
+      var std = function(){ return !R.classList.contains('skin') && !R.classList.contains('retro'); };
+      var ttl = function(path){ return 'ttl-' + slug(path).slice(4); };
+      var extra = [];
+      function nameIt(el, n){ if (el){ el.style.viewTransitionName = n; extra.push(el); } }
+      function clearExtra(){ extra.forEach(function(el){ el.style.viewTransitionName = ''; }); extra = []; }
+      function activeTab(){
+        var p = location.pathname, a = document.querySelectorAll('.tabbar [data-tab]');
+        for (var i = 0; i < a.length; i++){ var h = new URL(a[i].href).pathname; if (h === p || (isRecipe(p) && h === '/rezeptindex/')) return a[i]; }
+        var m = document.getElementById('moreBtn'); return m && m.classList.contains('active') ? m : null;
+      }
+      function cardTitle(path){ var img = cardImage(path), l = img && img.closest('a'); return l ? l.querySelector('.recipeTitle') : null; }
+      window.addEventListener('pageswap', function(e){
+        clearExtra();
+        if (!e.viewTransition || !std()) return;
+        nameIt(activeTab(), 'tabpill');
+        var to = e.activation && e.activation.entry ? new URL(e.activation.entry.url).pathname : '';
+        if (isRecipe(to) && location.pathname !== to) nameIt(cardTitle(to), ttl(to));
+        if (isRecipe(location.pathname) && to !== location.pathname) nameIt(document.querySelector('.recipeName'), ttl(location.pathname));
+      });
+      window.addEventListener('pagereveal', function(e){
+        clearExtra();
+        if (!e.viewTransition || !std()) return;
+        nameIt(activeTab(), 'tabpill');
+        var from = window.navigation && navigation.activation && navigation.activation.from ? new URL(navigation.activation.from.url).pathname : '';
+        if (isRecipe(location.pathname) && from && from !== location.pathname) nameIt(document.querySelector('.recipeName'), ttl(location.pathname));
+        if (isRecipe(from) && location.pathname !== from) nameIt(cardTitle(from), ttl(from));
+        e.viewTransition.finished.finally(clearExtra);
+      });
       window.addEventListener('pageswap', function(e){
         if (!e.viewTransition || !e.activation || !e.activation.entry) return;
         var to = new URL(e.activation.entry.url).pathname;
@@ -145,15 +175,30 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kochbuch">
-  {% if page.image %}<link rel="preload" as="image" href="{{ page.image | relative_url }}?v={{ site.image_version }}" imagesrcset="{% include srcset.html src=page.image %}" imagesizes="(min-width:960px) 928px, 100vw" fetchpriority="high">{% endif %}
+  {% if page.image %}{% capture _avif %}{% include avif-source.html src=page.image sizes="x" %}{% endcapture %}{% if _avif != "" %}{% assign _st = page.image | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' | relative_url %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ _st }}-480.avif?v={{ site.image_version }} 480w, {{ _st }}-960.avif?v={{ site.image_version }} 860w" imagesizes="(min-width:960px) 928px, 100vw" fetchpriority="high">{% else %}<link rel="preload" as="image" href="{{ page.image | relative_url }}?v={{ site.image_version }}" imagesrcset="{% include srcset.html src=page.image %}" imagesizes="(min-width:960px) 928px, 100vw" fetchpriority="high">{% endif %}{% endif %}
+  <!-- Rezeptseiten vorab holen, sobald der Finger/Zeiger auf einer Karte liegt (Dez. 2026, Performance; nur Browser mit Speculation Rules,
+       nur „prefetch“ – kein Vorab-Ausführen der Skripte) -->
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/rezepte/*"},"eagerness":"moderate"}]}</script>
   <link rel="stylesheet" id="mainCss" href="{{ '/assets/styles.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {% if page.layout == "recipe" %}<link rel="stylesheet" id="cookCss" href="{{ '/assets/cook.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
   <script>(function(){ try{ var s = window.KOCHBUCH_SKIN(), h = window.KOCHBUCH_SKIN_HREF(s); if(h) document.write('<link rel="stylesheet" data-skin-css="' + s + '" href="' + h + '">'); }catch(e){} })();</script>
   <script defer src="{{ '/assets/utils.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/account.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/cook-timer.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/quick-timer.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/now-cooking.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-  <script defer src="{{ '/assets/skins.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script defer src="{{ '/assets/card-actions.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script>
+    // skins.js (Dez. 2026, Performance): mit Skin sofort wie bisher; im Standard-Look erst, wenn die Seite steht (dort braucht es nur
+    // Einblenden beim Scrollen, Timer-Karte, Blätter) – beim Wechsel auf einen Skin lädt KOCHBUCH_LOAD_SKINS() es sofort.
+    (function(){
+      var src = "{{ '/assets/skins.js' | relative_url }}?v={{ site.time | date: '%s' }}", done = false;
+      window.KOCHBUCH_LOAD_SKINS = function(){ if (done) return; done = true; var e = document.createElement('script'); e.src = src; e.async = false; document.head.appendChild(e); };
+      if (window.KOCHBUCH_SKIN() !== 'standard') { done = true; document.write('<script defer src="' + src + '"><\/script>'); return; }
+      var idle = window.requestIdleCallback || function(f){ return setTimeout(f, 200); };
+      addEventListener('load', function(){ idle(window.KOCHBUCH_LOAD_SKINS, { timeout: 1200 }); });
+    })();
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -163,6 +208,7 @@
   </script>
 </head>
 <body data-page="{{ page.url | slugify }}" class="{% if page.layout %}layout-{{ page.layout }}{% endif %}{% if page.grouped %} grouped{% endif %}{% if field_page %} fieldPage{% endif %}">
+  {% include icon-sprite.html %}
 
   <main class="container appMain" role="main">
     {{ content }}
@@ -484,6 +530,7 @@
     document.getElementById('skinClose')?.addEventListener('click', closeSkin);
     document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ if (b.getAttribute('aria-checked') === 'true') return; set('kochbuch.ui.stdColor', b.dataset.stdOpt); reveal(b, apply); }));
     skinOpts.forEach(b=> b.addEventListener('click', ()=>{
+      window.KOCHBUCH_LOAD_SKINS?.();
       if (b.dataset.skinOpt === 'standard') { try{ localStorage.removeItem(skinKey); }catch{} } else set(skinKey, b.dataset.skinOpt);
       apply();
     }));

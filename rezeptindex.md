@@ -206,6 +206,7 @@ field_include: recipe-search.html
     const stats = getStats();
     const avoidList = window.KOCHBUCH_UTILS?.avoid?.get() || [];
     let visibleCount = 0;
+    const shownNow = [];
     cards.forEach(c=>{
       const hay = norm(c.getAttribute('data-haystack'));
       const cats = c.getAttribute('data-categories') || '';
@@ -224,12 +225,24 @@ field_include: recipe-search.html
       const matchesPerson = !activePerson || c.getAttribute('data-author') === activePerson;
       const matchesAvoid = !avoidList.length || !(window.KOCHBUCH_UTILS?.avoid?.hits(hay, avoidList).length);
       const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid;
+      if (visible && c.style.display === 'none') shownNow.push(c);
       c.style.display = visible ? '' : 'none';
       if (visible) visibleCount++;
     });
+    // Neu sichtbare Karten blenden weich ein, nacheinander (Dez. 2026, 50er-Liste Nr. 35/37; nur Standard-Look)
+    const calm = document.documentElement.matches('.skin, .retro') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm && shownNow.length && shownNow.length < cards.length) {
+      let i = 0;
+      shownNow.forEach((c)=>{ const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
+        c.animate?.([{ opacity: 0, transform: 'translate3d(0,6px,0)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: Math.min(i++, 10) * 20, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); });
+    }
     if (emptyState) emptyState.hidden = visibleCount > 0;
     const rc = document.querySelector('#resultCount');
-    if (rc) rc.textContent = visibleCount === cards.length ? `${cards.length} Rezepte` : `${visibleCount} von ${cards.length} Rezepten`;
+    if (rc) {
+      const was = Number(rc.dataset.n || visibleCount); rc.dataset.n = String(visibleCount);
+      rc.textContent = visibleCount === cards.length ? `${cards.length} Rezepte` : `${visibleCount} von ${cards.length} Rezepten`;
+      if (was !== visibleCount) window.KOCHBUCH_UI?.roll?.(rc, visibleCount - was);
+    }
     if (clearBtn) clearBtn.hidden = !(q && q.value);
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
@@ -347,6 +360,25 @@ field_include: recipe-search.html
   });
 
   q?.addEventListener('input', apply);
+  // Letzte Suchen (Dez. 2026, 50er-Liste Nr. 11): die letzten drei Suchbegriffe mit Treffern als Kapseln unter dem Feld, solange es leer und aktiv ist
+  (function(){
+    const box = document.getElementById('recentSearch'); if(!box || !q) return;
+    const KEY = 'kochbuch.ui.recentSearch';
+    const get = ()=>{ try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch{ return []; } };
+    const esc = (t)=> String(t).replace(/[&<>"]/g, (c)=> ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+    const paint = ()=>{ const l = get(); box.innerHTML = l.map((t)=> `<button type="button" class="recentChip" data-q="${esc(t)}">${esc(t)}</button>`).join(''); box.hidden = !(l.length && !q.value && document.activeElement === q); };
+    const remember = ()=>{
+      const t = (q.value || '').trim(); if(t.length < 2) return;
+      if(!cards.some((c)=> c.style.display !== 'none')) return;
+      const l = [t, ...get().filter((x)=> x.toLowerCase() !== t.toLowerCase())].slice(0, 3);
+      try{ localStorage.setItem(KEY, JSON.stringify(l)); }catch{}
+    };
+    q.addEventListener('focus', paint); q.addEventListener('input', paint);
+    q.addEventListener('blur', ()=>{ remember(); setTimeout(paint, 150); });
+    q.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ remember(); q.blur(); } });
+    box.addEventListener('pointerdown', (e)=> e.preventDefault());   // Feld behält den Fokus
+    box.addEventListener('click', (e)=>{ const b = e.target.closest('[data-q]'); if(!b) return; q.value = b.dataset.q; apply(); paint(); });
+  })();
   clearBtn?.addEventListener('click', ()=>{ if(!q) return; q.value=''; q.focus(); apply(); });
 
   resetBtn?.addEventListener('click', ()=>{
@@ -399,6 +431,28 @@ field_include: recipe-search.html
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAvoid); else initAvoid();
   apply();
+
+  // Liste merkt sich ihre Lage (Dez. 2026, 50er-Liste Nr. 22): Suche, Kategorie, Favoriten, Schnellfilter, Sortierung und Scrollstelle
+  // für diese Sitzung – beim Zurückkommen über den Tab ist alles wie verlassen. Mit Adress-Parametern (?kategorie=, ?q=) gilt die Adresse.
+  (function(){
+    const KEY = 'kochbuch.ui.listState';
+    addEventListener('pagehide', ()=>{
+      try{ sessionStorage.setItem(KEY, JSON.stringify({ q: q?.value || '', cat: activeCat, fav: favOnly, quick: [...quick],
+        sort: (sortMenuItems.find((x)=> x.classList.contains('active')) || {}).dataset?.sort || '', y: Math.round(scrollY), t: Date.now() })); }catch{}
+    });
+    if(location.search) return;
+    let st = null; try{ st = JSON.parse(sessionStorage.getItem(KEY) || 'null'); }catch{}
+    if(!st || Date.now() - (st.t || 0) > 6 * 3600e3) return;
+    if(st.q && q) q.value = st.q;
+    if(st.cat) setCat(st.cat);
+    if(st.fav && !favOnly) favToggle?.click();
+    (st.quick || []).forEach((k)=>{ const b = quickBtns.find((x)=> x.dataset.quick === k && !x.hidden); if(b && !quick.has(k)) b.click(); });
+    const sm = st.sort && sortMenuItems.find((x)=> x.dataset.sort === st.sort && !x.classList.contains('active'));
+    if(sm){ sm.click(); closeMenu(sortMenu, sortBtn); }
+    apply();
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if(st.y > 0 && !(nav && nav.type === 'back_forward')) requestAnimationFrame(()=> requestAnimationFrame(()=> scrollTo(0, st.y)));
+  })();
 })();
 </script>
 

@@ -1076,7 +1076,7 @@
       const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
       bar.style.transform = `scaleX(${max > vh * .4 ? Math.min(1, Math.max(0, y / max)) : 0})`;
       if(move) move.style.transform = `translate3d(${-(y * .35) % 400}px,0,0)`;
-      bxVis.forEach((img)=>{ const r = img.parentNode.getBoundingClientRect(); const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)));
+      bxVis.forEach((img)=>{ const r = (img.closest(".rcImg") || img.parentNode).getBoundingClientRect(); const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)));
         img.style.transform = `translate3d(0,${(p * -5).toFixed(2)}%,0) scale(1.12)`; });
     };
     bxOnScroll = ()=>{ if(!bxRaf) bxRaf = requestAnimationFrame(frame); };

@@ -1,0 +1,9 @@
+{%- comment -%}
+  AVIF-Quelle für <picture> (Dez. 2026, Performance; tools/make-avif.sh): nur wenn name-480.avif da ist, sonst nichts.
+  Aufruf: <picture>{% include avif-source.html src=r.image sizes="…" %}<img …></picture>  (picture ist display:contents)
+  Nicht bei Bildern, deren src/srcset ein Skript später austauscht (die Quelle würde das alte Bild behalten).
+{%- endcomment -%}
+{%- assign _stem = include.src | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' -%}
+{%- assign _small = _stem | append: '-480.avif' -%}
+{%- assign _hit = site.static_files | where: 'path', _small | first -%}
+{%- if _hit -%}{%- assign _url = _stem | relative_url -%}<source type="image/avif" srcset="{{ _url }}-480.avif?v={{ site.image_version }} 480w, {{ _url }}-960.avif?v={{ site.image_version }} 860w" sizes="{{ include.sizes }}">{%- endif -%}

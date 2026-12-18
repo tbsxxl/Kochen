@@ -30,6 +30,8 @@ const OUT = path.join(ROOT, 'assets', 'pdf');
     if (ONLY_MISSING && fs.existsSync(path.join(OUT, `${slug}.pdf`))) continue;
     await page.goto(`${BASE}/rezepte/${encodeURIComponent(slug)}/`, { waitUntil: 'load' });
     await page.waitForFunction(() => { const i = document.querySelector('.recipeHeroImg'); return !i || (i.complete && i.naturalWidth > 0); }, null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => window.KOCHBUCH_LOAD_EXTRAS?.());
+    await page.waitForFunction(() => !!window.KOCHBUCH_PDF, null, { timeout: 10000 });
     const res = await page.evaluate(async () => {
       const name = document.getElementById('pdfBtn')?.getAttribute('data-pdf-name');
       const blob = await window.KOCHBUCH_PDF.buildLive();

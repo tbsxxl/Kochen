@@ -1,6 +1,7 @@
 # Erzeugt fehlende Rezept-PDFs (z. B. nach dem Hochladen oder Bearbeiten über die Seite) und committet sie.
+# Seit Dez. 2026 auch fehlende AVIF-Bilder (tools/make-avif.sh) und die Fotofarben (tools/photo-colors.js).
 # Bearbeitete Rezepte verlieren ihr altes PDF beim Speichern, deshalb reicht „nur fehlende erzeugen“.
-name: Rezept-PDFs
+name: Rezept-PDFs und Bilder
 
 on:
   push:
@@ -37,6 +38,14 @@ jobs:
           npm i --no-save playwright@1
           npx playwright install --with-deps chromium
 
+      - name: Fehlende AVIF-Bilder und Fotofarben
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          bash tools/make-avif.sh
+          python3 -m http.server 8412 --directory . >/dev/null 2>&1 &
+          sleep 1
+          node tools/photo-colors.js http://localhost:8412
+
       - name: Fehlende PDFs erzeugen
         run: |
           LANG=C.UTF-8 bundle exec jekyll build
@@ -46,9 +55,9 @@ jobs:
 
       - name: Committen
         run: |
-          git add assets/pdf
-          if git diff --cached --quiet; then echo "Keine neuen PDFs."; exit 0; fi
+          git add assets/pdf recipes/images/*.avif _data/photo_colors.yml
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
           git config user.name "kochbuch-bot"
           git config user.email "kochbuch-bot@users.noreply.github.com"
-          git commit -m "PDFs für neue oder geänderte Rezepte"
+          git commit -m "PDFs, AVIF-Bilder und Fotofarben für neue oder geänderte Rezepte"
           git push

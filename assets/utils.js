@@ -906,13 +906,16 @@
       document.body.appendChild(el);
     }
     el.textContent = text;
+    // action: { label, run } oder (Dez. 2026) eine Liste davon, z. B. „Liste öffnen“ + „Rückgängig“
+    const acts = Array.isArray(action) ? action.filter(Boolean) : (action ? [action] : []);
+    action = acts.length ? acts : null;
     el.classList.toggle('hasAction', !!action);
-    if(action){
+    acts.forEach((a)=>{
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'uiToastBtn'; b.textContent = action.label;
-      b.addEventListener('click', ()=>{ el.classList.remove('show'); try{ action.run(); }catch{} });
+      b.type = 'button'; b.className = 'uiToastBtn'; b.textContent = a.label;
+      b.addEventListener('click', ()=>{ el.classList.remove('show'); try{ a.run(); }catch{} });
       el.appendChild(b);
-    }
+    });
     // Ablauf-Linie (Abschnitt 61): zeigt, wie lange „Rückgängig“ noch geht
     if(action){ const t = document.createElement('span'); t.className = 'uiToastTime'; t.setAttribute('aria-hidden','true'); el.appendChild(t); }
     el.classList.add('show');
@@ -958,6 +961,28 @@
       run.oncancel = ()=> d.remove();
     }catch{}
   }
+  // Ziehen zum Aktualisieren (Dez. 2026, 50er-Liste Nr. 34): nur in der Homescreen-App (Safari hat dort keins), ganz oben nach unten
+  // ziehen → Eieruhr dreht sich mit, ab 70 px loslassen = run() (Promise, z. B. Abgleich), danach federt alles zurück.
+  function pullRefresh(run){
+    const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    const main = document.querySelector(".appMain");
+    if(!standalone || !main || typeof run !== "function") return;
+    const ind = document.createElement("div"); ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
+    ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15.5a6.5 6.5 0 0 0 13 0c0-4.5-3-9-6.5-9s-6.5 4.5-6.5 9z"/><path d="M12 6.5V4M10.5 4h3"/><path d="M12 15l2.5-2"/></svg>';
+    document.body.append(ind);
+    let y0 = null, d = 0, busy = false;
+    const set = (px, t)=>{ main.style.transition = t || "none"; ind.style.transition = t || "none"; main.style.transform = px ? `translate3d(0,${px}px,0)` : ""; ind.style.transform = `translate3d(-50%,${px - 44}px,0) rotate(${px * 3}deg)`; ind.style.opacity = String(Math.min(1, px / 50)); };
+    addEventListener("touchstart", (e)=>{ if(busy || scrollY > 0 || e.touches.length !== 1 || document.querySelector(".sheet.open")) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
+    addEventListener("touchmove", (e)=>{ if(y0 === null) return; const dy = e.touches[0].clientY - y0; if(dy <= 0 || scrollY > 0){ if(d) set(0); y0 = dy <= 0 ? y0 : null; d = 0; return; } d = Math.min(110, dy * .5); set(d); }, { passive: true });
+    addEventListener("touchend", async ()=>{
+      if(y0 === null) return; y0 = null;
+      const back = "transform .34s cubic-bezier(.32,.72,0,1), opacity .2s ease-out";
+      if(d < 70){ set(0, back); return; }
+      busy = true; haptic("light"); set(56, back); ind.classList.add("spin");
+      try{ await run(); }catch{}
+      ind.classList.remove("spin"); set(0, back); busy = false;
+    });
+  }
   // Abschnitt 61 (Dez. 2026): nur Standard-Look und ohne „Bewegung reduzieren“
   const calm = ()=>{ const h = document.documentElement; return h.classList.contains('skin') || h.classList.contains('retro') || matchMedia('(prefers-reduced-motion: reduce)').matches; };
   // Zahl rollt: dir > 0 = neue Zahl kommt von unten (mehr), < 0 von oben (weniger)
@@ -977,6 +1002,7 @@
     haptic,
     roll,
     starsFill,
+    pullRefresh,
     toast,
     flyTo,
     saveFile,
@@ -1043,6 +1069,23 @@
         const a = hist[0], b = hist[hist.length - 1];
         const v = b && a && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
         const close = dy > sheet.offsetHeight * 0.3 || (v > 0.5 && dy > 0);
+        // Schwung mitnehmen (Dez. 2026, 50er-Liste Nr. 31): schließen ab der aktuellen Lage, je schneller, desto kürzer;
+        // sonst mit leichtem Nachfedern zurück. Ohne „Bewegung reduzieren“.
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(close && !calm){
+          const rest = Math.max(0, sheet.offsetHeight - dy), dur = Math.round(Math.max(140, Math.min(320, rest / Math.max(v, 0.9))));
+          sheet.style.transition = `transform ${dur}ms cubic-bezier(.2,.7,.3,1)`; sheet.style.transform = 'translate3d(0,100%,0)';
+          overlay.style.transition = `opacity ${dur}ms ease-out`; overlay.style.opacity = '0';
+          haptic('light');
+          setTimeout(()=>{ overlay.click(); requestAnimationFrame(reset); }, dur);
+          return;
+        }
+        if(!close && !calm && dy > 4){
+          sheet.style.transition = 'transform .42s cubic-bezier(.34,1.26,.64,1)'; sheet.style.transform = '';
+          overlay.style.transition = 'opacity .3s ease-out'; overlay.style.opacity = '';
+          setTimeout(reset, 440);
+          return;
+        }
         reset();
         if(close){ overlay.click(); haptic('light'); }
       };
@@ -1142,7 +1185,35 @@
       place(false);
     });
   }
-  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide();
+  // Zurück per Wischen vom linken Rand (Dez. 2026, 50er-Liste Nr. 21): nur in der Homescreen-App (dort fehlt die Geste von Safari),
+  // nicht auf der Startseite. Die Seite folgt dem Finger; über ein Drittel der Breite (oder schnell) → zurück, sonst federt sie zurück.
+  function bindEdgeBack(){
+    const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    if(!standalone || location.pathname === "/") return;
+    const main = document.querySelector(".appMain"); if(!main) return;
+    let sx = 0, sy = 0, t0 = 0, dx = 0, on = false, decided = false;
+    const reduce = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
+    addEventListener("touchstart", (e)=>{
+      const p = e.touches[0]; if(e.touches.length !== 1 || p.clientX > 22 || document.querySelector(".sheet.open, .cookOverlay.open")) return;
+      on = true; decided = false; sx = p.clientX; sy = p.clientY; t0 = performance.now(); dx = 0;
+    }, { passive: true });
+    addEventListener("touchmove", (e)=>{
+      if(!on) return; const p = e.touches[0]; dx = Math.max(0, p.clientX - sx); const dy = Math.abs(p.clientY - sy);
+      if(!decided){ if(dx < 10 && dy < 10) return; decided = true; if(dy > dx){ on = false; return; } }
+      if(!reduce()){ main.style.transition = "none"; main.style.transform = `translate3d(${dx}px,0,0)`; }
+    }, { passive: true });
+    addEventListener("touchend", ()=>{
+      if(!on) return; on = false;
+      const fast = dx > 60 && dx / Math.max(1, performance.now() - t0) > .5;
+      if(decided && (dx > innerWidth / 3 || fast)){
+        if(!reduce()){ main.style.transition = "transform .18s cubic-bezier(.23,1,.32,1)"; main.style.transform = `translate3d(${innerWidth}px,0,0)`; }
+        const same = document.referrer && new URL(document.referrer).origin === location.origin;
+        setTimeout(()=>{ if(same && history.length > 1) history.back(); else location.href = "/"; }, reduce() ? 0 : 160);
+        addEventListener("pageshow", ()=>{ main.style.transition = ""; main.style.transform = ""; }, { once: true });
+      }else{ main.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; main.style.transform = ""; setTimeout(()=>{ main.style.transition = ""; }, 320); }
+    });
+  }
+  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

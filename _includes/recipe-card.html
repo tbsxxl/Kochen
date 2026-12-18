@@ -30,19 +30,19 @@
 <a class="linkCard{% if include.hcard %} hCard homeFavCard{% endif %}" href="{{ rid }}"{% if include.index %} data-flags="{{ flags | strip }}" data-recipe-card data-recipe-id="{{ rid }}" data-title="{{ r.title | escape }}" data-category="{{ r.category | escape }}" data-categories="|{{ r.categories | join: '|' | escape }}|" data-author="{{ author | escape }}" data-haystack="{{ hay | escape }}"{% endif %}>
   <div class="card recipeCard cardHover"{% if kind != "" %} data-kind="{{ kind }}"{% endif %}{% if protein != "" %} data-protein="{{ protein }}"{% endif %}{% if level != "" %} data-level="{{ level }}"{% endif %}>
     {%- if r.image %}
-    <div class="rcImg">
-      <img src="{{ r.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=r.image %}" sizes="(min-width:900px) 300px, {% if include.hcard %}78vw{% else %}46vw{% endif %}" alt=""{% if include.eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+    <div class="rcImg"{% assign _ph = site.data.photo_colors[r.image] %}{% if _ph %} style="--ph:{{ _ph }}"{% endif %}>
+      {% if include.hcard %}{% assign _sz = "(min-width:900px) 300px, 78vw" %}{% else %}{% assign _sz = "(min-width:900px) 300px, 46vw" %}{% endif %}<picture>{% include avif-source.html src=r.image sizes=_sz %}<img src="{{ r.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=r.image %}" sizes="(min-width:900px) 300px, {% if include.hcard %}78vw{% else %}46vw{% endif %}" alt=""{% if include.eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async"></picture>
       {% include freezer-flag.html id=r.url %}
     </div>
     {%- else %}
-    <div class="rcImg rcImgEmpty" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v3a6 6 0 01-6 6h-4a6 6 0 01-6-6z"/><path d="M2 11h2M20 11h2M9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2"/></svg>{% include freezer-flag.html id=r.url %}</div>
+    <div class="rcImg rcImgEmpty" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pot"/></svg>{% include freezer-flag.html id=r.url %}</div>
     {%- endif %}
     <div class="rcBody">
       <h2 class="recipeTitle">{{ r.title }}</h2>
       <div class="recipeMeta">
-        {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15.5a6.5 6.5 0 0 0 13 0c0-4.5-3-9-6.5-9s-6.5 4.5-6.5 9z"/><path d="M12 6.5V4M10.5 4h3"/><path d="M12 15l2.5-2"/></svg></span><span>{{ r.time }}</span></span>{% endif %}
-        {%- if r.servings %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>{{ r.servings }}<span class="srOnly"> Portionen</span></span></span>{% endif %}
-        {%- if diet != "" %}<span class="metaItem metaDiet" data-diet="{{ diet }}"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>{% if diet == "vegan" %}Vegan{% else %}Vegetarisch{% endif %}</span></span>{% endif %}<span class="metaRating" data-rating-badge data-recipe-id="{{ rid }}" hidden></span><span class="favBadge rcFavBadge metaFav" data-fav-badge data-recipe-id="{{ rid }}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg></span>
+        {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-egg"/></svg></span><span>{{ r.time }}</span></span>{% endif %}
+        {%- if r.servings %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-people"/></svg></span><span>{{ r.servings }}<span class="srOnly"> Portionen</span></span></span>{% endif %}
+        {%- if diet != "" %}<span class="metaItem metaDiet" data-diet="{{ diet }}"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-leaf"/></svg></span><span>{% if diet == "vegan" %}Vegan{% else %}Vegetarisch{% endif %}</span></span>{% endif %}<span class="metaRating" data-rating-badge data-recipe-id="{{ rid }}" hidden></span><span class="favBadge rcFavBadge metaFav" data-fav-badge data-recipe-id="{{ rid }}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
       </div>
     </div>
   </div>

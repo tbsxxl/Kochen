@@ -136,6 +136,9 @@
   $("#weekDays").addEventListener("click", (e)=>{
     const add = e.target.closest("[data-add]");
     if(add){ openPicker(add.dataset.add); return; }
+    // Ganze Kopfzeile eines Tages antippbar (Dez. 2026, 50er-Liste Nr. 17) – wie „+ Gericht“ (nicht bei vergangenen Tagen)
+    const head = e.target.closest(".planDayHead");
+    if(head && !e.target.closest("a, button")){ const b = head.querySelector("[data-add]"); if(b && !head.closest(".isPast")){ UI.pop?.(b); openPicker(b.dataset.add); } return; }
     const btn = e.target.closest("[data-act]"); if(!btn) return;
     const row = btn.closest(".planEntry");
     const k = row.dataset.day, id = row.dataset.id;
@@ -395,7 +398,11 @@
     // die eben gefüllten Tage nacheinander einblenden (Abschnitt 60), 50 ms Abstand
     if(!document.documentElement.matches(".skin, .retro") && !matchMedia("(prefers-reduced-motion: reduce)").matches){
       const order = [...new Set(filled)].sort();
-      order.forEach((k, i)=> document.querySelectorAll(`.planEntry[data-day="${k}"]`).forEach((el)=> el.animate?.([{ opacity: 0, transform: "translate3d(0,8px,0)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 50, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" })));
+      order.forEach((k, i)=> document.querySelectorAll(`.planEntry[data-day="${k}"]`).forEach((el)=>{
+        el.animate?.([{ opacity: 0, transform: "translate3d(0,8px,0)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 50, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" });
+        // Foto des Gerichts kommt kurz danach (Dez. 2026, 50er-Liste Nr. 33)
+        el.querySelector("img")?.animate?.([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: i * 50 + 90, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" });
+      }));
     }
     try{ UI.haptic?.("success"); }catch{}
     const over = budget && spent > budget + 0.5 ? ` · ca. ${Math.round(spent)} €, etwas über dem Budget` : budget ? ` · ca. ${Math.round(spent)} €` : "";
@@ -602,4 +609,13 @@
 
   window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.plan") render(); });
   render(); renderFreezer(); renderWishes();
+  // Ziehen zum Aktualisieren (Homescreen-App, Dez. 2026): gemeinsamen Wochenplan abgleichen
+  UI.pullRefresh?.(()=>{ const A = window.KOCHBUCH_ACCOUNT; return (A && A.profile && A.profile() ? A.syncNow().catch(()=>{}) : Promise.resolve()).then(()=>{ render(); renderFreezer(); renderWishes(); }); });
+  // Heute in den Blick (Dez. 2026, 50er-Liste Nr. 5): steht der heutige Tag beim Öffnen unterhalb der Bildmitte, sanft dorthin scrollen
+  requestAnimationFrame(()=>{
+    const t = document.querySelector("#weekDays .planDayCard.isToday"); if(!t) return;
+    const r = t.getBoundingClientRect(); if(r.top < innerHeight * .55) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: scrollY + r.top - innerHeight * .3, behavior: reduce ? "auto" : "smooth" });
+  });
 })();
