@@ -118,10 +118,9 @@
         e.viewTransition.finished.finally(function(){ R.classList.remove('vtSnap'); });
       });
       window.addEventListener('pageshow', function(e){ if (e.persisted) R.classList.remove('vtSnap'); });
-      // Dez. 2026 (50er-Liste Nr. 27/28, nur Standard-Look): die aktive Tab-Kapsel gleitet zum neuen Tab (Name „tabpill“), und mit dem
-      // Rezeptfoto fliegt auch der Rezeptname zwischen Karte und Rezeptseite („ttl-…“). Namen nur während des Wechsels.
+      // Dez. 2026 (50er-Liste Nr. 28, nur Standard-Look): die aktive Tab-Kapsel gleitet zum neuen Tab (Name „tabpill“), nur während des Wechsels.
+      // Rezeptname und Untertitel fliegen mit, weil auf der Rezeptseite der ganze Fotobereich den Namen img-… trägt (recipe.html).
       var std = function(){ return !R.classList.contains('skin') && !R.classList.contains('retro'); };
-      var ttl = function(path){ return 'ttl-' + slug(path).slice(4); };
       var extra = [];
       function nameIt(el, n){ if (el){ el.style.viewTransitionName = n; extra.push(el); } }
       function clearExtra(){ extra.forEach(function(el){ el.style.viewTransitionName = ''; }); extra = []; }
@@ -130,22 +129,15 @@
         for (var i = 0; i < a.length; i++){ var h = new URL(a[i].href).pathname; if (h === p || (isRecipe(p) && h === '/rezeptindex/')) return a[i]; }
         var m = document.getElementById('moreBtn'); return m && m.classList.contains('active') ? m : null;
       }
-      function cardTitle(path){ var img = cardImage(path), l = img && img.closest('a'); return l ? l.querySelector('.recipeTitle') : null; }
       window.addEventListener('pageswap', function(e){
         clearExtra();
         if (!e.viewTransition || !std()) return;
         nameIt(activeTab(), 'tabpill');
-        var to = e.activation && e.activation.entry ? new URL(e.activation.entry.url).pathname : '';
-        if (isRecipe(to) && location.pathname !== to) nameIt(cardTitle(to), ttl(to));
-        if (isRecipe(location.pathname) && to !== location.pathname) nameIt(document.querySelector('.recipeName'), ttl(location.pathname));
       });
       window.addEventListener('pagereveal', function(e){
         clearExtra();
         if (!e.viewTransition || !std()) return;
         nameIt(activeTab(), 'tabpill');
-        var from = window.navigation && navigation.activation && navigation.activation.from ? new URL(navigation.activation.from.url).pathname : '';
-        if (isRecipe(location.pathname) && from && from !== location.pathname) nameIt(document.querySelector('.recipeName'), ttl(location.pathname));
-        if (isRecipe(from) && location.pathname !== from) nameIt(cardTitle(from), ttl(from));
         e.viewTransition.finished.finally(clearExtra);
       });
       window.addEventListener('pageswap', function(e){
