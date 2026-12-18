@@ -1165,18 +1165,16 @@ body.layout-recipe .section:first-of-type{margin-top:0}
    in den Kopf der Rezeptseite, siehe Skript in _layouts/default.html), Rückmeldung beim Antippen
    (Druckeffekt). Alles aus bei „Bewegung reduzieren“. */
 @view-transition{navigation:auto}
-/* Alte Seite blendet schnell aus, neue kommt kurz danach mit einem Hauch Bewegung – nie beide halb sichtbar */
-::view-transition-old(root){animation:vtOut .1s var(--ease) both}
-::view-transition-new(root){animation:vtIn .18s var(--ease) .04s both}
+/* Alte Seite bleibt stehen, die neue blendet darüber ein (Dez. 2026: vorher blendete die alte zuerst ganz aus – in der Lücke
+   blitzte auf dem iPhone die leere Feld-Farbe auf) */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:vtIn .16s var(--ease) both}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0}}
 /* Rezeptfoto: weicher Flug */
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:var(--easeSheet)}
-/* Untere Leiste steht still, nur der aktive Reiter wechselt */
-.tabbar:not(.recipeTabbar){view-transition-name:tabbar}
-::view-transition-group(tabbar){animation:none}
-::view-transition-old(tabbar){display:none}
-::view-transition-new(tabbar){animation:none}
+/* Untere Leiste: kein eigener Schnappschuss (iOS malte ihr Glas darin als getönten Kasten); sie ist auf beiden Seiten gleich
+   und steht darum trotzdem still */
 @media (prefers-reduced-motion: reduce){
   @view-transition{navigation:none}
 }
