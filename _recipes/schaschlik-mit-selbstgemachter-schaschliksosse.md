@@ -8,6 +8,7 @@ tags: ["deutsch", "klassiker"]
 time: "ca. 2 Std"
 image: /recipes/images/schaschlik-mvwdo1xy.jpg
 servings: 4
+sides: ["pommes", "basmatireis"]
 ingredients:
   - { qty: 500, unit: "g", item: "Schweinenacken" }
   - { qty: 300, unit: "g", item: "Schinkenspeck am Stück" }
@@ -37,4 +38,5 @@ prep:
 4. Mit Fleischbrühe ablöschen und in einen größeren Topf umfüllen. Passierte Tomaten zugeben.
 5. Kräftig mit Currypulver würzen und mit Honig sowie restlichen Gewürzen abschmecken.
 6. Soße ca. 10 Min reduzieren, dann die Spieße zugeben.
-7. Auf kleinster Stufe ca. 90 Min köcheln lassen. Dazu Pommes oder Reis.
+7. Auf kleinster Stufe ca. 90 Min köcheln lassen.
+8. Spieße mit der Soße anrichten und servieren.
