@@ -1173,6 +1173,9 @@ body.layout-recipe .section:first-of-type{margin-top:0}
 @keyframes vtIn{from{opacity:0}}
 /* Rezeptfoto: weicher Flug */
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:var(--easeSheet)}
+/* Während des Wechsels ohne Glas (html.vtSnap, gesetzt bei pageswap/pagereveal): iOS zeichnet backdrop-filter im Übergangsbild nicht */
+html.vtSnap:not(.skin):not(.retro) .bottomRail,html.vtSnap:not(.skin):not(.retro) .nowCooking{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:#FAFAFA !important}
+html[data-theme="dark"].vtSnap:not(.skin):not(.retro) .bottomRail,html[data-theme="dark"].vtSnap:not(.skin):not(.retro) .nowCooking{background:#18181A !important}
 /* Untere Leiste: kein eigener Schnappschuss (iOS malte ihr Glas darin als getönten Kasten); sie ist auf beiden Seiten gleich
    und steht darum trotzdem still */
 @media (prefers-reduced-motion: reduce){

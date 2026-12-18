@@ -107,6 +107,17 @@
         return null;
       }
       var named = null;
+      // Während des Seitenwechsels Tab-Leiste/Kapsel ohne Glas (fester Grund): iOS lässt die Unschärfe im Übergangsbild weg,
+      // dann schien der Inhalt ungefiltert durch die Leiste (Dez. 2026). Nach dem Übergang wieder Glas.
+      var R = document.documentElement;
+      window.addEventListener('pageswap', function(e){ if (e.viewTransition) R.classList.add('vtSnap'); });
+      window.addEventListener('pagereveal', function(e){
+        R.classList.remove('vtSnap');
+        if (!e.viewTransition) return;
+        R.classList.add('vtSnap');
+        e.viewTransition.finished.finally(function(){ R.classList.remove('vtSnap'); });
+      });
+      window.addEventListener('pageshow', function(e){ if (e.persisted) R.classList.remove('vtSnap'); });
       window.addEventListener('pageswap', function(e){
         if (!e.viewTransition || !e.activation || !e.activation.entry) return;
         var to = new URL(e.activation.entry.url).pathname;
