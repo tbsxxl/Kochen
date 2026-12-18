@@ -8,7 +8,7 @@ tags: ["deutsch", "klassiker"]
 time: "ca. 2 Std"
 image: /recipes/images/schaschlik-mvwdo1xy.jpg
 servings: 4
-sides: ["pommes", "basmatireis"]
+sides: ["pommes-heissluft", "basmatireis"]
 ingredients:
   - { qty: 500, unit: "g", item: "Schweinenacken" }
   - { qty: 300, unit: "g", item: "Schinkenspeck am Stück" }

@@ -120,6 +120,14 @@ pommes:
     time: "ca. 35 Min"
     steps:
       - "Pommes: Kartoffeln schälen, in 1 cm dicke Stifte schneiden, ca. 10 Min in kaltem Wasser wässern und gründlich trocken tupfen. Mit Öl und Salz mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min knusprig garen, alle 5 Min schütteln."
+pommes-heissluft:
+  name: "Pommes (Heißluftfritteuse)"
+  time: "ca. 35 Min"
+  items:
+    - { qty: 250, unit: "g", item: "Kartoffeln, festkochend" }
+    - { qty: 1, unit: "TL", item: "Öl" }
+  steps:
+    - "Pommes: Kartoffeln schälen, in 1 cm dicke Stifte schneiden, ca. 10 Min in kaltem Wasser wässern und gründlich trocken tupfen. Mit Öl und Salz mischen und in der Heißluftfritteuse bei 200 °C ca. 18–20 Min knusprig garen, alle 5 Min schütteln."
 kartoffeln-in-sosse:
   name: "Kartoffeln in der Soße"
   time: "ca. 35 Min"
