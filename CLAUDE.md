@@ -686,7 +686,9 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 
 ## Seitenwechsel (View Transitions)
 
-Tab-Wechsel: alte Seite blendet aus, neue ein (`vtOut`/`vtIn` in `assets/styles.css`), untere Leiste steht still.
+Tab-Wechsel: alte Seite bleibt stehen, die neue blendet in 0,16 s darüber ein (`vtIn` in `assets/styles.css`; Dez. 2026 – vorher blendete die
+alte zuerst ganz aus und auf dem iPhone blitzte in der Lücke die leere Feld-Farbe auf). Die untere Leiste hat **keinen** eigenen
+`view-transition-name` mehr (iOS malte ihren Glas-Schnappschuss als getönten Kasten); sie ist auf beiden Seiten gleich und steht so still.
 Das Rezeptfoto fliegt nur zwischen Karte und Rezeptseite: Listen haben **keine** festen `view-transition-name`s;
 das Skript im Kopf von `_layouts/default.html` vergibt den Namen bei `pageswap`/`pagereveal` an die angetippte,
 sichtbare Karte (Name = `img-` + slugify der Rezeptadresse, wie auf der Rezeptseite).
