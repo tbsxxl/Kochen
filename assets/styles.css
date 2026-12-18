@@ -4588,6 +4588,10 @@ html:not(.skin):not(.retro) #recipeGrid > a.linkCard{position:relative;touch-act
 /* ==== 65. Animation aus der 50er-Liste (Dez. 2026, Besitzer: „Alles“; nur Standard-Look, aus bei „Bewegung reduzieren“) ==== */
 /* 28 · Aktive Tab-Kapsel gleitet beim Seitenwechsel zum neuen Tab (Name tabpill, gesetzt im Kopf von default.html) */
 ::view-transition-group(tabpill){animation-duration:.32s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+/* Zurück-Taste der Rezeptseite liegt beim Hineinfliegen über dem Fotobereich (eigene Ebene, beim Wechsel ohne Glas wie die Tab-Leiste) */
+.recipeBack{view-transition-name:recipeback}
+html.vtSnap:not(.skin):not(.retro) .recipeBack{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:#FAFAFA !important}
+html[data-theme="dark"].vtSnap:not(.skin):not(.retro) .recipeBack{background:#18181A !important}
 /* 29 · Abhaken: Zeile gibt beim Antippen leicht nach, bevor sie nach „Erledigt“ gleitet */
 html:not(.skin):not(.retro) .uRow:not(.swiping){transition:transform .12s cubic-bezier(.23,1,.32,1)}
 html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}

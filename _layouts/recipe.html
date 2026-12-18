@@ -34,11 +34,12 @@ layout: default
   <div class="card recipePageCard">
 
     {% if page.image %}
-      <div class="rcImg recipePageHero"{% assign _ph = site.data.photo_colors[page.image] %}{% if _ph %} style="--ph:{{ _ph }}"{% endif %}>
+      {%- comment -%} Übergangsname am ganzen Fotobereich (Dez. 2026): nur so fliegen Verlauf, Name und Untertitel sauber abgeschnitten mit –
+        am Bild allein ragte es (Dehnen beim Scrollen) über das Blatt und verdeckte Untertitel und Zurück-Taste {%- endcomment -%}
+      <div class="rcImg recipePageHero" style="view-transition-name: img-{{ page.url | slugify }}{% assign _ph = site.data.photo_colors[page.image] %}{% if _ph %};--ph:{{ _ph }}{% endif %}">
         <picture>{% include avif-source.html src=page.image sizes="(min-width:960px) 928px, 100vw" %}
         <img
           class="recipeHeroImg"
-          style="view-transition-name: img-{{ page.url | slugify }}"
           src="{{ page.image | relative_url }}?v={{ site.image_version }}"
           srcset="{% include srcset.html src=page.image %}"
           sizes="(min-width:960px) 928px, 100vw"

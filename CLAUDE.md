@@ -554,8 +554,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Aufruf). Hinweise können mehrere Knöpfe haben (`UI.toast(text, [{label, run}, …])`, „Zur Liste“ → „Liste öffnen“). Display-Sperre im Kochmodus wird nach
   dem Zurückkommen neu angefordert. Sync-Hinweis der Einkaufsliste mit Grund und „Erneut versuchen“ (`.syncRetry`). Gewürzschrank hatte schon ein Suchfeld,
   die Blätter schon einen einheitlichen Kopf.
-  **Animation (65):** Rezeptname fliegt mit dem Foto zwischen Karte und Rezeptseite (`ttl-…`), aktive Tab-Kapsel gleitet zum neuen Tab (`tabpill`) – beide
-  Namen setzt der Kopf von `_layouts/default.html` nur während des Wechsels; Einkaufszeile gibt beim Antippen nach (`.uRow.isPressed` scale .985); Herz füllt
+  **Animation (65):** Rezeptname und Untertitel fliegen mit dem Fotobereich zur Rezeptseite, aktive Tab-Kapsel gleitet zum neuen Tab (`tabpill`, setzt der
+  Kopf von `_layouts/default.html` nur während des Wechsels); Einkaufszeile gibt beim Antippen nach (`.uRow.isPressed` scale .985); Herz füllt
   sich von unten (clip-path); Blätter schließen mit Schwung bzw. federn nach (`bindSheetDrag()`); Schrittzahl, „n× gekocht“ und Trefferzahl rollen (`UI.roll`);
   „Woche füllen“ lässt auch die Fotos nacheinander erscheinen; Rezeptliste blendet neu sichtbare Karten nacheinander ein; Heute-Foto zoomt einmal am Tag von
   1,06 auf 1 (`kochbuch.ui.todayZoom`).
@@ -732,7 +732,9 @@ alte zuerst ganz aus und auf dem iPhone blitzte in der Lücke die leere Feld-Far
 `view-transition-name` mehr (iOS malte ihren Glas-Schnappschuss als getönten Kasten); sie ist auf beiden Seiten gleich und steht so still.
 Während des Wechsels hat sie im Standard-Look kein Glas, sondern festen Grund (`html.vtSnap`, gesetzt bei `pageswap`/`pagereveal` im Kopf von
 `_layouts/default.html`): iOS lässt `backdrop-filter` im Übergangsbild weg, sonst schien der Inhalt ungefiltert durch.
-Das Rezeptfoto fliegt nur zwischen Karte und Rezeptseite: Listen haben **keine** festen `view-transition-name`s;
+Das Rezeptfoto fliegt nur zwischen Karte und Rezeptseite: Listen haben **keine** festen `view-transition-name`s; auf der Rezeptseite trägt seit Dez. 2026 der
+ganze Fotobereich `.recipePageHero` den Namen (nicht das `img`: das ragt fürs Dehnen über und lag im Übergang ungeschnitten über Blatt, Untertitel und Zurück-Taste),
+die Zurück-Taste hat eine eigene Ebene `recipeback`;
 das Skript im Kopf von `_layouts/default.html` vergibt den Namen bei `pageswap`/`pagereveal` an die angetippte,
 sichtbare Karte (Name = `img-` + slugify der Rezeptadresse, wie auf der Rezeptseite).
 
