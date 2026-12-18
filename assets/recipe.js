@@ -408,6 +408,19 @@ function renderGroup(container, items, checks){
   }
 
   servingsInput?.addEventListener("input", ()=>{ renderIngredients(); showBase(); });
+  // Zahlenrad (Dez. 2026, 50er-Liste Nr. 18): auf Touch-Geräten liegt über der Zahl eine unsichtbare Auswahl – Antippen öffnet das
+  // Rad des Systems (iOS), statt die Tastatur. Am Rechner bleibt das Eingabefeld.
+  if(servingsInput && matchMedia("(pointer: coarse)").matches){
+    const wheel = document.createElement("select");
+    wheel.className = "servWheel"; wheel.setAttribute("aria-label", "Portionen wählen");
+    const fill = ()=>{ const cur = currentServings(), max = Math.max(24, cur, baseServings * 3);
+      wheel.innerHTML = Array.from({ length: max }, (_, i)=> `<option value="${i + 1}"${i + 1 === cur ? " selected" : ""}>${i + 1}</option>`).join(""); };
+    fill();
+    wheel.addEventListener("focus", fill);
+    wheel.addEventListener("change", ()=> setServings(Number(wheel.value)));
+    servingsInput.closest(".portionValue")?.append(wheel);
+    servingsInput.tabIndex = -1; servingsInput.setAttribute("aria-hidden", "true");
+  }
   servingsInput?.addEventListener("blur", ()=>{ setServings(currentServings()); });
   servingsPlus?.addEventListener("click", ()=> setServings(currentServings() + 1));
   servingsMinus?.addEventListener("click", ()=> setServings(currentServings() - 1));
@@ -444,7 +457,10 @@ function renderGroup(container, items, checks){
     const sum = U.price ? U.price.total(items) : 0;
     const eur = sum ? (sum / baseServings).toFixed(2).replace(".", ",") : "";
     const parts = [nv ? `${nv.kcal}\u00a0kcal · ${nv.protein}\u00a0g Eiweiß` : "", eur ? `ca.\u00a0${eur}\u00a0€` : ""].filter(Boolean);
-    nutriLine.innerHTML = parts.length ? `<span>Pro Portion ungefähr ${escS(parts.join(" · "))}</span><svg class="ico nutriChev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""; nutriLine.hidden = !parts.length;
+    // Standard-Look (Dez. 2026, 50er-Liste Nr. 1): drei Kacheln kcal · Eiweiß · Preis; Skins zeigen weiter die Textzeile (.ntText)
+    const tile = (v, l)=> `<span class="ntTile"><b>${escS(v)}</b><small>${escS(l)}</small></span>`;
+    const tiles = (nv ? tile(String(nv.kcal), "kcal") + tile(`${nv.protein}\u00a0g`, "Eiweiß") : "") + (eur ? tile(`${eur}\u00a0€`, "Preis") : "");
+    nutriLine.innerHTML = parts.length ? `<span class="ntText">Pro Portion ungefähr ${escS(parts.join(" · "))}</span><span class="ntTiles" aria-hidden="true"><span class="ntHead">Pro Portion ungefähr</span><span class="ntRow">${tiles}</span></span><svg class="ico nutriChev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""; nutriLine.hidden = !parts.length;
     nutriLine.setAttribute("aria-label", parts.length ? `Pro Portion ungefähr ${parts.join(", ")} – aufschlüsseln` : "");
   }
   paintNutri();
@@ -637,6 +653,9 @@ function renderGroup(container, items, checks){
     }
     if(statsLine){
       const n = Number(e.cookedCount||0);
+      // „n× gekocht“ rollt beim Ändern (Dez. 2026, 50er-Liste Nr. 36)
+      const was = Number(statsLine.dataset.n || n); statsLine.dataset.n = String(n);
+      if(was !== n) setTimeout(()=> UI.roll?.(statsLine, n - was), 0);
       statsLine.textContent = n > 0
         ? `${Number(n).toLocaleString("de-DE")}× gekocht${e.lastCooked ? ` · zuletzt am ${fmt(e.lastCooked)}` : ''}`
         : '';
@@ -719,7 +738,7 @@ function renderGroup(container, items, checks){
   }
   function closePantry(){ pantryOverlay?.classList.remove("open"); pantrySheet?.classList.remove("open"); pantrySheet?.setAttribute("aria-hidden", "true"); }
   const flyImg = ()=> document.querySelector(".recipeHeroImg")?.currentSrc || data.image || "";
-  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste"); UI.flyTo?.(addBtn, "/shopping/", flyImg()); } });
+  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste", { label: "Liste öffnen", run: ()=>{ location.href = "/shopping/"; } }); UI.flyTo?.(addBtn, "/shopping/", flyImg()); } });
   $("#pantrySheetClose")?.addEventListener("click", closePantry);
   pantryOverlay?.addEventListener("click", closePantry);
   pantryAdd?.addEventListener("click", ()=>{
@@ -740,7 +759,7 @@ function renderGroup(container, items, checks){
         cand.forEach((i)=> U.spices.toggle(i.item, true));
         UI.toast?.(cand.length === 1 ? `${U.shopName(cand[0].item)} ist im Gewürzschrank` : `${cand.length} im Gewürzschrank gemerkt`);
       } });
-    }else UI.toast?.(done);
+    }else UI.toast?.(done, need.length ? { label: "Liste öffnen", run: ()=>{ location.href = "/shopping/"; } } : null);
   });
 
   // Wochenplan: Tag wählen (nächste 10 Tage)
@@ -1155,7 +1174,7 @@ const cookOverlay = $("#cookOverlay");
       .replace(/(\([^)<]*\))/g, '<span class="ckSub">$1</span>');
     const dots = steps.map((_, i)=> `<button type="button" class="ckDot${i < stepIdx ? " isDone" : ""}" data-step="${i}"${i === stepIdx ? ' aria-current="step"' : ""} aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
     ckHead.hidden = false;
-    ckHead.innerHTML = `<p class="ckEyebrow">Schritt ${stepIdx + 1} von ${total}</p><div class="ckDots" role="group" aria-label="Schritte">${dots}</div><h2 class="ckTitle">${escHtml(ckInfo.title)}</h2>`;
+    ckHead.innerHTML = `<p class="ckEyebrow">Schritt ${stepIdx + 1} von ${total}</p><div class="ckDots" role="group" aria-label="Schritte">${dots}</div><h2 class="ckTitle" data-n="${stepIdx + 1}">${escHtml(ckInfo.title)}</h2>`;
     ckHead.querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center" });
     ckRenderTimer();
     ckStage.hidden = !kind;
@@ -1301,8 +1320,11 @@ const cookOverlay = $("#cookOverlay");
     if(T) cookStepText.innerHTML = T.linkify(steps[stepIdx] || '—');
     else cookStepText.textContent = steps[stepIdx] || '—';
     typeStep(cookStepText);
+    // Schrittzahl rollt beim Weiterblättern (Dez. 2026, 50er-Liste Nr. 32)
+    const pillWas = parseInt(cookStepPill.textContent, 10);
     cookStepPill.textContent = `${stepIdx+1}/${total}`;
     cookStepPill.setAttribute('aria-label', `Schritt ${stepIdx+1} von ${total}`);
+    if(pillWas && pillWas !== stepIdx + 1) UI.roll?.(cookStepPill, stepIdx + 1 - pillWas);
     if(cookOverlay?.classList.contains('open')) saveCookProgress();
     if(cookProgressBar) cookProgressBar.style.transform = `scaleX(${(stepIdx+1)/total})`;
     if(cookStepIngs && cookStepIngsList){
@@ -1383,6 +1405,11 @@ const cookOverlay = $("#cookOverlay");
     try{ await wakeLock?.release(); }catch{}
     wakeLock = null;
   }
+  // Display bleibt an (Dez. 2026, 50er-Liste Nr. 25): iOS gibt die Sperre frei, wenn die App kurz im Hintergrund war –
+  // beim Zurückkommen mit offenem Kochmodus neu anfordern
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "visible" && cookOverlay?.classList.contains("open") && (!wakeLock || wakeLock.released)) requestWakeLock();
+  });
 
   // 3) Fortschritt im Kochmodus merken → Startseite zeigt „Weiter kochen“
   const COOK_KEY = "kochbuch.ui.cooking";

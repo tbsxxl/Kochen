@@ -3698,15 +3698,15 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 .stdSay{margin:22px 0 22px;font-weight:600;font-size:min(clamp(2.2rem,11vw,3.2rem),11vw);line-height:1.08;letter-spacing:-.02em;color:var(--onField);overflow-wrap:break-word;hyphens:auto}
 .stdSay em{font-style:normal;color:var(--sA,#BFE8CB)}
 .stdRow{display:grid;grid-template-columns:5.2rem 1fr;gap:10px;align-items:baseline;min-height:44px;padding:6px 0;color:var(--onField);text-decoration:none;-webkit-tap-highlight-color:transparent}
-.stdK{font-size:var(--fs15, .9375rem);font-weight:500;color:var(--onField2)}
+.stdK{font-size:var(--fs14);font-weight:500;color:var(--onField2)}
 .stdV b{display:block;font-weight:600;font-size:1.25rem;line-height:1.2}
-.stdV small{display:block;font-size:var(--fs15, .9375rem);color:var(--onField2);margin-top:2px}
+.stdV small{display:block;font-size:var(--fs14);color:var(--onField2);margin-top:2px}
 .stdRow.isFree b{font-weight:500;color:var(--sA,#BFE8CB)}
 .stdRow.isFree small{color:var(--onField);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (hover:hover) and (pointer:fine){ .stdRow:hover b{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px} }
 .stdCatList{display:flex;flex-direction:column}
 .stdCat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.125rem;font-weight:500;color:var(--brand);text-decoration:none}
-.stdCat small{font-size:var(--fs15, .9375rem);font-weight:400;color:var(--sub)}
+.stdCat small{font-size:var(--fs14);font-weight:400;color:var(--sub)}
 html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:var(--sLD,#7EC48A)}
 
 /* ==========================================================================
@@ -4031,7 +4031,7 @@ html.shopMode #shopShare,html.shopMode #shopShareImg,html.shopMode #reweStart,ht
 .mnPics img,.mnPicEmpty{width:26px;height:26px;object-fit:cover;background:var(--surface2);display:block}
 .mnPicEmpty{grid-column:span 2;grid-row:span 2;width:54px;height:54px}
 .mnCardText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.mnCardName{font-weight:600;font-size:var(--fs17,1.0625rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnCardName{font-weight:600;font-size:var(--fs18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mnCardMeta{font-size:var(--fs14);color:var(--sub2)}
 .mnBack{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--leaf);font-weight:600;text-decoration:none;margin-left:-6px}
 .mnBack .ico{width:20px;height:20px}
@@ -4039,7 +4039,7 @@ html.shopMode #shopShare,html.shopMode #shopShareImg,html.shopMode #reweStart,ht
 .mnName:focus{outline:none;border-bottom-color:var(--leaf)}
 .mnName:focus-visible{outline:2px solid var(--leaf);outline-offset:4px}
 .mnIdeas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.mnIdeas .chip{min-height:44px;padding:0 14px;font-size:var(--fs15,.9375rem)}
+.mnIdeas .chip{min-height:44px;padding:0 14px;font-size:var(--fs14)}
 .mnFacts{display:flex;flex-direction:column;gap:2px;margin:16px 0 6px;border-radius:var(--rCard,18px);background:var(--surface);padding:4px 14px}
 .mnFact{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .mnFact + .mnFact{border-top:1px solid var(--line)}
@@ -4114,7 +4114,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNav::before{background:linea
    Rezeptseite: „Fehlt etwas?“ (Ersatz), Nährwerte ungefähr, andere Backform. Kochmodus: „Währenddessen“. Einkaufsliste: ungefährer Preis.
    Rezeptliste: „Ohne …“. Hochladen: Hinweise vor dem Veröffentlichen. */
 .homeMore .hmList + .homeSectionHead{margin-top:18px}
-.hmHead{margin:18px 4px 8px;font-size:var(--fs20, 1.25rem);font-weight:600;letter-spacing:-.01em}
+.hmHead{margin:18px 4px 8px;font-size:var(--fs22);font-weight:600;letter-spacing:-.01em}
 .hmList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .hmRow{display:flex;align-items:center;gap:8px;border-radius:14px}
 .hmLink{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 4px;color:inherit;text-decoration:none;border-radius:14px}
@@ -4130,8 +4130,8 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNav::before{background:linea
 .fzFridge{margin-bottom:8px}
 /* Saison-Seite */
 .seasonItem{margin-bottom:10px}
-.seasonName{margin:14px 4px 4px;font-size:var(--fs17, 1.0625rem);font-weight:600}
-.seasonAlso,.seasonNone{margin:10px 4px;color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.45}
+.seasonName{margin:14px 4px 4px;font-size:var(--fs18);font-weight:600}
+.seasonAlso,.seasonNone{margin:10px 4px;color:var(--sub2);font-size:var(--fs14);line-height:1.45}
 .seasonNone a{color:var(--leaf)}
 /* Rezeptseite: Ersatz, Nährwerte, Backform */
 .subBox{margin:14px 0 0;border-top:1px solid var(--line);padding-top:4px}
@@ -4144,10 +4144,10 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookNav::before{background:linea
 .subList li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
 .subList li:last-child{border-bottom:0}
 .subName{font-weight:600}
-.subTip{color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.4}
+.subTip{color:var(--sub2);font-size:var(--fs14);line-height:1.4}
 .nutriLine{margin:12px 0 0;color:var(--sub2);font-size:var(--fs14, .875rem)}
 .formRow{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
-.formLabel{font-size:var(--fs15, .9375rem);color:var(--sub2)}
+.formLabel{font-size:var(--fs14);color:var(--sub2)}
 .formSelect{min-height:44px;font-size:1rem;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface, var(--bg));color:inherit;font-family:inherit}
 @media (prefers-reduced-motion: reduce){.subSum::after{transition:none}}
 /* Kochmodus: Zutaten-Reiter mit Ersatz */
@@ -4184,7 +4184,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 /* Hochladen: Hinweise */
 .uploadWarn{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--fill)}
 .uploadWarnHead{margin:0 0 6px;font-weight:600}
-.uploadWarn ul{margin:0;padding-left:1.1rem;color:var(--sub2);font-size:var(--fs15, .9375rem);line-height:1.45}
+.uploadWarn ul{margin:0;padding-left:1.1rem;color:var(--sub2);font-size:var(--fs14);line-height:1.45}
 .uploadWarn li + li{margin-top:4px}
 
 /* =========================================================
@@ -4226,7 +4226,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 .qtCell{position:relative;display:flex}
 .qtPreset{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:4.75rem;padding:10px 12px;border:0;border-radius:var(--rInner, 14px);background:var(--fill);color:var(--text);text-align:left}
 .qtMinBig{font-size:1.5rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.qtUnit{font-size:var(--fs13, .8125rem);color:var(--sub2)}
+.qtUnit{font-size:var(--fs12);color:var(--sub2)}
 .qtLabel{margin-top:4px;font-size:var(--fs14, .875rem);font-weight:600;overflow-wrap:anywhere}
 .qtDel{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--sub2)}
 .qtDel svg{width:1rem;height:1rem}
@@ -4266,7 +4266,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
 button.nutriLine{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;font:inherit;font-size:var(--fs14, .875rem);color:var(--sub2);text-align:left;cursor:pointer}
 button.nutriLine .nutriChev{flex:none;width:.9rem;height:.9rem;margin-left:auto;color:var(--sub2)}
 button.nutriLine:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:6px}
-.nutriTotal{margin:0 0 12px;font-size:var(--fs20, 1.25rem);font-weight:600;color:var(--text)}
+.nutriTotal{margin:0 0 12px;font-size:var(--fs22);font-weight:600;color:var(--text)}
 .nutriRows{list-style:none;margin:0;padding:0}
 .nutriRow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .nutriName{min-width:0;font-weight:600;color:var(--text)}
@@ -4337,7 +4337,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckPauseBtn{background:#fff;color
    - Kochmodus: Restzeit-Zeile gleichmäßig umbrechen
    ========================================================================== */
 html:not(.skin):not(.retro) body.layout-home .homeQuick{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
-html:not(.skin):not(.retro) body.layout-home .homeQuickBtn{min-height:44px;padding:0;gap:7px;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:var(--fs15, .9375rem);font-weight:500;color:var(--onField);cursor:pointer}
+html:not(.skin):not(.retro) body.layout-home .homeQuickBtn{min-height:44px;padding:0;gap:7px;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:var(--fs14);font-weight:500;color:var(--onField);cursor:pointer}
 html:not(.skin):not(.retro) body.layout-home .homeQuickBtn svg{width:18px;height:18px;flex:0 0 18px;color:var(--sA,#BFE8CB)}
 @media (hover:hover) and (pointer:fine){ html:not(.skin):not(.retro) body.layout-home .homeQuickBtn:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px} }
 html:not(.skin):not(.retro) body.layout-home .homeQuickBtn:focus-visible{outline:2px solid var(--sA,#BFE8CB);outline-offset:3px;border-radius:6px}
@@ -4495,3 +4495,110 @@ html.themeReveal::view-transition-group(*){animation:none}
    Abstand oben, unten und links – so läuft die Kachel konzentrisch zur runden Kante der Kapsel (Radius Kapsel = Radius Kachel + Abstand). */
 html:not(.skin):not(.retro) .nowCooking{padding-left:6px}   /* + 1 px Rahmen = 7 px wie oben/unten */
 html:not(.skin):not(.retro) .nowCookingImg,html:not(.skin):not(.retro) .nowCookingEgg{border-radius:50%}
+
+/* ==== 62. Performance (Dez. 2026, Besitzer: „Alles“ aus der 50er-Liste) ==== */
+/* AVIF über <picture> (tools/make-avif.sh, _includes/avif-source.html): picture selbst erzeugt keinen Kasten, das Layout bleibt wie mit <img> */
+picture{display:contents}
+/* Bildfläche vorab in der mittleren Fotofarbe (_data/photo_colors.yml, tools/photo-colors.js) – kein graues Aufblitzen beim Laden */
+html:not(.skin):not(.retro) .rcImg[style*="--ph"]{background-color:var(--ph)}
+/* Lange Listen: der Browser zeichnet nur, was im Bild ist (Größe bis dahin geschätzt). Nur im Standard-Look – Skins haben eigene Listen-Layouts. */
+/* Nicht bei Einkaufsliste/Wochenplan: dort gleiten Zeilen per FLIP bzw. Ziehen über Abschnittsgrenzen – die Eingrenzung schnitte sie ab. */
+html:not(.skin):not(.retro) #recipeGrid > .linkCard:nth-child(n+7) > .recipeCard{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* ==== 63. UI aus der 50er-Liste (Dez. 2026, Besitzer: „Alles“; nur Standard-Look, Skins unverändert) ==== */
+/* 1 · Nährwerte als drei Kacheln (kcal · Eiweiß · Preis); Skins zeigen weiter die Textzeile */
+.nutriLine .ntTiles{display:none}
+html:not(.skin):not(.retro) button.nutriLine{align-items:flex-end;min-height:0;margin-top:12px}
+html:not(.skin):not(.retro) .nutriLine .ntText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.skin):not(.retro) .nutriLine .ntTiles{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+html:not(.skin):not(.retro) .nutriLine .ntHead{font-size:var(--fs12);color:var(--sub2)}
+html:not(.skin):not(.retro) .nutriLine .ntRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr));gap:8px}
+html:not(.skin):not(.retro) .nutriLine .ntTile{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:14px;background:var(--fill)}
+html:not(.skin):not(.retro) .nutriLine .ntTile b{font-size:var(--fs18);font-weight:650;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+html:not(.skin):not(.retro) .nutriLine .ntTile small{font-size:var(--fs12);color:var(--sub2)}
+html:not(.skin):not(.retro) button.nutriLine .nutriChev{margin:0 0 22px 2px}
+/* 2 · Karten: eine ruhige Zeile – Zeit, Portionen, Blatt (Vegetarisch/Vegan nur als Symbol, Wort fürs Vorlesen), rechts ★ und ♥ */
+html:not(.skin):not(.retro) .recipeMeta .metaDiet{color:var(--leaf)}
+html:not(.skin):not(.retro) .recipeMeta .metaDiet > span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.skin):not(.retro) .recipeMeta{flex-wrap:nowrap}
+/* 4 · Leere Listen mit Knöpfen, die weiterhelfen */
+.uEmptyActs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.uEmptyBtn{min-height:44px;text-decoration:none}
+/* 6 · Einkaufsliste: Abteilungs-Überschrift bleibt beim Scrollen oben (unter der Titelkapsel) */
+html:not(.skin):not(.retro) .shopSectionHead{position:sticky;z-index:5;top:calc(env(safe-area-inset-top) + 56px);margin-inline:-6px;padding:6px 10px;border-radius:10px;background:var(--bg)}
+/* 7 · Kategorie-Kacheln: Anzahl als kleine Kapsel oben rechts auf dem Foto */
+html:not(.skin):not(.retro) .catTileText{top:10px}
+html:not(.skin):not(.retro) .catTileName{margin-top:auto}
+html:not(.skin):not(.retro) .catTileCount{position:absolute;top:0;right:-2px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.42);font-size:var(--fs12);font-weight:600;opacity:1;font-variant-numeric:tabular-nums}
+/* 8 · Heute-Karte: Preis je Portion */
+.metaPrice[hidden]{display:none}
+/* 9 · Rezeptseite ab 900 px: Zutaten bleiben rechts/links stehen, während man die Schritte liest */
+@media (min-width:900px){
+  html:not(.skin):not(.retro) .recipePageCard #ingPane{position:sticky;top:calc(env(safe-area-inset-top) + 76px);align-self:start;max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+/* 10 · Kochmodus: Schrittnummer groß und dünn hinter der Überschrift (nur Orientierung, fürs Vorlesen steht „Schritt n von m“ da) */
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle{position:relative;isolation:isolate}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle::before{content:attr(data-n);position:absolute;z-index:-1;right:-.04em;top:-.32em;font-size:2.3em;font-weight:200;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.09);pointer-events:none}
+/* 11 · Letzte Suchen unter dem Suchfeld */
+.recentSearch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.recentSearch[hidden]{display:none}
+.recentChip{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:var(--onField,#fff);font:inherit;font-size:var(--fs14);font-weight:500}
+html.skin .recentChip,html.retro .recentChip{background:var(--fill);color:var(--text)}
+/* 13 · Dunkelmodus: Fotos eine Spur gedämpft, damit sie nicht blenden */
+html[data-theme="dark"]:not(.skin):not(.retro) .rcImg{background-color:#0B0B0C}
+html[data-theme="dark"]:not(.skin):not(.retro) .rcImg img{opacity:.93}
+
+/* ==== 64. Bedienung aus der 50er-Liste (Dez. 2026, Besitzer: „Alles“) ==== */
+/* 14/15 · Rezeptkarten: Wischen (Rezeptliste) und langer Druck (Schnellmenü, assets/card-actions.js) – nur Standard-Look */
+html:not(.skin):not(.retro) a.linkCard{-webkit-touch-callout:none}
+html:not(.skin):not(.retro) #recipeGrid > a.linkCard{position:relative;touch-action:pan-y}
+.cardSwipeHint{position:absolute;inset:0;z-index:0;display:flex;align-items:center;padding:0 22px;border-radius:var(--rCard);font-weight:650;font-size:var(--fs14);color:#fff;background:var(--sF,#1D4A33);opacity:.55;pointer-events:none}
+.cardSwipeHint[data-side="list"]{justify-content:flex-end}
+.cardSwipeHint.go{opacity:1}
+#recipeGrid > a.linkCard > .recipeCard{position:relative;z-index:1}
+.cardMenu{position:fixed;inset:0;z-index:7500;display:flex;align-items:center;justify-content:center;padding:24px}
+.cardMenu .cmBack{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .22s var(--easeIn)}
+.cardMenu .cmPanel{position:relative;width:min(100%,360px);max-height:calc(100dvh - 48px);overflow:auto;border-radius:22px;background:var(--surface);box-shadow:0 24px 64px rgba(0,0,0,.35);
+  opacity:0;transform:scale(.94);transition:opacity .2s var(--easeIn),transform .22s var(--easeIn)}
+.cardMenu.open .cmBack{opacity:1;transition:opacity .28s var(--easeSheet)}
+.cardMenu.open .cmPanel{opacity:1;transform:none;transition:opacity .24s var(--easeSheet),transform .34s var(--easeSheet)}
+.cmPhoto{aspect-ratio:16/10;overflow:hidden;background:var(--fill)}
+.cmPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.cmTitle{padding:14px 18px 6px;font-size:var(--fs18);font-weight:650;color:var(--text)}
+.cmList{display:flex;flex-direction:column;padding:4px 8px 10px}
+.cmList button{min-height:48px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-size:var(--fs16);text-align:left}
+.cmList button + button{border-top:1px solid var(--line)}
+.cmList button:focus-visible{outline:2px solid var(--leaf);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){ .cmList button:hover{background:var(--fill)} }
+@media (prefers-reduced-motion: reduce){ .cardMenu .cmBack,.cardMenu .cmPanel{transition:none;transform:none} }
+/* 17 · Wochenplan: ganze Kopfzeile eines Tages antippbar */
+#weekDays .planDayCard:not(.isPast) .planDayHead{cursor:pointer}
+/* 18 · Portionen: unsichtbare Auswahl über der Zahl (Zahlenrad des Systems) */
+.portionValue{position:relative}
+.servWheel{position:absolute;inset:-6px -6px;width:calc(100% + 12px);height:calc(100% + 12px);min-height:44px;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.portionStepper:has(.servWheel:focus-visible){box-shadow:0 0 0 2px var(--leaf)}
+/* 19 · Kochmodus im Querformat am Handy: Überschrift passt in die geringe Höhe */
+@media (orientation:landscape) and (max-height:500px){
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle{font-size:clamp(1.75rem,9vh,2.75rem);margin-bottom:.75rem}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookStep{font-size:clamp(1.0625rem,4.2vh,1.25rem)}
+}
+/* 26 · Sync-Hinweis mit „Erneut versuchen“ */
+.syncRetry{min-height:44px;padding:0 6px;border:0;background:none;color:var(--leaf);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* ==== 65. Animation aus der 50er-Liste (Dez. 2026, Besitzer: „Alles“; nur Standard-Look, aus bei „Bewegung reduzieren“) ==== */
+/* 28 · Aktive Tab-Kapsel gleitet beim Seitenwechsel zum neuen Tab (Name tabpill, gesetzt im Kopf von default.html) */
+::view-transition-group(tabpill){animation-duration:.32s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+/* 29 · Abhaken: Zeile gibt beim Antippen leicht nach, bevor sie nach „Erledigt“ gleitet */
+html:not(.skin):not(.retro) .uRow:not(.swiping){transition:transform .12s cubic-bezier(.23,1,.32,1)}
+html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}
+/* 34 · Ziehen zum Aktualisieren: Eieruhr oben (nur Homescreen-App) */
+.ptr{position:fixed;z-index:1200;left:50%;top:calc(env(safe-area-inset-top) + 8px);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:var(--surface);color:var(--leaf);box-shadow:var(--sh1);opacity:0;transform:translate3d(-50%,-44px,0);pointer-events:none}
+.ptr svg{width:20px;height:20px}
+.ptr.spin svg{animation:ptrSpin .9s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){
+  html:not(.skin):not(.retro) .uRow{transition:none}
+  .ptr.spin svg{animation:none}
+  ::view-transition-group(tabpill){animation-duration:0s}
+}

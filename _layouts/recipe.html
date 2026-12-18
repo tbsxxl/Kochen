@@ -34,7 +34,8 @@ layout: default
   <div class="card recipePageCard">
 
     {% if page.image %}
-      <div class="rcImg recipePageHero">
+      <div class="rcImg recipePageHero"{% assign _ph = site.data.photo_colors[page.image] %}{% if _ph %} style="--ph:{{ _ph }}"{% endif %}>
+        <picture>{% include avif-source.html src=page.image sizes="(min-width:960px) 928px, 100vw" %}
         <img
           class="recipeHeroImg"
           style="view-transition-name: img-{{ page.url | slugify }}"
@@ -45,7 +46,7 @@ layout: default
           loading="eager"
           fetchpriority="high"
           decoding="async"
-        >
+        ></picture>
         <div class="recipeHeroText">
           <h1 class="h1 recipeName{% if page.title.size > 44 %} recipeNameLong{% endif %}">{{ page.title }}</h1>
           {%- if page.subtitle %}<p class="recipeSubtitle">{{ page.subtitle }}</p>{% endif %}
@@ -452,9 +453,22 @@ layout: default
 <script defer src="{{ '/assets/cook-scene.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/nutrition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script defer src="{{ '/assets/recipe-pdf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script defer src="{{ '/assets/share-image.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script defer src="{{ '/assets/my-photos.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+  // PDF, „Als Bild teilen“ und eigene Fotos (Dez. 2026, Performance): erst nach dem Aufbau der Seite laden – oder sofort beim
+  // Öffnen des Rezept-Menüs (dort sitzen PDF und Bild); die Skripte binden ihre Knöpfe selbst.
+  (function(){
+    var v = "?v={{ site.time | date: '%s' }}", base = "{{ '/assets/' | relative_url }}", done = false;
+    function load(){ if (done) return; done = true; ["recipe-pdf.js", "share-image.js", "my-photos.js"].forEach(function(n){ var e = document.createElement("script"); e.src = base + n + v; e.async = false; document.head.appendChild(e); }); }
+    window.KOCHBUCH_LOAD_EXTRAS = load;
+    document.addEventListener("pointerdown", function(ev){
+      if (!ev.target.closest) return;
+      if (ev.target.closest("#recipeMoreBtn")) load();
+      // Schrift des Kochmodus schon beim Antippen holen, damit der Text beim Öffnen nicht umspringt
+      if (ev.target.closest("#cookingModeQuick") && document.fonts && document.fonts.load) document.fonts.load('800 1em "Koch Inter"').catch(function(){});
+    }, true);
+    addEventListener("load", function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 300); })(load, { timeout: 1500 }); });
+  })();
+</script>
 <script defer src="{{ '/assets/start-plan.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script>

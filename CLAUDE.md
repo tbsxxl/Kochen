@@ -31,6 +31,27 @@ Beim Bauen verkleinert `_plugins/minify_css.rb` alle CSS-Dateien in `_site/asset
 Startseite: Rezeptdaten nur einmal und kompakt in `#homeData`; ein Inline-Skript in `_layouts/home.html` baut daraus `#allRecipesJson`
 und `#homeRecipes` (gleiche Inhalte wie früher, ~43 KB weniger HTML).
 
+## Performance (Dez. 2026, 50er-Liste Nr. 39–50)
+
+- **CSS:** `_plugins/minify_css.rb` entfernt Kommentare jetzt zeichenweise (vorher blieben ab einem Apostroph im Kommentar alle Kommentare stehen).
+  `_plugins/split_cook_css.rb` verschiebt beim Bauen alle Regeln, deren Selektoren **nur** Kochmodus-Teile treffen (`.cook…`/`#cook…` außer
+  `.cookTime…`, `.ck…`, `.cd…`, `.prepRow…`), nach `_site/assets/cook.css`; nur die Rezeptseite lädt sie (`#cookCss`, vor der Skin-CSS).
+  Die Quelle bleibt `assets/styles.css`. **Neue Klassen, die auch außerhalb der Rezeptseite gebraucht werden, nicht mit `cook`/`ck`/`cd`
+  beginnen lassen** (oder in `COOK` ausnehmen).
+- **Skripte:** `skins.js` lädt im Standard-Look erst nach dem Seitenaufbau (`KOCHBUCH_LOAD_SKINS()` im Kopf von `_layouts/default.html`,
+  beim Skin-Wechsel sofort). Auf der Rezeptseite laden `recipe-pdf.js`, `share-image.js`, `my-photos.js` nach dem Aufbau oder beim Antippen
+  von „Mehr“ (`KOCHBUCH_LOAD_EXTRAS()`). Die nicht mehr gezeigten Zutaten-Zeichnungen liegen in `assets/cook-scene-draw.js` (nicht eingebunden;
+  `KOCHBUCH_COOKSCENE.scene()` liefert ohne sie ""). `recipe.js` blieb ganz (Messung: ~13 ms beim Öffnen, Aufteilen lohnt das Risiko nicht).
+- **Symbole auf Karten** einmal als `<symbol>` in `_includes/icon-sprite.html` (`#i-egg`, `#i-people`, `#i-leaf`, `#i-heart`, `#i-ice`, `#i-pot`),
+  Karten nutzen `<svg><use href="#i-…"/></svg>` (Rezeptliste −45 KB HTML).
+- **Bilder:** AVIF zusätzlich (`tools/make-avif.sh`, ffmpeg/libaom, ~50 % kleiner als WebP) über `<picture>` + `_includes/avif-source.html`
+  (Karten, Rezeptfoto, `cards.js` über `"a":1` in `#homeData`). `picture{display:contents}`. Nicht bei Bildern, die ein Skript austauscht
+  (Heute-Karte). Fotofarbe als Platzhalter: `_data/photo_colors.yml` aus `tools/photo-colors.js`, `--ph` auf `.rcImg`. Beides erzeugt
+  `pdfs.yml` nach Rezept-/Bildänderungen auf `main` automatisch.
+- **Liste:** Rezeptkarten ab der 7. mit `content-visibility:auto` (nur Standard-Look). Nicht bei Einkaufsliste/Wochenplan (FLIP/Ziehen würde abgeschnitten).
+- **Service Worker:** `/` und `/rezeptindex/` (ohne Suchparameter) sofort aus dem Speicher, im Hintergrund aktualisiert. Speculation Rules
+  holen Rezeptseiten bei Berührung vorab (`prefetch`, kein Vorab-Ausführen). „Koch Inter“ lädt beim Antippen von „Kochen“.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -518,6 +539,26 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   now-cooking.js, `.ncIn`/`.ncOut` über die Eigenschaft `translate`), Nährwert-Balken wachsen (`--s`, `--i`), neue Einträge aus der gemeinsamen Liste leuchten
   kurz (`.syncNew`), Timer-Ende als weicher Ring statt Blinken, Hell/Dunkel und Farbwelt breiten sich als Kreis vom Knopf aus (`reveal()` in
   `_layouts/default.html`, `startViewTransition` + `html.themeReveal`; beim Skin-Wechsel nicht, weil dessen CSS/Skript erst nachlädt).
+- **50er-Liste (Dez. 2026, Besitzer: „Alles“; Abschnitte 62–65 in `styles.css`, Performance siehe oben):**
+  **UI (63):** Nährwerte als Kacheln kcal · Eiweiß · Preis (`.ntTiles`, Skins behalten die Textzeile `.ntText`); Kartenzeile ohne Umbruch, Vegetarisch/Vegan
+  nur als Blatt (Wort bleibt fürs Vorlesen); Schriftgrößen nur noch 12/14/16/18/22/28/36 (`--fsNN`); leere Einkaufsliste/Kühltruhe mit Knöpfen (`.uEmptyActs`);
+  Wochenplan scrollt beim Öffnen zum heutigen Tag; Abteilungs-Überschriften der Einkaufsliste kleben oben; Kategorie-Anzahl als Kapsel auf dem Foto;
+  Heute-Karte mit Preis je Portion (`#todayPrice`, aus `recipes-min.json`); Zutaten ab 900 px sticky; große dünne Schrittnummer hinter der Kochmodus-Überschrift
+  (`.ckTitle[data-n]::before`); letzte drei Suchen unter dem Suchfeld (`#recentSearch`, `kochbuch.ui.recentSearch`); Fotos im Dunkelmodus leicht gedämpft.
+  **Bedienung (64):** Rezeptkarten (`assets/card-actions.js`, nur Standard-Look): in der Rezeptliste rechts wischen = Favorit, links = Zur Liste; lange drücken
+  (überall, auch Rechtsklick/Kontextmenü-Taste) = Schnellmenü `.cardMenu` (Favorit, heute/morgen planen, Zur Liste, Teilen, Öffnen). Einkaufsliste: „Milch, Eier,
+  Brot“ legt drei Artikel an (Komma vor Ziffer bleibt: „1,5 kg“). Wochenplan: ganze Tageskopfzeile antippbar. Portionen: am Touch-Gerät Zahlenrad (`.servWheel`,
+  unsichtbares `<select>` über der Zahl). Kochmodus im Querformat kleinere Überschrift. Langer Druck auf die „Kochen läuft“-Kapsel = nächster Timer +1 Min.
+  Homescreen-App: vom linken Rand wischen = zurück (`bindEdgeBack()` in utils.js), ziehen zum Aktualisieren auf Einkaufsliste/Wochenplan (`UI.pullRefresh()`).
+  Rezeptliste merkt Suche/Filter/Sortierung/Scrollstelle je Sitzung (`kochbuch.ui.listState`, nicht mit Adress-Parametern; `tools/flows.js` löscht ihn vor jedem
+  Aufruf). Hinweise können mehrere Knöpfe haben (`UI.toast(text, [{label, run}, …])`, „Zur Liste“ → „Liste öffnen“). Display-Sperre im Kochmodus wird nach
+  dem Zurückkommen neu angefordert. Sync-Hinweis der Einkaufsliste mit Grund und „Erneut versuchen“ (`.syncRetry`). Gewürzschrank hatte schon ein Suchfeld,
+  die Blätter schon einen einheitlichen Kopf.
+  **Animation (65):** Rezeptname fliegt mit dem Foto zwischen Karte und Rezeptseite (`ttl-…`), aktive Tab-Kapsel gleitet zum neuen Tab (`tabpill`) – beide
+  Namen setzt der Kopf von `_layouts/default.html` nur während des Wechsels; Einkaufszeile gibt beim Antippen nach (`.uRow.isPressed` scale .985); Herz füllt
+  sich von unten (clip-path); Blätter schließen mit Schwung bzw. federn nach (`bindSheetDrag()`); Schrittzahl, „n× gekocht“ und Trefferzahl rollen (`UI.roll`);
+  „Woche füllen“ lässt auch die Fotos nacheinander erscheinen; Rezeptliste blendet neu sichtbare Karten nacheinander ein; Heute-Foto zoomt einmal am Tag von
+  1,06 auf 1 (`kochbuch.ui.todayZoom`).
 - **Farbwelten im Standard-Look (Dez. 2026, `docs/standard-farben.md`, Abschnitt 51 in `styles.css`):** Basilikum (Standard), drei Trendfarben
   (Bordeaux, Mokka, Mitternacht) und vier Kombinationen aus Wadas Farbbuch (Nr. 27, 42, 151, 16); Auswahl oben im Skin-Blatt, nur bei
   Standard (`kochbuch.ui.stdColor`, `html[data-std]`). **Neue Farben im Standard-Look nie als festes Grün schreiben**, sondern
@@ -726,7 +767,7 @@ gespeicherte Favoriten, Kühltruhe, Wochenplan und Notizen im Browser um. PDF in
 
 ## Offline (`sw.js`)
 
-Seiten netzwerk-zuerst mit 3-s-Zeitlimit, danach aus dem Cache; CSS/JS/Bilder Cache-zuerst (Treffer auch mit anderem `?v=`).
+Seiten netzwerk-zuerst mit 3-s-Zeitlimit, danach aus dem Cache (Start und Rezeptliste: Cache zuerst, siehe „Performance“); CSS/JS/Bilder Cache-zuerst (Treffer auch mit anderem `?v=`).
 Beim Aktivieren werden alle Rezeptseiten aus `/offline.json` vorgeladen (ohne Bilder). Bei Änderungen an `sw.js`
 `VERSION` hochzählen. Offline-Test: Server beenden statt Playwright-`setOffline` (gilt nicht für den Service Worker).
 

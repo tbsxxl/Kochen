@@ -602,7 +602,7 @@
     if(actions) actions.hidden = !list.length;
     if(clearCheckedBtn) clearCheckedBtn.hidden = list.length === openN;
     if(!list.length){
-      listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Füge oben etwas hinzu oder nimm die Zutaten eines Rezepts über das Listen-Symbol unter dem Foto mit.</div></div>`;
+      listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Füge oben etwas hinzu oder nimm die Zutaten eines Rezepts über das Listen-Symbol unter dem Foto mit.</div><div class="uEmptyActs"><a class="btn uEmptyBtn" href="/wochenplan/">Aus dem Wochenplan</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Rezepte ansehen</a></div></div>`;
       return;
     }
     const open = list.filter(it=>!it.checked);
@@ -656,6 +656,9 @@
   function addItem(text){
     const t = (typeof text === "string" ? text : (addInput?.value || "")).trim();
     if(!t) return;
+    // Mehrere auf einmal (Dez. 2026, 50er-Liste Nr. 16): „Milch, Eier, Brot“ oder je Zeile – Komma vor einer Ziffer bleibt („1,5 kg Mehl“)
+    const parts = t.split(/\s*\n\s*|\s*;\s*|,\s*(?=[^\d\s])|,\s+/).map((x)=> x.trim()).filter(Boolean);
+    if(parts.length > 1 && typeof text !== "string"){ parts.forEach((p)=> addItem(p)); addInput.value = ""; renderSuggest(); return; }
     const l = getList();
     // Steht es im Gewürzschrank, ist es offenbar alle: aus dem Schrank nehmen; beim Abhaken (gekauft) kommt es zurück (`spice`)
     const fromCab = U?.spices?.has(t);
@@ -719,19 +722,27 @@
     if(!had.size) return;
     names().forEach(([r, n])=>{ if(n && !had.has(n)){ r.classList.remove("syncNew"); void r.offsetWidth; r.classList.add("syncNew"); setTimeout(()=> r.classList.remove("syncNew"), 1900); } });
   });
+  // Ziehen zum Aktualisieren (Homescreen-App, Dez. 2026): Abgleich mit dem Konto bzw. dem Haushalt
+  UI.pullRefresh?.(()=>{ const A = window.KOCHBUCH_ACCOUNT; return (A && A.profile && A.profile() ? A.syncNow().then(()=> syncWarn(false)).catch((e)=> syncWarn(e || true)) : Promise.resolve()).then(()=> render()); });
   let lastOk = Date.now();
   function syncWarn(on){
     let el = document.getElementById("shopSyncWarn");
     if(!on){ lastOk = Date.now(); if(el) el.hidden = true; return; }
     if(!el){ el = document.createElement("p"); el.id = "shopSyncWarn"; el.className = "householdNote"; document.querySelector("[data-household-note]")?.after(el); }
     const t = new Date(lastOk).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-    el.textContent = `Nicht synchronisiert · zuletzt ${t}`; el.hidden = false;
+    // Grund + „Erneut versuchen“ (Dez. 2026, 50er-Liste Nr. 26)
+    const why = !navigator.onLine ? "Kein Internet" : (on && on.status === 401) ? "Abgemeldet – bitte unter Konto neu anmelden" : "Nicht synchronisiert";
+    el.innerHTML = "";
+    el.append(`${why} · zuletzt ${t} `);
+    const b = document.createElement("button"); b.type = "button"; b.className = "syncRetry"; b.textContent = "Erneut versuchen";
+    b.addEventListener("click", ()=>{ b.disabled = true; b.textContent = "Wird abgeglichen …"; window.KOCHBUCH_ACCOUNT?.syncNow().then(()=>{ syncWarn(false); render(); UI.toast?.("Abgeglichen"); }).catch((e)=> syncWarn(e || true)); });
+    el.append(b); el.hidden = false;
   }
   setInterval(()=>{
     const A = window.KOCHBUCH_ACCOUNT;
     const p = A && A.profile && A.profile();
     if(!(p && p.household && document.visibilityState === "visible")) return;
     // Klappt der Abgleich nicht, still „Nicht synchronisiert · zuletzt hh:mm“ unter die Überschrift schreiben
-    A.syncNow().then(()=>{ syncWarn(false); }).catch(()=>{ syncWarn(true); });
+    A.syncNow().then(()=>{ syncWarn(false); }).catch((e)=>{ syncWarn(e || true); });
   }, 15000);
 })();

@@ -91,6 +91,25 @@
     else if(!target){ e.preventDefault(); }
   }
   bar.querySelectorAll("a").forEach(a=> a.addEventListener("click", open));
+  // Langer Druck auf die Kapsel = laufender Timer +1 Min (Dez. 2026, 50er-Liste Nr. 20); der nächste ablaufende zuerst
+  (function(){
+    let hold = 0, sx = 0, sy = 0, fired = false;
+    const cancel = ()=>{ clearTimeout(hold); hold = 0; };
+    bar.addEventListener("pointerdown", (e)=>{
+      if(e.target.closest(".nowCookingClose")) return;
+      fired = false; sx = e.clientX; sy = e.clientY; cancel();
+      hold = setTimeout(()=>{
+        const next = (T ? T.list() : []).filter((t)=> !t.done).sort((a, b)=> a.left - b.left)[0]; if(!next) return;
+        fired = true; T.addTime(next.id, 60);
+        window.KOCHBUCH_UI?.haptic?.("light"); window.KOCHBUCH_UI?.pop?.(bar.querySelector(".nowCookingSub") || bar);
+        window.KOCHBUCH_UI?.toast?.(`${next.label || "Timer"} +1 Min`);
+      }, 550);
+    });
+    bar.addEventListener("pointermove", (e)=>{ if(Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((n)=> bar.addEventListener(n, cancel));
+    bar.addEventListener("click", (e)=>{ if(fired){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+    bar.addEventListener("contextmenu", (e)=>{ if(fired || hold) e.preventDefault(); });
+  })();
   $(".nowCookingClose").addEventListener("click", ()=>{
     try{ const c = JSON.parse(localStorage.getItem(COOK_KEY) || "null"); if(c && c.until) fetch("/api/reminders", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cook: null }) }).catch(()=>{}); }catch{}
     try{ localStorage.removeItem(COOK_KEY); }catch{}

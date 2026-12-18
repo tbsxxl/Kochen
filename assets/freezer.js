@@ -88,7 +88,7 @@
     const f = getFreezer();
     const ids = Object.keys(f);
     if(!ids.length){
-      host.innerHTML = fridgeHtml() + `<div class="uEmpty"><div class="uEmptyTitle">Noch nichts eingefroren</div><div class="uEmptyText">Öffne ein Rezept und tippe unter dem Foto auf „Mehr“ → „Kühltruhe“.</div></div>`;
+      host.innerHTML = fridgeHtml() + `<div class="uEmpty"><div class="uEmptyTitle">Noch nichts eingefroren</div><div class="uEmptyText">Öffne ein Rezept und tippe unter dem Foto auf „Mehr“ → „Kühltruhe“.</div><div class="uEmptyActs"><a class="btn btnGhost uEmptyBtn" href="/zusammen-kochen/?prep=1">Meal Prep planen</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/?kategorie=Meal%20Prep">Rezepte zum Vorkochen</a></div></div>`;
       return;
     }
     // Älteste zuerst: was am längsten drin ist, sollte zuerst gegessen werden
