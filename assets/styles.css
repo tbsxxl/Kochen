@@ -4606,3 +4606,4 @@ html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}
   .ptr.spin svg{animation:none}
   ::view-transition-group(tabpill){animation-duration:0s}
 }
+.yrNote{margin-top:14px;font-size:var(--fs14);opacity:.8}

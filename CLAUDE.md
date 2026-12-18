@@ -432,7 +432,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   in plan.js: bis 3 ungeplante Gerichte, älteste zuerst, „Für Mi“ = nächster freier Tag, Eintrag `leftover`+`freezer`, im Plan „Kühltruhe“).
   „Dein Kochjahr“ (`/rueckblick/`, `assets/year.js`, nur im Menü „Mehr“ – einen Hinweis auf der Startseite hat der Besitzer abgelehnt):
   Kapitel-Karten aus `kochbuch.stats` (history) und `kochbuch.notes` – Anzahl, Top 5, Stunden am Herd (`timeParts`), Lieblingskategorie/-tag,
-  Monate als Balken, bestbewertet, Teilen.
+  Monate als Balken, bestbewertet, Teilen als Text oder Bild (`KOCHBUCH_YEAR_IMAGE()`, 1080 × 1920). **Oktober 2026 zählt nicht** (`SKIP` in year.js: damals
+  wurden alle früher gekochten Rezepte auf einmal nachgetragen; sie gelten weiter als „schon gekocht“, nur nicht im Jahr).
 - **Gewürzschrank (Dez. 2026, Wunsch des Besitzers, `/gewuerzschrank/`, „Mehr“ → „Gewürzschrank“, `assets/spices.js`):** abhaken, was immer
   da ist (Gewürze & Öle, Backzutaten, Würzsoßen aus allen Rezepten, häufigste zuerst; Eigenes per Eingabefeld). Gespeichert in `kochbuch.spices`
   (synchronisiert, in der Datensicherung), Schlüssel `KOCHBUCH_UTILS.spices.key()` vereinheitlicht („Schwarzer Pfeffer, frisch gemahlen“ → pfeffer;
