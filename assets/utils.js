@@ -589,7 +589,7 @@
     [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|gnocchi|fusilli|orzo/, 2.5, 0], [/reis|basmati|jasmin/, 3, 0], [/linsen|kichererbsen|bohnen/, 3.5, 1],
     [/mehl|grieß|stärke|paniermehl|panko/, 1.5, 0], [/brot|baguette|ciabatta|toast|bun|brötchen|tortilla|wrap|naan|bao/, 5, 0.6],
     [/löffelbiskuit|biskuit|keks/, 8, 0], [/schokolade|kakao/, 12, 0], [/espresso|kaffee/, 15, 0], [/nüsse|mandel|cashew|erdnuss|pinienkern|walnuss|sesam/, 18, 0], [/wein|marsala|amaretto|likör|rum|cognac|bourbon|whisk/, 8, 0],
-    [/süßkartoffel/, 3, 0.8], [/kartoffel|drilling/, 1.5, 0.15], [/lauchzwiebel|frühlingszwiebel/, 3, 0.8], [/zwiebel|schalotte/, 1.5, 0.15], [/knoblauch/, 8, 0.1], [/ingwer/, 6, 0.5],
+    [/süßkartoffel/, 3, 0.8], [/pommes/, 3, 0], [/kartoffel|drilling/, 1.5, 0.15], [/lauchzwiebel|frühlingszwiebel/, 3, 0.8], [/zwiebel|schalotte/, 1.5, 0.15], [/knoblauch/, 8, 0.1], [/ingwer/, 6, 0.5],
     [/tomate|cherrytomate|kirschtomate/, 4, 0.4], [/paprika|spitzpaprika/, 5, 0.8], [/zucchini|aubergine/, 3, 0.8], [/karotte|möhre/, 1.5, 0.15], [/brokkoli|blumenkohl|romanesco/, 3.5, 1.8],
     [/spinat|rucola|salat|pak choi|mangold/, 10, 1.5], [/champignon|pilz/, 7, 0], [/porree|lauch/, 3, 0.8], [/sellerie|fenchel/, 3, 1],
     [/kürbis/, 2.5, 2.5], [/gurke/, 2, 0.7], [/avocado/, 6, 1.2], [/mais|erbsen/, 3, 1], [/chili|jalape|peperoni/, 15, 0.3],
