@@ -4490,3 +4490,8 @@ html.themeReveal::view-transition-group(*){animation:none}
   html:not(.skin):not(.retro) .cookTimer.isDone::after{animation:none;opacity:1}
   html:not(.skin):not(.retro) .timerAlertIcon::after{animation:none;opacity:0}
 }
+
+/* Kapsel „Kochen läuft“ (Dez. 2026, Besitzer: Eieruhr-Kachel passt nicht zu den runden Ecken): Foto/Eieruhr rund und mit gleichem
+   Abstand oben, unten und links – so läuft die Kachel konzentrisch zur runden Kante der Kapsel (Radius Kapsel = Radius Kachel + Abstand). */
+html:not(.skin):not(.retro) .nowCooking{padding-left:6px}   /* + 1 px Rahmen = 7 px wie oben/unten */
+html:not(.skin):not(.retro) .nowCookingImg,html:not(.skin):not(.retro) .nowCookingEgg{border-radius:50%}
