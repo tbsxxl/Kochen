@@ -18,7 +18,7 @@
     [/tomaten.*(dose|gehackt|geschält|passiert)|passata|stückige tomaten/, 25, 1.2, 400], [/tomatenmark/, 90, 4.5, 0],
     [/sojasoße|fischsoße|worcester/, 60, 6, 0], [/austernsoße|hoisin|teriyaki|sriracha|ketchup|bbq|sweet chili|gochujang/, 150, 2, 0], [/mayonnaise|mayo/, 680, 1, 0], [/senf/, 100, 6, 0],
     [/honig|ahornsirup|sirup|agave/, 310, 0.3, 0], [/zucker/, 400, 0, 0], [/cola/, 42, 0, 330], [/wein|marsala/, 85, 0, 0], [/amaretto|likör|rum|cognac|bourbon|whisk/, 250, 0, 0], [/konfitüre|marmelade/, 250, 0.5, 0],
-    [/pesto/, 450, 5, 0], [/miso/, 200, 12, 0], [/currypaste/, 110, 2, 0], [/dalsoße/, 100, 3, 0], [/kochcreme/, 150, 1, 0], [/salsa/, 35, 1.5, 0], [/trüffel/, 30, 6, 0],
+    [/pesto/, 450, 5, 0], [/tofu/, 150, 16, 200], [/miso/, 200, 12, 0], [/currypaste/, 110, 2, 0], [/dalsoße/, 100, 3, 0], [/kochcreme/, 150, 1, 0], [/salsa/, 35, 1.5, 0], [/trüffel/, 30, 6, 0],
     [/pommes/, 150, 2.5, 0], [/taco/, 470, 7, 12], [/stir fry|wokgemüse|gemüsemischung/, 30, 1.5, 0],
     [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|fusilli|orzo|makkaroni|mie/, 355, 12, 0], [/gnocchi/, 150, 4, 0], [/reis|basmati|jasmin/, 350, 7, 0],
     [/rote linsen|linsen/, 340, 24, 0], [/kichererbsen|bohnen/, 120, 7, 400], [/mehl|grieß/, 350, 10, 0], [/stärke/, 350, 0.5, 0], [/paniermehl|panko/, 370, 11, 0],

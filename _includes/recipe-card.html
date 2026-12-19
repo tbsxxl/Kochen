@@ -12,7 +12,7 @@
 {%- capture tags %}{% if r.tags %}{{ r.tags | join: " " }}{% endif %}{% endcapture -%}
 {%- capture ings %}{% for i in r.ingredients %}{{ i.item }} {% endfor %}{% endcapture -%}
 {%- capture hay %}{{ r.title }} {{ r.subtitle }} {{ r.source }} {{ r.category }} {{ r.categories | join: " " }} {{ r.time }} {{ r.servings }} {{ tags }} {{ author }} {{ ings }}{% endcapture -%}
-{%- capture flags %}{% if r.category == "Schnell" or r.categories contains "Schnell" %} schnell{% endif %}{% assign tagsDown = tags | downcase %}{% if r.category == "Vegetarisch" or r.categories contains "Vegetarisch" or tagsDown contains "vegetarisch" or tagsDown contains "vegan" %} veg{% endif %}{% if tagsDown contains "vegan" %} vegan{% endif %}{% if r.airfryer %} heissluft{% endif %}{% endcapture -%}
+{%- capture flags %}{% if r.category == "Schnell" or r.categories contains "Schnell" %} schnell{% endif %}{% assign tagsDown = tags | downcase %}{% if r.category == "Vegetarisch" or r.categories contains "Vegetarisch" or tagsDown contains "vegetarisch" or tagsDown contains "vegan" %} veg{% endif %}{% if tagsDown contains "vegan" %} vegan{% endif %}{% if r.airfryer %} heissluft{% endif %}{% if r.heat == 0 %} mild{% elsif r.heat >= 2 %} scharf{% endif %}{% endcapture -%}
 {%- endif -%}
 {%- comment -%} Hauptzutat als Art (Skin „Bauhaus“: Kantinen-Farbcode Rot = Fleisch, Gelb = vegetarisch, Blau = Fisch) {%- endcomment -%}
 {%- capture allcats %}|{{ r.category }}|{{ r.categories | join: "|" }}|{% endcapture -%}
@@ -27,7 +27,7 @@
 {%- assign protein = "" -%}
 {%- if allcats contains "|Fisch|" -%}{%- assign protein = "fisch" -%}{%- elsif allcats contains "|Rind|" -%}{%- assign protein = "rind" -%}{%- elsif allcats contains "|Hackfleisch|" -%}{%- assign protein = "hack" -%}{%- elsif allcats contains "|Schwein|" -%}{%- assign protein = "schwein" -%}{%- elsif allcats contains "|Hähnchen|" -%}{%- assign protein = "haehnchen" -%}{%- elsif allcats contains "|Ente|" -%}{%- assign protein = "ente" -%}{%- elsif kind == "veg" -%}{%- assign protein = "veg" -%}{%- endif -%}
 {%- assign level = "" -%}{%- if allcats contains "|Wochenendprojekt|" -%}{%- assign level = "oben" -%}{%- elsif allcats contains "|Schnell|" -%}{%- assign level = "unten" -%}{%- endif -%}
-<a class="linkCard{% if include.hcard %} hCard homeFavCard{% endif %}" href="{{ rid }}"{% if include.index %} data-flags="{{ flags | strip }}" data-recipe-card data-recipe-id="{{ rid }}" data-title="{{ r.title | escape }}" data-category="{{ r.category | escape }}" data-categories="|{{ r.categories | join: '|' | escape }}|" data-author="{{ author | escape }}" data-haystack="{{ hay | escape }}"{% endif %}>
+<a class="linkCard{% if include.hcard %} hCard homeFavCard{% endif %}" href="{{ rid }}"{% if include.index %} data-flags="{{ flags | strip }}" data-recipe-card data-recipe-id="{{ rid }}" data-title="{{ r.title | escape }}" data-category="{{ r.category | escape }}" data-categories="|{{ r.categories | join: '|' | escape }}|" data-author="{{ author | escape }}" data-haystack="{{ hay | escape }}" data-allergens="|{{ r.allergens | join: '|' }}|"{% endif %}>
   <div class="card recipeCard cardHover"{% if kind != "" %} data-kind="{{ kind }}"{% endif %}{% if protein != "" %} data-protein="{{ protein }}"{% endif %}{% if level != "" %} data-level="{{ level }}"{% endif %}>
     {%- if r.image %}
     <div class="rcImg"{% assign _ph = site.data.photo_colors[r.image] %}{% if _ph %} style="--ph:{{ _ph }}"{% endif %}>

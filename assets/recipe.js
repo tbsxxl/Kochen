@@ -99,6 +99,43 @@
   // Varianten (Dez. 2026, z. B. Nashville „Hähnchen: Schenkel · Brust“): Front Matter `variants:` [{ name, note, swap: [{ from, qty, unit, item }],
   // steps: { "<Nr>": Text }, af_steps (gilt zusammen mit der Heißluftfritteuse), prep }], `variant_label`/`variant_base` für die Beschriftung.
   // Wahl je Rezept und Gerät (kochbuch.ui.variant, 0 = wie im Rezept). Tauscht Zutaten und Schritte wie die Heißluftfritteuse.
+  // Vegetarische Fassung (Dez. 2026, 100er-Liste C31): Rezepte ohne eigene Varianten, deren Fleisch sich 1 : 1 tauschen lässt
+  // (Hähnchen → Tofu, Hack → veganes Hack, Speck → Räuchertofu, Fleischbrühe → Gemüsebrühe …), bekommen „Fassung: Wie im Rezept · Vegetarisch“.
+  // Die Schritte bleiben (der Hinweis sagt, was man anders macht); Liste, Nährwerte, Preis und Kochmodus nehmen die getauschten Zutaten.
+  if(!Array.isArray(data.variants) || !data.variants.length){
+    const cats = [data.category, ...(data.categories || [])].join("|");
+    const VSWAP = [
+      [/^(hähnchen|chicken|huhn|pute)(?!.*(flügel|wings|keule|schenkel|ganz))/i, "fester Tofu", "Tofu trocken tupfen, in Stücke schneiden und rundum 6–8 Min knusprig braten – kürzer als Hähnchen."],
+      [/(rinder|schweine|gemischtes )?hack(fleisch)?\b/i, "veganes Hack", "Veganes Hack wie Hackfleisch krümelig anbraten, braucht nur 4–5 Min."],
+      [/^(speck|bacon|pancetta|guanciale)/i, "Räuchertofu, gewürfelt", ""],
+      [/(hühner|geflügel|rinder|kalbs)(brühe|fond)|^fond\b/i, "Gemüsebrühe", ""],
+      [/worcester/i, "vegetarische Worcestersauce", ""],
+      [/fischsoße|fischsauce/i, "Sojasoße", ""],
+      [/austernsoße/i, "vegetarische Austernsoße (Pilz)", ""],
+      [/brühe|bouillon/i, "Gemüsebrühe", ""]
+    ];
+    const MEAT = /(hähnchen|chicken|huhn|pute|rind|schwein|hack|speck|bacon|pancetta|guanciale|schinken|salami|chorizo|wurst|ente|lamm|kalb|fisch|lachs|thunfisch|garnele|shrimp|sardelle|steak|spareribs|bauch|brühe|fond\b|worcester|fischsoße|austernsoße|gelatine)/i;
+    const ingsV = Array.isArray(data.ingredients) ? data.ingredients : [];
+    if(!/Vegetarisch|Fisch|Schmorgerichte|Süßes & Backen|Saucen & Basics|Ente|Rind/.test(cats) && ingsV.some((i)=> i && !i.section && MEAT.test(i.item || ""))){
+      const swap = [], notes = [];
+      let ok = true;
+      for(const i of ingsV){
+        if(!i || i.section || !MEAT.test(i.item || "")) continue;
+        const name = String(i.item).replace(/\s*\(.*\)\s*/g, " ").trim();
+        if(/gemüsebrühe|gemüsefond/i.test(name)) continue;
+        const hit = VSWAP.find(([re])=> re.test(name));
+        if(!hit){ ok = false; break; }
+        // Stück/Scheiben → Gramm (Tofu kauft man nach Gewicht): Filet ~150 g, Scheibe Speck ~15 g
+        const q = Number(String(i.qty ?? "").replace(",", ".")), u = String(i.unit || "").toLowerCase();
+        const byPiece = /tofu|hack/.test(hit[1]) && q > 0 && !/^(g|kg)$/.test(u);
+        const per = /speck|bacon|pancetta/i.test(name) ? 15 : 150;
+        swap.push(byPiece ? { from: i.item, item: hit[1], qty: Math.round(q * (u === "kg" ? 1000 : per) / 10) * 10, unit: "g" } : { from: i.item, item: hit[1] });
+        if(hit[2] && !notes.includes(hit[2])) notes.push(hit[2]);
+      }
+      if(ingsV.some((i)=> /parmesan|pecorino|grana/i.test(i && i.item || ""))) notes.push("Parmesan wird mit Lab gemacht – streng vegetarisch: Hartkäse mit mikrobiellem Lab.");
+      if(ok && swap.some((x)=> /tofu|hack/i.test(x.item))) data.variants = [{ name: "Vegetarisch", note: notes.join(" ") || "Fleisch ist durch Pflanzliches ersetzt.", swap, veg: true }];
+    }
+  }
   const VARS = Array.isArray(data.variants) ? data.variants.filter((v)=> v && v.name) : [];
   const VAR_KEY = "kochbuch.ui.variant";
   let varIdx = Math.max(0, Math.min(VARS.length, Number((ls.get(VAR_KEY, {}) || {})[data.id]) || 0));
@@ -151,6 +188,8 @@
       li.classList.toggle("varStep", !!t && !ta);
     });
     paintHeads();
+    if(typeof paintParts === "function") try{ paintParts(); }catch{}
+    try{ coreHints(); }catch{}   // Schritttexte neu (Fritteuse/Variante): Kerntemperatur neu setzen (beim ersten Aufruf noch nicht bereit)
   }
   // Kurze Überschrift über langen Schritten ohne eigene (Dez. 2026, Durchsicht U1): „Blumenkohl garen“ aus derselben Erkennung wie im Kochmodus.
   // Nur Anzeige (aria-hidden, Text steht im Schritt) – collectSteps(), PDF und Zusammen-kochen lassen .stepHead weg.
@@ -160,7 +199,7 @@
       li.querySelector(".stepHead")?.remove();
       const first = li.firstElementChild?.tagName === "P" ? li.firstElementChild : li;
       if(/^\s*<strong>/i.test(first.innerHTML)) return;
-      const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint").forEach((n)=> n.remove());
+      const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .coreHint").forEach((n)=> n.remove());
       const text = c.textContent.replace(/\s+/g, " ").trim();
       if(text.length < 160) return;
       const t = CSc.analyze(text).title;
@@ -219,6 +258,49 @@
     });
   }
   afHints();
+
+  // Kerntemperatur (Dez. 2026, 100er-Liste C22): beim letzten Brat-/Grill-/Backschritt einer Fleisch- oder Fischsorte ein Richtwert.
+  // Schmoren/Köcheln entscheidet die Zeit, dort kein Hinweis. coreAt: Original-Schrittnummer → Text (auch für den Kochmodus).
+  const CORE = [
+    { re: /(hähnchen|huhn|chicken|pute|geflügel|wings|tenders)/i, cat: /Hähnchen/, txt: "74 °C im Kern (Geflügel, ganz durchgegart)" },
+    { re: /(entenbrust|\bente\b)/i, cat: /Ente/, txt: "56–58 °C im Kern (Entenbrust rosa)" },
+    { re: /(burger|patt(y|ies)|frikadelle|köfte|bällchen|smash)/i, cat: null, txt: "71 °C im Kern (Hackfleisch, durchgegart)" },
+    { re: /(schweinefilet|schweinelende|filet vom schwein|kotelett|lummer)/i, cat: null, txt: "63 °C im Kern (Schwein, zartrosa)" },
+    { re: /(steak|entrec|rib-?eye|rinderfilet|hüftsteak|rumpsteak|flank)/i, cat: null, txt: "54–56 °C im Kern (Rind medium)" },
+    { re: /\blachs/i, cat: null, txt: "45–50 °C im Kern (Lachs glasig)" },
+    { re: /(kabeljau|seelachs|pangasius|fischfilet|dorsch|\bfisch\b)/i, cat: /Fisch/, txt: "55 °C im Kern (Fisch)" }
+  ];
+  const COOKV = /(anbraten|braten|brät|grillen|garen|gegart|backen|frittier|ausbacken|rösten|scharf an)/i;
+  const NOCORE = /(schmor|köcheln|simmer|in die soße|in der soße|zurück in|marinier|einlegen|würzen und|kühl|ruhen lassen)/i;
+  let coreAt = {};
+  function coreHints(){
+    coreAt = {};
+    document.querySelectorAll(".recipeBody ol li .coreHint").forEach((n)=> n.parentNode.removeChild(n));
+    if(curVar()?.veg) return;
+    const cats = [data.category, ...(data.categories || [])].join("|");
+    if(/Schmorgerichte|Suppen & Eintöpfe|Süßes & Backen|Saucen & Basics/.test(cats)) return;
+    const lis = [...document.querySelectorAll(".recipeBody ol li")];
+    for(const c of CORE){
+      let last = -1, known = false;
+      lis.forEach((li, i)=>{
+        const c2 = li.cloneNode(true);
+        c2.querySelectorAll(".twNote, .afHint, .stepHead, .coreHint").forEach((n)=> n.parentNode.removeChild(n));
+        const t = c2.textContent;
+        // Fleisch und Garen müssen im selben Satz stehen („Spinat garen. Hähnchen-Pfanne auf den Reis“ zählt nicht).
+        const hit = t.split(/[.!?;:]\s+/).some((x)=>{
+          const meat = c.re.test(x) || (c.cat && c.cat.test(data.category || "") && /\bfleisch\b/i.test(x));
+          return meat && COOKV.test(x) && !NOCORE.test(x) && !/abtropfen/i.test(x);
+        });
+        if(hit) last = i;
+        if(/kerntemperatur/i.test(t) && c.re.test(t)) known = true;
+      });
+      if(known || last < 0 || coreAt[last]) continue;
+      coreAt[last] = c.txt;
+      const sp = document.createElement("span"); sp.className = "coreHint"; sp.textContent = "Kerntemperatur: " + c.txt;
+      lis[last].appendChild(sp);
+    }
+  }
+  try{ coreHints(); }catch{}
   $("#afChips")?.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-af]"); if(!b) return;
     afActive = b.dataset.af === "1";
@@ -333,7 +415,43 @@ function renderSubs(){
   });
 }
 const escH = (x)=> String(x ?? "").replace(/[&<>"']/g, (m)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+// Teilmengen im Schritt (Dez. 2026, 100er-Liste C24): „die Hälfte der Butter“ → „die Hälfte der Butter (50 g)“, passend zu den Portionen.
+// Nur wenn genau eine Zutat mit Zahl passt; „restlich“ bleibt ohne (hängt davon ab, was vorher verbraucht wurde).
+const PART_FR = { "hälfte": 1 / 2, "drittel": 1 / 3, "zwei drittel": 2 / 3, "viertel": 1 / 4, "drei viertel": 3 / 4 };
+const PART_RE = /((?:[Zz]wei |[Dd]rei )?(?:Hälfte|Drittel|Viertel))\s+(?:des|der|vom|von der|von dem)\s+((?:[a-zäöüß-]+\s+)?[A-ZÄÖÜ][\wäöüßÄÖÜ-]*)/g;
+function partFor(frac, words){
+  const all = scaledIngredients().filter((i)=> !i.section && typeof i.qty === "number" && i.qty > 0);
+  const w = words.trim().split(/\s+/).pop().toLowerCase().replace(/-/g, " ");
+  const stems = [w, w.replace(/es$/, ""), w.replace(/s$/, ""), w.replace(/n$/, "")].filter((x)=> x.length >= 3);
+  const hits = all.filter((i)=>{ const n = i.item.toLowerCase().replace(/-/g, " "); return stems.some((st)=> new RegExp("(^|[\\s(-])" + st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n)); });
+  if(hits.length !== 1) return "";
+  const i = hits[0], unit = U.normUnit(i.unit || ""), conv = U.autoConvert(i.qty * frac, unit);
+  const q = U.roundSmart(conv.qty, conv.unit); if(!q) return "";
+  return `${q} ${conv.unit || "Stück"}`;
+}
+function paintParts(){
+  document.querySelectorAll(".recipeBody > ol > li").forEach((li)=>{
+    li.querySelectorAll(".partQty").forEach((n)=> n.remove());
+    const walk = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, { acceptNode: (n)=> n.parentElement.closest(".twNote, .afHint, .stepHead, .coreHint") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while(walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach((t)=>{
+      const txt = t.nodeValue; PART_RE.lastIndex = 0; let m, last = 0; const frag = document.createDocumentFragment(); let any = false;
+      while((m = PART_RE.exec(txt))){
+        const frac = PART_FR[m[1].toLowerCase()]; const q = frac ? partFor(frac, m[2]) : ""; if(!q) continue;
+        if(/^\s*\(/.test(txt.slice(m.index + m[0].length))) continue;   // steht schon eine Angabe dahinter
+        const end = m.index + m[0].length;
+        frag.appendChild(document.createTextNode(txt.slice(last, end)));
+        const sp = document.createElement("span"); sp.className = "partQty"; sp.textContent = ` (${q})`; frag.appendChild(sp);
+        last = end; any = true;
+      }
+      if(!any) return;
+      frag.appendChild(document.createTextNode(txt.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  });
+}
 function renderIngredients(){
+  try{ paintParts(); }catch{}
   if(!listEl) return;
   const all = scaledIngredients();
   const checks = getIngChecks(); // { [idx]: true }
@@ -393,6 +511,23 @@ function renderGroup(container, items, checks){
     const f = formFactor() !== 1;
     ingBase.hidden = currentServings() === baseServings && !f;
     ingBase.innerHTML = `Originalrezept: ${baseServings} Portionen${f ? `, Form ${escH(formName(baseForm))}` : ""}`;
+    const h = scaleHint(currentServings() / baseServings);
+    if(h){ const sp = document.createElement("span"); sp.className = "scaleHint"; sp.textContent = h; ingBase.appendChild(sp); }
+  }
+  // Hochrechnen (Dez. 2026, 100er-Liste C26): ab doppelter bzw. bis halber Menge ein Satz, was sich außer den Mengen ändert
+  function scaleHint(k){
+    if(data.form || (k < 1.75 && k > 0.6)) return "";
+    const cats = [data.category, ...(data.categories || [])].join("|");
+    const all = [...document.querySelectorAll(".recipeBody ol li")].map((li)=> li.textContent).join(" ").toLowerCase();
+    const up = k >= 1.75;
+    if(/Süßes & Backen|Pizza & Brot/.test(cats)) return up ? "Mehr Teig: auf mehrere Bleche oder nacheinander backen – Backzeit am Ende prüfen." : "Weniger Teig: Backzeit wird kürzer – etwas früher nachsehen.";
+    if(/frittier/.test(all)) return up ? "Portionsweise frittieren, sonst kühlt das Öl ab und es wird nicht knusprig." : "Kleinerer Topf reicht – das Öl muss trotzdem tief genug sein.";
+    if(/Schmorgerichte|Suppen & Eintöpfe/.test(cats) || (/schmor/.test(all) && U.timeParts(data.time).active >= 90)) return up ? "Größerer Topf/Bräter – die Schmorzeit bleibt etwa gleich, das Aufkochen dauert länger." : "Kleinerer Topf, sonst verkocht die Flüssigkeit zu schnell – Deckel drauf.";
+    const cnt = (re)=> (all.match(re) || []).length;
+    const oven = cnt(/\b(back)?ofen\b|\bblech/g), pan = cnt(/braten|pfanne|\bwok\b/g);
+    if(oven && oven >= pan) return up ? "Auf zwei Bleche verteilen (Umluft) – im Ofen ca. 10–15 % länger." : "Garzeit im Ofen wird etwas kürzer – früher nachsehen.";
+    if(pan) return up ? "In der Pfanne portionsweise anbraten – zu voll wird es gekocht statt gebraten. Gewürze erst ¾, dann abschmecken." : "Kleinere Pfanne nehmen, sonst verbrennt die Soße am Rand.";
+    return up ? "Größeren Topf nehmen; Gewürze erst ¾, dann abschmecken." : "";
   }
   function setServings(v){
     const prev = currentServings();
@@ -985,7 +1120,7 @@ const cookOverlay = $("#cookOverlay");
     if(!body) return [];
     const lis = Array.from(body.querySelectorAll('ol li'));
     // ohne eigene Änderungen (.twNote) – die zeigt der Kochmodus getrennt (#cookTweak)
-    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
+    const out = lis.map(li=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead, .coreHint").forEach((n)=> n.remove()); return c.textContent.trim(); }).filter(Boolean);
     stepOrig = out.map((_, i)=> i);
     if(out.length && side && (side.steps || []).length){
       // Beilage einreihen: an `sides_at`, sonst vor dem Anrichten, sonst ans Ende
@@ -1054,7 +1189,9 @@ const cookOverlay = $("#cookOverlay");
   cookPrep?.addEventListener("click", (e)=>{
     const r = e.target.closest(".prepRow"); if(!r) return;
     const all = ls.get(PREP_KEY, {}) || {}, set = new Set(prepDone());
-    set.has(r.dataset.k) ? set.delete(r.dataset.k) : set.add(r.dataset.k);
+    const on = !set.has(r.dataset.k);
+    on ? set.add(r.dataset.k) : set.delete(r.dataset.k);
+    if(on && r.dataset.k[0] === "s" && PREHEAT.test(r.textContent)) preheatTimer();
     all[data.id] = { t: Date.now(), done: [...set] };
     // alte Einträge anderer Rezepte verfallen lassen
     for(const k of Object.keys(all)) if(Date.now() - all[k].t > 12 * 3600e3) delete all[k];
@@ -1077,9 +1214,23 @@ const cookOverlay = $("#cookOverlay");
   const CS = window.KOCHBUCH_COOKSCENE;
   const ckOn = ()=> !!CS && !document.documentElement.classList.contains("skin") && !document.documentElement.classList.contains("retro");
   let ckInfo = null;
+  // Vorheizen (Dez. 2026, 100er-Liste C25): ein Ofen braucht ~12 Min. Im Schritt ohne eigene Zeit gibt es dafür den Timer; wer in
+  // „Vorbereiten“ das Vorheizen abhakt, bekommt ihn gleich gestartet (mit „Rückgängig“).
+  const PREHEAT = /(back)?ofen[^.]*vorheiz|vorheiz[^.]*(back)?ofen/i;
+  function preheatTimer(){
+    if(!T || T.list().some((t)=> t.title === (data.title || "") && /Ofen/.test(t.label) && !t.done)) return;
+    const id = T.start(12 * 60, "Ofen vorheizen", { title: data.title, url: location.pathname + "?kochen=1", image: data.image });
+    UI.toast?.("Timer: Ofen ist in ca. 12 Min heiß", { label: "Rückgängig", run: ()=>{ const t = T.list().find((x)=> x.label === "Ofen vorheizen" && x.title === (data.title || "")); if(t) T.remove(t.id); } });
+    return id;
+  }
   const mmss = (sec)=>{ sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60, p = (x)=> String(x).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(s2)}` : `${p(m)}:${p(s2)}`; };
   function ckHide(){ [ckHead, ckTimer, ckStage, ckBonWrap].forEach((el)=>{ if(el) el.hidden = true; }); }
-  function ckStepTimer(){ return T ? T.list().find((t)=> t.title === (data.title || "") && String(t.label).startsWith(`Schritt ${stepIdx + 1} ·`)) : null; }
+  function ckStepTimer(){
+    if(!T) return null;
+    const mine = T.list().filter((t)=> t.title === (data.title || ""));
+    return mine.find((t)=> String(t.label).startsWith(`Schritt ${stepIdx + 1} ·`))
+      || (ckInfo?.time?.label === "Ofen vorheizen" ? mine.find((t)=> t.label === "Ofen vorheizen") : null) || null;
+  }
   // Der Timer dieses Schritts steht groß im Schritt – in der Leiste oben nicht noch einmal zeigen (A2, Screenshot des Besitzers)
   function ckSyncBar(){
     const bar = document.getElementById("cookTimers"); if(!bar) return;
@@ -1149,6 +1300,7 @@ const cookOverlay = $("#cookOverlay");
   function ckRender(){
     const text = steps[stepIdx] || "", total = steps.length || 1;
     ckInfo = CS.analyze(text);
+    if(!ckInfo.time && PREHEAT.test(text)) ckInfo.time = { secs: 12 * 60, label: "Ofen vorheizen" };
     const hits = [...ckStepIngs(text), ...stepBasics(text)];
     // Gerät: nennt der Schritt keins, arbeitet man im vorigen weiter („in die Form legen“ → „darauf verteilen“ → „kühlen“).
     // Inhalt = was in diesem Gerät seit den letzten Schritten liegt (neueste zuerst), höchstens 7 Zutaten.
@@ -1241,6 +1393,28 @@ const cookOverlay = $("#cookOverlay");
     const name = (j)=>{ const a = CS ? CS.analyze(steps[j]).title : ""; return a || steps[j].split(/[.!?]/)[0].slice(0, 40); };
     ckWhile.innerHTML = `<p class="ckWhileHead">Währenddessen</p>` + js.map((j)=> `<button type="button" class="ckWhileBtn pressable" data-goto="${j}"><span class="ckWhileN">Schritt ${j + 1}</span><span class="ckWhileT">${escHtml(name(j))}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
   }
+  // „Was jetzt?“ (Dez. 2026, C34): laufen zwei oder mehr Timer dieses Rezepts, stehen sie nach Restzeit geordnet im Schritt –
+  // mit dem Schritt, der danach kommt (antippen springt hin). Zeiten werden nur erneuert, die Knöpfe bleiben stehen (Fokus).
+  const ckNow = $("#ckNow");
+  function renderNow(){
+    if(!ckNow || !T) return;
+    const run = prepMode ? [] : T.list().filter((t)=> t.title === (data.title || "") && !t.done).sort((a, b)=> a.end - b.end);
+    if(run.length < 2){ ckNow.hidden = true; ckNow.innerHTML = ""; delete ckNow.dataset.k; return; }
+    const k = run.map((t)=> t.id).join("|") + "|" + steps.length;
+    const left = (t)=> mmss((t.end - Date.now()) / 1000);
+    if(ckNow.dataset.k === k){ run.forEach((t)=>{ const o = ckNow.querySelector(`[data-tid="${t.id}"]`); if(o) o.textContent = left(t); }); return; }
+    ckNow.dataset.k = k; ckNow.hidden = false;
+    const name = (j)=>{ const a = CS ? CS.analyze(steps[j]).title : ""; return a || steps[j].split(/[.!?]/)[0].slice(0, 40); };
+    ckNow.innerHTML = `<p class="ckWhileHead">Was jetzt?</p>` + run.map((t, i)=>{
+      const m = String(t.label).match(/^Schritt (\d+) ·\s*(.*)$/), n = m ? Number(m[1]) : 0, what = m ? m[2] : t.label;
+      const next = n && n < steps.length ? n : -1;   // Schritt n (1-basiert) → danach Index n
+      const txt = `${escHtml(what)}${next >= 0 ? ` <span class="ckNowThen">→ danach Schritt ${next + 1}: ${escHtml(name(next))}</span>` : ""}`;
+      const inner = `<span class="ckWhileN num" data-tid="${t.id}">${left(t)}</span><span class="ckWhileT">${i === 0 ? "<strong>Zuerst fertig:</strong> " : ""}${txt}</span>`;
+      return next >= 0 ? `<button type="button" class="ckWhileBtn pressable" data-goto="${next}">${inner}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : `<div class="ckWhileBtn">${inner}</div>`;
+    }).join("");
+  }
+  ckNow?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-goto]"); if(!b) return; stepIdx = Number(b.dataset.goto); renderCookStep(); lightTap(); });
+  T?.onChange(()=>{ if(cookOverlay?.classList.contains("open")) renderNow(); });
   ckWhile?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-goto]"); if(!b) return; stepIdx = Number(b.dataset.goto); renderCookStep(); lightTap(); });
   // Kochmodus über mehrere Tage (Dez. 2026): Schritt mit ≥ 4 Std Warten (über Nacht marinieren, 12 Std trocknen …) bietet „Pausieren“ an.
   // Der Fortschritt bleibt bis 12 Std nach der Startzeit von Teil 2 (`until`), der Worker erinnert per Mitteilung (`/api/reminders`, cook).
@@ -1299,7 +1473,7 @@ const cookOverlay = $("#cookOverlay");
     cookOverlay?.classList.toggle("ckNew", ckOn());
     if(prepMode || !ckOn()) ckHide();
     if(prepMode){
-      const ctw0 = document.getElementById("cookTweak"); if(ctw0) ctw0.hidden = true;
+      const ctw0 = document.getElementById("cookTweak"); if(ctw0) ctw0.hidden = true; const cc0 = document.getElementById("cookCore"); if(cc0) cc0.hidden = true;
       cookStepText.hidden = true;
       if(cookStepIngs) cookStepIngs.hidden = true;
       const np = $("#cookNextPreview"); if(np) np.hidden = true;
@@ -1335,7 +1509,7 @@ const cookOverlay = $("#cookOverlay");
     }
     markStepIngredients();
     if(ckOn()) ckRender();
-    renderWhile();
+    renderWhile(); try{ renderNow(); }catch{}
     requestAnimationFrame(markMoreBelow);
     const nextPrev = $("#cookNextPreview"), nextText = $("#cookNextText");
     if(nextPrev && nextText){
@@ -1347,6 +1521,10 @@ const cookOverlay = $("#cookOverlay");
     let ctw = document.getElementById("cookTweak");
     if(!ctw && cookStepText){ ctw = document.createElement("p"); ctw.id = "cookTweak"; ctw.className = "cookTweak"; cookStepText.after(ctw); }
     if(ctw){ const oi = stepOrig.length ? stepOrig[stepIdx] : stepIdx; const t = oi >= 0 ? tweakOf("s" + oi) : ""; ctw.hidden = !t; ctw.textContent = t ? `Bei mir: ${t}` : ""; }
+    // Kerntemperatur zum Schritt (C22)
+    let ckc = document.getElementById("cookCore");
+    if(!ckc && ctw){ ckc = document.createElement("p"); ckc.id = "cookCore"; ckc.className = "cookCore"; ctw.after(ckc); }
+    if(ckc){ const oi = stepOrig.length ? stepOrig[stepIdx] : stepIdx; const t = oi >= 0 ? coreAt[oi] : ""; ckc.hidden = !t; ckc.textContent = t ? `Kerntemperatur: ${t}` : ""; }
     if(cookPrev) cookPrev.disabled = stepIdx===0 && !hasPrep();
     if(cookNext){
       const last = stepIdx>=total-1;
@@ -1431,8 +1609,12 @@ const cookOverlay = $("#cookOverlay");
     return c && c.id === data.id && cookAlive(c) ? c.step : 0;
   }
 
+  // Kochmodus nach dem Sperren (Dez. 2026, C33): iOS lädt die Seite nach längerer Sperre oft neu – dann ist der Kochmodus wieder offen.
+  // Merker in localStorage (gilt 3 Std); beim Wegnavigieren (pagehide) und beim Schließen gelöscht – Sperren löst kein pagehide aus.
+  const OPEN_KEY = "kochbuch.ui.cookOpen";
   function openCook(){
     if(!cookOverlay) return;
+    try{ localStorage.setItem(OPEN_KEY, JSON.stringify({ id: data.id, t: Date.now() })); }catch{}
     hideDone();
     // close recipe sheet if open
     document.getElementById('recipeSheetOverlay')?.classList.remove('open');
@@ -1462,8 +1644,46 @@ const cookOverlay = $("#cookOverlay");
     window.dispatchEvent(new CustomEvent("kochbuch:cookmode", { detail: { open: true } }));
   }
   window.KOCHBUCH_OPENCOOK = openCook;
+
+  // „Frag den Koch“ (Dez. 2026, 100er-Liste C21): Frage zum aktuellen Schritt → /api/ask (Claude, 1–3 Sätze). Nur angemeldet;
+  // die Antwort gehört zu ihrem Schritt und verschwindet, sobald ein anderer Schritt dran ist.
+  const ckAsk = $("#ckAsk"), ckAskIn = $("#ckAskIn"), ckAskOut = $("#ckAskOut"), ckAskGo = $("#ckAskGo");
+  let askStep = null;
+  const loggedIn = ()=>{ try{ return !!JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); }catch{ return false; } };
+  const askSync = ()=>{
+    if(!ckAsk) return;
+    ckAsk.hidden = !loggedIn() || !steps.length;
+    const cur = prepMode ? -1 : stepIdx;
+    if(askStep !== null && askStep !== cur){ ckAskOut.textContent = ""; ckAskIn.value = ""; ckAsk.open = false; askStep = null; }
+  };
+  if(ckAsk){
+    new MutationObserver(askSync).observe($("#cookStepText") || document.body, { childList: true, characterData: true, subtree: true });
+    if(cookPrep) new MutationObserver(askSync).observe(cookPrep, { attributes: true, attributeFilter: ["hidden"] });
+    ckAsk.addEventListener("toggle", ()=>{ if(ckAsk.open) setTimeout(()=> ckAskIn.focus({ preventScroll: true }), 50); });
+    $("#ckAskForm").addEventListener("submit", async (ev)=>{
+      ev.preventDefault();
+      const q = ckAskIn.value.trim(); if(q.length < 3 || ckAskGo.disabled) return;
+      const cur = prepMode ? -1 : stepIdx;
+      const ings = scaledIngredients().filter((i)=> !i.section).map((i)=> [i.qty != null && i.qty !== "" ? U.roundSmart(Number(i.qty), i.unit) || i.qty : "", i.unit || "", i.item].join(" ").replace(/\s+/g, " ").trim());
+      ckAskGo.disabled = true; ckAskOut.classList.remove("isErr"); ckAskOut.textContent = "Der Koch überlegt …";
+      try{
+        const r = await fetch("/api/ask", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ question: q, step: cur, recipe: { title: data.title, ingredients: ings, steps } }) });
+        const d = await r.json().catch(()=> ({}));
+        if(!r.ok) throw new Error(d.error || (r.status === 401 ? "Bitte zuerst unter Konto anmelden." : "Darauf gibt es gerade keine Antwort."));
+        ckAskOut.textContent = d.answer; askStep = cur;
+      }catch(e){
+        ckAskOut.classList.add("isErr");
+        ckAskOut.textContent = navigator.onLine === false ? "Offline – der Koch braucht eine Verbindung." : (e.message && !/fetch|load failed/i.test(e.message) ? e.message : "Keine Verbindung zum Koch. Bitte gleich noch einmal versuchen.");
+      }
+      ckAskGo.disabled = false;
+    });
+    askSync();
+  }
   function closeCook(){
+    try{ localStorage.removeItem(OPEN_KEY); }catch{}
     try{ voiceStop(); }catch{}
+    try{ waveStop(); }catch{}
     ckLast = null;
     cookOverlay?.classList.remove('open');
     cookOverlay?.setAttribute('aria-hidden','true');
@@ -1567,6 +1787,30 @@ const cookOverlay = $("#cookOverlay");
       voiceOn = true; voiceBtn.setAttribute("aria-pressed", "true"); voiceStart(); successTap();
       UI.toast?.("Sag „weiter“, „zurück“, „Timer“ oder „vorlesen“");
     });
+  }
+  // Weiter per Handbewegung (Dez. 2026, C32): Frontkamera, nur auf Knopfdruck (assets/cook-wave.js wird erst dann geladen)
+  const waveBtn = $("#cookWave");
+  let waveOn = false;
+  function waveStop(){ waveOn = false; waveBtn?.setAttribute("aria-pressed", "false"); window.KOCHBUCH_WAVE?.stop(); }
+  function waveLoad(){
+    if(window.KOCHBUCH_WAVE) return Promise.resolve();
+    return new Promise((ok, no)=>{ const sc = document.createElement("script"); sc.src = `/assets/cook-wave.js?v=${window.KOCHBUCH_VER || ""}`; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  }
+  if(waveBtn && navigator.mediaDevices?.getUserMedia){
+    waveBtn.hidden = false;
+    waveBtn.addEventListener("click", async ()=>{
+      if(waveOn){ waveStop(); UI.toast?.("Handbewegung aus"); return; }
+      waveOn = true; waveBtn.setAttribute("aria-pressed", "true");
+      try{ await waveLoad(); }catch{ waveStop(); return; }
+      const ok = await window.KOCHBUCH_WAVE.start((dir)=>{
+        if(!waveOn || !cookOverlay?.classList.contains("open")) return;
+        (dir === "next" ? cookNext : cookPrev)?.click();
+      });
+      if(!ok){ waveStop(); UI.toast?.("Kamera ist nicht erlaubt"); return; }
+      if(!waveOn){ window.KOCHBUCH_WAVE.stop(); return; }
+      successTap(); UI.toast?.("Hand vor der Kamera nach links wischen = weiter, nach rechts = zurück");
+    });
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden && waveOn) waveStop(); });
   }
   cookingQuick?.addEventListener('click', openCook);
   cookClose?.addEventListener('click', closeCook);
@@ -1677,7 +1921,11 @@ const cookOverlay = $("#cookOverlay");
   if(new URLSearchParams(location.search).get('kochen') === '1'){
     history.replaceState(null, '', location.pathname);
     setTimeout(openCook, 50);
+  }else{
+    const o = ls.get(OPEN_KEY, null);
+    if(o && o.id === data.id && Date.now() - (Number(o.t) || 0) < 3 * 3600e3) setTimeout(openCook, 50);
   }
+  window.addEventListener("pagehide", ()=>{ try{ localStorage.removeItem(OPEN_KEY); }catch{} });
 
   // ---------- Eigene Änderungen bearbeiten (Dez. 2026) ----------
   // „Änderung an Zutat oder Schritt“ unter „Meine Notizen“: Blatt mit Auswahl (Zutaten, Schritte) und einer Zeile Text.
@@ -1727,6 +1975,29 @@ const cookOverlay = $("#cookOverlay");
     const hit = U.seasonOf(scaledIngredients().map((i)=> i.item || "").join(" | "));
     if(!hit.length) return;
     pill.hidden = false; pill.textContent = `Saison: ${hit.slice(0, 2).join(", ")}`;
+  })();
+  // Gut zu wissen (Dez. 2026, 100er-Liste C27/C28/C30): Allergene (aus _plugins/recipe_facts.rb), Kühlschrank, Kühltruhe, Aufwärmen
+  (function(){
+    const box = $("#storeBox"), dl = $("#storeList"); if(!box || !dl || !U.storeInfo) return;
+    const si = U.storeInfo({ ...data, sides: data.sides || [] });
+    const al = Array.isArray(data.allergens) ? data.allergens : null;
+    if(!si && !al) return;
+    const row = (k, v, note)=> v ? `<div class="storeRow"><dt>${k}</dt><dd>${escS(v)}${note ? `<span class="storeNote">${escS(note)}</span>` : ""}</dd></div>` : "";
+    const alRow = al ? row("Allergene", al.length ? al.join(", ") : "keine der 14 Hauptallergene erkannt", "aus den Zutaten erkannt – bei Allergien die Packungen prüfen") : "";
+    if(!si){ dl.innerHTML = alRow; box.hidden = false; return; }
+    dl.innerHTML = alRow + row("Kühlschrank", si.days ? `${si.days} Tage, gut verschlossen${si.rice ? "; den Reis aber schnell abkühlen lassen und innerhalb eines Tages essen" : ""}` : "")
+      + row("Kühltruhe", si.freezer ? si.freezer.replace(/^hält/, "Hält") : "") + row("Aufwärmen", si.reheat);
+    box.hidden = false;
+  })();
+  // Arbeitszeit (Dez. 2026, 100er-Liste C23): „ca. 5 Std · davon ca. 40 Min Arbeit“, wenn der Großteil von allein gart
+  (function(){
+    const el = $("#activePill"); if(!el || !U.activeMin) return;
+    const steps = [...document.querySelectorAll(".recipeBody ol li")].map((li)=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead, .coreHint").forEach((n)=> n.remove()); return c.textContent; });
+    const m = U.activeMin(steps, data.time, data.active);
+    if(!m || m >= U.timeParts(data.time).active) return;
+    const h = Math.floor(m / 60), r = m % 60;
+    el.textContent = ` · davon ca. ${h ? h + " Std" + (r ? " " + r + " Min" : "") : r + " Min"} Arbeit`;
+    el.hidden = false;
   })();
 })();
 // Fotofarbe (Dez. 2026, Standard-Look): die kräftigste Farbe des Rezeptfotos färbt den Grund unter dem Foto ganz leicht

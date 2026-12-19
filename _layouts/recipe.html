@@ -14,6 +14,10 @@ layout: default
     ingredients: {{ page.ingredients | jsonify }},
     category: {{ page.category | default: "" | jsonify }},
     time: {{ page.time | default: "" | jsonify }},
+    active: {{ page.active | default: "" | jsonify }},
+    fridge: {{ page.fridge | default: nil | jsonify }},
+    reheat: {{ page.reheat | default: nil | jsonify }},
+    allergens: {{ page.allergens | default: nil | jsonify }},
     prep: {{ page.prep | default: nil | jsonify }},
     sides: {% if page.sides %}{% include sides-json.html keys=page.sides %}{% else %}[]{% endif %},
     sidesAt: {{ page.sides_at | default: 0 | jsonify }},
@@ -71,13 +75,14 @@ layout: default
       <a class="recipeAuthor" href="{{ '/rezeptindex/' | relative_url }}?person={{ recipe_author | url_encode }}"><span class="authorAvatar" aria-hidden="true">{{ recipe_author | slice: 0 | upcase }}</span><span>von {{ recipe_author }}{% if page.source %} · nach {{ page.source }}{% endif %}</span></a>
 
       <div class="kvRow recipeFacts" style="margin-bottom:0">
-        {% if page.time %}<span class="kv"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15.5a6.5 6.5 0 0 0 13 0c0-4.5-3-9-6.5-9s-6.5 4.5-6.5 9z"/><path d="M12 6.5V4M10.5 4h3"/><path d="M12 15l2.5-2"/></svg></span><span>{{ page.time }}</span></span>{% endif %}
+        {% if page.time %}<span class="kv"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15.5a6.5 6.5 0 0 0 13 0c0-4.5-3-9-6.5-9s-6.5 4.5-6.5 9z"/><path d="M12 6.5V4M10.5 4h3"/><path d="M12 15l2.5-2"/></svg></span><span>{{ page.time }}<span class="kvActive" id="activePill" hidden></span></span></span>{% endif %}
         {% if page.servings %}<span class="kv"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>{{ page.servings }} {% if page.servings == 1 %}Portion{% else %}Portionen{% endif %}</span></span>{% endif %}
         {%- assign rTags = page.tags | join: " " | downcase -%}{%- capture rCats %}|{{ page.category }}|{{ page.categories | join: "|" }}|{% endcapture -%}
         {%- unless rCats contains "|Fisch|" or rCats contains "|Hähnchen|" or rCats contains "|Rind|" or rCats contains "|Hackfleisch|" or rCats contains "|Schwein|" or rCats contains "|Ente|" -%}
         {%- if rTags contains "vegan" %}<span class="kv kvDiet" data-diet="vegan"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Vegan</span></span>
         {%- elsif rCats contains "|Vegetarisch|" or rTags contains "vegetarisch" %}<span class="kv kvDiet" data-diet="vegetarisch"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Vegetarisch</span></span>{% endif -%}
         {%- endunless %}
+        {%- if page.heat > 0 %}<span class="kv kvHeat" data-heat="{{ page.heat }}"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6c3 0 6 2.5 6 6.5C20 17 15.5 21 9 21c-2 0-4-.6-5-1.5 4.5-.5 7.5-3.5 7.5-8 0-3 1-5.5 2.5-5.5z"/><path d="M14 6c0-1.5.6-2.6 2-3"/></svg></span><span>{% if page.heat == 1 %}Leicht scharf{% elsif page.heat == 2 %}Scharf{% else %}Sehr scharf{% endif %}</span></span>{% endif %}
         <span class="kv kvSeason" id="seasonPill" hidden></span>
         <span class="kv kvFav" id="favPill" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg>Favorit</span>
         <span class="kv kvRating" id="ratingPill" hidden></span>
@@ -149,7 +154,7 @@ layout: default
         </div>
       </div>
       <div class="ingBase" id="ingBase" hidden>Originalrezept: <span id="baseServings"></span> Portionen</div>
-      {% if page.variants %}<div class="sideRow varRow" id="varRow"><span class="sideLabel" id="varLabel">{{ page.variant_label | default: "Variante" }}</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% endif %}
+      {% if page.variants %}<div class="sideRow varRow" id="varRow"><span class="sideLabel" id="varLabel">{{ page.variant_label | default: "Variante" }}</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% else %}<div class="sideRow varRow" id="varRow" hidden><span class="sideLabel" id="varLabel">Fassung</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% endif %}
       {% if page.airfryer %}<div class="sideRow afRow" id="afRow" hidden><span class="sideLabel" id="afLabel">Garen</span><div class="sideChips" id="afChips" role="radiogroup" aria-labelledby="afLabel"></div></div><p class="afNote" id="afNote" hidden></p>{% endif %}
       {% if page.sides or page.sides_airfryer %}<div class="sideRow" id="sideRow"{% unless page.sides %} hidden{% endunless %}><span class="sideLabel" id="sideLabel">Dazu</span><div class="sideChips" id="sideChips" role="radiogroup" aria-labelledby="sideLabel"></div></div>{% endif %}
       {% if page.form %}<div class="formRow" id="formRow"><label class="formLabel" for="formSelect">Deine Form</label><select id="formSelect" class="formSelect"></select></div>{% endif %}
@@ -161,6 +166,7 @@ layout: default
         <div id="ingredientsList" style="--ingN:{{ page.ingredients | size }}"></div>
       </div>
       <button class="nutriLine" id="nutriLine" type="button" aria-haspopup="dialog" hidden></button>
+      <section class="storeBox" id="storeBox" aria-labelledby="storeTitle" hidden><h3 class="storeTitle" id="storeTitle">Gut zu wissen</h3><dl class="storeList" id="storeList"></dl></section>
     </div>
 
     <div class="recipeBody" id="stepsPane" role="tabpanel" style="padding:0 16px 16px 16px">
@@ -377,6 +383,7 @@ layout: default
   <div class="cookTop">
     <button class="navIconBtn pressable" id="cookClose" type="button" aria-label="Kochmodus schließen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cookTitle" id="cookTitle">Kochmodus</div>
+    <button class="navIconBtn pressable cookVoice cookWave" id="cookWave" type="button" aria-pressed="false" aria-label="Weiter per Handbewegung vor der Kamera" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
     <button class="navIconBtn pressable cookVoice" id="cookVoice" type="button" aria-pressed="false" aria-label="Sprachsteuerung: weiter, zurück, Timer, vorlesen" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <div class="cookPill" id="cookStepPill">1/1</div>
   </div>
@@ -399,6 +406,7 @@ layout: default
       <div class="cookStep" id="cookStepText" aria-live="polite"></div>
       <div class="ckPause" id="ckPause" hidden></div>
       <div class="ckTimer" id="ckTimer" hidden></div>
+      <div class="ckWhile ckNow" id="ckNow" hidden></div>
       <div class="ckWhile" id="ckWhile" hidden></div>
       <figure class="ckStage" id="ckStage" hidden></figure>
       <div class="ckBonWrap" id="ckBonWrap" hidden><div class="ckBon" id="ckBon"></div></div>
@@ -410,6 +418,11 @@ layout: default
         <div class="cookStepIngsLabel">Danach</div>
         <div class="cookNextText" id="cookNextText"></div>
       </div>
+      <!-- „Frag den Koch“ (Dez. 2026): kurze Frage zum aktuellen Schritt, Antwort von Claude über /api/ask (nur angemeldet) -->
+      <details class="subBox ckAsk" id="ckAsk" hidden><summary class="subSum">Frag den Koch</summary>
+        <form class="ckAskForm" id="ckAskForm"><input class="fieldInput ckAskIn" id="ckAskIn" type="text" enterkeyhint="send" maxlength="400" autocomplete="off" aria-label="Deine Frage zu diesem Schritt" placeholder="z. B. Woran sehe ich, dass es fertig ist?"><button class="btn action ckAskGo" id="ckAskGo" type="submit">Fragen</button></form>
+        <p class="ckAskOut" id="ckAskOut" aria-live="polite"></p>
+      </details>
       <div class="cookNav">
         <button class="cookNavBtn" id="cookPrev" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button>
         <button class="cookNavBtn primary" id="cookNext" type="button">Weiter<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

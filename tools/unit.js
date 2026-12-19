@@ -47,6 +47,12 @@ const BASE = process.argv[2] || "http://localhost:8411";
     eq("stepMinutes", ["ca. 20 Min köcheln", "1 Std 30 Min schmoren", "25–35 Min backen", "Kurz anbraten", "4½ Stunden garen"].map(U.stepMinutes), [20, 90, 35, 0, 270]);
     eq("stepWait Nacht", U.stepWait("über Nacht marinieren").min, 480);
     eq("stepWait ruhen", U.stepWait("30 Min ruhen lassen").min, 30);
+    eq("activeMin", [
+      U.activeMin(["Zwiebeln anbraten.", "Im Ofen ca. 3 Std schmoren.", "Püree zubereiten."], "ca. 4 Std"),
+      U.activeMin(["Reis 10 Min köcheln.", "Hähnchen braten."], "ca. 30 Min"),
+      U.activeMin(["2 Std schmoren."], "ca. 20 Min aktiv + 1–2 Tage Vorlauf"),
+      U.activeMin([], "ca. 5 Std", "ca. 40 Min")
+    ], [60, 0, 0, 40]);
     eq("timeParts", ["ca. 1 Std 30 Min", "25–35 Min", "ca. 45 Min + über Nacht marinieren"].map((t) => { const p = U.timeParts(t); return [p.active, p.wait]; }), [[90, 0], [35, 0], [45, 1200]]);
 
     // --- Ersatz (assets/subs.js lädt nur auf der Rezeptseite – hier eigens nachgeladen) ---
