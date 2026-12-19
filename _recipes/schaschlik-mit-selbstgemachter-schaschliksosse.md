@@ -36,7 +36,7 @@ prep:
 2. Spieße in Öl kräftig anbraten und herausnehmen.
 3. Restliche Zwiebeln/Speck/Paprika kleiner würfeln, in derselben Pfanne anbraten und ca. 10 Min dünsten.
 4. Mit Fleischbrühe ablöschen und in einen größeren Topf umfüllen. Passierte Tomaten zugeben.
-5. Kräftig mit Currypulver würzen und mit Honig sowie restlichen Gewürzen abschmecken.
+5. Kräftig mit Currypulver würzen. Mit Honig, Kreuzkümmel, Paprikapulver, Knoblauchgranulat, Salz und Pfeffer abschmecken.
 6. Soße ca. 10 Min reduzieren, dann die Spieße zugeben.
 7. Auf kleinster Stufe ca. 90 Min köcheln lassen.
 8. Spieße mit der Soße anrichten und servieren.
