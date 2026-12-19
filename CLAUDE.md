@@ -735,7 +735,8 @@ Während des Wechsels hat sie im Standard-Look kein Glas, sondern festen Grund (
 `_layouts/default.html`): iOS lässt `backdrop-filter` im Übergangsbild weg, sonst schien der Inhalt ungefiltert durch.
 Das Rezeptfoto fliegt nur zwischen Karte und Rezeptseite: Listen haben **keine** festen `view-transition-name`s; auf der Rezeptseite trägt seit Dez. 2026 der
 ganze Fotobereich `.recipePageHero` den Namen (nicht das `img`: das ragt fürs Dehnen über und lag im Übergang ungeschnitten über Blatt, Untertitel und Zurück-Taste),
-die Zurück-Taste hat eine eigene Ebene `recipeback`;
+die Zurück-Taste hat eine eigene Ebene `recipeback`; Foto-Paar trägt `view-transition-class: hero` (neues Foto sofort deckend, Kartenbild blendet aus), beim Öffnen
+blendet die Liste mit aus (`html.vtHero`, Grund `--bg` hinter allem) – sonst schien sie durch die Lücke, in die das Foto fliegt;
 das Skript im Kopf von `_layouts/default.html` vergibt den Namen bei `pageswap`/`pagereveal` an die angetippte,
 sichtbare Karte (Name = `img-` + slugify der Rezeptadresse, wie auf der Rezeptseite).
 
