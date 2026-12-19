@@ -161,11 +161,12 @@ layout: default
         <div id="ingredientsList" style="--ingN:{{ page.ingredients | size }}"></div>
       </div>
       <button class="nutriLine" id="nutriLine" type="button" aria-haspopup="dialog" hidden></button>
-      <details class="subBox" id="subBox" hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
     </div>
 
     <div class="recipeBody" id="stepsPane" role="tabpanel" style="padding:0 16px 16px 16px">
       {{ content }}
+      <!-- Ersatz (Dez. 2026, Wunsch des Besitzers): am Ende des Rezepts direkt über „Meine Notizen“, offen -->
+      <details class="subBox subBoxEnd" id="subBox" open hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
       <section class="notesCard" id="notesCard" aria-labelledby="notesTitle">
         <div class="notesHead">
           <h2 class="notesTitle" id="notesTitle">Meine Notizen</h2>
