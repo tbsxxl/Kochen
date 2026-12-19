@@ -2,7 +2,9 @@
 // Ein Tippen plant alles an einem Tag (Portionen = Gäste), setzt alle Zutaten hochgerechnet auf die Einkaufsliste oder öffnet
 // „Zusammen kochen“. Rezepte öffnen sich mit ?portionen=<Gäste>. Gespeichert in kochbuch.menus (synchronisiert):
 //   { "<id>": { name, guests, date: "YYYY-MM-DD" | "", items: [{ id, course }], u: <zuletzt geändert, ms> } }
-// Adressen: /menues/ (Übersicht), /menues/?m=<id> (ein Menü), /menues/?add=<rezept> (Rezept → Mehr → „Zu einem Menü“).
+// Adressen: /menues/ (Übersicht), /menues/?m=<id> (ein Menü), /menues/?add=<rezept> (Rezept → Mehr → „Zu einem Menü“),
+// /menues/?gast=<kodiert> (Ansicht für Gäste, Dez. 2026 G73: Name, Datum, Gänge mit Foto, Untertitel und Allergenen; ohne Anmeldung,
+// alles steckt im Link – nichts wird gespeichert, bis jemand „In meine Menüs“ antippt).
 (()=>{
   "use strict";
   const U = window.KOCHBUCH_UTILS, UI = window.KOCHBUCH_UI || {};
@@ -100,6 +102,7 @@
         <button class="btn pressable" id="mnPlan" type="button">${m.date ? `Am ${fmtDate(m.date)} einplanen` : "In den Wochenplan"}</button>
         ${items.length >= 2 ? `<a class="btn pressable" id="mnTogether" href="/zusammen-kochen/?r=${encodeURIComponent(items.slice(0, 4).map((i)=> i.id).join(","))}&n=${g}">Zusammen kochen</a>` : ""}
         <button class="btn btnGhost weekShareBtn pressable" id="mnShare" type="button">${SHARE}Menü als Bild teilen</button>
+        <button class="btn btnGhost weekShareBtn pressable" id="mnGuestLink" type="button">${SHARE}Link für die Gäste</button>
       </div>` : ""}
       <button class="mnDelete pressable" id="mnDelete" type="button">Menü löschen</button>`;
   }
@@ -170,6 +173,52 @@
   }
   window.KOCHBUCH_MENU_IMAGE = paintMenu;   // für Tests
 
+  // ---------- Ansicht für Gäste (G73): Link mit allem Nötigen, base64url aus JSON { n, d, g, i: [[name, gang]] } ----------
+  const slugOf = (id)=> String(id).replace(/^\/rezepte\//, "").replace(/\/$/, "");
+  const b64u = (t)=> btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (t)=> decodeURIComponent(escape(atob(String(t).replace(/-/g, "+").replace(/_/g, "/"))));
+  function guestUrl(m){
+    const i = (m.items || []).filter((x)=> byId.has(x.id)).map((x)=> [slugOf(x.id), Math.max(0, COURSES.indexOf(x.course))]);
+    return `${location.origin}/menues/?gast=${b64u(JSON.stringify({ n: m.name || "", d: m.date || "", g: Number(m.guests) || 4, i }))}`;
+  }
+  function readGuest(code){
+    try{
+      const o = JSON.parse(unb64u(code));
+      const items = (Array.isArray(o.i) ? o.i : []).slice(0, 20).map(([s, c])=> ({ id: `/rezepte/${String(s).replace(/[^a-z0-9-]/g, "")}/`, course: COURSES[c] || COURSES[1] })).filter((x)=> byId.has(x.id));
+      return { name: String(o.n || "").slice(0, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(o.d || "") ? o.d : "", guests: Math.min(40, Math.max(1, Number(o.g) || 4)), items };
+    }catch{ return null; }
+  }
+  async function shareGuest(btn){
+    const m = get()[curId]; if(!m) return;
+    const url = guestUrl(m), title = m.name || "Unser Menü";
+    if(navigator.share){
+      try{ await navigator.share({ title, text: `${title}${m.date ? ` · ${fmtDate(m.date)}` : ""}`, url }); return; }catch(e){ if(e && e.name === "AbortError") return; }
+    }
+    try{ await navigator.clipboard.writeText(url); UI.toast?.("Link kopiert"); }
+    catch{ window.prompt("Link für die Gäste", url); }
+    btn?.focus();
+  }
+  let guestMenu = null;
+  function renderGuest(m){
+    guestMenu = m; curId = null;
+    $("#mnTop").hidden = true; $("#mnList").hidden = true;
+    const box = $("#mnDetail"); box.hidden = false; box.classList.add("mnGuest");
+    const heatTxt = ["", "leicht scharf", "scharf", "sehr scharf"];
+    const groups = COURSES.map((c)=> [c, m.items.filter((i)=> i.course === c)]).filter(([, l])=> l.length);
+    const row = (i)=>{
+      const r = byId.get(i.id), al = Array.isArray(r.allergens) ? r.allergens : [];
+      const notes = [r.heat ? heatTxt[r.heat] : "", al.length ? `Enthält ${al.join(", ")}` : "Ohne die 14 Hauptallergene"].filter(Boolean).join(" · ");
+      return `<li class="mnGItem">${r.image ? `<img class="mnGImg" src="${esc(r.image)}" alt="" loading="lazy">` : ""}
+        <div class="mnGText"><h4 class="mnGName">${esc(r.title)}</h4>${r.subtitle ? `<p class="mnGSub">${esc(r.subtitle)}</p>` : ""}<p class="mnGNote">${esc(notes)}</p></div></li>`;
+    };
+    box.innerHTML = `
+      <p class="mnGKick">${m.date ? esc(fmtDate(m.date)) + " · " : ""}${persons(m.guests)}</p>
+      <h2 class="mnGTitle">${esc(m.name || "Unser Menü")}</h2>
+      ${m.items.length ? groups.map(([c, l])=> `<h3 class="mnCourseHead">${c}</h3><ul class="mnGItems">${l.map(row).join("")}</ul>`).join("") : `<div class="uEmpty"><div class="uEmptyTitle">Dieser Link ist leer</div></div>`}
+      <p class="mnGFoot">Allergene werden aus den Zutaten ermittelt – bei Unverträglichkeiten lieber kurz nachfragen.</p>
+      ${m.items.length ? `<button class="btn pressable" id="mnGuestSave" type="button">In meine Menüs übernehmen</button>` : ""}`;
+  }
+
   // Änderungen im Menü
   const mut = (fn)=>{ const all = get(), m = all[curId]; if(!m) return; fn(m); save(curId, m); renderDetail(curId); };
   $("#mnDetail").addEventListener("click", (e)=>{
@@ -187,6 +236,13 @@
     if(t.closest("#mnShop")){ toShopping(); return; }
     if(t.closest("#mnPlan")){ toPlan(); return; }
     if(t.closest("#mnShare")){ shareMenu(t.closest("#mnShare")); return; }
+    if(t.closest("#mnGuestLink")){ shareGuest(t.closest("#mnGuestLink")); return; }
+    if(t.closest("#mnGuestSave") && guestMenu){
+      const id = newId(); save(id, { name: guestMenu.name, guests: guestMenu.guests, date: guestMenu.date, items: guestMenu.items });
+      $("#mnDetail").classList.remove("mnGuest"); guestMenu = null;
+      history.replaceState(null, "", `?m=${encodeURIComponent(id)}`); renderDetail(id); UI.toast?.("In deinen Menüs gespeichert");
+      return;
+    }
     if(t.closest("#mnDelete")){
       const all = get(), m = all[curId], id = curId; delete all[id]; put(all);
       history.pushState(null, "", location.pathname); renderList();
@@ -278,11 +334,13 @@
   }
 
   function route(){
-    const m = new URLSearchParams(location.search).get("m");
+    const q = new URLSearchParams(location.search), m = q.get("m"), gast = q.get("gast");
+    if(gast){ const gm = readGuest(gast); if(gm){ renderGuest(gm); return; } }
+    $("#mnDetail").classList.remove("mnGuest"); guestMenu = null;
     if(m) renderDetail(m); else renderList();
   }
   window.addEventListener("popstate", route);
-  window.addEventListener("kochbuch:synced", ()=>{ if(!document.activeElement?.closest?.("#mnDetail")) route(); });
+  window.addEventListener("kochbuch:synced", ()=>{ if(!guestMenu && !document.activeElement?.closest?.("#mnDetail")) route(); });
   route();
   const add = params.get("add");
   if(add){ history.replaceState(null, "", location.pathname); setTimeout(()=> askAdd(add), 250); }

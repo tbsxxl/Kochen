@@ -179,6 +179,21 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **recipe-check.js** prüft zusätzlich: `date`, nur ein Schritt, doppelte Zutat im selben Abschnitt, Einheit ohne Menge, `heat`/`fridge`/`allergens`,
   „keine Tipps“ und „keine Sättigungsbeilage“ (·, außer Keto/Low-Carb).
 
+## Haushalt & Teilen (Dez. 2026, 100er-Liste G)
+
+- **Notizen/Bewertung im Haushalt** (`kochbuch.hhnotes`, synchronisiert und im Haushalt geteilt über `SHARED`; Datensicherung): Schalter „Mit dem Haushalt
+  teilen“ unter „Meine Notizen“ (`#noteShare`) schreibt `{ <rezept>: { <name>: { r, n, u } } }`; `renderHh()` in recipe.js zeigt „Im Haushalt ★ Ø … aus n“
+  und die Notizen der anderen (`#hhNotes`). Bestehende Haushalte bringen den Schlüssel einmal ein (`meta.hhNotes` in account.js).
+- **Willkommen** für neue Profile (home-more.js, ohne Statistik/Plan, bis „Alles klar“ → `kochbuch.ui.onboarded`): drei Schritte Profil · Haushalt · Mitteilungen mit Haken.
+- **Durchschnitt auf der Karte**: bewerten im Haushalt mindestens zwei ein Rezept, zeigt `data-rating-badge` „Ø 4,5“ statt der eigenen Zahl (`updateFavBadges()` in utils.js).
+- **Wünsche mit Stimmen**: `kochbuch.wishes[id].votes` (Namen), Rezept „Ich auch (n)“, Wochenplan sortiert nach Stimmen, „Woche füllen“ +15 je weitere Stimme.
+- **Als Video teilen** (`assets/share-video.js`, erst beim Antippen geladen; Knopf `#shareVideoBtn` nur mit MediaRecorder + `captureStream`): ~15 s 1080 × 1920
+  (Foto + Titel, Zutaten, bis zu 5 Schritt-Überschriften, Abspann), MP4 wenn möglich, sonst WebM. `KOCHBUCH_MAKE_VIDEO()` für Tests.
+- **Vorschaubilder für Links** (`tools/og-images.js` → `assets/og/<name>.jpg` 1200 × 630 + `site.jpg`; `recipe_facts.rb` setzt `page.og_image`, wenn die Datei
+  existiert). `pdfs.yml` erzeugt fehlende nach Rezeptänderungen; bei geändertem Titel/Foto die Datei löschen.
+- **Menü für Gäste**: im Menü „Link für die Gäste“ → `/menues/?gast=<base64url>` (`{ n, d, g, i: [[name, gang]] }`, nichts auf dem Server), nur lesen mit Foto,
+  Untertitel, Schärfe und Allergenen (`allergens`/`heat` in `#allRecipesJson` von `menues.md`), „In meine Menüs übernehmen“ legt eine Kopie an.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -189,7 +204,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes/pantry/collections` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes/pantry/collections/hhnotes` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.

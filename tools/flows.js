@@ -147,6 +147,13 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   check(mn.plan.length === 2 && mn.plan.every(e => e.servings === 7), `Menü: Plan falsch ${JSON.stringify(mn.plan)}`);
   check(/n=7/.test(await page.getAttribute('#mnTogether', 'href') || ''), 'Menü: „Zusammen kochen“ ohne Gästezahl');
   check(await page.evaluate(async () => { const b = await window.KOCHBUCH_MENU_IMAGE('t1'); return !!b && b.size > 20000; }) && await page.isVisible('#mnShare'), 'Menü: Bild zum Teilen fehlt');
+  // Link für die Gäste (G73): nur lesen, mit Allergenen, „In meine Menüs“ legt eine Kopie an
+  const gUrl = await page.evaluate(() => { const b = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return '/menues/?gast=' + b(JSON.stringify({ n: 'Gäste', d: '2030-12-24', g: 5, i: [['tiramisu', 3]] })); });
+  await go(gUrl);
+  const gv = await page.evaluate(() => ({ t: document.querySelector('.mnGTitle')?.textContent, al: document.querySelector('.mnGNote')?.textContent || '', edit: !!document.querySelector('#mnShop') }));
+  check(gv.t === 'Gäste' && /Ei/.test(gv.al) && !gv.edit, `Menü für Gäste falsch ${JSON.stringify(gv)}`);
+  await page.tap('#mnGuestSave'); await page.waitForTimeout(150);
+  check(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('kochbuch.menus') || '{}')).some(m => m.name === 'Gäste' && m.guests === 5)), 'Menü für Gäste: Übernehmen speichert nicht');
   await go('/rezepte/tiramisu/?portionen=7');
   check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
 

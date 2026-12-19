@@ -4755,4 +4755,30 @@ html.tabbarMin .tabBadge{top:-2px}
 .histDate{font-size:var(--fs12);color:var(--sub2)}
 .histMsg{font-size:var(--fs16)}
 .histBy{font-size:var(--fs14);color:var(--sub2)}
+/* Haushalt: Bewertungen und geteilte Notizen (G67/G68) */
+.noteShareRow{margin-top:8px}
+.hhNotes{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hhNotesTitle{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:var(--fs16);font-weight:600}
+.hhAvg,.hhStars{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--sub2);font-variant-numeric:tabular-nums}
+.hhAvg .ico,.hhStars .ico{width:14px;height:14px;color:#C9962A}
+.hhNote{margin:6px 0;font-size:var(--fs14)}
+.hhWho{font-weight:600}
+.hhText{display:block;margin-top:2px;color:var(--text)}
+/* Willkommen (G69) */
+.onboard .onboardOk{width:100%;margin-top:8px}
 
+/* Menü für Gäste (G73): nur lesen, Foto oben, Allergene leise darunter */
+.mnGuest .mnGKick{margin:4px 4px 0;color:var(--sub2);font-size:var(--fs14);font-weight:600}
+.mnGuest .mnGTitle{margin:2px 4px 6px;font-size:var(--fs28);font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.mnGItems{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mnGItem{border-radius:var(--rCard,18px);background:var(--surface);overflow:hidden}
+.mnGImg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.mnGText{padding:12px 16px 14px}
+.mnGName{margin:0;font-size:var(--fs18);font-weight:600}
+.mnGSub{margin:2px 0 0;color:var(--sub);font-size:var(--fs16)}
+.mnGNote{margin:6px 0 0;color:var(--sub2);font-size:var(--fs14)}
+.mnGFoot{margin:18px 4px 12px;color:var(--sub2);font-size:var(--fs14)}
+.mnGuest #mnGuestSave{width:100%}
+.onboard .onbN{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);color:var(--sub);font-size:var(--fs14);font-weight:600}
+.onboard .onbN.isDone{border-color:var(--leaf);color:var(--leaf)}
+.onboard .onbN .ico{width:16px;height:16px}

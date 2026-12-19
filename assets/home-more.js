@@ -12,6 +12,7 @@
   const esc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const ago = (iso)=>{ const d = Math.round((Date.now() - Date.parse(iso)) / 864e5); return d >= 60 ? `vor ${Math.round(d / 30)} Monaten` : `vor ${d} Tagen`; };
   const CHEV = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/></svg>';
 
   function row(r, sub, extra){
@@ -25,6 +26,19 @@
     const again = Object.keys(notes).filter((id)=> byId.has(id) && (notes[id]?.rating || 0) >= 4 && stats[id]?.lastCooked && Date.now() - Date.parse(stats[id].lastCooked) > 60 * 864e5 && !fr[id])
       .sort((a, b)=> (notes[b].rating - notes[a].rating) || (Date.parse(stats[a].lastCooked) - Date.parse(stats[b].lastCooked))).slice(0, 3);
     let html = "";
+    // Willkommen (Dez. 2026, G69): neues Profil (angemeldet, noch nichts gekocht/geplant) sieht einmal drei Schritte – Profil, Haushalt,
+    // Mitteilungen – mit Haken für Erledigtes; „Alles klar“ blendet aus
+    const prof = read("kochbuch.profile", null), onb = read("kochbuch.ui.onboarded", null);
+    if(prof && prof.name && !onb && !Object.keys(stats).length && !Object.keys(read("kochbuch.plan", {}) || {}).length){
+      const hh = !!(prof.household && (prof.household.members || []).length > 1);
+      const push = typeof Notification !== "undefined" && Notification.permission === "granted";
+      const step = (done, n, title, sub, href)=> `<li class="hmRow"><a class="hmLink pressable" href="${href}"><span class="onbN${done ? " isDone" : ""}" aria-hidden="true">${done ? CHECK : n}</span><span class="hmText"><span class="hmTitle">${title}${done ? '<span class="srOnly"> – erledigt</span>' : ""}</span><span class="hmSub">${sub}</span></span>${CHEV}</a></li>`;
+      html += `<section class="onboard" aria-labelledby="onbT"><h2 class="homeSectionTitle" id="onbT">Willkommen, ${esc(prof.name)}</h2><ul class="hmList">`
+        + step(true, 1, "Profil angelegt", "Favoriten, Plan und Liste sind jetzt auf all deinen Geräten gleich", "/konto/")
+        + step(hh, 2, hh ? "Im Haushalt" : "Haushalt", hh ? "Einkaufsliste, Wochenplan und Wünsche teilt ihr" : "Einkaufsliste und Wochenplan mit anderen teilen", "/konto/#householdCard")
+        + step(push, 3, "Mitteilungen", push ? "Timer und Erinnerungen kommen auch bei gesperrtem Bildschirm" : "Damit Timer auch bei gesperrtem Bildschirm klingeln", "/konto/#pushCard")
+        + `</ul><button class="btn btnGhost onboardOk" type="button" data-onb-ok>Alles klar</button></section>`;
+    }
     if(fItems.length){
       const urgent = fItems.some(([, e])=> U.fridge.left(e) <= 0);
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">${urgent ? "Heute noch essen" : "Im Kühlschrank"}</h2></div><ul class="hmList">` + fItems.map(([id, e])=>{
@@ -72,6 +86,7 @@
     host.innerHTML = html; host.hidden = !html;
   }
   host.addEventListener("click", (ev)=>{
+    if(ev.target.closest("[data-onb-ok]")){ try{ localStorage.setItem("kochbuch.ui.onboarded", JSON.stringify(Date.now())); }catch{} render(); return; }
     const fb = ev.target.closest("[data-fresh]");
     if(fb){ const k = fb.dataset.fresh, before = U.fresh.get()[k]; U.fresh.remove(k); window.KOCHBUCH_UI?.toast?.("Erledigt", { label: "Rückgängig", run: ()=>{ const f = U.fresh.get(); f[k] = before; U.fresh.set(f); } }); return; }
     const b = ev.target.closest("[data-eat]"); if(!b) return;

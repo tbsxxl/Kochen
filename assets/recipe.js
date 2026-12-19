@@ -657,20 +657,30 @@ function renderGroup(container, items, checks){
 
   // Wünsche (Dez. 2026): kochbuch.wishes = { <rezept>: { by, u } }, im Haushalt geteilt; „Woche füllen“ nimmt Gewünschtes bevorzugt
   const wishBtn = $("#sheetWishBtn");
+  // Abstimmen (Dez. 2026, G70): ein Wunsch sammelt Stimmen (`votes`, Namen); wer schon gewünscht hat, nimmt nur die eigene Stimme zurück
+  const myName = ()=>{ try{ return (JSON.parse(localStorage.getItem("kochbuch.profile") || "{}").name) || ""; }catch{ return ""; } };
+  const voters = (w)=> [...new Set([w && w.by, ...((w && w.votes) || [])].filter(Boolean))];
   function paintWish(){
     if(!wishBtn) return;
-    const w = (ls.get("kochbuch.wishes", {}) || {})[data.id];
-    wishBtn.setAttribute("aria-checked", w ? "true" : "false");
+    const w = (ls.get("kochbuch.wishes", {}) || {})[data.id], me = myName(), vs = voters(w), mine = !!w && (!me || vs.includes(me));
+    wishBtn.setAttribute("aria-checked", mine ? "true" : "false");
     const l = wishBtn.querySelector("[data-label]");
-    if(l) l.textContent = w ? "Gewünscht – zurücknehmen" : "Hätte ich gern";
+    if(l) l.textContent = mine ? (vs.length > 1 ? `Gewünscht (${vs.length}) – zurücknehmen` : "Gewünscht – zurücknehmen") : w ? `Ich auch (${vs.length + 1})` : "Hätte ich gern";
   }
   wishBtn?.addEventListener("click", ()=>{
-    const all = { ...(ls.get("kochbuch.wishes", {}) || {}) };
-    let by = ""; try{ by = (JSON.parse(localStorage.getItem("kochbuch.profile") || "{}").name) || ""; }catch(e){}
-    const had = !!all[data.id];
-    if(had) delete all[data.id]; else all[data.id] = { by, u: Date.now() };
+    const all = { ...(ls.get("kochbuch.wishes", {}) || {}) }, me = myName(), w = all[data.id];
+    let msg;
+    if(!w){ all[data.id] = { by: me, u: Date.now() }; msg = "Gewünscht – steht im Wochenplan"; }
+    else{
+      const vs = voters(w);
+      if(!me || vs.includes(me)){
+        const rest = vs.filter((x)=> x !== me);
+        if(!me || !rest.length){ delete all[data.id]; msg = "Wunsch zurückgenommen"; }
+        else { all[data.id] = { ...w, by: rest[0], votes: rest.slice(1) }; msg = "Deine Stimme ist zurückgenommen"; }
+      }else{ all[data.id] = { ...w, votes: [...((w.votes) || []), me] }; msg = `Mitgewünscht – ${vs.length + 1} Stimmen`; }
+    }
     ls.set("kochbuch.wishes", all); paintWish();
-    window.KOCHBUCH_UI?.toast?.(had ? "Wunsch zurückgenommen" : "Gewünscht – steht im Wochenplan");
+    window.KOCHBUCH_UI?.toast?.(msg);
   });
   paintWish();
 
@@ -692,6 +702,17 @@ function renderGroup(container, items, checks){
     }catch(e){ histList.innerHTML = `<li class="sub">${escS(e.message || "Gerade nicht verfügbar")}</li>`; }
   });
   [$("#histSheetClose"), histOv].forEach((el)=> el?.addEventListener("click", closeHist));
+
+  // Als Video teilen (Dez. 2026, G71): nur wo Canvas-Aufnahme geht; assets/share-video.js lädt erst beim Antippen
+  const vidBtn = $("#shareVideoBtn");
+  if(vidBtn && window.MediaRecorder && HTMLCanvasElement.prototype.captureStream){
+    vidBtn.hidden = false;
+    vidBtn.addEventListener("click", ()=>{
+      if(window.KOCHBUCH_SHARE_VIDEO) return window.KOCHBUCH_SHARE_VIDEO(vidBtn);
+      const sc = document.createElement("script"); sc.src = `/assets/share-video.js?v=${window.KOCHBUCH_VER || ""}`;
+      sc.onload = ()=> window.KOCHBUCH_SHARE_VIDEO?.(vidBtn); document.head.appendChild(sc);
+    });
+  }
 
   // Sammlungen (Dez. 2026, E51)
   const colSheet = $("#colSheet"), colOv = $("#colSheetOverlay"), colList = $("#colList"), colNew = $("#colNew");
@@ -1913,7 +1934,40 @@ const cookOverlay = $("#cookOverlay");
     if(e.tw && !Object.keys(e.tw).length) delete e.tw;
     if(!e.text && !e.rating && !e.tw) delete all[data.id]; else all[data.id] = e;
     ls.set(NOTES_KEY, all);
+    saveHh(e);
   }
+  // Haushalt (G67/G68): `kochbuch.hhnotes` = { <rezept>: { <name>: { r, n, u } } }, im Haushalt geteilt (ohne Haushalt nur eigene Daten)
+  const HH_KEY = "kochbuch.hhnotes";
+  const prof = ()=>{ try{ return JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); }catch{ return null; } };
+  const inHh = ()=>{ const p = prof(); return !!(p && p.household && (p.household.members || []).length > 1); };
+  function saveHh(e){
+    const p = prof(); if(!p || !p.name) return;
+    const all = { ...(ls.get(HH_KEY, {}) || {}) }, cur = { ...(all[data.id] || {}) };
+    const r = Number(e && e.rating) || 0, n = e && e.share ? String(e.text || "").slice(0, 400) : "";
+    const old = cur[p.name];
+    if(!r && !n){ if(!old) return; delete cur[p.name]; }
+    else { if(old && old.r === r && (old.n || "") === n) return; cur[p.name] = { r, n, u: Date.now() }; }
+    if(Object.keys(cur).length) all[data.id] = cur; else delete all[data.id];
+    ls.set(HH_KEY, all);
+  }
+  function renderHh(){
+    const box = $("#hhNotes"), row = $("#noteShareRow"), p = prof();
+    if(row) row.hidden = !inHh();
+    const share = $("#noteShare"); if(share) share.checked = !!noteEntry().share;
+    if(!box) return;
+    const cur = (ls.get(HH_KEY, {}) || {})[data.id] || {};
+    const people = Object.entries(cur).filter(([, v])=> v && (v.r || v.n));
+    const others = people.filter(([k])=> !p || k !== p.name);
+    const rs = people.map(([, v])=> Number(v.r) || 0).filter(Boolean);
+    if(!inHh() || (!others.length && rs.length < 2)){ box.hidden = true; box.innerHTML = ""; return; }
+    const avg = rs.length ? (rs.reduce((a, b)=> a + b, 0) / rs.length).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "";
+    const STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/></svg>';
+    box.hidden = false;
+    box.innerHTML = `<h3 class="hhNotesTitle">Im Haushalt${rs.length >= 2 ? ` <span class="hhAvg">${STAR} Ø ${avg} aus ${rs.length}</span>` : ""}</h3>`
+      + others.map(([k, v])=> `<p class="hhNote"><span class="hhWho">${escS(k)}</span>${v.r ? ` <span class="hhStars" aria-label="${v.r} von 5">${STAR}${v.r}</span>` : ""}${v.n ? `<span class="hhText">${escS(v.n)}</span>` : ""}</p>`).join("");
+  }
+  $("#noteShare")?.addEventListener("change", (ev)=>{ saveNote({ share: ev.target.checked, text: (notesText?.value || "").trim() }); renderHh();
+    if(notesHint) notesHint.textContent = ev.target.checked ? "Gespeichert · auch der Haushalt sieht die Notiz." : "Gespeichert · nur für dich sichtbar."; });
   function renderNotes(){
     const e = noteEntry();
     if(notesText && document.activeElement !== notesText) notesText.value = e.text || "";
@@ -1940,7 +1994,7 @@ const cookOverlay = $("#cookOverlay");
     const n = Number(b.dataset.star);
     const was = noteEntry().rating || 0, now = was === n ? 0 : n;
     saveNote({ rating: now });   // gleicher Stern nochmal = Bewertung entfernen
-    renderNotes(); lightTap();
+    renderNotes(); renderHh(); lightTap();
     if(!(now > was && UI.starsFill?.(starsEl.querySelectorAll(".star"), was, now))) pop(b);
   });
   let noteTimer = null;
@@ -1950,11 +2004,13 @@ const cookOverlay = $("#cookOverlay");
     if(notesHint) notesHint.textContent = "Wird gespeichert …";
     noteTimer = setTimeout(()=>{
       saveNote({ text: notesText.value.trim() });
-      if(notesHint) notesHint.textContent = "Gespeichert · nur für dich sichtbar.";
+      if(notesHint) notesHint.textContent = noteEntry().share ? "Gespeichert · auch der Haushalt sieht die Notiz." : "Gespeichert · nur für dich sichtbar.";
     }, 600);
   });
-  window.addEventListener("kochbuch:synced", renderNotes);
-  renderNotes();
+  window.addEventListener("kochbuch:synced", ()=>{ renderNotes(); renderHh(); });
+  renderNotes(); renderHh();
+  // Bewertung im Haushalt einmal nachtragen (ältere Bewertungen von vor Dez. 2026)
+  try{ const e0 = noteEntry(); if(e0.rating || e0.share) saveHh(e0); }catch{}
 
   if(new URLSearchParams(location.search).get('kochen') === '1'){
     history.replaceState(null, '', location.pathname);
