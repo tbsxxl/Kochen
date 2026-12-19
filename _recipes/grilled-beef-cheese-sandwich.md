@@ -33,3 +33,7 @@ ingredients:
 4. **Belegen**: Hackfüllung auf die unteren Brothälften verteilen, mit Cheddar bestreuen und die oberen Hälften auflegen.
 5. **Grillen**: Die Sandwiches nacheinander im verbliebenen Fett der Pfanne bei mittlerer Hitze je Seite 2–3 Min rösten, bis der Käse geschmolzen und das Brot goldbraun ist. Tipp: Mit einem Topf leicht beschweren, dann schmilzt der Käse besser und das Sandwich lässt sich leichter essen.
 6. **Anrichten**: Salat in die Schüssel mit dem Dressing geben und gut vermengen. Sandwiches halbieren und mit Salat und Burgersoße servieren.
+
+## Tipps
+- Das Brot außen dünn mit Butter bestreichen und bei mittlerer Hitze braten, damit der Käse schmilzt, bevor das Brot zu dunkel wird.
+- Die Zwiebeln dürfen ruhig lange und langsam bräunen – je süßer, desto besser.

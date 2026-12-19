@@ -34,3 +34,7 @@ prep:
 6. Je Kugel dünn ausrollen (rund oder tropfenförmig).
 7. Sehr heiße (beschichtete) Pfanne ohne Fett verwenden. Fladen einlegen, erste Seite braten bis Blasen entstehen, kurz wenden und zweite Seite bräunen (Vorsicht: verbrennt schnell).
 8. Warm servieren; passt zu Currys und Soßengerichten.
+
+## Tipps
+- Die Pfanne richtig heiß werden lassen – dann wirft das Naan die typischen Blasen.
+- Direkt nach dem Backen mit Butter oder Knoblauchbutter bestreichen.

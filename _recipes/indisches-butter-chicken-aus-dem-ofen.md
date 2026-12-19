@@ -51,3 +51,7 @@ prep:
 5. Restliche Butter, Honig und Sahne zugeben und weitere 3 Min köcheln.
 6. Fleisch aus der Marinade nehmen, in die Soße geben, umrühren und ca. 2 Min mitköcheln.
 7. Optional mit Koriander servieren; dazu Reis oder Naan.
+
+## Tipps
+- Das Hähnchen am besten über Nacht in der Joghurtmarinade lassen – es wird zarter.
+- Mit Naan und Basmatireis servieren; frischer Koriander passt gut dazu.

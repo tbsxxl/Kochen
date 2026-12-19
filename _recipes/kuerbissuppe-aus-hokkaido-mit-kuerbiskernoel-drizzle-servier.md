@@ -43,3 +43,7 @@ prep:
 4. Teig von der langen Seite her aufrollen und die Rolle in 3 cm Scheiben schneiden. Scheiben mit der Schnittfläche auf ein mit Backpapier belegtes Backblech legen und im Backofen ca. 15 Min backen, bis sie goldbraun sind.
 5. Restliche saure Sahne zu der Suppe geben, Suppe im Topf mit einem Pürierstab cremig pürieren und nach Belieben mit ein paar Tropfen Worcestersauce und reichlich Salz und Pfeffer abschmecken. Ist die Suppe zu dick, nach und nach etwas heißes Wasser zugeben.
 6. Suppe in Schüsseln füllen, mit Kürbiskernöl und Kürbiskernen toppen. Mit den Tomatenpesto-Schnecken servieren.
+
+## Tipps
+- Hokkaido muss nicht geschält werden, die Schale wird beim Kochen weich.
+- Die Suppe lässt sich gut einfrieren – am besten ohne saure Sahne, die erst beim Aufwärmen dazukommt.

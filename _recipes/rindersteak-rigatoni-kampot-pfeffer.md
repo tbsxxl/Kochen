@@ -25,3 +25,7 @@ ingredients:
 4. Rigatoni in den Topf mit kochendem Wasser geben und 9–11 Min bissfest garen. Rosenkohl in den letzten 4–5 Min der Garzeit mitkochen. Pasta und Rosenkohl durch ein Sieb abgießen, dabei etwas Kochwasser auffangen.
 5. In der großen Pfanne aus Schritt 3 erneut Öl erhitzen. Schalotte hinzufügen, Knoblauch dazupressen und 1 Min anschwitzen. Mit Sahne, Kampot-Pfeffer und abgemessenem Pastawasser ablöschen und aufkochen lassen. Rigatoni und Rosenkohl hinzugeben und 1–2 Min einköcheln lassen.
 6. Pasta mit Salz und Pfeffer abschmecken und auf tiefe Teller verteilen. Rindersteaks in Scheiben schneiden und auf der Pasta anrichten.
+
+## Tipps
+- Kampot-Pfeffer grob mörsern statt fein mahlen – so bleibt sein fruchtiges Aroma in der Soße spürbar.
+- Das Steak gegen die Faser in dünne Streifen schneiden.

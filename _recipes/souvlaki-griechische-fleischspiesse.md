@@ -35,3 +35,7 @@ airfryer:
 4. Holzspieße 10 Min in Wasser einweichen. Je 3–4 Fleischstücke dicht nebeneinander aufstecken.
 5. In der Grillpfanne oder auf dem Grill rundum insgesamt 8–10 Min grillen.
 6. Mit Tzatziki und griechischem Krautsalat servieren.
+
+## Tipps
+- Die Fleischstücke etwa gleich groß schneiden, dann garen alle Spieße gleichmäßig.
+- Statt in der Grillpfanne gehen die Spieße auch unter dem Ofengrill (ca. 10 Min, einmal wenden).

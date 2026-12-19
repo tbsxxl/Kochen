@@ -35,3 +35,7 @@ ingredients:
 4. **Reis garen**: Reis in die Pfanne geben, mit Wasser und Hühnerbrühpulver ablöschen. Einmal durchrühren, die Hähnchenfilets darauflegen und alles abgedeckt bei niedriger Hitze 10 Min köcheln lassen.
 5. **Fertigstellen**: Hähnchenfilets kurz aus der Pfanne nehmen. Paprikasoße und Butter unter den Reis rühren, Hähnchen wieder daraufgeben und abgedeckt mind. 10 Min ziehen lassen. Joghurt mit Salz und Pfeffer verrühren.
 6. **Anrichten**: Reispfanne auf Tellern verteilen, die Hähnchenfilets aufschneiden und daraufgeben. Joghurt darüberträufeln.
+
+## Tipps
+- Den Reis nach dem Aufgießen nicht mehr umrühren und den Deckel geschlossen lassen.
+- Wer mag, gibt in den letzten Minuten ein paar Garnelen dazu.

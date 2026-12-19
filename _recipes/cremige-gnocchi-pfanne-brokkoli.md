@@ -29,3 +29,7 @@ ingredients:
 4. In einer zweiten großen Pfanne Olivenöl erhitzen. Brokkoli, Zwiebel und Champignons darin 5–6 Min anbraten. Mit Wasser ablöschen, köcheln lassen, bis der Brokkoli gar und das Wasser verdampft ist. Knoblauch dazu pressen und 1 weitere Minute anbraten.
 5. Hitze reduzieren, Gnocchi in die Pfanne mit dem vorbereiteten Gemüse geben und mit der vorbereiteten Soße ablöschen. Hälfte Basilikumstreifen unterrühren und einköcheln lassen.
 6. Gnocchi auf tiefe Teller verteilen, restliches Basilikum darüberstreuen und mit Hartkäse toppen.
+
+## Tipps
+- Die Gnocchi ohne Vorkochen direkt in der Pfanne anbraten – so bekommen sie eine goldene Kruste.
+- Wird die Soße zu dick, mit einem Schluck Wasser oder Milch lösen.

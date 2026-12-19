@@ -45,3 +45,7 @@ ingredients:
 4. **Für die Soße**: Gochujang, Sojasoße, Sesamsamen, Wasser, Honig und Balsamicoessig in einem Gefäß zu einer Soße verrühren.
 5. **Hähnchen anbraten**: Öl in einer Pfanne erhitzen. Hähnchen darin 3-4 Min rundum goldbraun anbraten. Weißen Teil der Frühlingszwiebel zugeben und 1 Min mitbraten. Mit der Soße ablöschen und 1-2 Min einkochen lassen, bis sie eindickt.
 6. **Anrichten**: Grünen Teil der Frühlingszwiebel abgießen und mit dem Limettendressing vermengen. Reis, Hähnchen und Kohlrabi-Salat auf Tellern anrichten und mit den Frühlingszwiebeln toppen.
+
+## Tipps
+- Gochujang brennt schnell an – die Soße bei mittlerer Hitze einkochen.
+- Mit Sesam und Frühlingszwiebeln bestreuen; dazu passt Reis.

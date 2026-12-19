@@ -38,3 +38,7 @@ prep:
 5. Mozzarella zerkleinern und auf dem Fleisch verteilen. Optional Parmesan und Kräuterbutterflöckchen ergänzen.
 6. Bei 200 °C Ober-/Unterhitze bzw. 175 °C Umluft ca. 30 Min backen.
 7. Mit restlichem Basilikum bestreuen und servieren (z. B. mit Kroketten oder Reis).
+
+## Tipps
+- Den Mozzarella erst zum Schluss auflegen und nur kurz schmelzen lassen, sonst wird er gummiartig.
+- Ein paar Basilikumblätter zum Schluss frisch darüberstreuen – so bleibt das Aroma kräftiger.

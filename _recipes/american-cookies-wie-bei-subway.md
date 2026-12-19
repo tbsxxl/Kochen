@@ -33,3 +33,7 @@ prep:
 5. Teig esslöffelweise mit viel Abstand auf Backpapier setzen (max. 8 pro Blech).
 6. Bei 190 °C Umluft 8–9 Min backen (Ränder leicht braun, Mitte wirkt noch feucht).
 7. Sofort vorsichtig vom Blech nehmen und auf einer Platte/Gitter auskühlen lassen.
+
+## Tipps
+- Die Cookies aus dem Ofen nehmen, solange die Mitte noch weich aussieht – sie werden beim Abkühlen fest und bleiben innen saftig.
+- Den Teig vor dem Backen 30 Min kühlen: dann laufen die Cookies weniger breit.

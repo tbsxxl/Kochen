@@ -39,3 +39,7 @@ prep:
 5. Teiglinge abgedeckt weitere 1 Std gehen lassen (wichtig für Fluffigkeit).
 6. Ei mit Wasser und Milch verquirlen, Buns bestreichen und mit Sesam bestreuen.
 7. Bei 200 °C Ober-/Unterhitze 16–20 Min backen, bis goldbraun. Auf Gitter auskühlen lassen.
+
+## Tipps
+- Die Buns lassen sich gut einfrieren; vor dem Servieren kurz bei 160 °C aufbacken.
+- Für glänzende Buns kurz vor dem Backen dünn mit Milch bestreichen.

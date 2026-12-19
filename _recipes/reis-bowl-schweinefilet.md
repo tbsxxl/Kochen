@@ -28,3 +28,7 @@ ingredients:
 4. Brokkoli in kochendem Salzwasser 2–3 Min bissfest garen und abgießen.
 5. In einer großen Pfanne Öl erhitzen. Schweinefiletstreifen darin 4–6 Min rundherum anbraten. Knoblauch dazupressen, die Hälfte der Chili zugeben und 1 Min mitbraten.
 6. Reis auf tiefe Teller verteilen. Brokkoli, Gurkensticks mit Dressing und Schweinefiletstreifen darauf anrichten und mit Chilistreifen und restlichen Limettenspalten toppen.
+
+## Tipps
+- Das Schweinefilet nicht zu lange braten – zartrosa ist es am saftigsten.
+- Die Bowl schmeckt auch kalt als Mittagessen am nächsten Tag.

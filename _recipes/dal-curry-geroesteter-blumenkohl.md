@@ -30,3 +30,7 @@ ingredients:
 4. In einer großen Pfanne ohne Fettzugabe Mandelblättchen und Kokosraspeln 2–3 Min anrösten, bis sie anfangen zu duften. Aus der Pfanne nehmen und beiseite stellen.
 5. In derselben großen Pfanne Öl erhitzen. Zwiebelstreifen darin 1–2 Min anschwitzen. Pfanneninhalt mit Dalsoße, Kokosmilch und 50 ml Wasser ablöschen, Hitze reduzieren und bis zum Ende des Rezepts köcheln lassen. Mit Salz und Pfeffer abschmecken.
 6. Reis nach der Garzeit mit einer Gabel auflockern, Kokosraspeln und Mandeln unterrühren. Reis auf Teller verteilen, Dal-Curry daneben anrichten und mit dem Blumenkohl toppen.
+
+## Tipps
+- Den Blumenkohl im Ofen ruhig kräftig rösten – die braunen Ränder bringen viel Geschmack.
+- Das Dal dickt beim Stehen nach; beim Aufwärmen etwas Wasser zugeben.

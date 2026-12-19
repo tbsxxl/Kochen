@@ -36,3 +36,7 @@ ingredients:
 4. **Ente braten**: Entenhaut im Abstand von 1 cm rautenförmig einritzen. Entenbrust beidseitig salzen und mit der restlichen Maisstärke bestreuen. Mit der Hautseite nach unten in eine kalte Pfanne legen, Deckel auflegen und bei mittelhoher Hitze 3-4 Min braten, bis die Haut knusprig ist. Wenden und weitere 6-7 Min bei mittlerer Hitze abgedeckt braten, bis das Fleisch innen noch leicht rosa ist.
 5. **Gemüse anbraten**: Öl in einer zweiten Pfanne stark erhitzen. Porree, Champignons und Karotten darin 3-4 Min scharf anbraten. Knoblauch und drei Viertel des Basilikums zugeben und 1 Min mitbraten. Mit der vorbereiteten Soße ablöschen und 1-2 Min einkochen lassen, bis sie eindickt.
 6. **Anrichten**: Reis und Gemüse auf tiefen Tellern verteilen, die Ente in Scheiben darauflegen und mit dem restlichen Thai-Basilikum toppen.
+
+## Tipps
+- Thai-Basilikum erst ganz am Ende zugeben, nur kurz unterheben.
+- Wer es authentisch mag, nimmt kleine Thai-Chilis – vorsichtig dosieren.

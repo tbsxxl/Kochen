@@ -61,3 +61,7 @@ airfryer:
 6. Zweiter Frittiergang: Wings nochmals ca. 12 Min frittieren, bis sehr knusprig.
 7. Soße wieder erhitzen, Wings zugeben und gründlich wenden, bis alles überzogen ist.
 8. Mit Sesam bestreuen und servieren (optional mit Chicken-mu).
+
+## Tipps
+- Das zweite Frittieren ist der Trick: es macht die Kruste besonders knusprig und hält sie länger.
+- Die Soße erst direkt vor dem Servieren unterheben.

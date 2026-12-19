@@ -34,3 +34,7 @@ prep:
 5. Fleisch zu einem länglichen Streifen zusammenschieben. Käse direkt obenauf legen. Hitze reduzieren, kurz abdecken und schmelzen lassen.
 6. Brötchen längs aufschneiden (nicht komplett trennen) und Innenseiten kurz anrösten – weich bleiben lassen.
 7. Fleisch-Käse-Masse direkt aus der Pfanne ins warme Brötchen schieben. Optional Toppings ergänzen und sofort servieren.
+
+## Tipps
+- Das Fleisch für 20 Min anfrieren, dann lässt es sich hauchdünn schneiden.
+- Die Brötchen kurz aufbacken, damit sie den Saft aufnehmen ohne durchzuweichen.

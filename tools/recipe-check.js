@@ -111,6 +111,20 @@ for(const name of files){
     if(/https?:\/\//.test(s)) add(name, "!", `Schritt ${i + 1} enthält einen Link`);
   });
   if(/^\s*\d+\.\s*(Tipp|Hinweis)/im.test(body)) add(name, "!", "Tipp als Schritt – besser unter „## Tipps“");
+  // Strengere Prüfungen (Dez. 2026, 100er-Liste F66)
+  if(!fm.date) add(name, "!", "date: fehlt (für „Neu für dich“ und die Sortierung)");
+  if(steps.length === 1) add(name, "!", "nur ein Schritt – in einzelne Arbeitsschritte aufteilen");
+  if(!/^## Tipps/m.test(body)) add(name, "·", "keine „## Tipps“");
+  { const seenI = new Map();
+    (fm.ingredients || []).forEach((i)=>{ if(i && (i.section || (!i.qty && !i.unit && /^\*.*\*$/.test(String(i.item || ""))))){ seenI.clear(); return; } if(!i) return; const k = `${String(i.item || "").toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim()}|${String(i.unit || "").toLowerCase()}`; if(!i.item) return; if(seenI.has(k) && !/zum|für|aufgeteilt|garnier/i.test(i.item)) add(name, "!", `Zutat doppelt: ${i.item} – zusammenfassen oder Zweck nennen („für die Soße“)`); seenI.set(k, 1); }); }
+  ings.forEach((i)=>{ if(i.item && (i.qty === "" || i.qty == null) && String(i.unit || "").trim()) add(name, "!", `Einheit ohne Menge: ${i.unit} ${i.item}`); });
+  if(fm.heat != null && !(Number.isInteger(fm.heat) && fm.heat >= 0 && fm.heat <= 3)) add(name, "✗", `heat: ${fm.heat} – nur 0 bis 3`);
+  if(fm.fridge != null && !(Number.isInteger(fm.fridge) && fm.fridge >= 1 && fm.fridge <= 14)) add(name, "!", `fridge: ${fm.fridge} – Tage als ganze Zahl (1–14)`);
+  if(fm.allergens != null && !Array.isArray(fm.allergens)) add(name, "✗", "allergens: muss eine Liste sein");
+  { const STARCH = /reis|nudel|pasta|spaghetti|kartoffel|drilling|gnocchi|tortilla|naan|brot|bun|bao|pita|wrap|taco|rigatoni|paccheri|fettuccine|pommes|püree|couscous|bulgur|baguette|ciabatta|spätzle|blätterteig/i;
+    const mainDish = !/Süßes & Backen|Saucen & Basics|Pizza & Brot|Burger & Sandwiches|Pasta/.test(String(fm.category || ""));
+    if(mainDish && !(fm.sides || []).length && !(fm.sides_airfryer || []).length && !ings.some((i)=> STARCH.test(String(i.item || ""))) && !(fm.tags || []).some((t)=> /keto|low-carb/i.test(t)))
+      add(name, "·", "keine Sättigungsbeilage – `sides:` aus _data/sides.yml setzen?"); }
 
   // Vorbereiten (Mise en place)
   const g = PREP.build({ steps, ingredients: ings, prep: fm.prep });

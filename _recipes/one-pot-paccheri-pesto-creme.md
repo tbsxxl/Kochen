@@ -32,3 +32,7 @@ ingredients:
 4. **Soße kochen**: Mit 150 ml Wasser und dem Brühpulver ablöschen. Frischecreme und Tomatenpesto unterrühren und 1–2 Min erhitzen.
 5. **Pasta fertigstellen**: Babyspinat und die vorgegarten Paccheri unter die Soße heben und 30 Sek. erhitzen. Mit Salz und Pfeffer abschmecken.
 6. **Anrichten**: Paccheri auf Teller verteilen, etwas Olivenöl darüberträufeln und mit Basilikum und geriebenem Käse bestreuen.
+
+## Tipps
+- Die Nudeln regelmäßig umrühren, damit sie im Topf nicht ansetzen.
+- Wird die Soße zu dick, einen Schluck heißes Wasser zugeben.

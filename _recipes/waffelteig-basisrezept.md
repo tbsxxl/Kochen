@@ -29,3 +29,7 @@ prep:
 3. Milch nach und nach unterrühren, bis der Teig eine weiche, cremige Konsistenz hat.
 4. Waffeleisen auf Temperaturstufe 5 vorheizen (ca. 3,5 Minuten).
 5. Jeweils ca. 3 EL Teig auf die Backfläche geben und ca. 2 Min goldbraun backen.
+
+## Tipps
+- Den Teig 15 Min quellen lassen, dann werden die Waffeln lockerer.
+- Fertige Waffeln nicht stapeln, sondern auf einem Gitter abkühlen lassen – so bleiben sie knusprig.

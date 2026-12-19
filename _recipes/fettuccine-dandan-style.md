@@ -36,3 +36,7 @@ ingredients:
 4. **Währenddessen**: Erdnussbutter, restliche Sojasoße und heißes Wasser in einer Schüssel glattrühren (muss nicht komplett glatt sein).
 5. **Fettuccine vollenden**: Die vorbereitete Soße zu den abgegossenen Fettuccine geben und alles vermengen.
 6. **Anrichten**: Fettuccine mit Soße auf tiefen Tellern verteilen, mit dem Dandan-Fleisch toppen und mit dem Erdnuss-Chili-Öl beträufeln.
+
+## Tipps
+- Das Hackfleisch ruhig kräftig und lange anbraten, bis es krümelig und braun ist – das gibt das typische Röstaroma.
+- Wer es schärfer mag, nimmt etwas Chiliöl dazu.

@@ -30,3 +30,7 @@ ingredients:
 4. Eine große Pfanne ohne Fettzugabe erhitzen. Hähnchenbrustfilets darin je Seite 2–3 Min goldbraun anbraten, bis das Fleisch innen nicht mehr rosa ist.
 5. In den letzten 5 Min der Backzeit Kartoffeln mit Käse bestreuen und schmelzen lassen. Koriander grob hacken.
 6. Hähnchen nach Belieben schneiden. Hähnchen mit den Kartoffeln, der Tomatensoße und saurer Sahne anrichten und mit Koriander bestreuen.
+
+## Tipps
+- Chipotle-Paste ist unterschiedlich scharf – erst die Hälfte nehmen und abschmecken.
+- Das Hähnchen nach dem Braten 3 Min ruhen lassen, dann bleibt es saftiger.

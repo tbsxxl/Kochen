@@ -58,3 +58,7 @@ prep:
 ### Fertigstellen
 9. Ribs herausnehmen. Soße abseihen, entfetten und einkochen, bis sie glänzend und leicht dicklich ist.
 10. Ribs zurück in die Soße legen und glasieren. Mit dem Püree servieren.
+
+## Tipps
+- Die Short Ribs lassen sich gut am Vortag schmoren; das erstarrte Fett lässt sich dann leicht abnehmen.
+- Das Fleisch ist fertig, wenn es sich fast von selbst vom Knochen löst.

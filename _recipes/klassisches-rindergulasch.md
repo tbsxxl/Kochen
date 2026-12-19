@@ -40,3 +40,7 @@ prep:
 6. Knoblauch, Zitronenabrieb, Paprikapulver, Majoran und Cayenne zugeben und kurz unterrühren.
 7. Mit Rinderfond ablöschen und zugedeckt bei geringer Hitze ca. 1,5 Std schmoren. Bei Bedarf am Ende ohne Deckel etwas einkochen lassen.
 8. Abschmecken und nach Wunsch eindicken.
+
+## Tipps
+- Das Paprikapulver nicht in sehr heißes Fett geben – verbrannt schmeckt es bitter.
+- Am Vortag gekocht schmeckt das Gulasch am besten.

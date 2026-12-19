@@ -50,3 +50,7 @@ prep:
 6. Lasagne schichten: In gebutterter Form etwas Ragù verteilen, Lasagneplatten darauf, dann Ragù und Béchamel. Wiederholen, bis die Form gefüllt ist.
 7. Letzte Schicht: Béchamel. Mit Käse bestreuen und Butterflöckchen darauf setzen.
 8. Bei 180 °C Umluft 30–40 Min backen, bis die Oberfläche goldbraun ist.
+
+## Tipps
+- Die Lasagne vor dem Anschneiden 15 Min ruhen lassen, dann zerfallen die Schichten nicht.
+- Das Ragù darf ruhig schon am Vortag gekocht werden.

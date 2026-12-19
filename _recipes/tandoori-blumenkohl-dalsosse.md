@@ -34,3 +34,7 @@ ingredients:
 4. **Gemüse anbraten**: 1 EL Öl in einer großen Pfanne erhitzen. Zwiebel, weiße Frühlingszwiebelringe und Knoblauch 2–3 Min farblos anschwitzen. Tomatenwürfel zugeben, 1–2 Min mitbraten und mit Salz und Pfeffer würzen.
 5. **Soße vollenden**: Mit Dalsoße und Haferkochcreme ablöschen, 5–7 Min einköcheln lassen und nochmals mit Salz und Pfeffer abschmecken.
 6. **Anrichten**: Reis mit einer Gabel auflockern und auf Teller verteilen. Dalsoße daneben geben und den Blumenkohl darauf anrichten. Nach Belieben mit Chili, grünen Frühlingszwiebelringen und Cashewkernen bestreuen.
+
+## Tipps
+- Den Blumenkohl in nicht zu kleine Röschen teilen, damit er im Ofen nicht austrocknet.
+- Die Röschen auf dem Blech mit Abstand verteilen – so rösten sie statt zu dämpfen.

@@ -34,3 +34,7 @@ ingredients:
 4. In dem Topf aus Schritt 2 die Zwiebeln bei mittlerer Temperatur 2–3 Min anbraten. Tomatenmark, Paprika-Gewürzmischung, Madras Curry Pulver und Brühepulver zugeben und 1–2 Min leicht anrösten, bis das Tomatenmark dunkler wird. Paprikapüree dazugeben und 5–6 Min köcheln lassen, bis die Soße eingedickt ist.
 5. Reis sowie 160 ml Wasser zufügen und gut vermengen. Hähnchenkeulen auf den Reis legen und alles zum Köcheln bringen. Abgedeckt bei mittlerer Temperatur für 25–30 Min köcheln, bis der Reis und die Hähnchenkeulen gar sind und das gesamte Wasser aufgesogen wurde.
 6. Jollof-Reis und Hähnchenkeulen auf Tellern anrichten.
+
+## Tipps
+- Den Reis während des Garens möglichst wenig umrühren, sonst wird er klebrig.
+- Ein leicht angesetzter Boden („Party Rice“) gehört dazu und schmeckt rauchig.

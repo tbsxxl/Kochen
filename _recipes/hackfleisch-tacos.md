@@ -39,3 +39,7 @@ prep:
 4. Hitze hochschalten, Hackfleisch zugeben und bräunen. Etwa 3 EL Wasser zugeben und 5–10 Min kräftig rühren, bis die Flüssigkeit weitgehend verdunstet (bei Bedarf schluckweise mehr Wasser).
 5. Tacoschalen 5 Min im Ofen erwärmen.
 6. Mit Salat, Cheddar und Salsa servieren – jeder füllt selbst.
+
+## Tipps
+- Die Tacoschalen erst kurz vor dem Füllen erwärmen und die Füllung gut abtropfen lassen – dann bleiben sie knusprig.
+- Dazu passen Limettenspalten, frischer Koriander und saure Sahne.

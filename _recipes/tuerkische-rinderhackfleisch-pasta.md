@@ -38,3 +38,7 @@ ingredients:
 4. **Fusilli kochen**: Fusilli ins kochende Wasser geben und 10-11 Min bissfest garen, danach durch ein Sieb abgießen.
 5. **Für den Dip**: Kräuter fein hacken und mit dem Joghurt verrühren. Mit Salz und Pfeffer abschmecken.
 6. **Anrichten**: Fusilli auf Tellern verteilen, die Hack-Tomaten-Pfanne darübergeben und mit dem Kräuter-Joghurt toppen.
+
+## Tipps
+- Das Hack in der heißen Pfanne zuerst in Ruhe bräunen lassen, bevor es zerkleinert wird.
+- Dazu passt Joghurt mit Knoblauch und ein Hauch Pul Biber.

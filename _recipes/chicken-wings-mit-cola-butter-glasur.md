@@ -32,3 +32,7 @@ ingredients:
 4. Hitze reduzieren, 3 EL Butter zugeben und schmelzen lassen. Etwas Cola angießen und kurz aufkochen.
 5. Pfanne in den Ofen stellen und ca. 25 Minuten garen.
 6. Pfanne zurück auf den Herd stellen, Sud einkochen lassen. Restliche Cola, Chilisoße und 1 EL Butter zugeben und die Wings damit glasieren.
+
+## Tipps
+- Die Wings vor dem Garen gut trocken tupfen – so wird die Haut knuspriger.
+- Die Glasur erst kurz vor dem Servieren darübergeben, damit die Haut nicht weich wird.

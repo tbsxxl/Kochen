@@ -31,3 +31,7 @@ ingredients:
 4. Steak rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und das Steak je Seite 2–3 Min. (rare), 3–4 Min. (medium) oder 4–6 Min. (well done) braten. In Alufolie wickeln und mind. 5 Min ruhen lassen.
 5. 1 EL Öl im großen Topf aus Schritt 1 erhitzen. Knoblauch hineinpressen, Tomatenwürfel zugeben und 2–3 Min farblos anschwitzen. Bohnen, 2 EL Wasser und die Hälfte der Kräuterbutter zugeben und unter gelegentlichem Rühren 4–6 Min köcheln lassen. Spinat unterrühren und mit Salz und Pfeffer abschmecken.
 6. Steak in Streifen schneiden. Kartoffeln und Bohnengemüse auf Tellern anrichten, Steakstreifen darauflegen und mit der restlichen Kräuterbutter belegen.
+
+## Tipps
+- Das Steak 30 Min vor dem Braten aus dem Kühlschrank nehmen, dann gart es gleichmäßiger.
+- Nach dem Braten 5 Min ruhen lassen, bevor es angeschnitten wird.

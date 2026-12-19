@@ -674,6 +674,25 @@ function renderGroup(container, items, checks){
   });
   paintWish();
 
+  // Änderungsverlauf (Dez. 2026, F63): nur angemeldet; Commits aus /api/history
+  const histBtn = $("#sheetHistBtn"), histSheet = $("#histSheet"), histOv = $("#histSheetOverlay"), histList = $("#histList");
+  try{ if(histBtn && localStorage.getItem("kochbuch.profile")) histBtn.hidden = false; }catch{}
+  function closeHist(){ histOv?.classList.remove("open"); histSheet?.classList.remove("open"); histSheet?.setAttribute("aria-hidden", "true"); }
+  histBtn?.addEventListener("click", async ()=>{
+    document.getElementById("recipeSheetOverlay")?.classList.remove("open"); const rs = document.getElementById("recipeSheet"); rs?.classList.remove("open"); rs?.setAttribute("aria-hidden", "true");
+    histOv?.classList.add("open"); histSheet?.classList.add("open"); histSheet?.setAttribute("aria-hidden", "false");
+    histList.innerHTML = `<li class="sub">Wird geladen …</li>`;
+    const name = String(data.id || "").replace(/^\/rezepte\//, "").replace(/\/$/, "");
+    try{
+      const r = await fetch(`/api/history?r=${encodeURIComponent(name)}`, { credentials: "same-origin" });
+      const d = await r.json().catch(()=> ({}));
+      if(!r.ok) throw new Error(d.error || "Gerade nicht verfügbar");
+      const items = d.items || [];
+      histList.innerHTML = items.length ? items.map((c)=> `<li class="histRow"><a class="histLink" href="https://github.com/tbsxxl/Kochen/commit/${escS(c.sha)}" target="_blank" rel="noopener"><span class="histDate">${escS(new Date(c.date).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }))}</span><span class="histMsg">${escS(c.msg)}</span>${c.by ? `<span class="histBy">${escS(c.by)}</span>` : ""}</a></li>`).join("") : `<li class="sub">Noch keine Änderungen gespeichert.</li>`;
+    }catch(e){ histList.innerHTML = `<li class="sub">${escS(e.message || "Gerade nicht verfügbar")}</li>`; }
+  });
+  [$("#histSheetClose"), histOv].forEach((el)=> el?.addEventListener("click", closeHist));
+
   // Sammlungen (Dez. 2026, E51)
   const colSheet = $("#colSheet"), colOv = $("#colSheetOverlay"), colList = $("#colList"), colNew = $("#colNew");
   function paintCols(){

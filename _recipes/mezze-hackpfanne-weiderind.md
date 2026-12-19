@@ -28,3 +28,7 @@ ingredients:
 4. Etwas Öl in einer großen Pfanne erhitzen, eine Knoblauchzehe dazupressen und 1 Min anschwitzen. Zur Gurke in die Schüssel geben, verrühren und mit Salz und Pfeffer abschmecken.
 5. Die große Pfanne ohne Fettzugabe erneut erhitzen. Hackfleisch darin 4–5 Min krümelig anbraten, restlichen Knoblauch dazu pressen und 1 Min mitbraten. Restliches Tomatenmark und die Mezze-Gewürzmischung zugeben und 1 Min weiterbraten. Mit Salz abschmecken.
 6. Tomaten-Reis auf tiefe Teller verteilen. Hackfleisch und Gurken-Joghurt darauf anrichten und Feta darüberbröseln.
+
+## Tipps
+- Den Reis nach dem Kochen 5 Min mit Deckel ruhen lassen – dann wird er locker.
+- Dazu passt Joghurt mit etwas Knoblauch und Minze.

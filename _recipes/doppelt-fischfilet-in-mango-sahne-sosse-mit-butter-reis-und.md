@@ -33,3 +33,7 @@ ingredients:
 4. Fisch rundum salzen. 1 EL Öl in einer großen Pfanne erhitzen und den Fisch 2–3 Min je Seite goldbraun braten. Aus der Pfanne nehmen.
 5. 1 EL Butter in derselben Pfanne erhitzen. Schalotte und Curry-Gewürzmischung darin 1–2 Min anschwitzen. Mit Mango-Chutney, Kochsahne und 100 ml Wasser ablöschen und 1 Min köcheln lassen. Mit Salz, Pfeffer und Essig abschmecken. Fisch zurück in die Pfanne geben und erwärmen.
 6. 1 EL Butter unter den Reis heben. Blumenkohl salzen. Je die Hälfte des Reises in eine kleine Schüssel drücken und auf einen Teller stürzen. Blumenkohl und Fisch mit Soße daneben anrichten.
+
+## Tipps
+- Den Fisch vor dem Braten trocken tupfen und erst wenden, wenn er sich von selbst von der Pfanne löst.
+- Tiefgekühlten Fisch langsam im Kühlschrank auftauen lassen.
