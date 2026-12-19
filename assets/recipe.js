@@ -821,6 +821,8 @@ function renderGroup(container, items, checks){
     e.history=e.history.slice(0,50);
     setEntry(e);
     try{ const ws = { ...(ls.get("kochbuch.wishes", {}) || {}) }; if(ws[data.id]){ delete ws[data.id]; ls.set("kochbuch.wishes", ws); paintWish(); } }catch{}   // Wunsch erfüllt
+    try{ U.pantry?.take(scaledIngredients()); }catch{}   // Vorrat mit Mengen (D36): Verbrauchtes abziehen
+    try{ U.fresh?.used(scaledIngredients()); }catch{}   // Frisches verbraucht (D37)
     renderStats();
     flash(statsLine);
     try{ window.KOCHBUCH_LEAVES?.(); }catch{}

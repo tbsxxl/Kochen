@@ -123,6 +123,30 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Nach dem Sperren**: `kochbuch.ui.cookOpen` (3 Std) öffnet den Kochmodus nach einem Neuladen wieder; `pagehide`/Schließen löschen ihn.
 - **Was jetzt?** (`#ckNow`): ab zwei laufenden Timern des Rezepts nach Restzeit, mit „→ danach Schritt n“ zum Springen.
 
+## Planen & Einkaufen (Dez. 2026, 100er-Liste D)
+
+- **Woche füllen** bevorzugt gemeinsame frische Zutaten (`FRESH`/`shareBonus()` in plan.js, +5 je Zutat, höchstens +15) und gekaufte Frischware,
+  die zu Hause liegt (`homeBonus()`, +10).
+- **Vorrat mit Mengen** (`U.pantry`, `kochbuch.pantry`, synchronisiert + Datensicherung; Seite `/gewuerzschrank/` oben, `assets/pantry.js`):
+  „Reis 2 kg“ eintragen; `mergeIntoShopping` kauft nur, was fehlt (`{ ignorePantry: true }` schaltet ab), `markCooked()` zieht ab (`pantry.take()`).
+  Nur gleiche Einheiten-Familie (g/kg, ml/l, EL/TL, Dose …) wird verrechnet.
+- **Bald verbrauchen** (`U.fresh`, `kochbuch.ui.fresh`, nur Gerät): Abhaken frischer Artikel auf der Einkaufsliste merkt Kaufdatum (Kräuter 3, Sahne/
+  Fleisch 4, Gemüse 6 Tage); Startseite „Bald verbrauchen“ (home-more.js) mit Suche nach Rezepten und „Verbraucht“; „Gekocht“ nimmt verwendete heraus.
+- **Teilen an die App**: `share_target` im Manifest → `/neues-rezept/?import=…` (bzw. Adresse aus `text`), angemeldet startet der Import gleich
+  (Android/Chrome; iOS kennt Share Target nicht).
+- **Per Link auf die Liste**: `/shopping/?add=Milch, Eier und Brot` (für einen Siri-Kurzbefehl „Diktieren“ → „URL öffnen“), Gleiches nicht doppelt.
+- **Zahl offener Artikel** am Tab „Liste“ (`#shopBadge`) und am App-Symbol (`navigator.setAppBadge`, iOS-Homescreen-App mit Mitteilungs-Erlaubnis);
+  `paintBadge()` in utils.js hängt sich an `Storage.setItem` für `kochbuch.shopping`.
+- **Laden-Reihenfolge lernen**: im Einkaufsmodus Abhak-Folge je Abteilung (`kochbuch.ui.shopSeq`, Sitzung); bei „Fertig“ (≥ 3 Abteilungen über ≥ 3 Min)
+  werden die besuchten Abteilungen auf ihren Plätzen umsortiert (`seqLearn()`), mit „Rückgängig“.
+- **Wer kocht?**: im Haushalt (≥ 2 Mitglieder aus `kochbuch.profile.household.members`) je Plan-Eintrag `cook` (Knopf `.planCook` reihum).
+- **Ich bin einkaufen**: Einkaufsmodus im Haushalt → `POST /api/household/shopping` → Push an die anderen („… ist gerade einkaufen“), je 30 Min einmal.
+- **Nach Rezept ordnen** (`#shopByRecipe`, `kochbuch.ui.shopGroup`): ab zwei Rezepten; mehrfach Gebrauchtes unter „Für mehrere Rezepte“.
+- **Woche in den Kalender** (`#weekIcs`): .ics mit „Kochen: …“ von anfangen bis Essenszeit, Vorlauf als eigener Termin, Reste kurz vorm Essen.
+- **Zuletzt entfernt** (`kochbuch.ui.shopGone`, 24 Std, 40): `setList()` merkt Verschwundenes, unter der Liste zum Zurückholen.
+- **Wischen nach rechts** auf offenen Artikeln = +1 Packung (`plusOne()`, Größe aus `PACKS`) bzw. +1, mit Rückgängig.
+- **Plan-Vorlagen** (`kochbuch.ui.planTpl`, im Blatt „Woche füllen“): Woche speichern, „Einsetzen“ füllt nur freie Tage ab heute nach Wochentag.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -133,7 +157,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes/pantry` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.

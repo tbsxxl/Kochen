@@ -4656,3 +4656,42 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookCore{color:var(--sA,#BFE8CB)
 .storeNote{display:block;margin-top:2px;font-size:var(--fs12);color:var(--sub2)}
 .ckNow{margin-top:14px}
 .ckNowThen{display:block;font-size:.875rem;font-weight:400;white-space:normal;color:var(--cSub, var(--sub2))}
+/* Vorrat mit Mengen (D36) */
+.pantryBox .h2,.pantryBox + .section .h2{margin-bottom:4px}
+.pantryBox .searchRow{margin-top:10px}
+.pantryRow{display:flex;align-items:center;gap:8px}
+.pantryRow .uMain{flex:1 1 auto;min-width:0}
+.pantryQty{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:var(--fill);color:var(--text);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.pantryRow.isEmpty .uTitle{color:var(--sub2)}
+.pantryDel{flex:0 0 auto}
+
+#pantryList{margin-top:10px}
+.pantryBox{margin-bottom:22px}
+.hmFresh{display:grid;place-items:center;color:var(--leaf)}
+.hmFresh svg{width:1.5rem;height:1.5rem}
+/* Zahl am Tab „Liste“ (D40/H78) */
+.tabIcon{position:relative}
+.tabBadge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--leaf);color:var(--onLeaf,#fff);font-size:11px;font-weight:700;line-height:16px;text-align:center;pointer-events:none}
+html.tabbarMin .tabBadge{top:-2px}
+
+/* Wer kocht? (D42) */
+.planCook{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:var(--rPill);background:none;color:var(--sub2);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
+.planCook.isSet{color:var(--leaf)}
+/* Zuletzt entfernt (D46) */
+.shopGone{margin-top:18px}
+.shopGoneSum{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub2);font-size:var(--fs14);font-weight:600}
+.shopGoneList{list-style:none;margin:0;padding:0}
+.shopGoneRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.shopGoneQ{color:var(--sub2);font-variant-numeric:tabular-nums}
+.shopGoneBtn{min-height:44px;flex:0 0 auto}
+/* +1 Packung beim Wischen nach rechts (D47): grüner Rand links als Rückmeldung */
+.uRow.swipePlus{box-shadow:inset 4px 0 0 var(--leaf)}
+/* Plan-Vorlagen (D48) */
+.weekTpl{margin:4px 0 10px}
+.weekTplRow{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.weekTplName{flex:1 1 auto;min-width:0;font-weight:600}
+.weekTplSub{font-weight:400;color:var(--sub2)}
+.weekTplBtn{min-height:44px;flex:0 0 auto}
+.weekOptsScroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
+.weekOptsScroll > *{flex-shrink:0}
+

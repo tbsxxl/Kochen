@@ -9,7 +9,17 @@
   const key = "kochbuch.shopping";
 
   function getList(){ try{ return JSON.parse(localStorage.getItem(key) || "[]"); }catch{ return []; } }
-  function setList(v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch{} }
+  // Verlauf (Dez. 2026, D46): was aus der Liste verschwindet (gelöscht, „Erledigte löschen“, „Alles löschen“), merkt sich das Gerät 24 Std
+  // (`kochbuch.ui.shopGone`, höchstens 40) – unter „Zuletzt entfernt“ lässt es sich zurückholen, auch wenn der „Rückgängig“-Hinweis weg ist.
+  const GONE_KEY = "kochbuch.ui.shopGone";
+  const goneGet = ()=>{ try{ const v = JSON.parse(localStorage.getItem(GONE_KEY) || "[]"); return Array.isArray(v) ? v.filter((x)=> x && x.e && Date.now() - x.t < 864e5) : []; }catch{ return []; } };
+  const goneKey = (e)=> `${String(e.item || "").toLowerCase()}|${String(e.unit || "").toLowerCase()}`;
+  function setList(v){
+    const before = getList(), keep = new Set((v || []).map(goneKey));
+    const gone = before.filter((e)=> e && !keep.has(goneKey(e)));
+    if(gone.length){ const g = goneGet(); gone.forEach((e)=> g.unshift({ e, t: Date.now() })); try{ localStorage.setItem(GONE_KEY, JSON.stringify(g.slice(0, 40))); }catch{} }
+    try{ localStorage.setItem(key, JSON.stringify(v)); }catch{}
+  }
 
   // Supermarkt-Abteilungen in Laufreihenfolge. Zuordnung per Stichwort; die Prüfreihenfolge
   // (MATCH_ORDER) ist wichtig, damit z. B. „Kokosmilch“ nicht im Kühlregal landet.
@@ -115,7 +125,31 @@
       if(!on && lock){ await lock.release(); lock = null; }
     }catch{ lock = null; }
   }
+  // Reihenfolge lernen (Dez. 2026, D41): im Einkaufsmodus merkt sich das Gerät, in welcher Folge Abteilungen abgehakt werden
+  // (`kochbuch.ui.shopSeq`, je Einkauf). Bei „Fertig“ – mindestens 3 Abteilungen, über mindestens 3 Minuten verteilt (nicht alles
+  // zu Hause auf einmal abgehakt) – werden die besuchten Abteilungen auf ihren bisherigen Plätzen in diese Folge gebracht; die übrigen
+  // bleiben, wo sie sind. Mit „Rückgängig“.
+  const SEQ_KEY = "kochbuch.ui.shopSeq";
+  function seqAdd(sec){
+    if(!document.documentElement.classList.contains("shopMode") || !sec) return;
+    let q = []; try{ q = JSON.parse(sessionStorage.getItem(SEQ_KEY) || "[]"); }catch{}
+    if(!q.some((x)=> x.s === sec)) q.push({ s: sec, t: Date.now() });
+    try{ sessionStorage.setItem(SEQ_KEY, JSON.stringify(q)); }catch{}
+  }
+  function seqLearn(){
+    let q = []; try{ q = JSON.parse(sessionStorage.getItem(SEQ_KEY) || "[]"); sessionStorage.removeItem(SEQ_KEY); }catch{}
+    if(q.length < 3 || q[q.length - 1].t - q[0].t < 3 * 60e3) return;
+    const before = shopOrder(), seen = q.map((x)=> x.s).filter((x)=> before.includes(x));
+    const slots = before.map((x, i)=> seen.includes(x) ? i : -1).filter((i)=> i >= 0);
+    const next = before.slice(); slots.forEach((slot, j)=>{ next[slot] = seen[j]; });
+    if(next.join("|") === before.join("|")) return;
+    try{ localStorage.setItem(ORDER_KEY, JSON.stringify(next)); }catch{}
+    render();
+    UI.toast?.(`Laden-Reihenfolge gelernt: ${seen.slice(0, 3).join(" → ")}${seen.length > 3 ? " …" : ""}`, { label: "Rückgängig", run: ()=>{ try{ localStorage.setItem(ORDER_KEY, JSON.stringify(before)); }catch{} render(); } });
+  }
   function setMode(on){
+    if(!on && document.documentElement.classList.contains("shopMode")) setTimeout(seqLearn, 0);
+    if(on) try{ if(!sessionStorage.getItem(MODE_KEY)) sessionStorage.removeItem(SEQ_KEY); }catch{}
     document.documentElement.classList.toggle("shopMode", on);
     const b = document.querySelector("#shopModeBtn");
     if(b){ b.setAttribute("aria-pressed", String(on)); b.querySelector("span").textContent = on ? "Fertig" : "Einkaufen"; }
@@ -127,6 +161,8 @@
     const on = !document.documentElement.classList.contains("shopMode");
     setMode(on); UI.haptic?.("light");
     if(on) UI.toast?.("Einkaufsmodus: Bildschirm bleibt an");
+    // Haushalt (D43): die anderen bekommen „… ist gerade einkaufen“ (Worker drosselt auf einmal je 30 Min)
+    if(on) try{ const pr = JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); if(pr && pr.household && (pr.household.members || []).length > 1) fetch("/api/household/shopping", { method: "POST", credentials: "same-origin" }).catch(()=>{}); }catch{}
   });
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && document.documentElement.classList.contains("shopMode")) keepAwake(true); });
   try{ if(sessionStorage.getItem(MODE_KEY)) setTimeout(()=> setMode(true), 0); }catch{}
@@ -197,6 +233,21 @@
     [/brühe|fond/, 500, "ml", "Packung", "Packungen"], [/blätterteig|pizzateig/, 275, "g", "Rolle", "Rollen"], [/löffelbiskuit/, 200, "g", "Packung", "Packungen"],
     [/champignon/, 250, "g", "Schale", "Schalen"], [/spinat/, 250, "g", "Beutel", "Beutel"], [/rucola/, 125, "g", "Beutel", "Beutel"]
   ];
+  // +1 Packung (D47): Menge um eine Packungsgröße (PACKS) erhöhen, sonst um 1 in der eigenen Einheit
+  function plusOne(it){
+    const l = getList(), e = l[it._i]; if(!e) return;
+    const before = { qty: e.qty, unit: e.unit };
+    const u = U.normUnit(e.unit || "").toLowerCase(), name = String(e.item || "").toLowerCase(), hit = PACKS.find(([re])=> re.test(name));
+    const q = typeof e.qty === "number" ? e.qty : (U.tryNum(e.qty) || 0);
+    let label = "";
+    if(hit && /^(g|ml|kg|l)$/.test(u) && (!hit[2] || hit[2] === (u === "kg" ? "g" : u === "l" ? "ml" : u))){
+      const add = u === "kg" || u === "l" ? hit[1] / 1000 : hit[1];
+      e.qty = Math.round((q + add) * 1000) / 1000; label = `1 ${hit[3]} mehr`;
+    }else if(!u || u === "stk" || u === "stück" || q){ e.qty = (q || (e.qty == null || e.qty === "" ? 1 : 0)) + 1; label = "1 mehr"; }
+    else return;
+    setList(l); render(); UI.haptic?.("light");
+    UI.toast?.(`${e.item}: ${label}`, { label: "Rückgängig", run: ()=>{ const l2 = getList(), e2 = l2.find((x)=> x.item === e.item && !x.checked); if(e2){ e2.qty = before.qty; e2.unit = before.unit; setList(l2); render(); } } });
+  }
   function packText(it){
     if(typeof it.qty !== "number" || !isFinite(it.qty) || it.qty <= 0) return "";
     const u = U.normUnit(it.unit || "").toLowerCase();
@@ -258,6 +309,8 @@
         l[it._i].checked = now;
         setList(l);
         if(l[it._i].spice && U?.spices) U.spices.toggle(l[it._i].item, now);   // gekauft → wieder im Gewürzschrank
+        if(now) try{ U?.fresh?.bought(l[it._i].item); }catch{}   // frisch gekauft → „Bald verbrauchen“ (D37)
+        if(now) seqAdd(sectionOf(l[it._i].item));   // Laden-Reihenfolge lernen (D41)
         // Haken erst kurz an Ort und Stelle zeigen, dann rutscht der Eintrag nach „Erledigt“ (sonst springt er ohne Rückmeldung weg)
         const row = group.querySelector(`.uRow[data-id="${it._i}"]`);
         if(row && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -321,12 +374,13 @@
       if(Math.abs(mx) > 8 || Math.abs(my) > 8) cancelPress();
       if(!horizontal && Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.3) horizontal = true;
       if(!horizontal) return;
-      // nach rechts mit Gummiband (je weiter, desto weniger folgt der Eintrag), nach links 1:1
-      dx = mx < 0 ? mx : (mx * row.offsetWidth * 0.55) / (row.offsetWidth + 0.55 * mx) * 0.25;
+      // nach links 1:1 (löschen), nach rechts gedämpft (+1 Packung, Dez. 2026 D47; nur offene Artikel)
+      dx = mx < 0 ? mx : it.checked ? (mx * row.offsetWidth * 0.55) / (row.offsetWidth + 0.55 * mx) * 0.25 : Math.min(mx * 0.5, row.offsetWidth * 0.3);
       row.classList.add("swiping");
       row.style.transform = `translateX(${dx}px)`;
       row.parentElement?.classList.add("swipeHost");
       row.classList.toggle("swipeArmed", dx < -row.offsetWidth * 0.35);
+      row.classList.toggle("swipePlus", !it.checked && dx > row.offsetWidth * 0.18);
     }, { passive: true });
     const end = ()=>{
       cancelPress();
@@ -337,12 +391,14 @@
       // Schnelles Wischen reicht auch ohne 35 % Weg (Tempo > 0,11 px/ms, wie Sonner/Vaul)
       const speed = Math.abs(dx) / Math.max(1, performance.now() - t0);
       const armed = dx < -row.offsetWidth * 0.35 || (dx < -24 && speed > 0.11);
+      const plus = !it.checked && dx > row.offsetWidth * 0.18;
       row.style.transition = "transform .2s var(--easeSheet)";
       row.style.transform = armed ? "translateX(-100%)" : "";
       setTimeout(()=>{
-        row.classList.remove("swiping", "swipeArmed");
+        row.classList.remove("swiping", "swipeArmed", "swipePlus");
         row.parentElement?.classList.remove("swipeHost");
         if(armed) removeItem(it); else row.style.transition = "";
+        if(plus) plusOne(it);
       }, 200);
     };
     row.addEventListener("touchend", end);
@@ -578,6 +634,11 @@
     }catch(e){ console.error(e); UI.toast?.("Das Bild ließ sich gerade nicht malen."); }
     finally{ btn.disabled = false; }
   });
+  const GROUP_KEY = "kochbuch.ui.shopGroup";
+  document.querySelector("#shopByRecipe")?.addEventListener("click", ()=>{
+    let on = false; try{ on = localStorage.getItem(GROUP_KEY) === "recipe"; localStorage.setItem(GROUP_KEY, on ? "" : "recipe"); }catch{}
+    render(); UI.haptic?.("light"); UI.toast?.(on ? "Nach Abteilung geordnet" : "Nach Rezept geordnet");
+  });
   document.querySelector("#reweStart")?.addEventListener("click", reweOpen);
   document.querySelector("#reweClose")?.addEventListener("click", reweClose);
   rOverlay?.addEventListener("click", reweClose);
@@ -603,10 +664,25 @@
     if(clearCheckedBtn) clearCheckedBtn.hidden = list.length === openN;
     if(!list.length){
       listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Füge oben etwas hinzu oder nimm die Zutaten eines Rezepts über das Listen-Symbol unter dem Foto mit.</div><div class="uEmptyActs"><a class="btn uEmptyBtn" href="/wochenplan/">Aus dem Wochenplan</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Rezepte ansehen</a></div></div>`;
+      renderGone();
       return;
     }
     const open = list.filter(it=>!it.checked);
     const done = list.filter(it=>it.checked);
+    // Nach Rezept ordnen (Dez. 2026, D44): Umschalter erscheint ab zwei Rezepten; Artikel aus mehreren Rezepten unter „Für mehrere Rezepte“
+    const recipesN = new Set(open.flatMap((it)=> String(it.from || "").split(", ").filter(Boolean))).size;
+    const byRecipe = recipesN > 1 && (()=>{ try{ return localStorage.getItem(GROUP_KEY) === "recipe"; }catch{ return false; } })();
+    const grpBtn = document.querySelector("#shopByRecipe");
+    if(grpBtn){ grpBtn.hidden = recipesN < 2; grpBtn.setAttribute("aria-pressed", String(byRecipe)); }
+    if(byRecipe){
+      const groups = new Map();
+      open.forEach((it)=>{ const f = String(it.from || "").split(", ").filter(Boolean); const g = f.length > 1 ? "Für mehrere Rezepte" : f[0] || "Eigene Artikel"; if(!groups.has(g)) groups.set(g, []); groups.get(g).push(it); });
+      const order = [...groups.keys()].sort((a, b)=> (a === "Eigene Artikel") - (b === "Eigene Artikel") || (a === "Für mehrere Rezepte") - (b === "Für mehrere Rezepte") || a.localeCompare(b, "de"));
+      order.forEach((g)=>{ const items = groups.get(g); items.sort((a, b)=> shopOrder().indexOf(sectionOf(a.item)) - shopOrder().indexOf(sectionOf(b.item)) || String(a.item).localeCompare(String(b.item), "de")); hideFrom = g !== "Für mehrere Rezepte"; renderGroup(g, items); });
+      hideFrom = false;
+      if(done.length) renderGroup("Erledigt", done, "shopSectionDone");
+      return;
+    }
     const bySection = new Map(shopOrder().map(s=>[s, []]));
     open.forEach(it=> bySection.get(sectionOf(it.item)).push(it));
     bySection.forEach((items, sec)=>{
@@ -615,6 +691,27 @@
       renderGroup(sec, items);
     });
     if(done.length) renderGroup("Erledigt", done, "shopSectionDone");
+    renderGone();
+  }
+  function renderGone(){
+    let box = document.querySelector("#shopGone");
+    const open = new Set(getList().map(goneKey));
+    const g = goneGet().filter((x)=> !open.has(goneKey(x.e)));
+    const seen = new Set(), items = g.filter((x)=>{ const k = goneKey(x.e); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 15);
+    if(!items.length){ if(box) box.hidden = true; return; }
+    if(!box){ box = document.createElement("details"); box.id = "shopGone"; box.className = "shopGone"; listEl.after(box); }
+    box.hidden = false;
+    const esc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const wasOpen = box.open;
+    box.innerHTML = `<summary class="shopGoneSum">Zuletzt entfernt (${items.length})</summary><ul class="shopGoneList">${items.map((x, i)=> `<li class="shopGoneRow"><span>${esc(x.e.item)}${x.e.qty != null && x.e.qty !== "" ? ` <span class="shopGoneQ">${esc(x.e.qty)} ${esc(x.e.unit || "")}</span>` : ""}</span><button type="button" class="btn btnGhost shopGoneBtn" data-back="${i}">Zurückholen</button></li>`).join("")}</ul>`;
+    box.open = wasOpen;
+    box.onclick = (ev)=>{
+      const b = ev.target.closest("[data-back]"); if(!b) return;
+      const x = items[Number(b.dataset.back)]; if(!x) return;
+      const l = getList(); l.unshift({ ...x.e, checked: false }); setList(l);
+      try{ localStorage.setItem(GONE_KEY, JSON.stringify(goneGet().filter((y)=> goneKey(y.e) !== goneKey(x.e)))); }catch{}
+      render(); UI.haptic?.("light"); UI.toast?.(`${x.e.item} ist wieder auf der Liste`);
+    };
   }
 
   // ---------- Vorschläge beim Tippen: häufig gekaufte Artikel (nur auf diesem Gerät) ----------
@@ -675,6 +772,20 @@
     UI.haptic?.("light");
     addInput.focus();
   }
+
+  // Per Link hinzufügen (Dez. 2026, D39): /shopping/?add=Milch, Eier und Brot – für einen Siri-Kurzbefehl („Diktieren“ → „URL öffnen“).
+  // Schon offene gleiche Artikel kommen nicht doppelt; danach verschwindet der Parameter aus der Adresse.
+  setTimeout(function(){   // erst nach dem ganzen Skript (render() braucht spätere Konstanten)
+    const raw = new URLSearchParams(location.search).get("add"); if(!raw) return;
+    history.replaceState(null, "", location.pathname);
+    const parts = raw.split(/\s*\n\s*|\s*;\s*|,\s*(?=[^\d\s])|,\s+|\s+und\s+/i).map((x)=> x.trim().replace(/^\w/, (c)=> c.toUpperCase())).filter(Boolean).slice(0, 30);
+    const l = getList(), open = new Set(l.filter((e)=> !e.checked).map((e)=> U?.nameKey ? U.nameKey(e.item) : String(e.item).toLowerCase()));
+    const added = [];
+    parts.forEach((t)=>{ const k = U?.nameKey ? U.nameKey(t) : t.toLowerCase(); if(open.has(k)) return; open.add(k); l.unshift({ item: t, qty: null, unit: "", checked: false }); added.push(t); });
+    if(!added.length){ UI.toast?.("Steht schon auf der Liste"); return; }
+    setList(l); added.forEach(countItem); render();
+    UI.toast?.(added.length === 1 ? `${added[0]} hinzugefügt` : `${added.length} Artikel hinzugefügt`, { label: "Rückgängig", run: ()=>{ setList(getList().filter((e)=> !added.includes(e.item) || e.checked)); render(); } });
+  }, 0);
 
   // Löschen ohne Rückfrage, dafür mit „Rückgängig“ (wie in iOS: Rückgängig statt Bestätigungsdialog)
   function clearWithUndo(keep, text){
