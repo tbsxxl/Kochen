@@ -31,6 +31,7 @@ field_include: recipe-search.html
       <button id="favToggle" class="pillToggle" type="button" aria-pressed="false" aria-label="Nur Favoriten anzeigen">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> <span class="favLabel">Favoriten</span>
       </button>
+      <span class="colChips" id="colChips"></span>
       <button class="filterChip" type="button" data-quick="schnell" aria-pressed="false">Schnell</button>
       <button class="filterChip" type="button" data-quick="veg" aria-pressed="false">Vegetarisch</button>
       <button class="filterChip" type="button" data-quick="vegan" aria-pressed="false">Vegan</button>
@@ -206,6 +207,19 @@ field_include: recipe-search.html
 
   // (steht vor apply(), weil apply() schon beim Laden läuft)
   const ALLERGENS = ['Gluten', 'Milch', 'Ei', 'Schalenfrüchte', 'Erdnüsse', 'Soja', 'Sesam', 'Sellerie', 'Senf', 'Fisch', 'Krebstiere', 'Weichtiere', 'Sulfite', 'Lupinen'];
+  // Sammlungen (Dez. 2026, E51): je Sammlung eine Kapsel; eine aktiv (nur diese Sitzung)
+  let activeColId = "", colSet = null;
+  function paintColChips(){
+    const host = document.querySelector('#colChips'), C = window.KOCHBUCH_UTILS?.collections; if(!host || !C) return;
+    const l = C.list().filter((c)=> c.items.length);
+    if(activeColId && !l.some((c)=> c.id === activeColId)) activeColId = "";
+    const cur = l.find((c)=> c.id === activeColId); colSet = cur ? new Set(cur.items) : null;
+    host.innerHTML = l.map((c)=> `<button class="filterChip colChip" type="button" data-col="${c.id}" aria-pressed="${c.id === activeColId}">${String(c.name).replace(/[&<>"]/g, (x)=> ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x])}</button>`).join('');
+  }
+  document.querySelector('#colChips')?.addEventListener('click', (e)=>{ const b = e.target.closest('[data-col]'); if(!b) return; activeColId = activeColId === b.dataset.col ? "" : b.dataset.col; paintColChips(); apply(); });
+  window.addEventListener('kochbuch:collections', ()=>{ paintColChips(); apply(); });
+  window.addEventListener('kochbuch:synced', ()=>{ paintColChips(); apply(); });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>{ paintColChips(); apply(); }); else paintColChips();
   function apply(){
     // Mehrere Wörter: alle müssen vorkommen (z. B. „feta tomate“)
     const terms = norm(q?.value).split(/\s+/).filter(Boolean);
@@ -217,7 +231,14 @@ field_include: recipe-search.html
       const hay = norm(c.getAttribute('data-haystack'));
       const cats = c.getAttribute('data-categories') || '';
       const id = c.getAttribute('data-recipe-id');
-      const matchesTerm = terms.every(t => hay.includes(t));
+      // Tippfehler verzeihen (E49): erst exakt, dann gefaltet/unscharf (Wörter je Karte einmal berechnet)
+      const FZ = window.KOCHBUCH_UTILS?.fuzzy;
+      const matchesTerm = terms.every((t)=>{
+        if(hay.includes(t)) return true;
+        if(!FZ) return false;
+        if(!c._fz){ const f = FZ.fold(hay); c._fz = { f, w: FZ.words(f) }; }
+        return FZ.match(t, c._fz.f, c._fz.w);
+      });
       const flags = ' ' + (c.getAttribute('data-flags') || '') + ' ';
       const matchesQuick = (!quick.has('schnell') || flags.includes(' schnell '))
         && (!quick.has('veg') || flags.includes(' veg '))
@@ -230,9 +251,10 @@ field_include: recipe-search.html
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
       const matchesPerson = !activePerson || c.getAttribute('data-author') === activePerson;
+      const matchesCol = !colSet || colSet.has(id);
       const alCard = c.getAttribute('data-allergens') || '', alAvoid = avoidList.filter((w)=> ALLERGENS.includes(w)), otherAvoid = avoidList.filter((w)=> !ALLERGENS.includes(w));
       const matchesAvoid = !avoidList.length || (!alAvoid.some((w)=> alCard.includes('|' + w + '|')) && !(otherAvoid.length && window.KOCHBUCH_UTILS?.avoid?.hits(hay, otherAvoid).length));
-      const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid;
+      const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid && matchesCol;
       if (visible && c.style.display === 'none') shownNow.push(c);
       c.style.display = visible ? '' : 'none';
       if (visible) visibleCount++;
@@ -388,6 +410,22 @@ field_include: recipe-search.html
     box.addEventListener('click', (e)=>{ const b = e.target.closest('[data-q]'); if(!b) return; q.value = b.dataset.q; apply(); paint(); });
   })();
   clearBtn?.addEventListener('click', ()=>{ if(!q) return; q.value=''; q.focus(); apply(); });
+  // Sprachsuche (Dez. 2026, E52): Mikrofon im Suchfeld, nur wo der Browser Spracherkennung hat; ein Satz, dann sucht die Liste
+  (function(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = document.querySelector('#searchMic');
+    if(!SR || !mic || !q) return;
+    mic.hidden = false;
+    let rec = null;
+    mic.addEventListener('click', ()=>{
+      if(rec){ try{ rec.stop(); }catch{} return; }
+      rec = new SR(); rec.lang = 'de-DE'; rec.interimResults = true; rec.maxAlternatives = 1;
+      mic.setAttribute('aria-pressed', 'true'); mic.classList.add('isOn');
+      rec.onresult = (e)=>{ const t = [...e.results].map((r)=> r[0].transcript).join(' ').replace(/[.!?]$/, '').trim(); q.value = t; apply(); };
+      rec.onerror = (e)=>{ if(e.error === 'not-allowed' || e.error === 'service-not-allowed') window.KOCHBUCH_UI?.toast?.('Mikrofon ist nicht erlaubt'); };
+      rec.onend = ()=>{ rec = null; mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('isOn'); };
+      try{ rec.start(); }catch{ rec = null; mic.setAttribute('aria-pressed', 'false'); mic.classList.remove('isOn'); }
+    });
+  })();
 
   resetBtn?.addEventListener('click', ()=>{
     if(q) q.value = '';

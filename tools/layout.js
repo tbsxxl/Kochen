@@ -27,6 +27,7 @@ const SHEETS = [
   { page: RECIPE, open: ['#nutriLine'], sheet: '#nutriSheet' },
   { page: RECIPE, open: ['#planQuick'], sheet: '#planSheet' },
   { page: RECIPE, open: ['#recipeMoreBtn'], sheet: '#recipeSheet' },
+  { page: RECIPE, open: ['#recipeMoreBtn', '#sheetColBtn'], sheet: '#colSheet', main: '#colDone' },
   { page: RECIPE, open: ['#recipeMoreBtn', '#sheetFreezerBtn'], sheet: '#freezerSheet' },
   { page: '/', open: ['#moreBtn'], sheet: '#sheet' },
   { page: '/', open: ['#moreBtn', '#skinRow'], sheet: '#skinSheet' },

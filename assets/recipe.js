@@ -674,6 +674,23 @@ function renderGroup(container, items, checks){
   });
   paintWish();
 
+  // Sammlungen (Dez. 2026, E51)
+  const colSheet = $("#colSheet"), colOv = $("#colSheetOverlay"), colList = $("#colList"), colNew = $("#colNew");
+  function paintCols(){
+    if(!colList || !U.collections) return;
+    const l = U.collections.list();
+    colList.innerHTML = l.length ? l.map((c)=>{ const on = c.items.includes(data.id); return `<button type="button" class="sheetRow colRow" role="checkbox" aria-checked="${on}" data-col="${escS(c.id)}"><span class="colBox" aria-hidden="true">${on ? '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</span><span>${escS(c.name)}</span><span class="colN">${c.items.length}</span></button>`; }).join("")
+      : `<p class="sub">Noch keine Sammlung. Leg unten eine an – z. B. „Weihnachten“ oder „Für Gäste“.</p>`;
+  }
+  function openCols(){ if(!colSheet) return; document.getElementById("recipeSheetOverlay")?.classList.remove("open"); const rs = document.getElementById("recipeSheet"); rs?.classList.remove("open"); rs?.setAttribute("aria-hidden", "true"); paintCols(); colOv?.classList.add("open"); colSheet.classList.add("open"); colSheet.setAttribute("aria-hidden", "false"); }
+  function closeCols(){ colOv?.classList.remove("open"); colSheet?.classList.remove("open"); colSheet?.setAttribute("aria-hidden", "true"); }
+  $("#sheetColBtn")?.addEventListener("click", openCols);
+  [$("#colSheetClose"), $("#colDone"), colOv].forEach((el)=> el?.addEventListener("click", closeCols));
+  colList?.addEventListener("click", (e)=>{ const b = e.target.closest("[data-col]"); if(!b) return; U.collections.toggle(b.dataset.col, data.id); paintCols(); colList.querySelector(`[data-col="${b.dataset.col}"]`)?.focus(); lightTap(); });
+  function addCol(){ const n = (colNew?.value || "").trim(); if(!n) return; const id = U.collections.create(n); U.collections.toggle(id, data.id, true); colNew.value = ""; paintCols(); UI.toast?.(`In „${n}“ gespeichert`); }
+  $("#colNewBtn")?.addEventListener("click", addCol);
+  colNew?.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); addCol(); } });
+
   // Freezer
   const freezerKey = "kochbuch.freezer";
   const freezerBtn = null;

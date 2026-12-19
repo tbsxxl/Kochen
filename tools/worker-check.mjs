@@ -102,6 +102,15 @@ reply = { stop_reason: "refusal", content: [] };
 assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.5" })).status, 422, "Ablehnung verständlich");
 put(`ask:gast:${new Date().toISOString().slice(0, 10)}`, "40");
 assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.6" })).status, 429, "Tageslimit");
+// --- Was koche ich mit … (/api/ideas) ---
+reply = { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ picks: [{ id: "/rezepte/dal/", why: "Linsen und Sauce passen.", missing: ["Kokosmilch"] }, { id: "/rezepte/erfunden/", why: "x", missing: [] }], idea: { title: "Linsensuppe", ingredients: ["200 g Linsen"], steps: ["Linsen kochen."] } }) }] };
+const ideasBody = { have: ["Linsen", "Zwiebel"], recipes: [{ id: "/rezepte/dal/", t: "Dal", i: ["Rote Linsen", "Kokosmilch"] }, { id: "javascript:alert(1)", t: "x", i: [] }] };
+assert.equal((await call("POST", "/api/ideas", { body: ideasBody, ip: "5.5.5.1" })).status, 401, "Ideen nur angemeldet");
+assert.equal((await call("POST", "/api/ideas", { uid: "gast", body: { have: [] , recipes: [] }, ip: "5.5.5.2" })).status, 400, "ohne Zutaten");
+const id1 = await call("POST", "/api/ideas", { uid: "gast", body: ideasBody, ip: "5.5.5.3" });
+assert.equal(id1.status, 200); assert.equal(id1.data.picks.length, 1, "nur Rezepte aus der Liste"); assert.equal(id1.data.picks[0].why, "Linsen und Soße passen.");
+assert.equal(id1.data.idea.title, "Linsensuppe"); assert.equal(sent.output_config.format.type, "json_schema");
+assert.doesNotMatch(sent.messages[0].content, /javascript/, "ungültige Rezept-ids fliegen raus");
 globalThis.fetch = realFetch; delete env.ANTHROPIC_API_KEY;
 
 // --- „Ich bin einkaufen“ (/api/household/shopping) ---
@@ -113,4 +122,4 @@ const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.
 assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
 assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch und Einkaufen-Meldung in Ordnung");
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen und Einkaufen-Meldung in Ordnung");

@@ -26,6 +26,7 @@ const SHEETS = [
   { page: R, open: ['#nutriLine'], sheet: '#nutriSheet' },
   { page: R, open: ['#planQuick'], sheet: '#planSheet' },
   { page: R, open: ['#recipeMoreBtn'], sheet: '#recipeSheet' },
+  { page: R, open: ['#recipeMoreBtn', '#sheetColBtn'], sheet: '#colSheet' },
   { page: R, open: ['#recipeSegWrap >> text=Zubereitung', '#twAdd'], sheet: '#twSheet' },
   { page: R, open: ['#cookingModeQuick'], sheet: '#cookOverlay', noEscape: false },
   { page: '/shopping/', open: ['#shopModeBtn', '#shopOrderBtn'], sheet: '#shopOrderSheet' },

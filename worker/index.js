@@ -18,7 +18,7 @@ import { sendPush, vapidKeys } from "./push.js";
 const SESSION_COOKIE = "kb_session";
 const CHALLENGE_COOKIE = "kb_chal";
 const SESSION_DAYS = 180;
-const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry"];
+const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry", "kochbuch.collections"];
 
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
@@ -58,7 +58,7 @@ export default {
 // Ratenbegrenzung (Dez. 2026): je Isolat im Speicher, ohne KV-Schreibvorgänge (KV hat ein Tageslimit). Schützt Anmeldung,
 // Einladungen, Import und das Fehlerprotokoll vor Massenanfragen; normale Bedienung erreicht die Grenzen nie.
 const RATE = { "/api/auth/": [30, 60], "/api/invites": [10, 60], "/api/household/": [20, 60], "/api/import": [12, 60],
-  "/api/import-photo": [6, 60], "/api/log": [20, 60], "/api/suggestions": [10, 60], "/api/ask": [10, 60] };
+  "/api/import-photo": [6, 60], "/api/log": [20, 60], "/api/suggestions": [10, 60], "/api/ask": [10, 60], "/api/ideas": [6, 60], "/api/ai/": [10, 60] };
 const RATE_HITS = new Map();
 function rateLimit(request, url){
   const p = url.pathname, m = request.method;
@@ -123,6 +123,7 @@ async function route(request, env, url){
   if(p === "/api/household/join" && m === "POST") return householdJoin(request, env);
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
   if(p === "/api/household/shopping" && m === "POST") return householdShopping(request, env);
+  if(p === "/api/ideas" && m === "POST") return cookIdeas(request, env);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
   if(p === "/api/ask" && m === "POST") return cookAsk(request, env);
@@ -295,7 +296,8 @@ async function me(request, env, url){
     role: s.user.role,
     devices: creds.map(c => ({ name: c.name, created: c.created, lastUsed: c.lastUsed })),
     canUpload: s.user.role === "owner" && !!env.GITHUB_TOKEN,
-    photoImport: !!env.ANTHROPIC_API_KEY
+    photoImport: !!env.ANTHROPIC_API_KEY,
+    ai: !!env.ANTHROPIC_API_KEY   // KI-Helfer (Ideen, Wochenplan per Satz …), gleiche Voraussetzung wie der Foto-Import
   });
   out.household = await householdInfo(env, await household(env, s.user));
   const hhToken = url.searchParams.get("haushalt");
@@ -818,6 +820,71 @@ async function cookAsk(request, env){
     .replace(/[*_#`]/g, "").replace(/(\p{L}*?)([Ss])auce\b/gu, (m, pre, S)=> /worcester|worcestershire|hollandaise|sriracha|hoisin|tabasco/i.test(m) ? m : `${pre}${S === "S" && !pre ? "S" : "s"}oße`).slice(0, 900);
   if(!text) fail("Darauf gibt es gerade keine Antwort.", 424);
   return json({ answer: text, left: Math.max(0, 39 - used) });
+}
+
+// ---------- Gemeinsamer Claude-Aufruf für die KI-Helfer (Dez. 2026, 100er-Liste E50, F57, K97–100) ----------
+// Gleiche Einstellungen wie Foto-Import/„Frag den Koch“. Ein Tageskontingent für alle Helfer zusammen (`ai:<uid>:<datum>`, 40).
+// Antwort mit json_schema → geparstes Objekt. Fehler des Dienstes als 424 (nicht ≥ 500, sonst überschreibt der Fehler-Handler den Text).
+async function aiBudget(env, s, max = 40){
+  const dayKey = `ai:${s.uid}:${new Date().toISOString().slice(0, 10)}`;
+  const used = Number(await env.KV.get(dayKey)) || 0;
+  if(used >= max) fail(`Für heute ist genug gefragt (${max}). Morgen geht es weiter.`, 429);
+  await env.KV.put(dayKey, String(used + 1), { expirationTtl: 2 * 86400 });
+  return max - used - 1;
+}
+async function claudeJson(env, { system, content, schema, maxTokens = 8000, what = "Der Koch" }){
+  if(!env.ANTHROPIC_API_KEY) fail(`${what} ist noch nicht eingerichtet.`, 412);
+  let res;
+  try{
+    res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21",
+        "anthropic-beta": "server-side-fallback-2026-07-01" },
+      body: JSON.stringify({
+        model: "claude-opus-5-5", max_tokens: maxTokens,
+        fallbacks: "default",
+        output_config: { effort: "low", format: { type: "json_schema", schema } },
+        system,
+        messages: [{ role: "user", content }]
+      })
+    });
+  }catch{ fail(`Keine Verbindung zu ${what === "Der Koch" ? "dem Koch" : what}. Bitte gleich noch einmal versuchen.`, 424); }
+  const out = await res.json().catch(() => null);
+  if(!res.ok || !out){ console.log("claude", what, res.status, JSON.stringify(out || {}).slice(0, 300)); fail(res.status === 429 || res.status === 529 ? "Gerade sehr viel los. Bitte gleich noch einmal versuchen." : "Darauf gibt es gerade keine Antwort.", 424); }
+  if(out.stop_reason === "refusal") fail("Darauf kann ich hier nicht antworten.", 422);
+  if(out.stop_reason === "max_tokens") fail("Die Antwort wurde zu lang. Bitte etwas kürzer fragen.", 424);
+  const text = (out.content || []).filter((x)=> x.type === "text").map((x)=> x.text).join("");
+  try{ return JSON.parse(text); }catch{ fail("Darauf gibt es gerade keine Antwort.", 424); }
+}
+const sosse = (t)=> String(t || "").replace(/[*_#`]/g, "").replace(/(\p{L}*?)([Ss])auce\b/gu, (m, pre, S)=> /worcester|worcestershire|hollandaise|sriracha|hoisin|tabasco/i.test(m) ? m : `${pre}${S === "S" && !pre ? "S" : "s"}oße`);
+
+// „Was koche ich mit …“ (E50): vorhandene Zutaten → bis zu drei passende Rezepte aus dem Kochbuch (mit Begründung und was fehlt)
+// und eine schnelle Idee außerhalb des Kochbuchs. Rezeptliste schickt das Gerät mit (Titel + Zutatennamen), ids werden geprüft.
+const IDEAS_PROMPT = `Du bist ein erfahrener Hobbykoch und hilfst, aus dem, was gerade zu Hause ist, ein Abendessen zu machen.
+Wähle aus der Rezeptliste bis zu drei Rezepte, die am besten passen (möglichst wenig fehlt, Hauptzutaten vorhanden); Salz, Pfeffer, Öl,
+Wasser und gängige Gewürze gelten als vorhanden. Begründe jede Wahl in einem kurzen deutschen Satz und nenne, was fehlt (höchstens fünf
+Zutaten, leer wenn nichts). Schlage zusätzlich ein einfaches eigenes Gericht vor, das nur mit den genannten Zutaten (plus Grundzutaten)
+geht: Name, Zutatenliste mit Mengen für zwei Portionen und höchstens sechs kurze Schritte im Infinitiv. Schreibe „Soße“ statt „Sauce“.`;
+async function cookIdeas(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 120_000);
+  const have = (Array.isArray(b.have) ? b.have : []).map((x)=> String(x || "").trim().slice(0, 60)).filter(Boolean).slice(0, 25);
+  if(!have.length) fail("Bitte mindestens eine Zutat nennen.");
+  const recipes = (Array.isArray(b.recipes) ? b.recipes : []).slice(0, 200).map((r)=> ({ id: String(r && r.id || "").slice(0, 160), t: String(r && r.t || "").slice(0, 80), i: (Array.isArray(r && r.i) ? r.i : []).slice(0, 30).map((x)=> String(x || "").slice(0, 60)) })).filter((r)=> /^\/rezepte\/[a-z0-9-]+\/$/.test(r.id) && r.t);
+  const left = await aiBudget(env, s);
+  const str = { type: "string" }, strs = { type: "array", items: str };
+  const schema = { type: "object", additionalProperties: false, required: ["picks", "idea"],
+    properties: { picks: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "why", "missing"], properties: { id: str, why: str, missing: strs } } },
+      idea: { type: "object", additionalProperties: false, required: ["title", "ingredients", "steps"], properties: { title: str, ingredients: strs, steps: strs } } } };
+  const list = recipes.map((r)=> `${r.id} | ${r.t} | ${r.i.join(", ")}`).join("\n");
+  const out = await claudeJson(env, { system: IDEAS_PROMPT, schema, what: "Der Koch",
+    content: `Zu Hause: ${have.join(", ")}\n\nRezeptliste (id | Name | Zutaten):\n${list}` });
+  const ids = new Set(recipes.map((r)=> r.id));
+  const picks = (Array.isArray(out.picks) ? out.picks : []).filter((p)=> p && ids.has(p.id)).slice(0, 3)
+    .map((p)=> ({ id: p.id, why: sosse(p.why).slice(0, 240), missing: (Array.isArray(p.missing) ? p.missing : []).slice(0, 5).map((x)=> sosse(x).slice(0, 60)) }));
+  const i = out.idea || {};
+  const idea = i.title ? { title: sosse(i.title).slice(0, 80), ingredients: (i.ingredients || []).slice(0, 14).map((x)=> sosse(x).slice(0, 80)), steps: (i.steps || []).slice(0, 6).map((x)=> sosse(x).slice(0, 300)) } : null;
+  return json({ picks, idea, left });
 }
 
 async function recipePhotoImport(request, env){
