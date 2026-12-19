@@ -32,3 +32,7 @@ ingredients:
 4. **Soße vollenden**: Tomatenmark, Brühepulver und die Gewürzmischung zugeben und 1 Min mitbraten. Hitze reduzieren, Wasser und Kochsahne zugeben und abgedeckt 6-8 Min köcheln lassen, dabei gelegentlich umrühren. Mit Salz und Pfeffer abschmecken.
 5. **Reis vollenden**: Kurz vor dem Servieren die Petersilie unter den Reis heben.
 6. **Anrichten**: Kräuterreis auf Tellern verteilen und das Geschnetzelte daneben anrichten.
+
+## Tipps
+- Das Hähnchen in einzelnen Portionen anbraten, damit es Farbe bekommt und nicht im eigenen Saft kocht.
+- Dazu passen Reis, Nudeln oder Spätzle.

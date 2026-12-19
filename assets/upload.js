@@ -139,26 +139,37 @@
       }, type, quality);
     });
   }
-  function draw(img, sx, sw, width){
-    const h = img.naturalHeight;
+  function draw(img, sx, sw, width, sy = 0, sh = img.naturalHeight){
+    const h = sh;
     const w = Math.min(width, sw);
     const c = document.createElement("canvas");
     c.width = Math.round(w); c.height = Math.round(h * w / sw);
     const ctx = c.getContext("2d");
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, sx, 0, sw, h, 0, 0, c.width, c.height);
+    ctx.drawImage(img, sx, sy, sw, h, 0, 0, c.width, c.height);
     return c;
+  }
+  // Bildausschnitt (Dez. 2026, 100er-Liste F61): Format (wie fotografiert · 16:9 · 4:3 · quadratisch) und Lage des Ausschnitts (Regler)
+  function cropBox(img, edge){
+    const fmt = $("#cropFmt")?.value || "", pos = Number($("#cropPos")?.value ?? 50) / 100;
+    let sx = edge, sw = img.naturalWidth - 2 * edge, sy = 0, sh = img.naturalHeight;
+    const ratio = { "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1 }[fmt];
+    const posRow = $("#cropPosRow");
+    if(!ratio){ if(posRow) posRow.hidden = true; return { sx, sw, sy, sh }; }
+    if(sw / sh > ratio){ const nw = Math.round(sh * ratio); sx += Math.round((sw - nw) * pos); sw = nw; if(posRow){ posRow.hidden = false; $("#cropPosLabel").textContent = "links ↔ rechts"; } }
+    else{ const nh = Math.round(sw / ratio); sy = Math.round((sh - nh) * pos); sh = nh; if(posRow){ posRow.hidden = false; $("#cropPosLabel").textContent = "oben ↔ unten"; } }
+    return { sx, sw, sy, sh };
   }
   async function processPhoto(){
     if(!photoFile){ photo = null; return; }
     const img = await loadImage(photoFile);
     const crop = $("#cropIn").checked ? Math.round(img.naturalWidth * 0.07) : 0;
-    const sw = img.naturalWidth - 2*crop;
-    const main = draw(img, crop, sw, 1600);
+    const { sx, sw, sy, sh } = cropBox(img, crop);
+    const main = draw(img, sx, sw, 1600, sy, sh);
     const jpg = await toB64(main, "image/jpeg", 0.82);
     if(!jpg) throw new Error("Das Foto konnte nicht umgewandelt werden.");
-    const webp480 = await toB64(draw(img, crop, sw, 480), "image/webp", 0.78);
-    const webp960 = webp480 ? await toB64(draw(img, crop, sw, 960), "image/webp", 0.78) : null;
+    const webp480 = await toB64(draw(img, sx, sw, 480, sy, sh), "image/webp", 0.78);
+    const webp960 = webp480 ? await toB64(draw(img, sx, sw, 960, sy, sh), "image/webp", 0.78) : null;
     photo = { jpg, webp480, webp960 };
     const prev = $("#photoPreview");
     prev.src = main.toDataURL("image/jpeg", 0.7);
@@ -170,6 +181,9 @@
     try{ await processPhoto(); }catch(err){ showErr(err); }
   });
   $("#cropIn").addEventListener("change", ()=>{ processPhoto().catch(showErr); });
+  $("#cropFmt")?.addEventListener("change", ()=>{ processPhoto().catch(showErr); });
+  let cropT = 0;
+  $("#cropPos")?.addEventListener("input", ()=>{ clearTimeout(cropT); cropT = setTimeout(()=> processPhoto().catch(showErr), 120); });
 
   // ---------- Weitere Kategorien ----------
   const extra = new Set();
@@ -233,6 +247,48 @@
   }
   form.addEventListener("input", ()=>{ saveDraft(); renderIngPreview(); });
 
+  // Entwürfe (Dez. 2026, 100er-Liste F60): mehrere halbfertige Rezepte ablegen (höchstens 10, nur dieses Gerät). Der gerade bearbeitete
+  // bleibt wie bisher unter DRAFT_KEY; „Weiterarbeiten“ tauscht ihn mit dem gewählten (der offene wandert dabei in die Liste).
+  const DRAFTS_KEY = "kochbuch.ui.uploadDrafts";
+  const draftsGet = ()=>{ try{ const v = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]"); return Array.isArray(v) ? v : []; }catch{ return []; } };
+  const draftsSet = (v)=>{ try{ localStorage.setItem(DRAFTS_KEY, JSON.stringify(v.slice(0, 10))); }catch{} renderDrafts(); };
+  const curDraft = ()=>{ try{ return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); }catch{ return null; } };
+  const hasContent = (d)=> d && (String(d.titleIn || "").trim() || String(d.ingIn || "").trim() || String(d.stepsIn || "").trim());
+  function clearForm(){
+    FIELDS.forEach((id)=>{ const el = $("#" + id); if(el) el.value = el.tagName === "SELECT" ? el.options[0]?.value ?? "" : ""; });
+    if($("#servIn")) $("#servIn").value = "2";
+    extra.clear(); document.querySelectorAll("#extraCats [data-cat]").forEach((b)=>{ b.setAttribute("aria-pressed", "false"); b.classList.remove("pillToggleActive"); });
+    try{ localStorage.removeItem(DRAFT_KEY); }catch{}
+    renderIngPreview(); checkWarnings?.();
+  }
+  function renderDrafts(){
+    const box = $("#draftBox"), list = $("#draftList"), park = $("#draftPark");
+    if(park) park.hidden = editing || rowsMode;
+    if(!box || !list || editing) return;
+    const ds = draftsGet();
+    box.hidden = !ds.length;
+    list.innerHTML = ds.map((x, i)=> `<div class="uRow draftRow"><div class="uMain"><div class="uTitle">${esc(x.d.titleIn || "Ohne Titel")}</div><div class="uSub">${esc(new Date(x.t).toLocaleDateString("de-DE", { day: "numeric", month: "long" }))}${x.d.ingIn ? ((n)=> ` · ${n} ${n === 1 ? "Zutat" : "Zutaten"}`)(String(x.d.ingIn).split("\n").filter(Boolean).length) : ""}</div></div><button type="button" class="btn btnGhost draftBtn" data-draft-use="${i}">Weiterarbeiten</button><button type="button" class="navIconBtn pressable" data-draft-del="${i}" aria-label="Entwurf ${esc(x.d.titleIn || "ohne Titel")} löschen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`).join("");
+  }
+  $("#draftPark")?.addEventListener("click", ()=>{
+    saveDraft(); const d = curDraft();
+    if(!hasContent(d)){ UI.toast?.("Noch nichts eingetragen"); return; }
+    draftsSet([{ t: Date.now(), d }, ...draftsGet()]); clearForm();
+    UI.toast?.("Als Entwurf abgelegt"); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("#draftList")?.addEventListener("click", (e)=>{
+    const use = e.target.closest("[data-draft-use]"), del = e.target.closest("[data-draft-del]");
+    const ds = draftsGet();
+    if(del){ const i = Number(del.dataset.draftDel), x = ds.splice(i, 1)[0]; draftsSet(ds); UI.toast?.("Entwurf gelöscht", { label: "Rückgängig", run: ()=>{ const d2 = draftsGet(); d2.splice(i, 0, x); draftsSet(d2); } }); return; }
+    if(!use) return;
+    const i = Number(use.dataset.draftUse), x = ds.splice(i, 1)[0]; if(!x) return;
+    saveDraft(); const cur = curDraft();
+    if(hasContent(cur)) ds.unshift({ t: Date.now(), d: cur });
+    clearForm();
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(x.d)); }catch{}
+    loadDraft(); renderIngPreview(); draftsSet(ds); checkWarnings?.();
+    UI.toast?.(`„${x.d.titleIn || "Entwurf"}“ geöffnet`); $("#titleIn")?.focus();
+  });
+
   // ---------- Absenden ----------
   function showErr(err){ const el = $("#uploadErr"); el.textContent = (err && err.message) || String(err); el.hidden = false; el.scrollIntoView({ block:"center", behavior:"smooth" }); }
 
@@ -265,9 +321,30 @@
       if(/^(Heize|Gib|Schneide|Brate|Koche|Mische|Lass|Rühre|Füge|Nimm|Stelle|Gieße|Würze|Serviere)\b/.test(st)) w.push(`Schritt ${i + 1} im Infinitiv schreiben („Backofen vorheizen“ statt „Heize …“).`);
       if(/https?:\/\//.test(st)) w.push(`Schritt ${i + 1} enthält einen Link.`);
     });
+    // Doppelt? (Dez. 2026, 100er-Liste F59): gleicher/fast gleicher Name oder sehr ähnliche Zutatenliste (≥ 70 % bei ≥ 6 Zutaten)
+    if(dupData){
+      const F = window.KOCHBUCH_UTILS?.fuzzy, ft = F ? F.fold(title) : title.toLowerCase(), own = editing ? "/rezepte/" + String(EDIT_PATH).replace(/^_recipes\//, "").replace(/\.md$/, "") + "/" : "";
+      const myKeys = new Set(ings.map((i)=> (F ? F.fold(i.item) : String(i.item).toLowerCase()).split(/[ ,(]/).filter((x)=> x.length > 2).pop()).filter(Boolean));
+      const hits = [];
+      for(const [id, r] of Object.entries(dupData)){
+        if(id === own) continue;
+        const rt = F ? F.fold(r.t) : String(r.t).toLowerCase();
+        let why = "";
+        if(ft.length >= 4 && (rt === ft || (F && ft.length >= 6 && F.match(ft, rt, [rt])))) why = "gleicher Name";
+        else if(myKeys.size >= 6){
+          const theirs = new Set((r.i || []).map((x)=> (F ? F.fold(x) : String(x).toLowerCase()).split(/[ ,(]/).filter((y)=> y.length > 2).pop()).filter(Boolean));
+          let inter = 0; myKeys.forEach((k)=>{ if(theirs.has(k)) inter++; });
+          if(inter / new Set([...myKeys, ...theirs]).size >= 0.7) why = "fast gleiche Zutaten";
+        }
+        if(why) hits.push(`„${r.t}“ (${why})`);
+      }
+      if(hits.length) w.unshift(`Gibt es vielleicht schon: ${hits.slice(0, 3).join(", ")}.`);
+    }
     warnBox.hidden = !w.length;
     warnBox.querySelector("ul").innerHTML = w.slice(0, 8).map((x)=> `<li>${x.replace(/[&<>]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</li>`).join("");
   }
+  let dupData = null;
+  fetch("/assets/recipes-min.json").then((r)=> r.json()).then((d)=>{ dupData = d; checkWarnings(); }).catch(()=>{});
   let warnT = 0;
   form.addEventListener("input", ()=>{ clearTimeout(warnT); warnT = setTimeout(checkWarnings, 400); });
   form.addEventListener("change", ()=> setTimeout(checkWarnings, 0));
@@ -321,7 +398,17 @@
         showDone(`„${payload.title}“ ist gespeichert`, "Cloudflare baut die Seite jetzt neu. In etwa 2 Minuten ist die Änderung online.", BACK_URL, "Zum Rezept");
         return;
       }
-      const res = await A.api("/api/recipes", { method: "POST", body: payload });
+      payload.clientId = payload.clientId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      let res;
+      try{ res = await A.api("/api/recipes", { method: "POST", body: payload }); }
+      catch(err){
+        // ohne Netz (F62): in die Warteschlange (IndexedDB), geht beim nächsten Öffnen/„online“ von selbst raus
+        if(!err || !err.network) throw err;
+        await queuePut(payload);
+        try{ localStorage.removeItem(DRAFT_KEY); }catch{}
+        showDone(`„${payload.title}“ wartet`, "Gerade ist keine Verbindung. Das Rezept ist auf diesem Gerät gespeichert und wird hochgeladen, sobald wieder Netz da ist – solange diese Seite offen ist oder beim nächsten Öffnen von „Hochladen“.", location.pathname, "Noch ein Rezept");
+        return;
+      }
       try{ localStorage.removeItem(DRAFT_KEY); }catch{}
       form.hidden = true;
       done.hidden = false;
@@ -339,6 +426,25 @@
       btn.disabled = false; btn.textContent = label;
     }
   });
+
+  // ---------- Warteschlange ohne Netz (Dez. 2026, 100er-Liste F62): IndexedDB „kochbuch-queue“, Speicher „uploads“ ----------
+  function qdb(){ return new Promise((ok, no)=>{ const r = indexedDB.open("kochbuch-queue", 1); r.onupgradeneeded = ()=> r.result.createObjectStore("uploads", { keyPath: "clientId" }); r.onsuccess = ()=> ok(r.result); r.onerror = ()=> no(r.error); }); }
+  async function queuePut(p){ const db = await qdb(); await new Promise((ok, no)=>{ const t = db.transaction("uploads", "readwrite"); t.objectStore("uploads").put({ ...p, queued: Date.now() }); t.oncomplete = ok; t.onerror = ()=> no(t.error); }); }
+  async function queueAll(){ const db = await qdb(); return new Promise((ok)=>{ const r = db.transaction("uploads").objectStore("uploads").getAll(); r.onsuccess = ()=> ok(r.result || []); r.onerror = ()=> ok([]); }); }
+  async function queueDel(id){ const db = await qdb(); await new Promise((ok)=>{ const t = db.transaction("uploads", "readwrite"); t.objectStore("uploads").delete(id); t.oncomplete = ok; t.onerror = ok; }); }
+  let flushing = false;
+  async function flushQueue(){
+    if(flushing || !navigator.onLine || !("indexedDB" in window)) return;
+    flushing = true;
+    try{
+      for(const p of await queueAll()){
+        try{ const { queued, ...body } = p; await A.api("/api/recipes", { method: "POST", body }); await queueDel(p.clientId); UI.toast?.(`„${p.title}“ ist jetzt hochgeladen`); }
+        catch(e){ if(e && e.network) break; if(e && (e.status === 400 || e.status === 409)){ await queueDel(p.clientId); UI.toast?.(`„${p.title}“ ließ sich nicht hochladen: ${e.message}`); } }
+      }
+    }finally{ flushing = false; }
+  }
+  window.addEventListener("online", ()=> flushQueue());
+  setTimeout(()=> flushQueue().catch(()=>{}), 1500);
 
   function showDone(title, text, href, label){
     form.hidden = true;
@@ -443,8 +549,15 @@
     try{
       const r = await A.api("/api/import", { method: "POST", body: { url } });
       if(r.title) $("#titleIn").value = r.title;
+      if(r.subtitle && !$("#subtitleIn").value) $("#subtitleIn").value = r.subtitle;   // nur beim Lesen ohne schema.org (F57)
       if(r.time) $("#timeIn").value = r.time;
       if(r.servings) $("#servIn").value = r.servings;
+      if(r.category) $("#catIn").value = r.category;
+      (r.categories || []).forEach((c)=>{
+        const b = document.querySelector(`#extraCats [data-cat="${CSS.escape(c)}"]`);
+        if(b && !extra.has(c)){ extra.add(c); b.setAttribute("aria-pressed", "true"); b.classList.add("pillToggleActive"); }
+      });
+      if(r.tips && r.tips.length && !$("#notesIn").value) $("#notesIn").value = r.tips.join("\n");
       if(r.tags && r.tags.length && !$("#tagsIn").value) $("#tagsIn").value = r.tags.join(", ");
       if(r.ingredients && r.ingredients.length) $("#ingIn").value = r.ingredients.join("\n");
       if(r.steps && r.steps.length) $("#stepsIn").value = r.steps.join("\n");
@@ -456,7 +569,7 @@
         await processPhoto();
       }
       renderIngPreview(); saveDraft();
-      hint.textContent = `Übernommen: ${r.ingredients.length} Zutaten, ${r.steps.length} Schritte${r.image ? ", Foto" : ""}. Bitte noch Kategorie wählen und alles prüfen.`;
+      hint.textContent = `Übernommen: ${r.ingredients.length} Zutaten, ${r.steps.length} Schritte${r.image ? ", Foto" : ""}.${r.viaText ? " Die Seite hatte keine Rezeptdaten – vom Text gelesen, bitte Mengen prüfen." : " Bitte noch Kategorie wählen und alles prüfen."}`;
       try{ UI.haptic?.("success"); }catch{}
       $("#catIn").focus();
     }catch(err){
@@ -482,12 +595,14 @@
       img.src = url;
     });
   }
-  async function importFromPhoto(file){
+  async function importFromPhoto(files){
+    files = (Array.isArray(files) ? files : [files]).slice(0, 3);
     const hint = $("#importHint"), btn = $("#photoImportBtn"), lbl = btn.querySelector("span");
     btn.disabled = true; lbl.textContent = "Foto wird gelesen …";
-    hint.classList.remove("isError"); hint.textContent = "Das dauert etwa 20–40 Sekunden.";
+    hint.classList.remove("isError"); hint.textContent = files.length > 1 ? `${files.length} Fotos – das dauert etwa 30–60 Sekunden.` : "Das dauert etwa 20–40 Sekunden.";
     try{
-      const r = await A.api("/api/import-photo", { method: "POST", body: { image: await shrink(file), type: "image/jpeg" } });
+      const images = []; for(const f of files) images.push({ image: await shrink(f), type: "image/jpeg" });
+      const r = await A.api("/api/import-photo", { method: "POST", body: images.length > 1 ? { images } : images[0] });
       if(r.title) $("#titleIn").value = r.title;
       if(r.subtitle && !$("#subtitleIn").value) $("#subtitleIn").value = r.subtitle;
       if(r.time) $("#timeIn").value = r.time;
@@ -508,12 +623,16 @@
       hint.textContent = (err && err.message) || String(err);
       hint.classList.add("isError");
     }finally{
-      btn.disabled = false; lbl.textContent = "Aus einem Foto übernehmen";
+      btn.disabled = false; lbl.textContent = "Aus Fotos übernehmen";
       $("#photoImportIn").value = "";
     }
   }
   $("#photoImportBtn").addEventListener("click", ()=> $("#photoImportIn").click());
-  $("#photoImportIn").addEventListener("change", (e)=>{ const f = e.target.files && e.target.files[0]; if(f) importFromPhoto(f); });
+  $("#photoImportIn").addEventListener("change", (e)=>{
+    const fs = [...(e.target.files || [])];
+    if(fs.length > 3) UI.toast?.("Höchstens drei Fotos – die ersten drei werden gelesen");
+    if(fs.length) importFromPhoto(fs);
+  });
 
   $("#importBtn").addEventListener("click", importFromUrl);
   $("#importUrl").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); importFromUrl(); } });
@@ -597,7 +716,7 @@
       $("#photoImportRow").hidden = !(me.loggedIn && me.photoImport && !editing);
       if(me.loggedIn && me.role !== "owner" && !rowsMode){
         setupSuggesting(me);
-        form.hidden = false; loadDraft(); syncTagChips(); renderIngPreview(); return;
+        form.hidden = false; loadDraft(); syncTagChips(); renderIngPreview(); renderDrafts(); return;
       }
       if(me.loggedIn && me.canUpload && reviewing){
         try{ await loadSuggestion(); form.hidden = false; }
@@ -610,7 +729,7 @@
           catch(err){ gate.hidden = false; gate.querySelector(".uEmptyTitle").textContent = "Rezept konnte nicht geladen werden"; gate.querySelector(".uEmptyText").textContent = err.message || String(err); gate.querySelector("a.btn")?.remove(); }
           return;
         }
-        form.hidden = false; loadDraft(); syncTagChips(); renderIngPreview(); return;
+        form.hidden = false; loadDraft(); syncTagChips(); renderIngPreview(); renderDrafts(); return;
       }
       gate.hidden = false;
       if(me.loggedIn && me.role !== "owner"){

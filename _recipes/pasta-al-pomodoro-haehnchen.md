@@ -32,3 +32,7 @@ ingredients:
 4. In einer zweiten großen Pfanne 1 EL Öl bei mittlerer Temperatur erhitzen. Panko 2–3 Min unter Rühren goldbraun rösten. Kurz abkühlen lassen und mit etwas geriebenem Hartkäse und der Hälfte der Kräuter mischen.
 5. Pasta nach der Garzeit durch ein Sieb abgießen, in die Soße geben und verrühren. Restlichen Hartkäse darüber verteilen und 1–2 Min abgedeckt köcheln lassen. Mit Salz und Pfeffer abschmecken.
 6. Käsige Pasta auf tiefe Teller verteilen, mit Panko-Bröseln und restlichen Kräutern toppen.
+
+## Tipps
+- Etwas Nudelwasser auffangen und zur Soße geben – die Stärke bindet sie.
+- Gute Dosentomaten (z. B. San Marzano) machen hier den größten Unterschied.

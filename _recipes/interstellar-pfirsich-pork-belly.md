@@ -39,3 +39,7 @@ prep:
 4. **Kühlen**: Öl abgießen, den Bauch auf Zimmertemperatur abkühlen lassen, straff in Frischhaltefolie wickeln und über Nacht im Kühlschrank durchkühlen lassen, damit das Fett fest wird und sich das Fleisch besser schneiden lässt.
 5. **Aufwärmen**: Den kalten Bauch begradigen und in etwa 4 cm große Würfel schneiden. Jeden Würfel in der Glasur wenden, auf ein Blech setzen und mit weiterer Glasur übergießen (etwas Glasur zum Fertigstellen zurückbehalten). Bei 140 °C ca. 30 Min erwärmen, nach der Hälfte der Zeit noch einmal mit Glasur bestreichen. Klebt die Glasur am Blech fest, mit etwas Wasser lösen.
 6. **Bourbon-Butter-Glasur & Servieren**: Während die Würfel im Ofen sind, die restliche Glasur im Topf erhitzen, den Bourbon zugeben und flambieren. Ist der Alkohol verbrannt, vom Herd nehmen, die Butter einrühren und glattschwenken. Die Fleischwürfel aus dem Ofen nehmen, 15 Min ruhen lassen und mit der Bourbon-Butter-Glasur beträufelt servieren.
+
+## Tipps
+- Den Bauch nach dem Confieren wirklich über Nacht durchkühlen lassen – nur so lassen sich saubere Würfel schneiden.
+- Das Confier-Öl abseihen und kühl aufheben – es eignet sich noch einmal zum Braten.

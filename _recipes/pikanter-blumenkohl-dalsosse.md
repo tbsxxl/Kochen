@@ -31,3 +31,7 @@ ingredients:
 4. **Zwischendurch**: Das Gemüse in der Auflaufform nach 20 Min einmal vorsichtig durchrühren.
 5. **Dal fertigstellen**: Nach der Garzeit die Auflaufform aus dem Ofen nehmen und den Babyspinat untermischen.
 6. **Anrichten**: Blumenkohl-Dal und Kumin-Kartoffeln auf Tellern verteilen und mit dem Joghurt genießen.
+
+## Tipps
+- Den Blumenkohl in gleich große Röschen teilen, dann ist alles zur selben Zeit gar.
+- Mit frischem Koriander und einem Spritzer Zitrone servieren.

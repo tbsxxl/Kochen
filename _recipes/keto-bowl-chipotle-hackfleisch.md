@@ -31,3 +31,7 @@ ingredients:
 4. Eine große Pfanne ohne Fettzugabe erhitzen. Hackfleisch und restliche Zwiebeln darin 4–5 Min anbraten. Chipotle Paste und Hälfte Tomatenmark zugeben und 30 Sek. anbraten.
 5. Pfanneninhalt mit Wasser ablöschen und 1 Min kochen. Mit Salz und Pfeffer abschmecken.
 6. Salat auf tiefe Teller verteilen. Chipotle-Hackfleisch, Salsa, Avocado, geriebenen Cheddar und Olivenöl beträufeln, darauf anrichten und nach Belieben mit restlichem Koriander und Chili-Mix toppen.
+
+## Tipps
+- Die Bowl lässt sich gut vorbereiten: Hack und Gemüse getrennt aufbewahren und erst beim Anrichten zusammenstellen.
+- Avocado erst kurz vor dem Essen aufschneiden, damit sie nicht braun wird.

@@ -111,6 +111,30 @@ const id1 = await call("POST", "/api/ideas", { uid: "gast", body: ideasBody, ip:
 assert.equal(id1.status, 200); assert.equal(id1.data.picks.length, 1, "nur Rezepte aus der Liste"); assert.equal(id1.data.picks[0].why, "Linsen und Soße passen.");
 assert.equal(id1.data.idea.title, "Linsensuppe"); assert.equal(sent.output_config.format.type, "json_schema");
 assert.doesNotMatch(sent.messages[0].content, /javascript/, "ungültige Rezept-ids fliegen raus");
+// --- Import ohne schema.org (F57) ---
+const page = `<html><head><meta property="og:title" content="x"></head><body><nav>Menü</nav><article><h1>Omas Gulasch</h1><p>${"Eine lange Geschichte. ".repeat(20)}</p><ul><li>1 kg Rindergulasch</li><li>2 Zwiebeln</li></ul><ol><li>Fleisch anbraten.</li></ol></article><script>var x=1</script></body></html>`;
+const fetch2 = globalThis.fetch;
+globalThis.fetch = async (url, init) => String(url).startsWith("https://rezepte.example/") ? new Response(page, { status: 200, headers: { "Content-Type": "text/html" } }) : fetch2(url, init);
+reply = { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ isRecipe: true, title: "Gulasch", subtitle: "mit Sauce", time: "ca. 2 Std", servings: 4, category: "Schmorgerichte", categories: ["Rind", "Unsinn"], ingredients: ["1 kg Rindergulasch", "2 Zwiebeln"], steps: ["1. Fleisch anbraten."], tips: [] }) }] };
+const imp = await call("POST", "/api/import", { uid: "gast", body: { url: "https://rezepte.example/gulasch" }, ip: "6.6.6.1" });
+assert.equal(imp.status, 200, JSON.stringify(imp.data)); assert.equal(imp.data.viaText, true); assert.equal(imp.data.subtitle, "mit Soße");
+assert.deepEqual(imp.data.categories, ["Rind"], "nur bekannte Kategorien"); assert.equal(imp.data.steps[0], "Fleisch anbraten.", "ohne Nummer");
+assert.match(sent.messages[0].content, /Omas Gulasch/); assert.doesNotMatch(sent.messages[0].content, /var x=1|Menü/, "Skripte und Navigation fliegen raus");
+globalThis.fetch = fetch2;
+// --- Foto-Import mit mehreren Fotos (F58) ---
+const px = Buffer.from("fakejpeg").toString("base64");
+const ph = await call("POST", "/api/import-photo", { uid: "gast", body: { images: [{ image: px, type: "image/jpeg" }, { image: px, type: "image/png" }] }, ip: "6.6.6.2" });
+assert.equal(ph.status, 200, JSON.stringify(ph.data)); assert.equal(sent.messages[0].content.filter((x)=> x.type === "image").length, 2, "beide Fotos gehen mit");
+assert.match(sent.messages[0].content.at(-1).text, /auf 2 Fotos/);
+assert.equal((await call("POST", "/api/import-photo", { uid: "gast", body: { images: [1, 2, 3, 4].map(()=> ({ image: px })) }, ip: "6.6.6.3" })).status, 400, "höchstens drei");
+// --- Änderungsverlauf (/api/history, F63) ---
+env.GITHUB_TOKEN = "t"; let ghCalls = 0;
+globalThis.fetch = async (url, init) => { if(String(url).startsWith("https://api.github.com/repos/tbsxxl/Kochen/commits?path=_recipes%2Fdal.md")){ ghCalls++; return new Response(JSON.stringify([{ sha: "abc123", commit: { message: "Dal: Linsen\n\nDetails", author: { name: "Tobi", date: "2026-12-01T10:00:00Z" } } }]), { status: 200 }); } return realFetch(url, init); };
+assert.equal((await call("GET", "/api/history?r=dal")).status, 401, "Verlauf nur angemeldet");
+assert.equal((await call("GET", "/api/history?r=../x", { uid: "gast" })).status, 400);
+const h1 = await call("GET", "/api/history?r=dal", { uid: "gast" });
+assert.equal(h1.data.items[0].msg, "Dal: Linsen"); await call("GET", "/api/history?r=dal", { uid: "gast" });
+assert.equal(ghCalls, 1, "zwischengespeichert"); delete env.GITHUB_TOKEN;
 globalThis.fetch = realFetch; delete env.ANTHROPIC_API_KEY;
 
 // --- „Ich bin einkaufen“ (/api/household/shopping) ---
@@ -122,4 +146,4 @@ const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.
 assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
 assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen und Einkaufen-Meldung in Ordnung");
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen, Text-Import, Verlauf und Einkaufen-Meldung in Ordnung");

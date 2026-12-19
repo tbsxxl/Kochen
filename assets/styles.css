@@ -4740,4 +4740,19 @@ html.tabbarMin .tabBadge{top:-2px}
 @media (hover:none){.rowKey{display:none}}
 @media (prefers-reduced-motion:no-preference){html:not(.skin):not(.retro) .gsPanel{animation:gsIn .2s cubic-bezier(.23,1,.32,1)}}
 @keyframes gsIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.98)}to{opacity:1;transform:translateX(-50%)}}
+/* Entwürfe (F60) */
+.draftRow{display:flex;align-items:center;gap:8px}
+.draftRow .uMain{flex:1 1 auto;min-width:0}
+.draftBtn{min-height:44px;flex:0 0 auto}
+/* Bildausschnitt (F61) */
+.cropRow{margin-top:10px}
+.cropRange{width:100%;min-height:44px;accent-color:var(--leaf)}
+/* Änderungsverlauf (F63) */
+.histBody{overflow:auto;min-height:0}
+.histList{list-style:none;margin:0;padding:0}
+.histRow{border-top:1px solid var(--line)}
+.histLink{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:10px 0;color:inherit;text-decoration:none}
+.histDate{font-size:var(--fs12);color:var(--sub2)}
+.histMsg{font-size:var(--fs16)}
+.histBy{font-size:var(--fs14);color:var(--sub2)}
 

@@ -40,3 +40,7 @@ prep:
 6. Soße ca. 10 Min reduzieren, dann die Spieße zugeben.
 7. Auf kleinster Stufe ca. 90 Min köcheln lassen.
 8. Spieße mit der Soße anrichten und servieren.
+
+## Tipps
+- Die Spieße mit kleinen Lücken zwischen den Stücken stecken, dann garen sie gleichmäßiger.
+- Die Soße schmeckt am nächsten Tag noch runder und hält sich ein paar Tage im Kühlschrank.

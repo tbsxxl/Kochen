@@ -9,6 +9,7 @@ tags: ["karibisch", "high-protein"]
 time: "20–30 Min"
 image: /recipes/images/karibischer-haehnchensalat-mvv04l3x.jpg
 servings: 4
+sides: ["ciabatta", "pita"]
 ingredients:
   - { qty: 700, unit: "g", item: "Hähnchenbrustfilet" }
   - { qty: 780, unit: "g", item: "schwarze Bohnen" }
@@ -34,3 +35,7 @@ ingredients:
 4. **Bohnen anbraten**: Olivenöl in einer Pfanne erhitzen. Bohnen, Zwiebel, Knoblauch und die restliche Gewürzmischung darin 5-6 Min anbraten. Mit Salz und Pfeffer abschmecken.
 5. **Hähnchen anbraten**: Olivenöl in einer zweiten Pfanne erhitzen. Hähnchen darin 2-3 Min je Seite braten, bis es innen nicht mehr rosa ist. Salat, Kirschtomaten und die Bohnenpfanne mit der Hälfte des Dressings vermengen.
 6. **Anrichten**: Hähnchenbrust in Streifen schneiden. Salat auf Tellern verteilen, Hähnchen daraufanrichten, mit Erdnüssen toppen und mit dem restlichen Dressing genießen.
+
+## Tipps
+- Das Hähnchen kurz ruhen lassen, bevor es in Streifen geschnitten wird – so bleibt es saftig.
+- Das Dressing erst kurz vor dem Servieren über den Salat geben.

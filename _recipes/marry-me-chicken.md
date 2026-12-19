@@ -29,3 +29,7 @@ ingredients:
 4. Hähnchenbrust salzen. In einer großen Pfanne etwas Öl erhitzen. Hähnchenbrust und Zwiebel 2–3 Min je Seite anbraten. Restlichen Knoblauch zugeben und alles mit 1 EL Mehl bestäuben.
 5. Pfanneninhalt mit Tomatenwürfeln, Hühnerbrühe, restlicher Kräutermischung und 50 ml Wasser ablöschen, abgedeckt 4–6 Min köcheln lassen, bis eine cremige Konsistenz entsteht. Crème fraîche und Tomatenpesto unterrühren, Hähnchen in Scheiben schneiden und zurück in die Soße geben, bis es nicht mehr rosa ist. Mit Salz und Pfeffer abschmecken.
 6. Kartoffeln, Brokkoli und Hähnchen auf Teller anrichten. Mit der Soße servieren.
+
+## Tipps
+- Die Hähnchenbrust vor dem Anbraten gut trocken tupfen, dann bekommt sie mehr Farbe.
+- Dazu passt Ciabatta zum Auftunken der Soße.

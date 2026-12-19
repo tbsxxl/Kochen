@@ -34,3 +34,7 @@ prep:
 5. Viertel wenden und weitere 10 Min backen.
 6. In Stücke reißen/teilen, mit Zucker bestreuen und im Ofen karamellisieren lassen.
 7. Mit Puderzucker bestäubt servieren (optional mit Pflaumenkompott).
+
+## Tipps
+- Das Eiweiß nur so lange schlagen, bis es glänzt und weiche Spitzen zieht – zu steif lässt es sich schlecht unterheben.
+- Dazu passen Apfelmus oder Zwetschgenröster.

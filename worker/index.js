@@ -124,6 +124,7 @@ async function route(request, env, url){
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
   if(p === "/api/household/shopping" && m === "POST") return householdShopping(request, env);
   if(p === "/api/ideas" && m === "POST") return cookIdeas(request, env);
+  if(p === "/api/history" && m === "GET") return recipeHistory(request, env, url);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
   if(p === "/api/ask" && m === "POST") return cookAsk(request, env);
@@ -890,10 +891,14 @@ async function cookIdeas(request, env){
 async function recipePhotoImport(request, env){
   const s = await requireSession(request, env);
   if(!env.ANTHROPIC_API_KEY) fail("Der Foto-Import ist noch nicht eingerichtet.", 412);
-  const b = await readJson(request, 8_000_000);
-  const type = /^image\/(jpeg|png|webp)$/.test(String(b.type || "")) ? b.type : "image/jpeg";
-  const data = String(b.image || "").replace(/^data:[^,]*,/, "");
-  if(!data || data.length > 7_000_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) fail("Das Foto ist zu groß oder beschädigt.");
+  const b = await readJson(request, 16_000_000);
+  // Mehrere Fotos (Dez. 2026, 100er-Liste F58): `images: [{ image, type }]` (höchstens 3, z. B. Rezept über zwei Buchseiten) oder wie bisher eins
+  const raw = Array.isArray(b.images) && b.images.length ? b.images.slice(0, 3) : [{ image: b.image, type: b.type }];
+  const pics = raw.map((x)=> ({ type: /^image\/(jpeg|png|webp)$/.test(String(x && x.type || "")) ? x.type : "image/jpeg", data: String(x && x.image || "").replace(/^data:[^,]*,/, "") }));
+  if(Array.isArray(b.images) && b.images.length > 3) fail("Höchstens drei Fotos auf einmal.");
+  let total = 0;
+  for(const p of pics){ total += p.data.length; if(!p.data || p.data.length > 7_000_000 || !/^[A-Za-z0-9+/=]+$/.test(p.data)) fail("Ein Foto ist zu groß oder beschädigt."); }
+  if(total > 15_000_000) fail("Die Fotos sind zusammen zu groß.");
   const dayKey = `photoimp:${s.uid}:${new Date().toISOString().slice(0, 10)}`;
   const used = Number(await env.KV.get(dayKey)) || 0;
   if(used >= 20) fail("Für heute sind genug Fotos gelesen (20). Morgen geht es weiter.", 429);
@@ -916,8 +921,8 @@ async function recipePhotoImport(request, env){
         output_config: { effort: "low", format: { type: "json_schema", schema } },
         system: PHOTO_PROMPT,
         messages: [{ role: "user", content: [
-          { type: "image", source: { type: "base64", media_type: type, data } },
-          { type: "text", text: "Übertrage dieses Rezept." }
+          ...pics.map((p)=> ({ type: "image", source: { type: "base64", media_type: p.type, data: p.data } })),
+          { type: "text", text: pics.length > 1 ? `Übertrage dieses Rezept. Es steht auf ${pics.length} Fotos in dieser Reihenfolge; setze es zu einem Rezept zusammen.` : "Übertrage dieses Rezept." }
         ] }]
       })
     });
@@ -998,7 +1003,7 @@ function isPrivateHost(u){
 }
 
 async function recipeImport(request, env){
-  await requireSession(request, env);
+  const s = await requireSession(request, env);
   const { url: target } = await readJson(request);
   let u;
   try{ u = new URL(String(target || "").trim()); }catch{ fail("Bitte einen gültigen Link einfügen."); }
@@ -1011,7 +1016,11 @@ async function recipeImport(request, env){
     try{ recipe = findRecipe(JSON.parse(m[1].trim())); }catch{}
     if(recipe) break;
   }
-  if(!recipe) fail("Auf dieser Seite wurde kein Rezept gefunden. Nicht jede Seite stellt ihre Rezepte maschinenlesbar bereit.", 404);
+  // Ohne schema.org-Daten (Dez. 2026, 100er-Liste F57): sichtbaren Seitentext an Claude geben (wie beim Foto-Import, Hausstil)
+  if(!recipe){
+    if(!env.ANTHROPIC_API_KEY) fail("Auf dieser Seite wurde kein Rezept gefunden. Nicht jede Seite stellt ihre Rezepte maschinenlesbar bereit.", 404);
+    return json(await importFromText(env, s, html, u));
+  }
 
   const yieldRaw = Array.isArray(recipe.recipeYield) ? recipe.recipeYield[0] : recipe.recipeYield;
   const servings = Number(String(yieldRaw || "").match(/\d+/)?.[0]) || 2;
@@ -1040,6 +1049,50 @@ async function recipeImport(request, env){
     }catch{}
   }
   return json(out);
+}
+
+const PAGE_PROMPT = PHOTO_PROMPT.replace(/^Du liest ein Foto[^\n]*/, "Du liest den Text einer Webseite mit einem Rezept (Blog, Zeitschrift, Shop) und überträgst das Rezept für ein persönliches deutsches Kochbuch. Lass Werbung, Geschichten und Kommentare weg; formuliere die Schritte knapp in eigenen Worten.")
+  .replace("Ist auf dem Foto kein Rezept", "Steht auf der Seite kein Rezept").replace("Schreib Unleserliches nicht dazu, sondern lass es weg. ", "");
+function pageText(html){
+  return html.replace(/<(script|style|noscript|svg|nav|footer|header|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<br\s*\/?>|<\/(p|li|h\d|div|tr)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#039;/g, "'").replace(/&lt;/g, "‹").replace(/&gt;/g, "›")
+    .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+}
+async function importFromText(env, s, html, u){
+  const text = pageText(html).slice(0, 40000);
+  if(text.length < 200) fail("Auf dieser Seite wurde kein Rezept gefunden.", 404);
+  await aiBudget(env, s);
+  const str = { type: "string" }, strs = { type: "array", items: str };
+  const schema = { type: "object", additionalProperties: false,
+    required: ["isRecipe", "title", "subtitle", "time", "servings", "category", "categories", "ingredients", "steps", "tips"],
+    properties: { isRecipe: { type: "boolean" }, title: str, subtitle: str, time: str, servings: { type: "integer" },
+      category: { type: "string", enum: [...PHOTO_CATS, ""] }, categories: { type: "array", items: { type: "string", enum: PHOTO_CATS } },
+      ingredients: strs, steps: strs, tips: strs } };
+  const r = await claudeJson(env, { system: PAGE_PROMPT, schema, maxTokens: 16000, what: "Der Rezept-Leser", content: `Adresse: ${u.toString()}\n\n${text}` });
+  if(!r.isRecipe || !(r.ingredients || []).length) fail("Auf dieser Seite wurde kein Rezept gefunden.", 404);
+  const clip = (x, n)=> sosse(String(x || "").replace(/[<>]/g, "").slice(0, n).trim());
+  const out = {
+    title: clip(r.title, 80), subtitle: clip(r.subtitle, 120), time: clip(r.time, 60),
+    servings: Math.max(1, Math.min(24, Number(r.servings) || 2)),
+    category: PHOTO_CATS.includes(r.category) ? r.category : "",
+    categories: (r.categories || []).filter(c => PHOTO_CATS.includes(c) && c !== r.category).slice(0, 3),
+    tags: [], ingredients: (r.ingredients || []).map(x => clip(x, 200)).filter(Boolean).slice(0, 60),
+    steps: (r.steps || []).map(x => tidyStep(clip(x, 1200)).replace(/^\d+[.)]\s*/, "")).filter(Boolean).slice(0, 40),
+    tips: (r.tips || []).map(x => clip(x, 400)).filter(Boolean).slice(0, 10),
+    source: u.toString(), sourceName: sourceName(u.hostname), viaText: true
+  };
+  // Foto aus og:image
+  const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if(og){
+    try{
+      const img = new URL(og[1].replace(/&amp;/g, "&"), u);
+      if(!env.ALLOW_LOCAL_IMPORT && isPrivateHost(img)) throw 0;
+      const { buf: ib, type } = await fetchLimited(img.toString(), 8_000_000, "image/*");
+      if(/^image\//.test(type)){ let b = ""; for(let i = 0; i < ib.length; i += 0x8000) b += String.fromCharCode.apply(null, ib.subarray(i, i + 0x8000)); out.image = { type, data: btoa(b) }; }
+    }catch{}
+  }
+  return out;
 }
 
 async function notifyShoppingAdded(request, env, s, hh, before, after){
@@ -1302,6 +1355,24 @@ function imageFiles(img, stem){
   return { files, imagePath: `/recipes/images/${stem}.jpg` };
 }
 
+// Änderungsverlauf eines Rezepts (Dez. 2026, 100er-Liste F63): Commits zu _recipes/<name>.md aus der GitHub-API, 6 Std zwischengespeichert
+// (`hist:<name>`). Nur angemeldet (das Repo ist öffentlich, aber so bleibt die API-Grenze des Tokens unberührt von Fremden).
+async function recipeHistory(request, env, url){
+  await requireSession(request, env);
+  const name = String(url.searchParams.get("r") || "");
+  if(!/^[a-z0-9-]{1,120}$/.test(name)) fail("Unbekanntes Rezept.");
+  const key = `hist:${name}`, cached = await env.KV.get(key, "json");
+  if(cached) return json(cached);
+  const gh = github(env);
+  const list = await gh.api(`/commits?path=${encodeURIComponent(`_recipes/${name}.md`)}&sha=${encodeURIComponent(gh.branch)}&per_page=30`, { allow404: true }) || [];
+  const out = { items: (Array.isArray(list) ? list : []).map((c)=> ({
+    sha: String(c.sha || "").slice(0, 40), date: c.commit && c.commit.author && c.commit.author.date || "",
+    msg: String(c.commit && c.commit.message || "").split("\n")[0].slice(0, 140),
+    by: /claude|bot/i.test(String(c.commit && c.commit.author && c.commit.author.name || "")) ? "Kochbuch" : String(c.commit && c.commit.author && c.commit.author.name || "").slice(0, 40)
+  })) };
+  await env.KV.put(key, JSON.stringify(out), { expirationTtl: 6 * 3600 });
+  return json(out);
+}
 function github(env){
   if(!env.GITHUB_TOKEN) fail("GITHUB_TOKEN ist in Cloudflare noch nicht hinterlegt.", 503);
   return new GitHub(env.GITHUB_TOKEN, env.GITHUB_REPO || "tbsxxl/Kochen", env.GITHUB_BRANCH || "main", env.GITHUB_API);
@@ -1392,6 +1463,9 @@ function fmString(md, key){
 async function recipeUpload(request, env){
   const s = await requireOwner(request, env);
   const body = await readJson(request, 15_000_000);
+  // Warteschlange ohne Netz (Dez. 2026, F62): dieselbe Sendung (clientId) nicht zweimal committen, falls die erste Antwort unterwegs verloren ging
+  const cid = /^[a-z0-9]{8,40}$/.test(String(body.clientId || "")) ? `upl:${body.clientId}` : "";
+  if(cid){ const done = await env.KV.get(cid, "json"); if(done) return json({ ...done, repeated: true }); }
   const r = validateRecipe(body);
   const gh = github(env);
   // Freigabe eines Vorschlags: Autor ist die Person, die ihn eingereicht hat
@@ -1418,6 +1492,7 @@ async function recipeUpload(request, env){
     await changePending(env, -1);
     notifyLater(request, env, sug.uid, { title: "Dein Rezept ist im Kochbuch 🎉", body: `${r.title} – in ein paar Minuten online`, url: `/rezepte/${slug}/`, tag: `sug-${sug.id}` });
   }
+  if(cid) await env.KV.put(cid, JSON.stringify({ ok: true, slug, url: `/rezepte/${slug}/`, commit: sha }), { expirationTtl: 3 * 86400 });
   return json({ ok: true, slug, url: `/rezepte/${slug}/`, commit: sha });
 }
 

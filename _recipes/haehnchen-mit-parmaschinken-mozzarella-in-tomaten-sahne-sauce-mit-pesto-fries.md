@@ -41,3 +41,7 @@ ingredients:
 5. Soße über das Fleisch geben und ca. 25 Min backen.
 6. Fries parallel zubereiten (nach Packung / im Ofen / Airfryer).
 7. Servieren: Hähnchen mit Soße anrichten, Pesto darüber geben, mit Fries servieren.
+
+## Tipps
+- Den Parmaschinken fest um die Brust wickeln und die Naht nach unten legen – so hält er beim Backen.
+- Statt Pesto-Fries passt auch Ciabatta zum Auftunken der Soße.

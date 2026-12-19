@@ -33,3 +33,7 @@ ingredients:
 3. Sobald das Fleisch Farbe angenommen hat und die Flüssigkeit verdampft ist, Zwiebel, Knoblauch, Karotte, Senf und Tomatenmark zugeben und kurz weiterbraten.
 4. Mit dem Bier ablöschen und einkochen lassen. Mit der Gemüsebrühe auffüllen und mit Deckel ca. 1 Std köcheln lassen.
 5. Etwa 5 Min vor Ende der Garzeit Crème fraîche einrühren und nach Bedarf mit etwas Soßenbinder andicken. Vor dem Servieren noch einmal abschmecken.
+
+## Tipps
+- Ein dunkles Bier (Schwarzbier, Bockbier) gibt mehr Tiefe als ein helles; sehr herbe Biere können bitter werden.
+- Am nächsten Tag aufgewärmt schmeckt das Gulasch noch runder.

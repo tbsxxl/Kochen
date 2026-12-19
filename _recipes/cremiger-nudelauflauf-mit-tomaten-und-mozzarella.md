@@ -35,3 +35,7 @@ ingredients:
 6. Nudeln abgießen und zur Soße geben. Von der Hitze nehmen, Tomaten und die Hälfte des Mozzarellas unterheben, Basilikum unterheben.
 7. In Auflaufform füllen, restlichen Mozzarella darüber streuen.
 8. Bei 200 °C Ober-/Unterhitze bzw. 180 °C Umluft ca. 20 Min gratinieren.
+
+## Tipps
+- Die Nudeln 2 Min kürzer garen als angegeben – im Ofen ziehen sie noch nach.
+- Den Mozzarella gut abtropfen lassen, sonst wird der Auflauf wässrig.

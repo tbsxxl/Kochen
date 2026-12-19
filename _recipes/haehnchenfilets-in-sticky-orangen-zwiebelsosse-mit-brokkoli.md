@@ -33,3 +33,7 @@ ingredients:
 4. Hähncheninnenfilets salzen. In einer großen Pfanne 1 EL Öl erhitzen. Innenfilets rundum 4–5 Min braten, bis das Fleisch innen nicht mehr rosa ist. Herausnehmen.
 5. In der großen Pfanne 1 EL Butter zerlassen. Zwiebel darin 3–4 Min anschwitzen. Mit der vorbereiteten Soße ablöschen und weitere 2–3 Min köcheln lassen, bis die Soße leicht eindickt. Zum Schluss Hähnchen zurück in die Pfanne geben.
 6. Kartoffelspalten auf Teller verteilen. Sticky Hähnchen mit Soße und Brokkoli daneben anrichten.
+
+## Tipps
+- Die Soße bei mittlerer Hitze einkochen lassen, bis sie glänzt – zu starke Hitze lässt den Zucker anbrennen.
+- Ein Abrieb von unbehandelter Orange zum Schluss macht das Aroma frischer.

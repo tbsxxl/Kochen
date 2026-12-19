@@ -266,6 +266,7 @@ layout: default
     <a class="sheetRow" id="sheetTogetherBtn" href="{{ '/zusammen-kochen/' | relative_url }}?r={{ page.url | relative_url | uri_escape }}&amp;pick=1"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="3" y="4" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><path d="M11 8h4a2 2 0 012 2v2M13 16H9a2 2 0 01-2-2v-2"/></svg></span><span>Mit einem anderen Rezept zusammen kochen</span></a>
     <a class="sheetRow" id="sheetMenuBtn" href="{{ '/menues/' | relative_url }}?add={{ page.url | relative_url | uri_escape }}"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M5 3v18M5 3h11a3 3 0 013 3v12a3 3 0 01-3 3H5M9 8h6M9 12h6M9 16h3"/></svg></span><span>Zu einem Menü hinzufügen</span></a>
     <button class="sheetRow" id="sheetColBtn" type="button" aria-haspopup="dialog"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M4 4h6l2 3h8v12a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M12 11v6M9 14h6"/></svg></span><span>In eine Sammlung</span></button>
+    <button class="sheetRow" id="sheetHistBtn" type="button" aria-haspopup="dialog" hidden><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span>Änderungsverlauf</span></button>
     <button class="sheetRow" id="sheetWishBtn" type="button" role="switch" aria-checked="false"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span><span data-label>Hätte ich gern</span></button>
     <button class="sheetRow" id="undoCookedBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></span><span>„Gekocht“ zurücknehmen</span></button>
     {%- assign pdf_name = page.url | slugify | remove_first: "rezepte-" | append: ".pdf" -%}
@@ -337,6 +338,17 @@ layout: default
     <ul class="nutriRows" id="nutriRows"></ul>
     <p class="sub nutriFoot">Grob geschätzt aus Durchschnittswerten je 100 g roh. Marinaden und Panaden zählen nur teilweise, Frittieröl kaum.</p>
   </div>
+</section>
+
+<!-- Änderungsverlauf (Dez. 2026, F63) -->
+<div class="sheetOverlay" id="histSheetOverlay"></div>
+<section class="sheet" id="histSheet" aria-labelledby="histSheetTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <h2 class="sheetTitle" id="histSheetTitle">Änderungsverlauf</h2>
+    <button class="navIconBtn pressable" id="histSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody histBody"><ul class="histList" id="histList" aria-live="polite"></ul></div>
 </section>
 
 <!-- Sammlungen (Dez. 2026, E51) -->

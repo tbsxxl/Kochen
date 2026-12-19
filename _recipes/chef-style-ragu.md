@@ -55,3 +55,7 @@ prep:
 9. Topf abdecken und im Ofen bei 120 °C ca. 4½ Stunden sanft garen; gelegentlich umrühren.
 10. Gastrique: Balsamicoessig und Zucker kurz aufkochen und leicht eindicken lassen.
 11. Lorbeer und Parmesanrinde entfernen. Mit Salz abschmecken und mit Milch, kalter Butter und Gastrique schrittweise fertigstellen.
+
+## Tipps
+- Je länger das Ragù leise köchelt, desto feiner wird es; bei Bedarf einen Schluck Wasser oder Brühe nachgießen.
+- Das Ragù lässt sich portionsweise gut einfrieren.

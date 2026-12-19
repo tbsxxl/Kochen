@@ -42,3 +42,7 @@ ingredients:
 4. Tortilla in die Pfanne legen. Schichten: Käse → Hähnchen/Gemüse → Käse. Zweite Tortilla auflegen (oder als Halbmond klappen).
 5. 2–3 Min pro Seite ausbacken, bis goldbraun und Käse geschmolzen.
 6. Dip verrühren und mit der Quesadilla servieren.
+
+## Tipps
+- Die Quesadillas nicht überfüllen, dann lassen sie sich leichter wenden.
+- Mit einem Teller als Deckel und einem schnellen Dreh gelingt das Wenden ohne Bruch.

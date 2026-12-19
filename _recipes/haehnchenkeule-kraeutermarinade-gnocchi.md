@@ -30,3 +30,7 @@ ingredients:
 4. **Mozzarella**: Mozzarella in kleine Stücke zupfen und in einer Schüssel mit der Hälfte der Basilikumstreifen, Salz und Pfeffer vermengen.
 5. **Gnocchi fertigstellen**: Basilikumstiele aus der Soße nehmen. Gnocchi unterrühren und 1 Min mit erhitzen.
 6. **Anrichten**: Hähnchenkeulen mit den Gnocchi auf Teller geben, mit Mozzarella toppen und mit dem restlichen Basilikum bestreuen.
+
+## Tipps
+- Die Keulen am besten schon morgens marinieren – dann zieht das Aroma tiefer ein.
+- Für knusprige Haut die Keulen im Ofen nicht zudecken.

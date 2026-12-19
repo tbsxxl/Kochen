@@ -25,3 +25,7 @@ ingredients:
 4. Ketchup zugeben und alles gründlich vermischen. 1 TL Worcestershiresauce zugeben, abschmecken. Bei Bedarf auf 2 TL erhöhen.
 5. Weitere 5–10 Minuten sanft köcheln lassen.
 6. Optional mit etwas Salz abschmecken.
+
+## Tipps
+- Die Soße hält sich gut verschlossen im Kühlschrank etwa eine Woche.
+- Schärfe mit Cayennepfeffer oder Chili nach Geschmack anpassen.

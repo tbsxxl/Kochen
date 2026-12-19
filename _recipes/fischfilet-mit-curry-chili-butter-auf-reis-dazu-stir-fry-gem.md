@@ -34,3 +34,7 @@ ingredients:
 4. In einer zweiten großen Pfanne 1 EL Öl erhitzen. Fisch 1–2 Min je Seite braten, bis er innen nicht mehr glasig ist. 1 EL Butter und nach Belieben Chili-Mix (Achtung: scharf!) zugeben und den Fisch damit beträufeln.
 5. Unter den fertig gegarten Reis 1 EL Butter rühren.
 6. Reis mit Gemüse, Fisch und Chili-Butter auf Tellern anrichten.
+
+## Tipps
+- Die Curry-Chili-Butter lässt sich vorbereiten und gekühlt ein paar Tage aufheben.
+- Den Fisch nur kurz braten – er ist gar, wenn er sich mit der Gabel leicht teilen lässt.

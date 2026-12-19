@@ -31,3 +31,7 @@ ingredients:
 4. Die Pfanne mit dem Bratensatz erneut erhitzen. Knoblauch, Zwiebel und Harissa-Gewürz darin 2–3 Min farblos anschwitzen. Pfanneninhalt mit 1 TL Honig und 100 ml Wasser ablöschen und 2–3 Min einköcheln. Mit Salz und Pfeffer würzen.
 5. Entenbrust in Scheiben schneiden.
 6. Kartoffeln, Zucchini und Entenbrust auf Teller verteilen. Mit der Soße beträufeln und mit Petersilie bestreuen.
+
+## Tipps
+- Die Entenbrust auf der Hautseite in der kalten Pfanne beginnen – so schmilzt das Fett langsam aus und die Haut wird knusprig.
+- Das ausgelassene Entenfett aufheben, es eignet sich gut für Bratkartoffeln.

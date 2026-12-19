@@ -42,3 +42,7 @@ prep:
 8. Spaghetti in reichlich gesalzenem Wasser al dente kochen. Eine Tasse Kochwasser auffangen.
 9. Spaghetti abgießen, mit etwas Bolognese, Parmesan und Olivenöl vermengen. Falls nötig etwas Kochwasser zufügen.
 10. Anrichten, großzügig Bolognese daraufgeben, mit Parmesan bestreuen und optional mit einem Rosmarinzweig dekorieren.
+
+## Tipps
+- Ist die Bolognese nach der Stunde noch zu flüssig, die letzten 15 Min ohne Deckel weitergaren.
+- Rosmarin sparsam dosieren – er wird beim Schmoren intensiver.

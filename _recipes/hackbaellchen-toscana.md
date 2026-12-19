@@ -41,3 +41,7 @@ airfryer:
 4. Soße über die Hackbällchen gießen. Mozzarella in Scheiben schneiden und darauf verteilen.
 5. Bei 175 °C Umluft 30–40 Min backen (Käse nicht zu dunkel werden lassen).
 6. Dazu passt Reis.
+
+## Tipps
+- Mit feuchten Händen formen die Bällchen sich leichter und bleiben glatt.
+- Die Bällchen nicht zu oft wenden, damit sie in der Pfanne nicht zerfallen.

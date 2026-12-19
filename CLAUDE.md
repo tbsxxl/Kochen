@@ -163,6 +163,22 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Startseite** (home-more.js): „Neu für dich“ (Front Matter `date` der letzten 45 Tage, noch nie gekocht; `d` in `#homeData`) und ein Monatsthema
   (`THEME`, z. B. „Festlich im Dezember“: Schmorgerichte, Wochenendprojekte, Süßes, Ente; täglich andere drei).
 
+## Hochladen & Pflege (Dez. 2026, 100er-Liste F)
+
+- **Import ohne schema.org**: findet `/api/import` keine JSON-LD-Daten, geht der sichtbare Seitentext (`pageText()`, ohne Skripte/Navigation, 40 000 Zeichen)
+  an Claude (`importFromText()`, `PAGE_PROMPT` = Foto-Hausstil, Schritte in eigenen Worten), Foto aus `og:image`; Antwort trägt `viaText: true`
+  und füllt auch Untertitel, Kategorien, Tipps. Zählt zum KI-Tageskontingent.
+- **Mehrere Fotos** beim Foto-Import (`images: [{ image, type }]`, höchstens 3, zusammen ≤ 15 MB; Knopf „Aus Fotos übernehmen“).
+- **Doppelt?** Das Formular warnt bei gleichem/fast gleichem Namen oder ≥ 70 % gleichen Zutaten (`dupData` aus `recipes-min.json`, `U.fuzzy`).
+- **Entwürfe** (`kochbuch.ui.uploadDrafts`, höchstens 10, nur Gerät): „Als Entwurf ablegen und neu anfangen“, oben „Entwürfe“ mit Weiterarbeiten/Löschen.
+- **Bildausschnitt** beim Foto: Format (wie fotografiert · 16:9 · 4:3 · quadratisch) + Regler für die Lage (`cropBox()` in upload.js).
+- **Ohne Netz**: Hochladen landet in IndexedDB `kochbuch-queue` und geht beim nächsten Öffnen von „Hochladen“ bzw. bei `online` raus (`flushQueue()`);
+  `clientId` verhindert doppelte Commits (`upl:<id>` im Worker, 3 Tage).
+- **Änderungsverlauf** (Rezept → Mehr, nur angemeldet): `GET /api/history?r=<name>` → Commits aus der GitHub-API, 6 Std im KV (`hist:<name>`).
+- **Tipps** für alle Rezepte (Dez. 2026 bei 62 nachgetragen, gegen die Schritte geprüft); Quellen wurden nicht erfunden. Karibischer Hähnchensalat hat jetzt Beilagen.
+- **recipe-check.js** prüft zusätzlich: `date`, nur ein Schritt, doppelte Zutat im selben Abschnitt, Einheit ohne Menge, `heat`/`fridge`/`allergens`,
+  „keine Tipps“ und „keine Sättigungsbeilage“ (·, außer Keto/Low-Carb).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

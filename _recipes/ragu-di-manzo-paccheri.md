@@ -44,3 +44,7 @@ prep:
 4. **Pasta kochen**: Etwa 15 Min vor Ende der Garzeit reichlich Wasser für die Pasta aufsetzen und kräftig salzen. In den letzten 5 Min der Garzeit die Paccheri ins kochende, kräftig gesalzene Wasser geben und 3-5 Min bissfest garen, danach durch ein Sieb abgießen.
 5. **Fleisch zupfen**: Nach der Garzeit das Rindersteak im Topf mit zwei Gabeln zerrupfen und die Soße mit Salz, Pfeffer und Zucker abschmecken. Ist die Soße zu dickflüssig, weitere 5 Min ohne Deckel köcheln lassen.
 6. **Anrichten**: Pasta auf tiefen Tellern verteilen, Ragù darüberverteilen und mit Grana Padano garnieren.
+
+## Tipps
+- Das Fleisch in kleinen Portionen kräftig anbraten – die Röstaromen machen das Ragù.
+- Das Ragù lässt sich gut am Vortag schmoren und einfrieren.

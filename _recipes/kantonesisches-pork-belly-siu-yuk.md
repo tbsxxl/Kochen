@@ -39,3 +39,7 @@ airfryer:
 4. **Schwarte trocknen**: Den Bauch mit der Schwarte nach oben drehen, großzügig mit grobem Meersalz bestreuen und 10 Min unabgedeckt ruhen lassen. Das Salz mit einem Messer abschaben und die Schwarte trockentupfen. Den Reisessig mit dem Rücken eines Löffels gleichmäßig auf der Schwarte verteilen.
 5. **Kühl ruhen lassen**: Zwei Lagen Alufolie übereinanderlegen, die 8-10 cm größer sind als der Bauch. Den Bauch mit der Schwarte nach oben in die Mitte legen und die Ränder der Folie zu einer Wanne hochfalten, die bis zur Schwarte reicht; Ecken gut zusammendrücken. Auf ein Blech setzen und mindestens 12 Std im Kühlschrank durchtrocknen lassen.
 6. **Rösten**: Backofen auf 190 °C vorheizen. 200 ml Wasser in eine tiefe Fettpfanne geben, ein Gitter daraufsetzen und den Bauch mitsamt Folienwanne daraufstellen. Bei 175 °C 20 Min rösten, dann die Temperatur auf 200 °C erhöhen und weitere 35 Min rösten, bis die Schwarte knusprig ist. Vorsichtig aus dem Ofen nehmen, 1 Std ruhen lassen und erst dann aufschneiden.
+
+## Tipps
+- Die Schwarte vor dem Backen mit vielen feinen Löchern versehen und gut trocknen lassen – je trockener, desto knuspriger.
+- Zum Schneiden die Schwarte nach unten legen und mit einem schweren Messer kräftig durchdrücken.
