@@ -210,9 +210,11 @@ layout: default
     function show(pane, scroll){
       card.dataset.pane = pane;
       btns.forEach(b => { const on = b.dataset.pane === pane; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-      // War der Umschalter schon oben angeheftet, an den Anfang des Teils springen
+      // War der Umschalter schon oben angeheftet, an den Anfang des Teils springen (Lage nur beim Antippen lesen – beim Laden
+      // erzwang das eine zusätzliche Layout-Berechnung)
+      if (!scroll) return;
       const stuck = wrap.getBoundingClientRect().top <= parseFloat(getComputedStyle(wrap).top) + 1;
-      if (scroll && stuck) window.scrollTo({ top: wrap.offsetTop - parseFloat(getComputedStyle(wrap).top) + 1, behavior: 'instant' });
+      if (stuck) window.scrollTo({ top: wrap.offsetTop - parseFloat(getComputedStyle(wrap).top) + 1, behavior: 'instant' });
     }
     btns.forEach(b => b.addEventListener('click', () => show(b.dataset.pane, true)));
     // Angeheftet: ruhige Fläche hinter Titelleiste und Umschalter (statt durchscheinendem Text)
@@ -454,6 +456,7 @@ layout: default
 <script defer src="{{ '/assets/prep.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/cook-scene.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/nutrition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/subs.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/recipe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script>
   // PDF, „Als Bild teilen“ und eigene Fotos (Dez. 2026, Performance): erst nach dem Aufbau der Seite laden – oder sofort beim

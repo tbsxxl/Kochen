@@ -79,6 +79,25 @@ und `#homeRecipes` (gleiche Inhalte wie früher, ~43 KB weniger HTML).
 - **Service Worker:** `/` und `/rezeptindex/` (ohne Suchparameter) sofort aus dem Speicher, im Hintergrund aktualisiert. Speculation Rules
   holen Rezeptseiten bei Berührung vorab (`prefetch`, kein Vorab-Ausführen). „Koch Inter“ lädt beim Antippen von „Kochen“.
 
+## Performance, zweite Runde (Dez. 2026, 100er-Liste B)
+
+Gemessen mit 4-facher CPU-Drosselung (Profiler: `Profiler.start` über CDP, eigene Zeit je Funktion): Rezeptliste blockierte 249 ms → 10 ms,
+Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
+- **Nie abwechselnd lesen und schreiben** (`getBoundingClientRect`/`offsetWidth` nach `classList.add`): jede Runde erzwingt eine neue Layout-
+  Berechnung. `bxWatch()` in skins.js liest erst alle Lagen, dann setzt es Klassen (war 244 ms). Messungen beim Laden in `requestAnimationFrame`
+  schieben (`place()` in `bindSegGlide()`, `autoGrow()` nur mit Text), Lagen nur lesen, wenn sie gebraucht werden (`show()` in recipe.html).
+- **Fotofarbe** (`pick()` in recipe.js) erst in `requestIdleCallback`.
+- **Heute-Foto:** `#todayImg` hat kein `src` mehr im HTML (nur `data-src` als Rückfall), das Skript direkt danach setzt das Foto des Tages –
+  vorher lud der Browser erst das beim Bauen gewählte und dann das richtige.
+- **Skin-Vorschaubilder** (23 Stück, ~530 KB) mit `data-src`, geladen erst beim Öffnen der Skin-Auswahl – `loading="lazy"` half nicht, weil das
+  Blatt unsichtbar direkt unter dem Bildschirm liegt.
+- **Ersatz-Tabelle** in `assets/subs.js` (nur Rezeptseite, nach utils.js; `KOCHBUCH_UTILS.subFor()` ruft `window.KOCHBUCH_SUBS`).
+- **3D/Canvas sparsam:** `api.loop()` (skins.js) zeichnet nur jedes zweite Bild, wenn das Gerät über 90 Bilder keine 28/s schafft (dt zählt dann
+  doppelt); `mount3d()` (cx-hero.js) senkt unter 40/s die Auflösung auf 1×; mit „Datensparmodus“ kein 3D.
+- Bewusst **nicht** gemacht: Rezeptliste aus JSON (komprimiert nur 35 KB, Blockierzeit war die Skriptarbeit), CSS je Seitentyp (nur ~4 KB
+  komprimiert, `styles.css` bleibt dank Prüfwerten ohnehin im Speicher), `prerender` (Safari kennt Speculation Rules nicht), Schriften kürzen
+  (schon auf ~230 Zeichen). Die Schriften haben kein ⅓/⅔ – das Zeichen kommt aus der Systemschrift.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
