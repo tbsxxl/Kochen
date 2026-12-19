@@ -4550,7 +4550,7 @@ html:not(.skin):not(.retro) .catTileCount{position:absolute;top:0;right:-2px;pad
 }
 /* 10 · Kochmodus: Schrittnummer groß und dünn hinter der Überschrift (nur Orientierung, fürs Vorlesen steht „Schritt n von m“ da) */
 html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle{position:relative;isolation:isolate}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle::before{content:attr(data-n);position:absolute;z-index:-1;right:-.04em;top:-.32em;font-size:2.3em;font-weight:200;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.09);pointer-events:none}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckTitle::before{content:attr(data-n);position:absolute;z-index:-1;right:0;top:-.14em;font-size:2.3em;font-weight:200;letter-spacing:-.04em;padding-right:.04em;line-height:1;color:rgba(255,255,255,.09);pointer-events:none}
 /* 11 · Letzte Suchen unter dem Suchfeld */
 .recentSearch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .recentSearch[hidden]{display:none}
