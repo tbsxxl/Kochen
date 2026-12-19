@@ -8,6 +8,7 @@
     "kochbuch.shopsections",
     "kochbuch.ui.pantry",
     "kochbuch.spices",
+    "kochbuch.pantry",
     "kochbuch.menus",
     "kochbuch.fridge",
     "kochbuch.avoid",

@@ -249,6 +249,15 @@
     });
     // Gewürzschrank: was immer da ist, weglassen – außer jemand hat es im Vorratscheck ausdrücklich als „fehlt“ gelassen
     if(!(opts && opts.keepSpices)){ const sp = spices.get(); ings = ings.filter((i)=> !sp[spiceKey(i.item)]); }
+    // Vorrat mit Mengen (D36): nur kaufen, was fehlt
+    if(!(opts && opts.ignorePantry)) ings = ings.map((i)=>{
+      const q = tryNum(i.qty); if(q === null || q <= 0) return i;
+      const st = pantry.stockFor(i.item, i.unit); if(st === null) return i;
+      const need = baseQty(q, i.unit).q - st;
+      if(need <= 0) return null;
+      const f = fromBase(need, baseQty(1, i.unit).fam);
+      return { ...i, qty: Math.round(f.qty * 100) / 100, unit: f.unit };
+    }).filter(Boolean);
     const key = "kochbuch.shopping";
     let list = [];
     try{ list = JSON.parse(localStorage.getItem(key) || "[]"); }catch{}
@@ -315,6 +324,90 @@
     return t.replace(/([a-zäöüß]+)$/, (w)=> w === "eier" ? "ei" : w.length > 4 && /eln$|ern$/.test(w) ? w.slice(0, -1) : w.length > 4 && /en$/.test(w) ? w.slice(0, -1) : w);
   }
   const shopKey = (item, unit)=> `${nameKey(item)}|${famKey(item, unit)}`;
+  // Frisches bald verbrauchen (Dez. 2026, 100er-Liste D37): beim Abhaken (gekauft) auf der Einkaufsliste merkt sich das Gerät frische Zutaten
+  // mit Datum (`kochbuch.ui.fresh`, nur dieses Gerät). Startseite zeigt sie ab ein paar Tagen („Bald verbrauchen“), „Woche füllen“ bevorzugt
+  // Rezepte damit, „Gekocht“ mit der Zutat nimmt sie heraus. Nach 10 Tagen fallen sie weg.
+  const FRESH_KEY = "kochbuch.ui.fresh";
+  const FRESH_DAYS = [[/koriander|petersilie|basilikum|dill|schnittlauch|minze|rucola|salat|spinat|kresse|sprossen|pak choi|frühlingszwiebel|lauchzwiebel/, 3],
+    [/sahne|crème fraîche|creme fraiche|schmand|joghurt|buttermilch|mascarpone|ricotta|mozzarella|burrata|hackfleisch|hack\b|hähnchen|fisch|lachs|garnele/, 4],
+    [/champignon|pilz|zucchini|brokkoli|aubergine|paprika|tomate|porree|lauch\b|staudensellerie|ingwer|zitronengras|feta|halloumi|avocado|beeren/, 6]];
+  const freshDays = (item)=>{ const t = String(item || "").toLowerCase(); const h = FRESH_DAYS.find(([re])=> re.test(t)); return h ? h[1] : 0; };
+  const fresh = {
+    days: freshDays,
+    get(){ try{ const v = JSON.parse(localStorage.getItem(FRESH_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(FRESH_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:fresh")); },
+    bought(item){ const d = freshDays(item); if(!d) return; const f = fresh.get(); f[nameKey(shopName(item))] = { item: shopName(item), t: Date.now(), d }; fresh.set(f); },
+    remove(k){ const f = fresh.get(); delete f[k]; fresh.set(f); },
+    // Einträge, die bald weg müssen: Alter ≥ Haltbarkeit − 1 Tag, höchstens 10 Tage alt
+    soon(){ const f = fresh.get(), now = Date.now(); return Object.entries(f).map(([k, e])=> ({ k, ...e, age: Math.floor((now - e.t) / 864e5) })).filter((e)=> e.age <= 10 && e.age >= Math.max(1, (e.d || 3) - 1)).sort((a, b)=> (a.d - a.age) - (b.d - b.age)); },
+    // alle gekauften (für „Woche füllen“)
+    all(){ const f = fresh.get(), now = Date.now(); return Object.entries(f).filter(([, e])=> now - e.t < 10 * 864e5).map(([k, e])=> ({ k, ...e })); },
+    used(ings){ const f = fresh.get(); let ch = false; (ings || []).forEach((i)=>{ const k = nameKey(shopName(i && i.item || "")); if(f[k]){ delete f[k]; ch = true; } }); if(ch) fresh.set(f); }
+  };
+  // Vorrat mit Mengen (Dez. 2026, 100er-Liste D36): `kochbuch.pantry` = { <nameKey>: { item, qty, unit, u } } (synchronisiert, Datensicherung).
+  // „Zur Liste“ kauft nur, was über den Vorrat hinausgeht; „Gekocht“ zieht die verbrauchten Mengen ab. Nur gleiche Einheiten-Familie
+  // (g/kg, ml/l, EL/TL, Stück, Dose …) wird verrechnet – sonst bleibt alles wie bisher.
+  const PANTRY_KEY = "kochbuch.pantry";
+  const BASEU = { g: ["g", 1], kg: ["g", 1000], ml: ["ml", 1], l: ["ml", 1000], el: ["tl", 3], tl: ["tl", 1] };
+  function baseQty(q, unit){
+    const u = normUnit(unit), lu = u.toLowerCase(), b = BASEU[lu];
+    if(b) return { q: q * b[1], fam: b[0] };
+    return { q, fam: lu === "stk" || lu === "stück" ? "" : unitKey(u) };
+  }
+  function fromBase(q, fam){
+    if(fam === "g" || fam === "ml"){ const c = autoConvert(q, fam); return { qty: c.qty, unit: c.unit }; }
+    if(fam === "tl") return Math.abs(q / 3 - Math.round(q / 3)) < 1e-9 ? { qty: q / 3, unit: "EL" } : { qty: q, unit: "TL" };
+    return { qty: q, unit: fam ? fam[0].toUpperCase() + fam.slice(1) : "" };
+  }
+  const pantry = {
+    key: PANTRY_KEY,
+    get(){ try{ const v = JSON.parse(localStorage.getItem(PANTRY_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(PANTRY_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:pantry")); },
+    // „Reis 2 kg“, „2 kg Reis“, „3 Dosen Tomaten“ → { item, qty, unit }
+    parse(text){
+      const t = String(text || "").trim().replace(/\s+/g, " ");
+      let m = t.match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-ZäöüÄÖÜ]+\.?)?\s+(.+)$/);
+      if(m){ const u = normUnit(m[2] || ""); const known = !m[2] || BASEU[u.toLowerCase()] || /^(dose|dosen|packung|packungen|glas|gläser|bund|becher|flasche|flaschen|stück|stk|beutel|tüte|tüten)$/i.test(m[2]);
+        if(known) return { item: m[3].trim(), qty: tryNum(m[1]), unit: u };
+        return { item: `${m[2]} ${m[3]}`.trim(), qty: tryNum(m[1]), unit: "" }; }
+      m = t.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([a-zA-ZäöüÄÖÜ]+\.?)?$/);
+      if(m) return { item: m[1].trim(), qty: tryNum(m[2]), unit: normUnit(m[3] || "") };
+      return t ? { item: t, qty: null, unit: "" } : null;
+    },
+    add(item, qty, unit){
+      const p = pantry.get(), k = nameKey(shopName(item));
+      const e = p[k];
+      if(e && qty != null && e.qty != null && baseQty(1, e.unit).fam === baseQty(1, unit).fam){
+        const sum = baseQty(e.qty, e.unit).q + baseQty(qty, unit).q, f = fromBase(sum, baseQty(1, unit).fam);
+        p[k] = { ...e, qty: f.qty, unit: f.unit, u: Date.now() };
+      }else p[k] = { item: shopName(item), qty: qty == null ? null : Number(qty), unit: normUnit(unit || ""), u: Date.now() };
+      pantry.set(p); return k;
+    },
+    remove(k){ const p = pantry.get(); delete p[k]; pantry.set(p); },
+    // Vorrat für eine Zutat in derselben Einheit (Basis), sonst null
+    stockFor(item, unit){
+      const e = pantry.get()[nameKey(shopName(item))]; if(!e || e.qty == null) return null;
+      const a = baseQty(Number(e.qty) || 0, e.unit), b = baseQty(1, unit);
+      return a.fam === b.fam ? a.q : null;
+    },
+    // nach dem Kochen: verbrauchte Mengen abziehen → Liste der Änderungen [{ item, before, after }]
+    take(ings){
+      const p = pantry.get(), out = [];
+      for(const i of ings || []){
+        if(!i || sectionOf(i)) continue;
+        const q = tryNum(i.qty); if(q === null || q <= 0) continue;
+        const k = nameKey(shopName(i.item)), e = p[k]; if(!e || e.qty == null) continue;
+        const a = baseQty(Number(e.qty) || 0, e.unit), b = baseQty(q, i.unit);
+        if(a.fam !== b.fam) continue;
+        const left = Math.max(0, a.q - b.q), f = fromBase(left, a.fam);
+        out.push({ item: e.item, before: { qty: e.qty, unit: e.unit }, after: f });
+        p[k] = { ...e, qty: Math.round(f.qty * 100) / 100, unit: f.unit, u: Date.now() };
+      }
+      if(out.length) pantry.set(p);
+      return out;
+    }
+  };
+
   // b (Menge + Einheit) zu Eintrag ex addieren, in einer gemeinsamen Einheit
   function addQty(ex, q, unit){
     const a = normUnit(ex.unit), b = normUnit(unit), la = a.toLowerCase(), lb = b.toLowerCase();
@@ -652,7 +745,29 @@
     return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
   }
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
+  // Offene Einkaufsartikel (Dez. 2026, D40 + H78): Zahl am Tab „Liste“ und – in der Homescreen-App mit Mitteilungs-Erlaubnis – am App-Symbol
+  // (Badging API). Jede Änderung an `kochbuch.shopping` (egal von welchem Skript) aktualisiert sie über einen Haken an setItem.
+  let badgeT = 0;
+  function paintBadge(){
+    badgeT = 0;
+    let n = 0; try{ const l = JSON.parse(localStorage.getItem("kochbuch.shopping") || "[]"); n = Array.isArray(l) ? l.filter((e)=> e && !e.checked).length : 0; }catch{}
+    const b = document.getElementById("shopBadge"), tab = document.getElementById("shopTab");
+    if(b){ b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); }
+    if(tab) tab.setAttribute("aria-label", n ? `Liste, ${n} offen` : "Liste");
+    try{ if(navigator.setAppBadge){ n ? navigator.setAppBadge(n).catch(()=>{}) : navigator.clearAppBadge?.().catch(()=>{}); } }catch{}
+  }
+  const queueBadge = ()=>{ if(!badgeT) badgeT = setTimeout(paintBadge, 60); };
+  try{
+    const prevSet = Storage.prototype.setItem, prevRemove = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function(k, v){ prevSet.call(this, k, v); if(k === "kochbuch.shopping" && this === window.localStorage) queueBadge(); };
+    Storage.prototype.removeItem = function(k){ prevRemove.call(this, k); if(k === "kochbuch.shopping" && this === window.localStorage) queueBadge(); };
+  }catch{}
+  window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.shopping") queueBadge(); });
+  window.addEventListener("kochbuch:synced", queueBadge);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) queueBadge(); });
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintBadge, { once: true }); else paintBadge();
+
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

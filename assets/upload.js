@@ -518,7 +518,13 @@
   $("#importBtn").addEventListener("click", importFromUrl);
   $("#importUrl").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); importFromUrl(); } });
   // Über das Teilen-Menü oder einen Link direkt mit Adresse geöffnet: /neues-rezept/?import=https://…
-  if(params.get("import") && !editing) $("#importUrl").value = params.get("import");
+  // Teilen an die App (Dez. 2026, D38, manifest share_target – Android/Chrome; iOS kennt es nicht): Adresse steckt oft in `text`
+  const shared = params.get("import") || ((params.get("text") || "").match(/https?:\/\/\S+/) || [""])[0];
+  if(shared && !editing){
+    $("#importUrl").value = shared;
+    // gleich übernehmen, wenn ein Profil angemeldet ist (sonst zeigt der Knopf die Anmeldung)
+    try{ if(localStorage.getItem("kochbuch.profile")) setTimeout(importFromUrl, 300); }catch{}
+  }
 
   // ---------- Vorschlag prüfen (Besitzer) ----------
   function setupRowsUi(){

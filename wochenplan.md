@@ -38,6 +38,7 @@ permalink: /wochenplan/
 <div class="section">
   <button class="btn action" id="weekToShopping" type="button" style="width:100%">Zutaten auf die Einkaufsliste</button>
   <button class="btn btnGhost weekShareBtn" id="weekShare" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Woche als Bild teilen</button>
+  <button class="btn btnGhost weekShareBtn" id="weekIcs" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Woche in den Kalender</button>
   <p class="sub weekHint" id="weekHint"></p>
 </div>
 
@@ -50,6 +51,7 @@ permalink: /wochenplan/
     <button class="navIconBtn pressable" id="weekOptsClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody weekOptsBody">
+    <div class="weekOptsScroll">
     <div class="weekOpts">
     <label class="weekBudget"><span>Kochen</span>
       <select id="weekServ" aria-label="Portionen beim Kochen">
@@ -71,6 +73,13 @@ permalink: /wochenplan/
         <option value="">ohne</option><option value="25">höchstens 25 €</option><option value="35">höchstens 35 €</option><option value="45">höchstens 45 €</option><option value="60">höchstens 60 €</option><option value="80">höchstens 80 €</option>
       </select>
     </label>
+    </div>
+    <div class="weekTplBox">
+    <!-- Vorlagen (Dez. 2026, D48): Woche speichern und später auf freie Tage einsetzen -->
+    <h3 class="sheetGroupTitle">Vorlagen</h3>
+    <div class="weekTpl" id="weekTpl"></div>
+    <button class="btn btnGhost" id="weekTplSave" type="button" style="width:100%">Diese Woche als Vorlage speichern</button>
+    </div>
     </div>
     <button class="btn action" id="weekOptsDone" type="button">Fertig</button>
   </div>

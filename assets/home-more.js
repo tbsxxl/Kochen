@@ -34,12 +34,24 @@
         return row(r, sub, `<button class="hmEat pressable" type="button" data-eat="${esc(id)}">Gegessen</button>`);
       }).join("") + `</ul>`;
     }
+    // Bald verbrauchen (D37): frisch Gekauftes, das bald weg muss – mit passenden Rezepten
+    const soon = U.fresh ? U.fresh.soon().slice(0, 4) : [];
+    if(soon.length){
+      html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Bald verbrauchen</h2></div><ul class="hmList">` + soon.map((e)=>{
+        const word = String(e.item).toLowerCase().split(/[ ,(]/)[0];
+        const n = recipes.filter((r)=> (r.ingredients || []).some((i)=> String(i && i.item || "").toLowerCase().includes(word))).length;
+        const sub = `${e.age === 1 ? "seit gestern" : `seit ${e.age} Tagen`} da${n ? ` · in ${n} ${n === 1 ? "Rezept" : "Rezepten"}` : ""}`;
+        return `<li class="hmRow"><a class="hmLink pressable" href="/rezeptindex/?q=${encodeURIComponent(word)}"><span class="hmImg hmFresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="hmText"><span class="hmTitle">${esc(e.item)}</span><span class="hmSub">${esc(sub)}</span></span></a><button class="hmEat pressable" type="button" data-fresh="${esc(e.k)}">Verbraucht</button></li>`;
+      }).join("") + `</ul>`;
+    }
     if(again.length){
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Nochmal kochen?</h2></div><ul class="hmList">` + again.map((id)=> row(byId.get(id), `${STAR} ${notes[id].rating} · zuletzt ${ago(stats[id].lastCooked)}`)).join("") + `</ul>`;
     }
     host.innerHTML = html; host.hidden = !html;
   }
   host.addEventListener("click", (ev)=>{
+    const fb = ev.target.closest("[data-fresh]");
+    if(fb){ const k = fb.dataset.fresh, before = U.fresh.get()[k]; U.fresh.remove(k); window.KOCHBUCH_UI?.toast?.("Erledigt", { label: "Rückgängig", run: ()=>{ const f = U.fresh.get(); f[k] = before; U.fresh.set(f); } }); return; }
     const b = ev.target.closest("[data-eat]"); if(!b) return;
     const id = b.dataset.eat, before = U.fridge.get()[id];
     U.fridge.remove(id);
@@ -47,6 +59,7 @@
   });
   render();
   window.addEventListener("kochbuch:fridge", render);
+  window.addEventListener("kochbuch:fresh", render);
   window.addEventListener("kochbuch:synced", render);
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) render(); });
 })();

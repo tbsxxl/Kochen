@@ -18,7 +18,7 @@ import { sendPush, vapidKeys } from "./push.js";
 const SESSION_COOKIE = "kb_session";
 const CHALLENGE_COOKIE = "kb_chal";
 const SESSION_DAYS = 180;
-const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes"];
+const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry"];
 
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
@@ -122,6 +122,7 @@ async function route(request, env, url){
   if(p === "/api/household/invite" && m === "POST") return householdInvite(request, env, url);
   if(p === "/api/household/join" && m === "POST") return householdJoin(request, env);
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
+  if(p === "/api/household/shopping" && m === "POST") return householdShopping(request, env);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
   if(p === "/api/ask" && m === "POST") return cookAsk(request, env);
@@ -987,6 +988,24 @@ async function notifyShoppingAdded(request, env, s, hh, before, after){
     if(uid === s.uid) continue;
     notifyLater(request, env, uid, { title: "Einkaufsliste", body: `${s.user.name} hat ${added.length === 1 ? "etwas" : `${added.length} Sachen`} hinzugefügt: ${list}`, url: "/shopping/", tag: `shop-${hh.id}` });
   }
+}
+
+// „Ich bin einkaufen“ (Dez. 2026, 100er-Liste D43): wer im Haushalt den Einkaufsmodus startet, meldet das den anderen –
+// „Tobi ist einkaufen. Noch etwas auf die Liste?“. Höchstens einmal je 30 Min und Person.
+async function householdShopping(request, env){
+  const s = await requireSession(request, env);
+  const hh = await household(env, s.user);
+  if(!hh || hh.members.length < 2) return json({ ok: false });
+  const throttle = `shopnow:${hh.id}:${s.uid}`;
+  if(await env.KV.get(throttle)) return json({ ok: true, sent: 0 });
+  await env.KV.put(throttle, "1", { expirationTtl: 1800 });
+  let sent = 0;
+  for(const uid of hh.members){
+    if(uid === s.uid) continue;
+    notifyLater(request, env, uid, { title: "Einkaufsliste", body: `${s.user.name} ist gerade einkaufen. Noch etwas auf die Liste?`, url: "/shopping/", tag: `shopnow-${hh.id}` });
+    sent++;
+  }
+  return json({ ok: true, sent });
 }
 
 // ---------- Haushalt: gemeinsame Einkaufsliste ----------

@@ -73,5 +73,14 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "/neues-rezept/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "import"
+    }
+  }
 }

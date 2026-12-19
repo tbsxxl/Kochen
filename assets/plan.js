@@ -69,6 +69,10 @@
     return "";
   }
 
+  let cooks = [];
+  function householdNames(){
+    try{ const p = JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); const m = p && p.household && Array.isArray(p.household.members) ? p.household.members : []; return m.length > 1 ? m.filter(Boolean) : []; }catch{ return []; }
+  }
   function render(){
     renderFill();
     const plan = U.plan.get();
@@ -79,6 +83,9 @@
     const a = dates[0], b = dates[6];
     $("#weekRange").textContent = `${a.getDate()}. ${a.getMonth() === b.getMonth() ? "" : MON[a.getMonth()] + " "}– ${b.getDate()}. ${MON[b.getMonth()]}`;
 
+    // Wer kocht? (Dez. 2026, D42): im gemeinsamen Haushalt je Gericht ein Name (`cook` im Plan-Eintrag, wird mit dem Plan geteilt);
+    // Antippen geht der Reihe nach durch die Mitglieder und zurück auf „offen“
+    cooks = householdNames();
     $("#weekDays").innerHTML = dates.map(d=>{
       const k = U.plan.key(d);
       const entries = (plan[k] || []).filter(e=>byId.has(e.id));
@@ -91,6 +98,7 @@
             ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
             <span class="planEntryTitle">${esc(r.title)}${sideName(e, r) ? `<span class="planSide"> mit ${esc(sideName(e, r))}</span>` : ""}</span>
           </a>
+          ${cooks.length > 1 && !e.leftover ? `<button type="button" class="planCook pressable${e.cook ? " isSet" : ""}" data-act="cook" aria-label="Wer kocht ${esc(r.title)}? ${e.cook ? esc(e.cook) : "noch offen"}">${e.cook ? esc(e.cook.split(" ")[0]) : "Wer?"}</button>` : ""}
           ${e.leftover ? `<span class="planLeftoverTag" title="${e.freezer ? "Aus der Kühltruhe – nur auftauen" : "Wird an einem früheren Tag gekocht"}">${e.freezer ? "Kühltruhe" : "Reste"}</span>` : `<div class="planServ" aria-label="Portionen">
             <button type="button" class="planServBtn" data-act="minus" aria-label="Weniger Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
             <span class="planServVal">${s}</span>
@@ -116,6 +124,7 @@
     btn.hidden = !upcoming.length;   // ohne geplante Gerichte kein halb durchsichtiger Knopf
     const anyPlanned = dates.some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
     const share = $("#weekShare"); if(share) share.hidden = !anyPlanned;
+    const ics = $("#weekIcs"); if(ics) ics.hidden = !dates.some((d)=> U.plan.key(d) >= todayKey && (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
     renderSum(plan);
     btn.textContent = upcoming.length
       ? `Zutaten für ${upcoming.length} Gericht${upcoming.length>1?"e":""} auf die Liste`
@@ -145,7 +154,11 @@
     const plan = U.plan.get();
     const list = plan[k] || [];
     const entry = list.find(x=>x.id === id); if(!entry) return;
-    if(btn.dataset.act === "remove"){ plan[k] = list.filter(x=>x !== entry); }
+    if(btn.dataset.act === "cook"){
+      const i = cooks.indexOf(entry.cook || ""), nx = cooks[i + 1];
+      if(nx) entry.cook = nx; else delete entry.cook;
+    }
+    else if(btn.dataset.act === "remove"){ plan[k] = list.filter(x=>x !== entry); }
     else{
       const s = servingsOf(entry, byId.get(id)) + (btn.dataset.act === "plus" ? 1 : -1);
       entry.servings = Math.max(1, Math.min(20, s));
@@ -327,13 +340,23 @@
     const sideOnly = (r)=> r.category === "Pizza & Brot" && !/pizza|flammkuchen/i.test(r.title || "");   // Naan, Burger-Buns: kein Abendessen
     const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !sideOnly(r) && !recent.has(r.id) && !avoided(r));
     let wishes = {}; try{ wishes = JSON.parse(localStorage.getItem("kochbuch.wishes") || "{}") || {}; }catch{}
+    // Gemeinsame frische Zutaten (Dez. 2026, 100er-Liste D35): was nur in Bund/Becher/Packung zu kaufen ist und schnell verdirbt,
+    // soll in der Woche zweimal vorkommen – je gemeinsamer Zutat +5 Punkte (höchstens +15, sonst leidet die Abwechslung)
+    const FRESH = /(koriander|petersilie|basilikum|dill|schnittlauch|minze|thai-basilikum|frühlingszwiebel|lauchzwiebel|porree|lauch\b|staudensellerie|spinat|rucola|pak choi|sahne|crème fraîche|creme fraiche|schmand|saure sahne|joghurt|buttermilch|mascarpone|ricotta|mozzarella|burrata|feta|halloumi|ingwer|zitronengras|champignon|zucchini|brokkoli|aubergine)/i;
+    const freshOf = (r)=> new Set((r.ingredients || []).map((i)=> String(i && i.item || "").toLowerCase().match(FRESH)?.[1]).filter(Boolean));
+    const freshWeek = new Set();
+    weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r && !e.leftover) freshOf(r).forEach((x)=> freshWeek.add(x)); }));
+    // gekaufte frische Zutaten aufbrauchen (D37): +10 je Zutat, die zu Hause liegt
+    const freshHome = new Set((U.fresh ? U.fresh.all() : []).map((e)=> String(e.item).toLowerCase()));
+    const homeBonus = (r)=>{ let n = 0; (r.ingredients || []).forEach((i)=>{ const t = String(i && i.item || "").toLowerCase(); for(const x of freshHome) if(t.includes(x)){ n++; break; } }); return Math.min(20, n * 10); };
+    const shareBonus = (r)=>{ let n = 0; freshOf(r).forEach((x)=>{ if(freshWeek.has(x)) n++; }); return Math.min(15, n * 5); };
     const score = (r)=>{
       const rating = Number(notes[r.id]?.rating) || 3;
       const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;
       const since = last ? Math.min(120, (Date.now() - last) / DAY) : 60;   // nie gekocht zählt wie zwei Monate
       const season = U.seasonOf && U.seasonOf((r.ingredients || []).map((i)=> i && i.item || "").join(" | ")).length ? 12 : 0;   // Saison bevorzugen
       const wish = wishes[r.id] || wishes[r.id.replace(/\/$/, "")] ? 45 : 0;   // im Haushalt gewünscht („Hätte ich gern“)
-      return rating * 10 + since / 6 + season + wish + Math.random() * 12;
+      return rating * 10 + since / 6 + season + wish + shareBonus(r) + homeBonus(r) + Math.random() * 12;
     };
     const filled = [];
     // Budget (Dez. 2026, kochbuch.ui.weekBudget): je freiem Tag gleich viel vom Rest; teurere Gerichte verlieren Punkte
@@ -390,6 +413,7 @@
       plan[k] = [{ id: r.id, servings: servOf(r) }];
       spent += costNew(r);
       used.add(r.id); catCount[r.category] = (catCount[r.category] || 0) + 1; filled.push(k);
+      freshOf(r).forEach((x)=> freshWeek.add(x));
       if(next){ plan[next.k] = [{ id: r.id, servings: servOf(r), leftover: true }]; filled.push(next.k); }
       if(isVeg(r)) hasVeg = true;
     });
@@ -408,6 +432,39 @@
     const over = budget && spent > budget + 0.5 ? ` · ca. ${Math.round(spent)} €, etwas über dem Budget` : budget ? ` · ca. ${Math.round(spent)} €` : "";
     UI.toast?.(`${filled.length} ${filled.length === 1 ? "Tag" : "Tage"} geplant${over} – nochmal tippen mischt neu`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); lastFill = null; render(); } });
   }
+  // Vorlagen (Dez. 2026, D48): `kochbuch.ui.planTpl` = [{ name, days: [[Einträge] × 7 ab Montag], t }] (nur dieses Gerät, höchstens 8).
+  // „Einsetzen“ füllt in der angezeigten Woche nur freie Tage ab heute, gleicher Wochentag wie in der Vorlage; mit „Rückgängig“.
+  const TPL_KEY = "kochbuch.ui.planTpl";
+  const tplGet = ()=>{ const v = readLS(TPL_KEY, []); return Array.isArray(v) ? v.filter((x)=> x && Array.isArray(x.days)) : []; };
+  const tplSet = (v)=>{ try{ localStorage.setItem(TPL_KEY, JSON.stringify(v.slice(0, 8))); }catch{} };
+  function renderTpl(){
+    const box = $("#weekTpl"); if(!box) return;
+    const t = tplGet();
+    box.innerHTML = t.length ? t.map((x, i)=>{
+      const n = x.days.reduce((a, d)=> a + (d || []).filter((e)=> byId.has(e.id)).length, 0);
+      return `<div class="weekTplRow"><span class="weekTplName">${esc(x.name)}<span class="weekTplSub"> · ${n} ${n === 1 ? "Gericht" : "Gerichte"}</span></span><button type="button" class="btn btnGhost weekTplBtn" data-tpl-use="${i}">Einsetzen</button><button type="button" class="navIconBtn pressable" data-tpl-del="${i}" aria-label="Vorlage ${esc(x.name)} löschen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`;
+    }).join("") : `<p class="sub">Noch keine Vorlage. Plane eine Woche, die gut lief, und speichere sie hier.</p>`;
+  }
+  $("#weekTplSave")?.addEventListener("click", ()=>{
+    const plan = U.plan.get(), days = weekDates().map((d)=> (plan[U.plan.key(d)] || []).filter((e)=> byId.has(e.id)).map((e)=> ({ ...e })));
+    if(!days.some((d)=> d.length)){ UI.toast?.("Diese Woche ist noch leer"); return; }
+    const name = (prompt("Name der Vorlage", `Woche ${kw(weekStart)}`) || "").trim(); if(!name) return;
+    const t = tplGet(); t.unshift({ name: name.slice(0, 40), days, t: Date.now() }); tplSet(t); renderTpl();
+    UI.toast?.(`Vorlage „${name.slice(0, 40)}“ gespeichert`);
+  });
+  $("#weekTpl")?.addEventListener("click", (ev)=>{
+    const del = ev.target.closest("[data-tpl-del]"), use = ev.target.closest("[data-tpl-use]");
+    if(del){ const t = tplGet(), x = t.splice(Number(del.dataset.tplDel), 1)[0]; tplSet(t); renderTpl(); UI.toast?.("Vorlage gelöscht", { label: "Rückgängig", run: ()=>{ const t2 = tplGet(); t2.splice(Number(del.dataset.tplDel), 0, x); tplSet(t2); renderTpl(); } }); return; }
+    if(!use) return;
+    const x = tplGet()[Number(use.dataset.tplUse)]; if(!x) return;
+    const plan = U.plan.get(), before = JSON.parse(JSON.stringify(plan));
+    let n = 0;
+    weekDates().forEach((d, i)=>{ const k = U.plan.key(d); if(k < todayKey || (plan[k] || []).length) return; const es = (x.days[i] || []).filter((e)=> byId.has(e.id)); if(es.length){ plan[k] = es.map((e)=> ({ ...e })); n++; } });
+    if(!n){ UI.toast?.("Keine freien Tage für diese Vorlage"); return; }
+    U.plan.set(plan); lastFill = null; render();
+    UI.toast?.(`${n} ${n === 1 ? "Tag" : "Tage"} aus „${x.name}“ geplant`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); } });
+  });
+  renderTpl();
   $("#weekFill")?.addEventListener("click", fillWeek);
   [["#weekServ", "kochbuch.ui.weekServ", "2"], ["#weekMode", "kochbuch.ui.weekMode", "rest"], ["#weekSkip", "kochbuch.ui.weekSkip", ""]].forEach(([sel, key, def])=>{
     const el = $(sel); if(!el) return;
@@ -518,6 +575,37 @@
     // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }
+  // Woche in den Kalender (Dez. 2026, D45): je geplantem Gericht ab heute ein Termin „Kochen: …“ von „anfangen“ (Essenszeit minus aktive
+  // Zeit; Vorlauf wie Marinieren als eigener Termin) bis zur Essenszeit (`kochbuch.ui.eatTime`), mit Erinnerung. Reste: kurzer Termin
+  // zur Essenszeit. Teilen-Menü (iPhone: „Zum Kalender hinzufügen“), sonst Download. Das Abo unter Konto bleibt der Weg für laufende Änderungen.
+  $("#weekIcs")?.addEventListener("click", ()=>{
+    const plan = U.plan.get(), z = (d)=> d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    let eat = "19:00"; try{ eat = JSON.parse(localStorage.getItem("kochbuch.ui.eatTime") || '"19:00"') || "19:00"; }catch{}
+    const [eh, em] = String(eat).split(":").map(Number);
+    const esc = (t)=> String(t).replace(/[\\;,]/g, (c)=> "\\" + c).replace(/\n/g, "\\n");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tobis Kochbuch//DE", "CALSCALE:GREGORIAN"];
+    let n = 0;
+    weekDates().forEach((d)=>{
+      const k = U.plan.key(d); if(k < todayKey) return;
+      (plan[k] || []).forEach((e, i)=>{
+        const r = byId.get(e.id); if(!r) return;
+        const end = new Date(d); end.setHours(eh || 19, em || 0, 0, 0);
+        const tp = U.timeParts(r.time || ""), act = e.leftover ? 15 : Math.max(15, tp.active || 30);
+        const start = new Date(end.getTime() - act * 60000);
+        const ev = (s, t, title, alarm)=>{ n++; lines.push("BEGIN:VEVENT", `UID:${k}-${i}-${n}-${r.id.replace(/\W+/g, "")}@kochbuch`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(t)}`,
+          `SUMMARY:${esc(title)}`, `URL:${location.origin}${r.id}`, ...(alarm ? ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(title)}`, "TRIGGER:PT0M", "END:VALARM"] : []), "END:VEVENT"); };
+        if(!e.leftover && tp.wait){ const w = new Date(start.getTime() - tp.wait * 60000); ev(w, new Date(w.getTime() + 15 * 60000), `Vorbereiten: ${r.title} (${tp.waitLabel || "Vorlauf"})`, true); }
+        ev(start, end, e.leftover ? `Reste: ${r.title}${e.freezer ? " (vorher auftauen)" : ""}` : `Kochen: ${r.title}`, true);
+      });
+    });
+    if(!n){ UI.toast?.("Ab heute ist in dieser Woche nichts geplant"); return; }
+    lines.push("END:VCALENDAR");
+    const file = new File([lines.join("\r\n")], `wochenplan-${U.plan.key(weekStart)}.ics`, { type: "text/calendar" });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){ navigator.share({ files: [file], title: "Wochenplan" }).catch(()=>{}); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    UI.toast?.(`${n} ${n === 1 ? "Termin" : "Termine"} gespeichert`);
+  });
   $("#weekShare")?.addEventListener("click", async ()=>{
     const btn = $("#weekShare"); btn.disabled = true;
     try{

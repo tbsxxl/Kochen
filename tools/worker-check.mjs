@@ -104,4 +104,13 @@ put(`ask:gast:${new Date().toISOString().slice(0, 10)}`, "40");
 assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.6" })).status, 429, "Tageslimit");
 globalThis.fetch = realFetch; delete env.ANTHROPIC_API_KEY;
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung und Frag den Koch in Ordnung");
+// --- „Ich bin einkaufen“ (/api/household/shopping) ---
+assert.equal((await call("POST", "/api/household/shopping", { uid: "gast", ip: "4.4.4.1" })).data.ok, false, "ohne Haushalt nichts");
+put("hh:h1", { id: "h1", members: ["chef", "gast"] });
+put("user:chef", { uid: "chef", name: "Chef", role: "owner", household: "h1" });
+put("user:gast", { uid: "gast", name: "Gast", role: "member", household: "h1" });
+const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.2" });
+assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
+assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
+
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch und Einkaufen-Meldung in Ordnung");
