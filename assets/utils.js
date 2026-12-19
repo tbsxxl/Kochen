@@ -444,6 +444,24 @@
     String(text || "").toLowerCase().replace(/(\d*[½¼¾]|\d+(?:,\d+)?)(?:\s*(?:[–-]|bis)\s*(\d*[½¼¾]|\d+(?:,\d+)?))?\s*(std|stunden?|min)/g, (_, a, b, u)=>{ const v = num(b || a); m += /^s/.test(u) ? v * 60 : v; return _; });
     return m;
   }
+  // Arbeitszeit (Dez. 2026, 100er-Liste C23): Gesamtzeit minus Schritte, in denen es von allein gart (schmoren, backen, köcheln …, je ≥ 10 Min).
+  // Wartezeiten, die schon hinter „+“ in der Zeitangabe stehen, zählen nicht doppelt. Nur wenn sicher genug (≥ 45 Min von allein) → Minuten, sonst 0.
+  // Front Matter `active: "ca. 40 Min"` geht vor.
+  const SELF = /(schmor|im (?:vorgeheizten |heißen )?(?:back)?ofen|backen|köcheln|simmern|ziehen lassen|garen lassen|ruhen|marinier|kühl|kalt stellen|gehen lassen|einweichen|abkühlen|quellen)/i;
+  const WAITW = /(ruhen|marinier|kühl|kalt stellen|gehen lassen|einweichen|quellen|trocknen|über nacht)/i;
+  function activeMin(steps, time, fixed){
+    if(fixed) return timeParts(fixed).active;
+    // kurze Rezepte nicht: parallel laufende Garzeiten (Reis köchelt, während das Hähnchen im Ofen ist) würden doppelt abgezogen
+    const tp = timeParts(time); if(tp.active < 75 || /aktiv/i.test(time || "")) return 0;
+    let self = 0;
+    (steps || []).forEach((t)=>{
+      if(!SELF.test(t) || (tp.wait && WAITW.test(t))) return;
+      const m = stepMinutes(t); if(m >= 10) self += m;
+    });
+    if(self < 45) return 0;
+    const act = Math.max(10, Math.round((tp.active - self) / 5) * 5, Math.round(tp.active * 0.25 / 5) * 5);
+    return act <= tp.active * 0.7 ? act : 0;
+  }
   // Wartezeit in einem Schritt (ruhen, marinieren, ziehen, kühlen, gehen lassen) mit mindestens 15 Min → { min, what } oder null
   function stepWait(text){
     const t = String(text || "").toLowerCase();
@@ -474,6 +492,28 @@
   // „bald essen“ ab drei Wochen vor dem Ende (`freezer.soon()`).
   const KEEP = [[/fisch/i, 60], [/suppen|eintöpfe|schmor|curry|saucen|basics|rind|schwein|ente/i, 120], [/pizza|brot|süßes|backen|knusprig|frittiert|burger|sandwich/i, 60]];
   function keepDays(r){ const cats = r ? [r.category, ...(r.categories || [])].filter(Boolean).join(" ") : ""; const hit = KEEP.find(([re])=> re.test(cats)); return hit ? hit[1] : 90; }
+  // Aufbewahren (Dez. 2026, 100er-Liste C27/C28): Kühlschrank-Tage und Aufwärmen je Gerichtsart. Front Matter `fridge: 2` / `reheat: "…"` gehen vor.
+  const REHEAT = [
+    [/knusprig|frittiert/i, "Im Ofen oder in der Heißluftfritteuse bei 180 °C ca. 8 Min – in der Mikrowelle wird es weich."],
+    [/pizza|brot/i, "Im Ofen bei 200 °C ca. 5 Min oder in der Pfanne ohne Fett mit Deckel."],
+    [/burger|sandwich/i, "Fleisch und Brot getrennt: Fleisch kurz in der Pfanne, Brot toasten."],
+    [/fisch/i, "Vorsichtig bei 150 °C im Ofen (ca. 10 Min) oder kalt – sonst wird er trocken."],
+    [/pasta/i, "In der Pfanne mit einem Schluck Wasser bei mittlerer Hitze, bis die Soße wieder cremig ist."],
+    [/suppen|eintöpfe|schmor|curry/i, "Im Topf bei mittlerer Hitze mit einem Schluck Wasser oder Brühe, bis es durch und durch heiß ist."],
+    [/bowls|salate/i, "Salat kalt essen, warme Teile einzeln in der Pfanne oder Mikrowelle erwärmen."],
+    [/süßes|backen|saucen|basics/i, ""]
+  ];
+  function storeInfo(r){
+    const cats = r ? [r.category, ...(r.categories || [])].filter(Boolean).join(" ") : "";
+    const ings = (r && r.ingredients || []).map((i)=> String(i && i.item || "")).join(" ").toLowerCase();
+    if(/süßes|backen/i.test(cats) && !(r && (r.fridge || r.reheat))) return null;   // Kuchen, Kekse, Tiramisu: zu verschieden
+    const fish = /fisch/i.test(cats) || /fisch|kabeljau|lachs|garnele|dorsch|seelachs/.test(ings), rice = /\breis\b|basmati|jasmin/.test(ings) || (r && (r.sides || []).some((x)=> /reis/.test(x.key || x)));
+    // Brot gehört nicht in den Kühlschrank (wird altbacken) → Zeile fehlt, Kühltruhe/Aufbacken bleiben
+    let days = Number(r && r.fridge) || (fish ? 2 : /pizza|brot/i.test(cats) ? 0 : /saucen|basics/i.test(cats) ? 5 : 3);
+    const hit = REHEAT.find(([re])=> re.test(cats));
+    const reheat = r && r.reheat != null ? String(r.reheat) : hit ? hit[1] : "In der Pfanne oder Mikrowelle mit einem Schluck Wasser, bis es überall heiß ist.";
+    return { days, rice: !!rice, reheat, freezer: /süßes|backen|bowls|salate/i.test(cats) && !/brot/i.test(cats) ? "" : freezer.keepText(r) };
+  }
   const freezer = {
     keep: keepDays,
     keepText(r){ const d = keepDays(r); return d % 30 === 0 ? `hält ca. ${d / 30} Monate` : `hält ca. ${Math.round(d / 7)} Wochen`; },
@@ -523,6 +563,7 @@
   // Salz, Pfeffer, Gewürze, Öl, Essig zählen nicht (Vorrat). Erst die ersten Treffer zählen – Speziellere stehen oben.
   const PRICES = [
     [/^(zimt|kreuzkümmel|koriander, gemahlen|kurkuma|oregano|muskat|lorbeer|chiliflocken|garam masala|paprika edelsüß)|salz\b|pfeffer\b|zucker\b|wasser\b|hefe\b|raucharoma|liquid smoke|würzmix|würzkraft|pulver|gewürz|essig|(^|[a-zäöü\s])öl(\s|,|$)/, 0, 0],
+    [/tofu/, 9, 0], [/veganes hack|sojahack/, 12, 0],
     [/hähnchen(brust|filet)/, 13, 0], [/hähnchen(keule|schenkel)|hähnchenflügel|chicken wings/, 7, 0], [/hähnchen|huhn/, 10, 0],
     [/rinderhack|hackfleisch|hack/, 10, 0], [/short rib|rinderbrust|schmorfleisch|rindergulasch|gulasch/, 18, 0], [/steak|hüftsteak|entrecote|rumpsteak|filet/, 35, 0], [/rind/, 20, 0],
     [/entenbrust|ente/, 22, 0], [/spareribs/, 9, 0], [/schwein|kotelett|bauch/, 10, 0], [/speck|bacon|pancetta|guanciale/, 18, 0], [/schinken|prosciutto|salami|chorizo/, 22, 0],
@@ -591,6 +632,10 @@
   };
   // Ei: nur ganze Wörter (sonst träfe „ei“ auch Reis/Schwein), dazu Eigelb, Mayo, Eiernudeln
   const AVOID_EGG = "(^|[^a-zäöüß])eier?([^a-zäöüß]|$)|eigelb|eiweiß|eiklar|hühnerei|rührei|spiegelei|mayo|eiernudel";
+  // Allergen-Gruppen (Dez. 2026, C30) – gleiche Wörter wie _plugins/recipe_facts.rb; die Rezeptliste nutzt dort die genauen data-allergens
+  Object.assign(AVOID_ALIAS, { krebstier: "garnele|shrimp|scampi|krabbe|hummer|krebs|languste", erdnu: "erdnuss", soja: "soja|tofu|edamame|miso|tempeh|hoisin|teriyaki",
+    schalenfrücht: "mandel|cashew|walnuss|haselnuss|pistazie|pekan|macadamia|paranuss", sellerie: "sellerie", senf: "senf|dijon", sesam: "sesam|tahin",
+    sulfit: "wein|balsamico|rosine|trockenfrücht", lupin: "lupine", weichtier: "muschel|tintenfisch|calamari|oktopus|auster" });
   AVOID_ALIAS["nüss"] = AVOID_ALIAS.nuss; AVOID_ALIAS.laktos = AVOID_ALIAS.milch; AVOID_ALIAS.meeresfruecht = AVOID_ALIAS["meeresfrücht"];
   const avoidStem = (w)=> String(w || "").toLowerCase().trim().replace(/(e|en|n|s)$/, "") || String(w || "").toLowerCase().trim();
   const avoid = {
@@ -607,7 +652,7 @@
     return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
   }
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

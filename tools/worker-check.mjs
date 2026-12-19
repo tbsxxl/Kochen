@@ -85,4 +85,23 @@ assert.equal(bl.data.backups.length, 4);
 assert.equal((await call("GET", "/api/backup?tag=" + bl.data.backups[0], { uid: "chef" })).status, 200);
 assert.equal((await call("GET", "/api/backup?tag=../x", { uid: "chef" })).status, 404);
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung und Sicherung in Ordnung");
+// --- Frag den Koch (/api/ask) ---
+const realFetch = globalThis.fetch; let sent = null, reply = { stop_reason: "end_turn", content: [{ type: "text", text: "Etwa **5 Min**, bis die Sauce glänzt." }] };
+globalThis.fetch = async (url, init) => { if(String(url).startsWith("https://api.anthropic.com/")){ sent = JSON.parse(init.body); sent.headers = init.headers; return new Response(JSON.stringify(reply), { status: 200 }); } return realFetch(url, init); };
+const askBody = { question: "Wie lange noch rühren?", step: 1, recipe: { title: "Biergulasch", ingredients: ["1 kg Rindergulasch"], steps: ["Anbraten.", "Mit Bier ablöschen."] } };
+assert.equal((await call("POST", "/api/ask", { body: askBody, ip: "3.3.3.1" })).status, 401, "nur angemeldet");
+assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.2" })).status, 412, "ohne Schlüssel nicht eingerichtet");
+env.ANTHROPIC_API_KEY = "test";
+const ok = await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.3" });
+assert.equal(ok.status, 200); assert.equal(ok.data.answer, "Etwa 5 Min, bis die Soße glänzt.", "ohne Markdown, Soße statt Sauce");
+assert.equal(sent.model, "claude-opus-5-5"); assert.equal(sent.output_config.effort, "low"); assert.equal(sent.fallbacks, "default");
+assert.equal(sent.headers["anthropic-beta"], "server-side-fallback-2026-07-01");
+assert.match(sent.messages[0].content, /Gerade dran: Schritt 2\./); assert.match(sent.messages[0].content, /Frage: Wie lange noch rühren\?/);
+assert.equal((await call("POST", "/api/ask", { uid: "gast", body: { ...askBody, question: "x" }, ip: "3.3.3.4" })).status, 400, "leere Frage");
+reply = { stop_reason: "refusal", content: [] };
+assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.5" })).status, 422, "Ablehnung verständlich");
+put(`ask:gast:${new Date().toISOString().slice(0, 10)}`, "40");
+assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.6" })).status, 429, "Tageslimit");
+globalThis.fetch = realFetch; delete env.ANTHROPIC_API_KEY;
+
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung und Frag den Koch in Ordnung");

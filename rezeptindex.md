@@ -37,6 +37,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="saison" aria-pressed="false" hidden>Saison</button>
       <button class="filterChip" type="button" data-quick="heissluft" aria-pressed="false" hidden>Heißluftfritteuse</button>
       <button class="filterChip" type="button" data-quick="protein" aria-pressed="false">Viel Eiweiß</button>
+      <button class="filterChip" type="button" data-quick="mild" aria-pressed="false">Mild</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
       <button class="filterChip avoidChip" id="avoidBtn" type="button" aria-haspopup="dialog" aria-controls="avoidSheet"><span id="avoidLabel">Ohne …</span></button>
     </div>
@@ -95,6 +96,9 @@ field_include: recipe-search.html
       <button class="btn brandBtn shopAddBtn" id="avoidAdd" type="button" aria-label="Hinzufügen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="chips avoidChips" id="avoidChips"></div>
+    <h3 class="sheetGroupTitle avoidAlTitle">Allergene</h3>
+    <div class="chips avoidChips" id="avoidAlChips"></div>
+    <p class="sub avoidHint">Aus den Zutaten erkannt – bei Allergien bitte die Packungen prüfen.</p>
     </div>
     <button class="btn action" id="avoidDone" type="button">Fertig</button>
   </div>
@@ -200,6 +204,8 @@ field_include: recipe-search.html
 
   function getStats(){ try{ return JSON.parse(localStorage.getItem('kochbuch.stats')||'{}'); }catch{ return {}; } }
 
+  // (steht vor apply(), weil apply() schon beim Laden läuft)
+  const ALLERGENS = ['Gluten', 'Milch', 'Ei', 'Schalenfrüchte', 'Erdnüsse', 'Soja', 'Sesam', 'Sellerie', 'Senf', 'Fisch', 'Krebstiere', 'Weichtiere', 'Sulfite', 'Lupinen'];
   function apply(){
     // Mehrere Wörter: alle müssen vorkommen (z. B. „feta tomate“)
     const terms = norm(q?.value).split(/\s+/).filter(Boolean);
@@ -218,12 +224,14 @@ field_include: recipe-search.html
         && (!quick.has('vegan') || flags.includes(' vegan '))
         && (!quick.has('saison') || flags.includes(' saison '))
         && (!quick.has('heissluft') || flags.includes(' heissluft '))
+        && (!quick.has('mild') || flags.includes(' mild '))
         && (!quick.has('protein') || ((factMap || {})[id] || {}).protein >= PROTEIN_MIN)
         && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
       const matchesPerson = !activePerson || c.getAttribute('data-author') === activePerson;
-      const matchesAvoid = !avoidList.length || !(window.KOCHBUCH_UTILS?.avoid?.hits(hay, avoidList).length);
+      const alCard = c.getAttribute('data-allergens') || '', alAvoid = avoidList.filter((w)=> ALLERGENS.includes(w)), otherAvoid = avoidList.filter((w)=> !ALLERGENS.includes(w));
+      const matchesAvoid = !avoidList.length || (!alAvoid.some((w)=> alCard.includes('|' + w + '|')) && !(otherAvoid.length && window.KOCHBUCH_UTILS?.avoid?.hits(hay, otherAvoid).length));
       const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid;
       if (visible && c.style.display === 'none') shownNow.push(c);
       c.style.display = visible ? '' : 'none';
@@ -396,14 +404,18 @@ field_include: recipe-search.html
   let AV = null;   // utils.js lädt erst nach diesem Skript (defer) – darum nach DOMContentLoaded
   const avoidBtn = document.querySelector('#avoidBtn'), avoidSheet = document.querySelector('#avoidSheet'), avoidOverlay = document.querySelector('#avoidSheetOverlay');
   const avoidInput = document.querySelector('#avoidInput'), avoidChips = document.querySelector('#avoidChips');
-  const AVOID_SUGGEST = ['Pilze', 'Koriander', 'Nüsse', 'Fisch', 'Meeresfrüchte', 'Schwein', 'Scharf', 'Oliven', 'Kapern', 'Sellerie', 'Rosinen', 'Alkohol'];
+  const AVOID_SUGGEST = ['Pilze', 'Koriander', 'Nüsse', 'Meeresfrüchte', 'Schwein', 'Scharf', 'Oliven', 'Kapern', 'Rosinen', 'Alkohol'];
+  // EU-14 (Dez. 2026, C30): genaue Zuordnung aus _plugins/recipe_facts.rb (data-allergens der Karte)
+  const avoidAlChips = document.querySelector('#avoidAlChips');
   const escA = (t)=> String(t).replace(/[&<>"]/g, (c)=> ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function paintAvoid(){
     if(!AV || !avoidBtn) return;
     const list = AV.get();
     document.querySelector('#avoidLabel').textContent = list.length ? `Ohne: ${list.join(', ')}` : 'Ohne …';
     avoidBtn.classList.toggle('active', !!list.length);
-    const all = [...list, ...AVOID_SUGGEST.filter((w)=> !list.some((x)=> x.toLowerCase() === w.toLowerCase()))];
+    const chip = (w)=>{ const on = list.includes(w); return `<button type="button" class="pillToggle${on ? ' pillToggleActive' : ''}" data-avoid="${escA(w)}" aria-pressed="${on}">${escA(w)}</button>`; };
+    if(avoidAlChips) avoidAlChips.innerHTML = ALLERGENS.map(chip).join('');
+    const all = [...list.filter((w)=> !ALLERGENS.includes(w)), ...AVOID_SUGGEST.filter((w)=> !list.some((x)=> x.toLowerCase() === w.toLowerCase()))];
     if(avoidChips) avoidChips.innerHTML = all.map((w)=>{ const on = list.includes(w); return `<button type="button" class="pillToggle${on ? ' pillToggleActive' : ''}" data-avoid="${escA(w)}" aria-pressed="${on}">${escA(w)}</button>`; }).join('');
   }
   function openAvoid(){ avoidOverlay.classList.add('open'); avoidSheet.classList.add('open'); avoidSheet.setAttribute('aria-hidden','false'); document.body.classList.add('noScroll'); }
@@ -418,11 +430,11 @@ field_include: recipe-search.html
     document.querySelector('#avoidDone')?.addEventListener('click', closeAvoid);
     document.querySelector('#avoidAdd')?.addEventListener('click', addAvoid);
     avoidInput?.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); addAvoid(); } });
-    avoidChips?.addEventListener('click', (e)=>{
+    [avoidChips, avoidAlChips].forEach((box)=> box?.addEventListener('click', (e)=>{
       const b = e.target.closest('[data-avoid]'); if(!b) return;
       const w = b.dataset.avoid, list = AV.get();
       AV.set(list.includes(w) ? list.filter((x)=> x !== w) : [...list, w]);
-    });
+    }));
     window.addEventListener('kochbuch:avoid', ()=>{ paintAvoid(); apply(); });
     window.addEventListener('kochbuch:synced', ()=>{ paintAvoid(); apply(); });
     paintAvoid();

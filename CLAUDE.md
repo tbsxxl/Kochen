@@ -98,6 +98,31 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
   komprimiert, `styles.css` bleibt dank Prüfwerten ohnehin im Speicher), `prerender` (Safari kennt Speculation Rules nicht), Schriften kürzen
   (schon auf ~230 Zeichen). Die Schriften haben kein ⅓/⅔ – das Zeichen kommt aus der Systemschrift.
 
+## Kochen (Dez. 2026, 100er-Liste C)
+
+- **Frag den Koch** (`POST /api/ask`, `cookAsk()`/`ASK_PROMPT` im Worker): im Kochmodus `#ckAsk` (nur angemeldet), Frage + aktueller Schritt +
+  Rezept → Claude (gleiche Einstellungen wie der Foto-Import), 40 Fragen/Tag (`ask:<uid>:<datum>`), Antwort verschwindet beim Schrittwechsel.
+- **Kerntemperatur** (`CORE`/`coreHints()` in recipe.js): `.coreHint` beim letzten Brat-/Back-Schritt je Fleischsorte (Fleisch und Garen im selben
+  Satz), `#cookCore` im Kochmodus. Nicht bei Schmor-/Suppen-/Süß-/Soßen-Kategorien, nicht wenn das Rezept selbst eine Kerntemperatur nennt,
+  nicht in der vegetarischen Fassung. Hack nur bei Patties/Bällchen (krümeliges Hack im Ragù braucht keine).
+- **Arbeitszeit** (`U.activeMin()`): „ca. 5 Std · davon ca. 1 Std 15 Min Arbeit“ (`#activePill`) – Gesamtzeit minus Schritte, die von allein garen;
+  nur ab 75 Min und ≥ 45 Min von allein. Front Matter `active: "ca. 40 Min"` geht vor (Worker/upload.js reichen es beim Bearbeiten durch).
+- **Teilmengen** (`paintParts()`): „die Hälfte der Butter (50 g)“ im Schritt (`.partQty`), passend zu Portionen; nur bei genau einer passenden Zutat.
+- **Vorheizen**: Schritt ohne Zeit mit „vorheizen“ bietet 12 Min an; in „Vorbereiten“ abgehakt → Timer „Ofen vorheizen“ startet (mit Rückgängig).
+- **Hochrechnen**: ab doppelter/bis halber Menge ein Satz unter „Originalrezept“ (`scaleHint()`: Backen, Frittieren, Schmoren, Ofen, Pfanne).
+- **Gut zu wissen** (`#storeBox`, `U.storeInfo()`): Allergene, Kühlschrank-Tage (Fisch 2, Soßen 5, Brot keine Zeile, Reis-Hinweis), Kühltruhe
+  (`freezer.keepText`), Aufwärmen je Gerichtsart. Front Matter `fridge: 2`, `reheat: "…"`. Süßes nur mit Front Matter.
+- **Schärfe und Allergene** (`_plugins/recipe_facts.rb`, beim Bauen): `page.heat` 0–3 (Infozeile „Leicht scharf/Scharf/Sehr scharf“, Karten-Flag
+  `mild`/`scharf`, Filter „Mild“) und `page.allergens` (EU-14, Karte `data-allergens`, „Ohne …“-Blatt → Allergene). „Milder Chili-Mix“, Kokosmilch,
+  Haferkochcreme, Schweinelachs zählen nicht. Front Matter `heat:`/`allergens:` gehen vor. Wörter dort und in `AVOID_ALIAS` (utils.js) gleich halten.
+- **Vegetarische Fassung**: Rezepte ohne eigene `variants`, deren Fleisch sich tauschen lässt (Hähnchen ohne Knochen → fester Tofu, Hack → veganes Hack,
+  Speck → Räuchertofu, Fleischbrühe → Gemüsebrühe …), bekommen „Fassung: Wie im Rezept · Vegetarisch“ (synthetische Variante mit `veg: true`).
+  Schritte bleiben, der Hinweis sagt, was anders ist. Nicht bei Fisch/Rind/Ente/Schmorgerichten.
+- **Handbewegung** (`assets/cook-wave.js`, nur auf Knopfdruck geladen, `#cookWave`): Frontkamera 64 × 48, Hand nach links = weiter, nach rechts = zurück;
+  aus beim Schließen und wenn die Seite verschwindet. Nichts wird gespeichert.
+- **Nach dem Sperren**: `kochbuch.ui.cookOpen` (3 Std) öffnet den Kochmodus nach einem Neuladen wieder; `pagehide`/Schließen löschen ihn.
+- **Was jetzt?** (`#ckNow`): ab zwei laufenden Timern des Rezepts nach Restzeit, mit „→ danach Schritt n“ zum Springen.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

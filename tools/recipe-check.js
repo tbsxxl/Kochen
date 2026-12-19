@@ -83,6 +83,7 @@ for(const name of files){
   // jeder Teil: „ca. 55 Min“, „ca. 1 Std 30 Min“, „25–35 Min“, „1–2 Tage“, danach höchstens ein Wort wie „aktiv“/„marinieren“
   const okPart = (p)=> /^(ca\. )?(\d+–\d+|\d+) (Min|Std|Tage?)( \d+ Min)?( [a-zäöüß][a-zäöüß ]*)?$|^(über Nacht|\d+ Std)( [a-zäöüß][a-zäöüß ]*)?$/i.test(p.trim());
   if(fm.time && !String(fm.time).split("+").every(okPart)) add(name, "!", `Zeitformat „${fm.time}“ (Vorbild: „ca. 1 Std 30 Min“, „25–35 Min“, „ca. 45 Min + über Nacht marinieren“)`);
+  if(fm.active && !/^(ca\. )?\d{1,3} (Min|Std)( \d{1,2} Min)?$/.test(String(fm.active))) add(name, "!", `Arbeitszeit „${fm.active}“ (Vorbild: „ca. 40 Min“)`);
   if(/\d-\d/.test(String(fm.time || ""))) add(name, "!", `Zeitspanne mit Bindestrich statt „–“: „${fm.time}“`);
 
   // Foto, WebP, Bordeaux, PDF, Prompt

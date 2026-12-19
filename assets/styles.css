@@ -3773,6 +3773,7 @@ html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:var(--sLD,#7EC48A)}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookDone{background:var(--cBg)}
 /* Sprachsteuerung im Kochmodus: eingeschaltet = gefüllt in der Kochmodus-Farbe */
 .cookTop .cookVoice{margin-left:auto}
+.cookTop .cookWave:not([hidden]) + .cookVoice{margin-left:4px}
 .cookTop .cookVoice[aria-pressed="true"]{background:var(--cLeaf, var(--leaf)) !important;color:var(--cOnLeaf, var(--onLeaf, #fff)) !important}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookVoice[aria-pressed="true"]{background:#FFFFFF !important;color:var(--sF,#1D4A33) !important}
 /* Wochenplan ziehen: Gericht hebt sich ab, Ziel-Tag leuchtet; Original bleibt als blasser Platzhalter */
@@ -4628,3 +4629,30 @@ html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}
 .errMsg{font:500 var(--fs14)/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
 /* A7 wöchentliche Sicherungen */
 .backupList .backupRow{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+/* C21 „Frag den Koch“ im Kochmodus (Aussehen vom Aufklapper „Fehlt etwas?“ geerbt, darum in allen Skins passend) */
+.ckAsk{margin-top:18px}
+.ckAskForm{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.ckAskIn{flex:1;min-width:0;font-size:max(16px, 1rem);min-height:44px}
+.ckAskGo{flex:none;min-height:44px;padding:0 16px}
+.ckAskOut{margin:8px 0 4px;font-size:var(--fs16);line-height:1.45}
+.ckAskOut:empty{display:none}
+.ckAskOut.isErr{opacity:.8}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskOut{color:#fff}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskIn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskIn::placeholder{color:var(--sA,#BFE8CB);opacity:.75}
+/* C22 Kerntemperatur unter dem Schritt und im Kochmodus (wie die Fritteusen-Faustregel .afHint) */
+.coreHint{display:block;margin-top:6px;font-size:var(--fs14);color:var(--sub)}
+.cookCore{margin:10px 0 0;font-size:var(--fs16);opacity:.85}
+html:not(.skin):not(.retro) .cookOverlay.ckNew .cookCore{color:var(--sA,#BFE8CB);opacity:1}
+.partQty{white-space:nowrap}
+.ingBase .scaleHint{display:block;margin-top:4px;text-align:left;color:var(--text)}
+.kvActive{color:var(--sub2)}
+.storeBox{margin-top:16px}
+.storeTitle{font-size:var(--fs16);font-weight:600;margin:0 0 6px}
+.storeList{margin:0}
+.storeRow{display:flex;flex-wrap:wrap;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.storeRow dt{flex:0 0 7.5rem;color:var(--sub2);font-size:var(--fs14)}
+.storeRow dd{flex:1 1 12rem;margin:0;font-size:var(--fs14)}
+.storeNote{display:block;margin-top:2px;font-size:var(--fs12);color:var(--sub2)}
+.ckNow{margin-top:14px}
+.ckNowThen{display:block;font-size:.875rem;font-weight:400;white-space:normal;color:var(--cSub, var(--sub2))}
