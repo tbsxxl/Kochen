@@ -17,6 +17,33 @@ https://kochbuch.tobis.workers.dev/ — Cloudflare baut jeden Push auf `main` au
   also erst auf der Seite nachsehen (aus dem Container nicht erreichbar, ggf. den Besitzer fragen).
   Im November 2026 meldete Cloudflare viermal hintereinander „failure“ (PR #105–#108), alles war trotzdem live.
   Im Dezember 2026 meldete Cloudflare neunmal hintereinander sofort „failure“ ohne Log (PR #217–#225) – laut Screenshot des Besitzers war alles live.
+  **Seit 18.12.2026 abends** meldet Cloudflare bei jedem Commit (auch Branches) nach ~5 Min „failure“. `npx wrangler deploy --dry-run` läuft fehlerfrei
+  (906 Dateien, Worker 94 KiB, alle Bindungen) – die Ursache steht nur im Build-Log im Cloudflare-Dashboard (Link im Check-Run unter `details_url`).
+  Einen API-Token zum Lesen hat der Besitzer abgelehnt; bei Bedarf ihn um einen Screenshot des Logs bitten.
+
+## Zuverlässigkeit (Dez. 2026, 100er-Liste A)
+
+- **Fehlerprotokoll:** Inline-Skript ganz oben im Kopf von `_layouts/default.html` sammelt JS-Fehler (nur eigene Skripte, höchstens 5 je Seite/15 je
+  Sitzung, gleiche Meldung einmal; `window.KOCHBUCH_LOG_ERROR(msg, src, line, col, stack)` für eigene Meldungen) und schickt sie an `POST /api/log`
+  (KV `log:errors`, 200 Einträge, gleiche Meldung wird gezählt `n`). Besitzer: Konto → „Fehlerprotokoll“ (Kopieren/Leeren, `GET /api/log`,
+  `POST /api/log/clear`). Bei Fehlermeldungen vom iPhone zuerst dort nachsehen lassen.
+- **Ratenbegrenzung** im Worker (`RATE`/`rateLimit()`): je Isolat im Speicher (keine KV-Schreibvorgänge), nur POST auf Anmeldung, Einladungen,
+  Haushalt, Import, Foto-Import, Fehlerprotokoll, Vorschläge; 429 mit `Retry-After`.
+- **Wöchentliche Sicherung:** Cron → `weeklyBackup()` sonntags ab 3 Uhr (Berlin) `backup:<JJJJ-MM-TT>` (= Komplettsicherung `buildExport()`),
+  die letzten 4 (`backup:index`); Konto → Datensicherung listet sie zum Herunterladen (`GET /api/backups`, `/api/backup?tag=`). Nicht nach GitHub:
+  das Repo ist öffentlich.
+- **Tests:** `tools/worker-check.mjs` (Fehlerprotokoll, Ratenbegrenzung, Sicherung; wie plan-public-check mit `--import ./tools/cf-workers-stub.mjs`),
+  `tools/unit.js` (im Browser: Mengen/Brüche, Einkaufsliste zusammenzählen, Zeiten, Ersatz, `merge3` + 500 Zufallsfälle) – beide im GitHub-Check.
+  Neue Kernlogik dort mit Erwartungswerten aufnehmen. `BROWSER=webkit node tools/smoke.js|flows.js` = Safari-Engine (eigener Job `webkit` im Check;
+  im Container ist WebKit nicht installiert und darf nicht nachinstalliert werden). Job `visual` baut `main` und den PR, fotografiert 6 Skins × 13 Seiten
+  und hängt abweichende Aufnahmen als Anhang „bildvergleich“ an (blockiert nicht; `VIS_OUT=<ordner> node tools/visual.js diff …`).
+- **Prüfwerte statt Bauzeit:** `_plugins/asset_hash.rb` ersetzt nach dem Bauen (zuletzt, Priorität 1) in allen HTML-Dateien `/assets/….css|js?v=<Bauzeit>`
+  durch den SHA-1 des fertigen Inhalts – Unverändertes bleibt über Deploys gleich und kommt sofort aus dem Speicher. Was Skripte selbst zusammensetzen
+  (Skin-CSS/JS, `KOCHBUCH_LOAD_EXTRAS`) nutzt weiter die Bauzeit `window.KOCHBUCH_VER` (skins.js liest sie von dort, nicht mehr aus der eigenen Adresse).
+  Neue statische Einbindungen weiter mit `?v={{ site.time | date: '%s' }}` schreiben – der Prüfwert kommt von selbst.
+- **Fremdbibliotheken:** `node tools/vendor-check.js` vergleicht jsPDF, js-yaml (Version 4, steht nicht in der Datei) und three.js (r170) mit npm.
+- `_headers`: `Permissions-Policy` erlaubt Kamera/Mikrofon für die eigene Seite (`(self)`) – vorher sperrte `microphone=()` die Sprachsteuerung im Kochmodus.
+- Brüche (`roundSmart()`): nächster Bruch aus Vierteln **und Dritteln** (vorher wurde ⅓ zu „¼“).
 
 ## Bauen und prüfen
 

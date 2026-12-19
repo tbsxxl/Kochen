@@ -193,13 +193,20 @@ permalink: /konto/
         <h2 class="h2 accountTitle">Wochenplan im Widget</h2>
         <p class="sub">Damit das Widget auf dem Home-Bildschirm zeigt, was du heute und in den nächsten Tagen kochst. Solange das an ist, kann jeder mit der Adresse die geplanten Gerichte ohne Anmeldung sehen${me.household ? ' – auch die der anderen im Haushalt' : ''}.</p>
         <button class="sheetRow timerNotifyRow" id="planPublicBtn" type="button" role="switch" aria-checked="${me.planPublic ? 'true' : 'false'}"><span>Wochenplan fürs Widget freigeben</span><span class="sheetSwitch" aria-hidden="true"></span></button>
+      </div>
+      <div class="card cardPad accountCard" id="errLogCard">
+        <h2 class="h2 accountTitle">Fehlerprotokoll</h2>
+        <p class="sub">Fehler, die in der App auf einem Gerät aufgetreten sind – zum Weitergeben, wenn etwas nicht klappt.</p>
+        <div class="errLog" id="errLog"><div class="sub">Wird geladen …</div></div>
+        <div class="fieldRow"><button class="btn accountBtn" id="errLogCopy" type="button">Kopieren</button><button class="btn btnGhost accountBtn" id="errLogClear" type="button">Leeren</button></div>
       </div>` : ''}
 
       <div class="card cardPad accountCard">
         <h2 class="h2 accountTitle">Datensicherung</h2>
         <p class="sub">Deine Daten liegen auf diesem Gerät und auf dem Server. Eine Sicherung als Datei schadet trotzdem nie.</p>
         <a class="btn accountBtn" href="{{ '/backup/' | relative_url }}">Meine Daten sichern</a>
-        ${owner ? `<button class="btn secondary accountBtn" id="exportAllBtn" type="button">Komplettsicherung aller Profile</button>` : ''}
+        ${owner ? `<button class="btn secondary accountBtn" id="exportAllBtn" type="button">Komplettsicherung aller Profile</button>
+        <div class="backupList" id="backupList"></div>` : ''}
       </div>
 
       <div class="card cardPad accountCard">
@@ -322,6 +329,38 @@ permalink: /konto/
         toast(r.on ? 'Wochenplan fürs Widget freigegeben' : 'Wochenplan nicht mehr freigegeben');
       }catch(ex){ showError(ex); }
       btn.disabled = false;
+    });
+
+    // Fehlerprotokoll (Dez. 2026, nur Besitzer): /api/log
+    const errBox = document.getElementById('errLog');
+    let errText = '';
+    async function loadErrors(){
+      if(!errBox) return;
+      try{
+        const r = await A().api('/api/log');
+        const list = r.errors || [];
+        errText = list.map(e=> `${new Date(e.t).toLocaleString('de-DE')} · ${e.page}${e.skin ? ' · Skin ' + e.skin : ''}${e.n > 1 ? ' · ' + e.n + '×' : ''}\n${e.msg}\n${e.src}:${e.line}:${e.col}\n${e.ua}${e.stack ? '\n' + e.stack : ''}`).join('\n\n');
+        errBox.innerHTML = list.length
+          ? list.slice(0, 30).map(e=> `<div class="errRow"><div class="errMsg">${esc(e.msg)}</div><div class="sub">${esc(new Date(e.t).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${esc(e.page)}${e.n > 1 ? ' · ' + e.n + '×' : ''}</div></div>`).join('')
+          : '<div class="sub">Keine Fehler gemeldet.</div>';
+      }catch(ex){ errBox.innerHTML = `<div class="sub">${esc(ex.message || 'Konnte nicht geladen werden.')}</div>`; }
+    }
+    loadErrors();
+    // Wöchentliche Sicherungen des Servers (Dez. 2026): Sonntags automatisch, die letzten vier
+    (async ()=>{
+      const box = document.getElementById('backupList'); if(!box) return;
+      try{
+        const r = await A().api('/api/backups');
+        const days = r.backups || [];
+        box.innerHTML = `<div class="sub" style="margin-top:12px">Automatische Sicherung jeden Sonntag${days.length ? ':' : ' – die erste entsteht am nächsten Sonntag.'}</div>` +
+          days.map(d=> `<a class="sheetRow backupRow" href="/api/backup?tag=${esc(d)}" download><span>${esc(new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }))}</span><span class="sub">Herunterladen</span></a>`).join('');
+      }catch{}
+    })();
+    document.getElementById('errLogCopy')?.addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(errText || 'Keine Fehler gemeldet.'); toast('Fehlerprotokoll kopiert'); }catch{ toast('Kopieren ging nicht'); }
+    });
+    document.getElementById('errLogClear')?.addEventListener('click', async ()=>{
+      try{ await A().api('/api/log/clear', { method: 'POST', body: {} }); toast('Fehlerprotokoll geleert'); loadErrors(); }catch(ex){ showError(ex); }
     });
 
     host.querySelectorAll('.memberRemove').forEach(b=> b.addEventListener('click', async ()=>{

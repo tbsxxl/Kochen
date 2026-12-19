@@ -23,9 +23,13 @@ const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "k
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
 
+export { weeklyBackup };
 export default {
   // Erinnerungen aus dem Wochenplan (Dez. 2026): alle 15 Min (wrangler.jsonc „triggers.crons“)
-  async scheduled(event, env, ctx){ ctx.waitUntil(planReminders(env).catch((e) => console.error("Erinnerungen", e))); },
+  async scheduled(event, env, ctx){
+    ctx.waitUntil(planReminders(env).catch((e) => console.error("Erinnerungen", e)));
+    ctx.waitUntil(weeklyBackup(env).catch((e) => console.error("Sicherung", e)));
+  },
   async fetch(request, env, ctx){
     if(ctx) BG.set(request, ctx);
     const url = new URL(request.url);
@@ -37,6 +41,8 @@ export default {
         if(origin !== url.origin) return json({ error: "Ungültige Herkunft" }, 403);
       }
       await migrate(env);
+      const limited = rateLimit(request, url);
+      if(limited) return limited;
       return await route(request, env, url);
     }catch(err){
       const status = err && err.status || 500;
@@ -49,9 +55,67 @@ export default {
   }
 };
 
+// Ratenbegrenzung (Dez. 2026): je Isolat im Speicher, ohne KV-Schreibvorgänge (KV hat ein Tageslimit). Schützt Anmeldung,
+// Einladungen, Import und das Fehlerprotokoll vor Massenanfragen; normale Bedienung erreicht die Grenzen nie.
+const RATE = { "/api/auth/": [30, 60], "/api/invites": [10, 60], "/api/household/": [20, 60], "/api/import": [12, 60],
+  "/api/import-photo": [6, 60], "/api/log": [20, 60], "/api/suggestions": [10, 60] };
+const RATE_HITS = new Map();
+function rateLimit(request, url){
+  const p = url.pathname, m = request.method;
+  if(m === "GET" || m === "HEAD") return null;
+  const key = Object.keys(RATE).find((k)=> k.endsWith("/") ? p.startsWith(k) : p === k);
+  if(!key) return null;
+  const [max, win] = RATE[key], now = Date.now();
+  const ip = request.headers.get("CF-Connecting-IP") || "?";
+  const id = ip + " " + key, list = (RATE_HITS.get(id) || []).filter((t)=> now - t < win * 1000);
+  if(list.length >= max){
+    RATE_HITS.set(id, list);
+    return json({ error: "Zu viele Anfragen in kurzer Zeit. Bitte kurz warten." }, 429, { "Retry-After": String(win) });
+  }
+  list.push(now); RATE_HITS.set(id, list);
+  if(RATE_HITS.size > 5000) RATE_HITS.clear();   // Speicher klein halten
+  return null;
+}
+
+// Fehlerprotokoll (Dez. 2026): Geräte melden JS-Fehler (assets/error-log.js), der Besitzer sieht die letzten 200 unter Konto.
+// Nur technische Angaben (Meldung, Datei, Zeile, Seite ohne Suchparameter, Browser) – keine Rezeptdaten, keine Namen.
+const LOG_KEY = "log:errors", LOG_MAX = 200;
+const cut = (v, n)=> String(v == null ? "" : v).slice(0, n);
+async function logAdd(request, env){
+  const b = await readJson(request, 8000);
+  const items = (Array.isArray(b.errors) ? b.errors : [b]).slice(0, 5).map((e)=>({
+    t: Date.now(), msg: cut(e.msg, 300), src: cut(e.src, 160).replace(/^https?:\/\/[^/]+/, ""), line: Number(e.line) || 0,
+    col: Number(e.col) || 0, page: cut(e.page, 120).replace(/[?#].*$/, ""), ua: cut(request.headers.get("User-Agent"), 160),
+    skin: cut(e.skin, 20), stack: cut(e.stack, 600)
+  })).filter((e)=> e.msg);
+  if(!items.length) return json({ ok: true });
+  const list = (await env.KV.get(LOG_KEY, "json")) || [];
+  // Gleiche Meldung von derselben Stelle nur zählen, nicht doppelt speichern
+  for(const e of items){
+    const same = list.find((x)=> x.msg === e.msg && x.src === e.src && x.line === e.line);
+    if(same){ same.n = (same.n || 1) + 1; same.t = e.t; same.ua = e.ua; same.page = e.page; }
+    else list.unshift(e);
+  }
+  list.sort((a, b)=> b.t - a.t);
+  await env.KV.put(LOG_KEY, JSON.stringify(list.slice(0, LOG_MAX)));
+  return json({ ok: true });
+}
+async function logList(request, env){
+  await requireOwner(request, env);
+  return json({ errors: (await env.KV.get(LOG_KEY, "json")) || [] });
+}
+async function logClear(request, env){
+  await requireOwner(request, env);
+  await env.KV.delete(LOG_KEY);
+  return json({ ok: true });
+}
+
 async function route(request, env, url){
   const p = url.pathname, m = request.method;
   if(p === "/api/me" && m === "GET") return me(request, env, url);
+  if(p === "/api/log" && m === "POST") return logAdd(request, env);
+  if(p === "/api/log" && m === "GET") return logList(request, env);
+  if(p === "/api/log/clear" && m === "POST") return logClear(request, env);
   if(p === "/api/invites" && m === "POST") return inviteCreate(request, env, url);
   if(p === "/api/members/remove" && m === "POST") return memberRemove(request, env);
   if(p === "/api/household/create" && m === "POST") return householdCreate(request, env);
@@ -66,6 +130,8 @@ async function route(request, env, url){
   if(p === "/api/plan-public" && m === "POST") return planPublicSet(request, env);
   if(p === "/api/plan-public" && m === "GET") return planPublicGet(env);
   if(p === "/api/export" && m === "GET") return exportAll(request, env);
+  if(p === "/api/backups" && m === "GET") return backupList(request, env);
+  if(p === "/api/backup" && m === "GET") return backupGet(request, env, url);
   if(p === "/api/push/key" && m === "GET") return json({ key: (await vapidKeys(env)).publicKey });
   if(p === "/api/push/subscribe" && m === "POST") return pushSubscribe(request, env);
   if(p === "/api/push/unsubscribe" && m === "POST") return pushUnsubscribe(request, env);
@@ -1405,6 +1471,38 @@ export class TimerAlarms extends DurableObject {
 // Alle Profile mit ihren synchronisierten Daten, Haushalte und offene Vorschläge (ohne Fotos).
 async function exportAll(request, env){
   await requireOwner(request, env);
+  const day = new Date().toISOString().slice(0, 10);
+  return json(await buildExport(env), 200, { "Content-Disposition": `attachment; filename="kochbuch-komplettsicherung-${day}.json"` });
+}
+// Wöchentliche Sicherung im eigenen Speicher (Dez. 2026, 100er-Liste A7): das Repo ist öffentlich, darum nicht nach GitHub.
+// Sonntags ab 3 Uhr (Berlin) einmal je Woche backup:<JJJJ-MM-TT>, die letzten 4 bleiben. Schützt vor kaputten Daten (z. B. durch
+// einen Fehler beim Abgleich); der Besitzer lädt sie unter Konto herunter.
+const BACKUP_KEEP = 4;
+async function weeklyBackup(env, now = Date.now()){
+  const p = berlinParts(now);
+  if(new Date(Date.UTC(+p.year, +p.month - 1, +p.day)).getUTCDay() !== 0 || +p.hour < 3) return false;
+  const day = dayKey(now), index = (await env.KV.get("backup:index", "json")) || [];
+  if(index.includes(day)) return false;
+  await env.KV.put(`backup:${day}`, JSON.stringify(await buildExport(env)));
+  const keep = [day, ...index].sort().reverse();
+  for(const old of keep.slice(BACKUP_KEEP)) await env.KV.delete(`backup:${old}`);
+  await env.KV.put("backup:index", JSON.stringify(keep.slice(0, BACKUP_KEEP)));
+  return true;
+}
+async function backupList(request, env){
+  await requireOwner(request, env);
+  return json({ backups: (await env.KV.get("backup:index", "json")) || [] });
+}
+async function backupGet(request, env, url){
+  await requireOwner(request, env);
+  const day = String(url.searchParams.get("tag") || "");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)) fail("Unbekannte Sicherung", 404);
+  const data = await env.KV.get(`backup:${day}`);
+  if(!data) fail("Unbekannte Sicherung", 404);
+  return new Response(data, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+    "Content-Disposition": `attachment; filename="kochbuch-sicherung-${day}.json"` } });
+}
+async function buildExport(env){
   const users = [];
   for(const uid of await getUsers(env)){
     const u = await getUser(env, uid);
@@ -1419,9 +1517,7 @@ async function exportAll(request, env){
     households.push({ ...(await env.KV.get(`hh:${u.household}`, "json")), shopping: await env.KV.get(sharedKey(u.household, SHOP), "json"), plan: await env.KV.get(sharedKey(u.household, "kochbuch.plan"), "json") });
   }
   const suggestions = (await listSuggestions(env)).map(x => ({ ...x, image: x.image ? "(Foto nicht enthalten)" : null }));
-  const day = new Date().toISOString().slice(0, 10);
-  return json({ version: 1, created: new Date().toISOString(), owner: await env.KV.get("auth:owner"), users, households, suggestions }, 200,
-    { "Content-Disposition": `attachment; filename="kochbuch-komplettsicherung-${day}.json"` });
+  return { version: 1, created: new Date().toISOString(), owner: await env.KV.get("auth:owner"), users, households, suggestions };
 }
 
 // ---------- Vorschläge von Mitgliedern ----------

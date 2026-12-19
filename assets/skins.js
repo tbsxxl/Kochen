@@ -2,7 +2,8 @@
 // Alle Motive sind selbst gezeichnet (keine Logos, Figuren oder Bilder aus Serien). Bewegung nur ohne „Bewegung reduzieren“.
 (function(){
   const R = document.documentElement;
-  const VER = (document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/) || [])[1] || "1";
+  // Bauzeit für nachgeladene Skin-Dateien (window.KOCHBUCH_VER aus dem Kopf); skins.js selbst trägt seit Dez. 2026 einen Inhalts-Prüfwert
+  const VER = window.KOCHBUCH_VER || (document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/) || [])[1] || "1";
   const skin = ()=> R.dataset.skin || "standard";
   const reduce = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
   const svg = (vb, body, extra = "")=> `<svg viewBox="${vb}" ${extra} aria-hidden="true" focusable="false">${body}</svg>`;

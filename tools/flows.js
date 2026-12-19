@@ -10,9 +10,11 @@
 // Kategorie-Kachel → gefilterte Liste, Suche + Trefferzahl, Einstellungen „Darstellung“, „Rezeptliste“ und „Skin“.
 const fs = require('fs');
 const path = require('path');
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch { ({ chromium } = require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright'))); }
+// BROWSER=webkit prüft mit der Safari-Engine (GitHub-Check, Dez. 2026), Standard Chromium
+let pw;
+try { pw = require('playwright'); }
+catch { pw = require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); }
+const chromium = pw[process.env.BROWSER || 'chromium'];
 
 const BASE = (process.argv[2] || 'http://localhost:8411').replace(/\/$/, '');
 const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3));

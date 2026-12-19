@@ -40,6 +40,7 @@
   }
 
   // Küchentaugliche Rundung mit deutschem Komma: 533,33 g → 535 g, 1,333 kg → 1,33 kg, 1,33 Stk → 1,5
+  const FRACS = [[0, ""], [0.25, "¼"], [1/3, "⅓"], [0.5, "½"], [2/3, "⅔"], [0.75, "¾"], [1, ""]];
   function roundSmart(n, unit){
     if(typeof n !== "number" || !isFinite(n)) return "";
     const u = String(unit || "").toLowerCase();
@@ -48,16 +49,18 @@
       r = n >= 100 ? Math.round(n / 5) * 5 : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
     }else if(u === "kg" || u === "l"){
       r = Math.round(n * 100) / 100;
+    }else if(n >= 10){
+      r = Math.round(n);
     }else{
-      r = n >= 10 ? Math.round(n) : Math.round(n * 4) / 4;   // Stück, EL, TL: auf Viertel
+      // Stück, EL, TL: nächster Bruch aus Vierteln und Dritteln („½ Zwiebel“, „1⅓ TL“) – liest sich beim Kochen schneller als
+      // „0,33“. Vorher nur Viertel: aus ⅓ wurde „¼“ (25 % zu wenig, Dez. 2026 mit tools/unit.js gefunden).
+      const whole = Math.floor(n), f = n - whole;
+      const best = FRACS.reduce((a, c)=> Math.abs(c[0] - f) < Math.abs(a[0] - f) ? c : a);
+      if(best[0] === 1) return String(whole + 1);
+      if(!best[1]) return String(whole);
+      return (whole ? String(whole) : "") + best[1];
     }
     if(Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
-    // Stück, EL, TL: Viertel als Bruch („½ Zwiebel“, „1¼ TL“) – liest sich beim Kochen schneller als „0,5“
-    if(!(u === "g" || u === "ml" || u === "kg" || u === "l")){
-      const whole = Math.floor(r), frac = Math.round((r - whole) * 4);
-      const ch = { 1: "¼", 2: "½", 3: "¾" }[frac];
-      if(ch) return (whole ? String(whole) : "") + ch;
-    }
     return String(r).replace(".", ",");
   }
 
