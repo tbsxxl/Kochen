@@ -24,6 +24,33 @@
   <meta name="twitter:card" content="{% if page.image %}summary_large_image{% else %}summary{% endif %}">
   <meta name="theme-color" content="{% if field_page %}#1D4A33{% else %}#FFFFFF{% endif %}">
   <script>
+    // Fehlerprotokoll (Dez. 2026): JS-Fehler dieser Seite gesammelt an /api/log (der Besitzer sieht sie unter Konto).
+    // Nur eigene Skripte, höchstens 5 je Seite und 15 je Sitzung, gleiche Meldung nur einmal; nichts Persönliches.
+    (function(){
+      var q = [], sent = 0, timer = 0, seen = {};
+      function own(src){ return !src || src.indexOf(location.origin) === 0 || src.charAt(0) === '/'; }
+      function push(msg, src, line, col, stack){
+        msg = String(msg || '');
+        if(!msg || /^Script error\.?$|ResizeObserver loop|AbortError|NotAllowedError|The operation was aborted/i.test(msg) || !own(src)) return;
+        var k = msg + '|' + src + '|' + line;
+        try{ var n = +sessionStorage.getItem('kochbuch.ui.errN') || 0; if(n >= 15 || seen[k]) return; sessionStorage.setItem('kochbuch.ui.errN', n + 1); }catch(e){ if(seen[k]) return; }
+        seen[k] = 1; if(sent + q.length >= 5) return;
+        var skin = ''; try{ skin = localStorage.getItem('kochbuch.ui.skin') || ''; }catch(e){}
+        q.push({ msg: msg, src: src || '', line: line || 0, col: col || 0, stack: String(stack || '').slice(0, 600), page: location.pathname, skin: skin });
+        clearTimeout(timer); timer = setTimeout(flush, 1500);
+      }
+      function flush(){
+        if(!q.length || !window.fetch) return;
+        var body = JSON.stringify({ errors: q }); sent += q.length; q = [];
+        try{ fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true, credentials: 'same-origin' }).catch(function(){}); }catch(e){}
+      }
+      window.addEventListener('error', function(e){ if(e && e.message) push(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
+      window.addEventListener('unhandledrejection', function(e){ var r = e && e.reason; push(r && r.message || r, r && r.stack && (String(r.stack).match(/https?:[^\s)]+/) || [''])[0].replace(/:\d+:\d+$/, ''), 0, 0, r && r.stack); });
+      window.addEventListener('pagehide', flush);
+      window.KOCHBUCH_LOG_ERROR = push;
+    })();
+  </script>
+  <script>
     // Darstellung vor dem ersten Rendern setzen, damit nichts aufblitzt.
     // Standard „auto“: folgt dem iPhone (Hell/Dunkel); „light“/„dark“ nur, wenn unter „Mehr“ fest gewählt.
     (function(){
@@ -78,6 +105,7 @@
     // Jeder Skin hat seine eigene CSS-Datei (assets/skins/<skin>.css), geladen wird nur die des aktiven Skins – nach styles.css,
     // damit die Reihenfolge der Regeln stimmt. Beim ersten Aufbau schreibt das Skript direkt hinter dem styles.css-Link den Link
     // (blockiert das Zeichnen, kein Aufblitzen); beim Wechsel wird die neue Datei eingehängt und die alte danach entfernt.
+    window.KOCHBUCH_VER = "{{ site.time | date: '%s' }}";
     window.KOCHBUCH_SKIN_HREF = function(s){ return s === 'standard' ? '' : "{{ '/assets/skins/' | relative_url }}" + s + ".css?v={{ site.time | date: '%s' }}"; };
     window.KOCHBUCH_SKIN_CSS = function(s){
       var main = document.getElementById('mainCss'); if (!main) return;      // Kopf wird noch gelesen → übernimmt das Skript hinter dem Link

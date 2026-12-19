@@ -78,7 +78,15 @@ async function diff(a, bDir){
       }
       return { pct: n / (d1.length / 4) * 100, box: n ? `x ${x0}–${x1}, y ${y0}–${y1}` : "" };
     }, [x, y]);
-    if(r.pct > 0.05){ bad++; console.log(`${f}: ${r.pct.toFixed(2)} % anders (${r.box})`); }
+    if(r.pct > 0.05){
+      bad++; console.log(`${f}: ${r.pct.toFixed(2)} % anders (${r.box})`);
+      // VIS_OUT=<ordner>: abweichende Aufnahmen als Paar ablegen (GitHub-Check lädt sie als Anhang hoch)
+      if(process.env.VIS_OUT){
+        fs.mkdirSync(process.env.VIS_OUT, { recursive: true });
+        fs.copyFileSync(path.join(a, f), path.join(process.env.VIS_OUT, f.replace(/\.png$/, "-vorher.png")));
+        fs.copyFileSync(path.join(bDir, f), path.join(process.env.VIS_OUT, f.replace(/\.png$/, "-nachher.png")));
+      }
+    }
   }
   await b.close();
   console.log(bad ? `${bad} von ${files.length} Aufnahmen weichen ab.` : `OK: ${files.length} Aufnahmen gleich.`);

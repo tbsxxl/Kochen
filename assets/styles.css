@@ -4619,3 +4619,12 @@ html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}
   ::view-transition-group(tabpill){animation-duration:0s}
 }
 .yrNote{margin-top:14px;font-size:var(--fs14);opacity:.8}
+
+/* ---------- 66. 100er-Liste (Dez. 2026) ----------
+   A2 Fehlerprotokoll unter Konto (nur Besitzer) */
+.errLog{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px;max-height:22rem;overflow:auto}
+.errRow{padding:8px 0;border-top:1px solid var(--line)}
+.errRow:first-child{border-top:0}
+.errMsg{font:500 var(--fs14)/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+/* A7 wöchentliche Sicherungen */
+.backupList .backupRow{display:flex;justify-content:space-between;align-items:center;min-height:44px}

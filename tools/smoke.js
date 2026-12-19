@@ -7,9 +7,11 @@
 //
 // /api/* gibt es nur im Worker (npx wrangler dev) – Fehler dorthin werden ignoriert.
 const path = require('path');
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch { ({ chromium } = require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright'))); }
+// BROWSER=webkit prüft mit der Safari-Engine (GitHub-Check, Dez. 2026), Standard Chromium
+let pw;
+try { pw = require('playwright'); }
+catch { pw = require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); }
+const chromium = pw[process.env.BROWSER || 'chromium'];
 
 const BASE = (process.argv[2] || 'http://localhost:8411').replace(/\/$/, '');
 const PAGES = ['/', '/rezeptindex/', '/kategorien/', '/shopping/', '/wochenplan/', '/was-koche-ich/', '/kuehltruhe/', '/konto/', '/neues-rezept/', '/vorschlaege/', '/backup/', '/rueckblick/', '/gewuerzschrank/', '/zusammen-kochen/?r=/rezepte/dal-curry-geroesteter-blumenkohl/,/rezepte/tiramisu/', '/menues/', '/saison/'];
