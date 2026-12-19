@@ -10,6 +10,7 @@
     "kochbuch.spices",
     "kochbuch.pantry",
     "kochbuch.collections",
+    "kochbuch.hhnotes",
     "kochbuch.menus",
     "kochbuch.fridge",
     "kochbuch.avoid",

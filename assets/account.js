@@ -7,7 +7,7 @@
 // (3-Wege-Merge) – so gehen gleichzeitige Änderungen auf zwei Geräten oder in der gemeinsamen
 // Einkaufsliste nicht verloren.
 (function(){
-  const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry", "kochbuch.collections"];
+  const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry", "kochbuch.collections", "kochbuch.hhnotes"];
   const META_KEY = "kochbuch.sync.meta";      // { v:2, uid, hh, base:{ key:{ ver, v } }, dirty:{ key:true } }
   const PROFILE_KEY = "kochbuch.profile";     // { name, uid, role, lastSync }
   const store = window.localStorage;
@@ -165,9 +165,10 @@
       const meta = getMeta();
       const hhId = household ? household.id : null;
       // Haushalt gewechselt: gemeinsame Schlüssel (Einkaufsliste, seit Dez. 2026 auch Wochenplan) neu zusammenführen
-      if(meta.hh !== hhId){ for(const k of ["kochbuch.shopping", "kochbuch.plan", "kochbuch.wishes"]){ delete meta.base[k]; meta.dirty[k] = true; } meta.hh = hhId; }
+      if(meta.hh !== hhId){ for(const k of ["kochbuch.shopping", "kochbuch.plan", "kochbuch.wishes", "kochbuch.hhnotes"]){ delete meta.base[k]; meta.dirty[k] = true; } meta.hh = hhId; }
       if(hhId && !meta.hhPlan){ delete meta.base["kochbuch.plan"]; meta.dirty["kochbuch.plan"] = true; meta.hhPlan = 1; }   // bestehende Haushalte: Plan einmal einbringen
       if(hhId && !meta.hhWish){ delete meta.base["kochbuch.wishes"]; meta.dirty["kochbuch.wishes"] = true; meta.hhWish = 1; }
+      if(hhId && !meta.hhNotes){ delete meta.base["kochbuch.hhnotes"]; meta.dirty["kochbuch.hhnotes"] = true; meta.hhNotes = 1; }   // Bewertungen einmal einbringen
       const changes = {};
       applying = true;
       try{

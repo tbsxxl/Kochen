@@ -269,19 +269,21 @@
     for(let i = 0; i < 14; i++){ const d = new Date(Date.now() + i * DAY); if(!(plan[U.plan.key(d)] || []).length) return d; }
     return new Date(Date.now() + DAY);
   }
+  const wishVoters = (w)=> [...new Set([w && w.by, ...((w && w.votes) || [])].filter(Boolean))];
   function renderWishes(){
     const box = $("#wishSuggest"), list = $("#wsList"); if(!box || !list) return;
     let ws = {}; try{ ws = JSON.parse(localStorage.getItem("kochbuch.wishes") || "{}") || {}; }catch{}
     const plan = U.plan.get();
     const plannedIds = new Set(Object.keys(plan).filter((k)=> k >= todayKey).flatMap((k)=> (plan[k] || []).map((e)=> e && e.id)));
-    const items = Object.entries(ws).map(([id, w])=> ({ w: w || {}, r: byId.get(trimId(id)) }))
-      .filter((x)=> x.r && !plannedIds.has(x.r.id)).sort((a, b)=> (Number(a.w.u) || 0) - (Number(b.w.u) || 0)).slice(0, 6);
+    // Stimmen (G70): mehr Stimmen zuerst, dann der ältere Wunsch
+    const items = Object.entries(ws).map(([id, w])=> ({ w: w || {}, r: byId.get(trimId(id)), v: wishVoters(w) }))
+      .filter((x)=> x.r && !plannedIds.has(x.r.id)).sort((a, b)=> (b.v.length - a.v.length) || ((Number(a.w.u) || 0) - (Number(b.w.u) || 0))).slice(0, 6);
     box.hidden = !items.length; if(!items.length){ list.innerHTML = ""; return; }
     const free = freeDay(plan), fk = U.plan.key(free);
     const label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : "Für " + ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
     list.innerHTML = items.map(({ r, w })=> `<div class="fsRow">
       ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
-      <span class="fsInfo"><a class="fsTitle" href="${esc(r.url || r.id)}">${esc(r.title)}</a><span class="fsMeta">${w.by ? `Wunsch von ${esc(w.by)}` : "Gewünscht"}${r.time ? ` · ${esc(r.time)}` : ""}</span></span>
+      <span class="fsInfo"><a class="fsTitle" href="${esc(r.url || r.id)}">${esc(r.title)}</a><span class="fsMeta">${wishVoters(w).length ? `Wunsch von ${esc(wishVoters(w).join(", "))}` : "Gewünscht"}${r.time ? ` · ${esc(r.time)}` : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-ws="${esc(r.id)}" data-day="${fk}">${label}</button>
     </div>`).join("");
   }
@@ -355,7 +357,8 @@
       const last = Date.parse(stats[r.id]?.lastCooked || "") || 0;
       const since = last ? Math.min(120, (Date.now() - last) / DAY) : 60;   // nie gekocht zählt wie zwei Monate
       const season = U.seasonOf && U.seasonOf((r.ingredients || []).map((i)=> i && i.item || "").join(" | ")).length ? 12 : 0;   // Saison bevorzugen
-      const wish = wishes[r.id] || wishes[r.id.replace(/\/$/, "")] ? 45 : 0;   // im Haushalt gewünscht („Hätte ich gern“)
+      const ww = wishes[r.id] || wishes[r.id.replace(/\/$/, "")];
+      const wish = ww ? 45 + 15 * Math.max(0, wishVoters(ww).length - 1) : 0;   // im Haushalt gewünscht, je weitere Stimme +15 (G70)
       return rating * 10 + since / 6 + season + wish + shareBonus(r) + homeBonus(r) + Math.random() * 12;
     };
     const filled = [];

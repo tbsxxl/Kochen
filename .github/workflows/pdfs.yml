@@ -52,10 +52,11 @@ jobs:
           python3 -m http.server 8411 --directory _site >/dev/null 2>&1 &
           sleep 1
           node tools/build-pdfs.js http://localhost:8411 --missing
+          node tools/og-images.js http://localhost:8411 --missing
 
       - name: Committen
         run: |
-          git add assets/pdf recipes/images/*.avif _data/photo_colors.yml
+          git add assets/pdf assets/og recipes/images/*.avif _data/photo_colors.yml
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
           git config user.name "kochbuch-bot"
           git config user.email "kochbuch-bot@users.noreply.github.com"

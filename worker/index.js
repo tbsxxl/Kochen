@@ -18,7 +18,7 @@ import { sendPush, vapidKeys } from "./push.js";
 const SESSION_COOKIE = "kb_session";
 const CHALLENGE_COOKIE = "kb_chal";
 const SESSION_DAYS = 180;
-const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry", "kochbuch.collections"];
+const SYNC_KEYS = ["kochbuch.stats", "kochbuch.freezer", "kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.shopsections", "kochbuch.spices", "kochbuch.menus", "kochbuch.fridge", "kochbuch.avoid", "kochbuch.wishes", "kochbuch.pantry", "kochbuch.collections", "kochbuch.hhnotes"];
 
 // Hintergrundarbeit (z. B. Mitteilungen) pro Anfrage: request → ctx
 const BG = new WeakMap();
@@ -467,7 +467,7 @@ async function logout(request, env){
 // Die Einkaufsliste liegt bei Mitgliedern eines Haushalts gemeinsam unter hhsync:<hid>.
 const SHOP = "kochbuch.shopping";
 // Im Haushalt gemeinsam (Dez. 2026: auch der Wochenplan). Einkaufsliste weiter unter hhsync:<hid>, alles Weitere unter hhsync:<hid>:<key>.
-const SHARED = [SHOP, "kochbuch.plan", "kochbuch.wishes"];
+const SHARED = [SHOP, "kochbuch.plan", "kochbuch.wishes", "kochbuch.hhnotes"];   // hhnotes: Bewertungen/geteilte Notizen je Person (Dez. 2026, G67/G68)
 const sharedKey = (hid, k)=> k === SHOP ? `hhsync:${hid}` : `hhsync:${hid}:${k}`;
 const verOf = (e)=> e ? (Number(e.ver) || (e.t ? 1 : 0)) : 0;
 

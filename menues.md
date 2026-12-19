@@ -50,6 +50,8 @@ permalink: /menues/
     "category": {{ r.category | jsonify }},
     "time": {{ r.time | jsonify }},
     "servings": {{ r.servings | default: 1 | jsonify }},
+    "allergens": {{ r.allergens | default: nil | jsonify }},
+    "heat": {{ r.heat | default: 0 | jsonify }},
     "ingredients": {{ r.ingredients | jsonify }},
     "image": "{% if r.image %}{{ r.image | relative_url }}?v={{ site.image_version }}{% endif %}"
   }{% unless forloop.last %},{% endunless %}

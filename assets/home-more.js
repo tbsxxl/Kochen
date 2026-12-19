@@ -25,6 +25,16 @@
     const again = Object.keys(notes).filter((id)=> byId.has(id) && (notes[id]?.rating || 0) >= 4 && stats[id]?.lastCooked && Date.now() - Date.parse(stats[id].lastCooked) > 60 * 864e5 && !fr[id])
       .sort((a, b)=> (notes[b].rating - notes[a].rating) || (Date.parse(stats[a].lastCooked) - Date.parse(stats[b].lastCooked))).slice(0, 3);
     let html = "";
+    // Willkommen (Dez. 2026, G69): neues Profil (angemeldet, noch nichts gekocht/geplant) sieht einmal drei Wege ins Kochbuch; „Alles klar“ blendet aus
+    const prof = read("kochbuch.profile", null), onb = read("kochbuch.ui.onboarded", null);
+    if(prof && prof.name && !onb && !Object.keys(stats).length && !Object.keys(read("kochbuch.plan", {}) || {}).length){
+      const hh = prof.household && (prof.household.members || []).length > 1;
+      html += `<section class="onboard" aria-labelledby="onbT"><h2 class="homeSectionTitle" id="onbT">Willkommen, ${esc(prof.name)}</h2><ul class="hmList">`
+        + `<li class="hmRow"><a class="hmLink pressable" href="/rezeptindex/"><span class="hmText"><span class="hmTitle">Rezept aussuchen</span><span class="hmSub">Auf der Rezeptseite startet „Kochen“ die Schritt-für-Schritt-Ansicht</span></span>${CHEV}</a></li>`
+        + `<li class="hmRow"><a class="hmLink pressable" href="/wochenplan/"><span class="hmText"><span class="hmTitle">Woche planen</span><span class="hmSub">„Woche füllen“ schlägt Gerichte vor${hh ? " – der Plan gilt für den ganzen Haushalt" : ""}</span></span>${CHEV}</a></li>`
+        + `<li class="hmRow"><a class="hmLink pressable" href="/shopping/"><span class="hmText"><span class="hmTitle">Einkaufsliste</span><span class="hmSub">${hh ? "Gemeinsam mit dem Haushalt, Änderungen kommen sofort an" : "Zutaten kommen mit einem Tipp vom Rezept"}</span></span>${CHEV}</a></li>`
+        + `</ul><button class="btn btnGhost onboardOk" type="button" data-onb-ok>Alles klar</button></section>`;
+    }
     if(fItems.length){
       const urgent = fItems.some(([, e])=> U.fridge.left(e) <= 0);
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">${urgent ? "Heute noch essen" : "Im Kühlschrank"}</h2></div><ul class="hmList">` + fItems.map(([id, e])=>{
@@ -72,6 +82,7 @@
     host.innerHTML = html; host.hidden = !html;
   }
   host.addEventListener("click", (ev)=>{
+    if(ev.target.closest("[data-onb-ok]")){ try{ localStorage.setItem("kochbuch.ui.onboarded", JSON.stringify(Date.now())); }catch{} render(); return; }
     const fb = ev.target.closest("[data-fresh]");
     if(fb){ const k = fb.dataset.fresh, before = U.fresh.get()[k]; U.fresh.remove(k); window.KOCHBUCH_UI?.toast?.("Erledigt", { label: "Rückgängig", run: ()=>{ const f = U.fresh.get(); f[k] = before; U.fresh.set(f); } }); return; }
     const b = ev.target.closest("[data-eat]"); if(!b) return;
