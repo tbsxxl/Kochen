@@ -1635,7 +1635,8 @@ const cookOverlay = $("#cookOverlay");
   function renderNotes(){
     const e = noteEntry();
     if(notesText && document.activeElement !== notesText) notesText.value = e.text || "";
-    autoGrow();
+    // Höhe nur bei Text messen und erst im nächsten Frame (beim Laden sonst eine zusätzliche, erzwungene Layout-Berechnung)
+    if(notesText && notesText.value) requestAnimationFrame(autoGrow); else if(notesText) notesText.style.height = "";
     starsEl?.querySelectorAll(".star").forEach(b=>{
       const on = Number(b.dataset.star) <= (e.rating || 0);
       b.classList.toggle("on", on);
@@ -1762,5 +1763,7 @@ const cookOverlay = $("#cookOverlay");
       apply(hex);
     }catch{}
   }
-  if(img.complete && img.naturalWidth) pick(); else img.addEventListener("load", pick, { once: true });
+  // Erst wenn der Browser Luft hat (beim ersten Besuch eines Rezepts ~20–30 ms Bildauswertung), danach gemerkt
+  const later = ()=> (window.requestIdleCallback ? requestIdleCallback(pick, { timeout: 1500 }) : setTimeout(pick, 300));
+  if(img.complete && img.naturalWidth) later(); else img.addEventListener("load", later, { once: true });
 })();

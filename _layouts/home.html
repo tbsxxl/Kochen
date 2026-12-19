@@ -112,8 +112,10 @@ layout: default
       <div class="rcImg" id="todayThumbWrap" {% unless featured.image %}style="display:none"{% endunless %}>
         <img
           id="todayImg"
-          src="{% if featured.image %}{{ featured.image | relative_url }}?v={{ site.image_version }}{% endif %}"
-          {% if featured.image %}srcset="{% include srcset.html src=featured.image %}"{% endif %}
+          {% comment %}Adresse setzt das Skript unten (Gericht des Tages); vorher lud der Browser erst das beim Bauen gewählte Foto und dann
+          noch das richtige (Dez. 2026, 100er-Liste B13). data-src = Rückfall, falls das Skript nicht läuft.{% endcomment %}
+          data-src="{% if featured.image %}{{ featured.image | relative_url }}?v={{ site.image_version }}{% endif %}"
+          {% if featured.image %}data-srcset="{% include srcset.html src=featured.image %}"{% endif %}
           sizes="(min-width:960px) 928px, 100vw"
           alt="{{ featured.title | escape }}"
           loading="eager"
@@ -196,11 +198,15 @@ layout: default
 <!-- Tägliche deterministische Heute-Auswahl -->
 <script>
 (function(){
+  // Rückfall: das beim Bauen gewählte Foto, falls unten etwas schiefgeht
+  const fallback = ()=>{ const i = document.getElementById('todayImg'), w = document.getElementById('todayThumbWrap');
+    if(i && !i.getAttribute('src') && i.dataset.src && !(w && w.style.display === 'none')){ if(i.dataset.srcset) i.srcset = i.dataset.srcset; i.src = i.dataset.src; } };
+  try{
   const elJson = document.getElementById('allRecipesJson');
-  if(!elJson) return;
+  if(!elJson) return fallback();
   let recipes = [];
-  try { recipes = JSON.parse(elJson.textContent || '[]'); } catch(e) { return; }
-  if(!Array.isArray(recipes) || !recipes.length) return;
+  try { recipes = JSON.parse(elJson.textContent || '[]'); } catch(e) { return fallback(); }
+  if(!Array.isArray(recipes) || !recipes.length) return fallback();
 
   const dayKey = new Date().toISOString().slice(0,10);
   function hashStr(s){
@@ -341,6 +347,8 @@ layout: default
     }
   }catch(e){}
   window.dispatchEvent(new Event('storage'));
+  }catch(e){ fallback(); }
+  fallback();
 })();
 </script>
 

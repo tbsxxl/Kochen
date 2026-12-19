@@ -956,9 +956,13 @@
   function bxWatch(){
     if(!bxIO) return;
     const vh = innerHeight, vw = innerWidth;
-    document.querySelectorAll(".appMain :is(.linkCard, .catTile, .homeSectionHead, .planDay, .catGroupTitle)").forEach((el)=>{
-      if(el.dataset.bxSeen) return; el.dataset.bxSeen = "1";
-      const r = el.getBoundingClientRect();
+    // Erst alle Lagen lesen, dann alle Klassen setzen (Dez. 2026): abwechselnd lesen/schreiben erzwang je Karte eine neue
+    // Layout-Berechnung – auf der Rezeptliste ~240 ms bei 4-facher CPU-Drosselung
+    const els = [...document.querySelectorAll(".appMain :is(.linkCard, .catTile, .homeSectionHead, .planDay, .catGroupTitle)")].filter((el)=> !el.dataset.bxSeen);
+    const rects = els.map((el)=> el.getBoundingClientRect());
+    els.forEach((el, i)=>{
+      el.dataset.bxSeen = "1";
+      const r = rects[i];
       if(!r.width || r.bottom < 0) return;
       const below = r.top > vh - 8, right = r.left > vw - 8;
       if(!below && !right) return;
@@ -1153,7 +1157,16 @@
     },
     loop(el, fn){
       let raf = 0, vis = true, last = 0, dead = false;
-      const tick = (t)=>{ raf = 0; if(dead) return; const dt = last ? Math.min(64, t - last) : 16; last = t; fn(t, dt); go(); };
+      // Sparmodus (Dez. 2026, 100er-Liste B19): schafft das Gerät über 90 Bilder im Schnitt keine 28/s, wird nur noch jedes
+      // zweite Bild gezeichnet (dt zählt dann doppelt, Bewegung bleibt gleich schnell)
+      let nF = 0, sum = 0, half = false, odd = false, acc = 0;
+      const tick = (t)=>{
+        raf = 0; if(dead) return;
+        const dt = last ? Math.min(64, t - last) : 16; last = t;
+        if(!half && dt < 60){ nF++; sum += dt; if(nF >= 90){ half = 1000 / (sum / nF) < 28; nF = 90; if(!half){ nF = -1e9; } } }
+        if(half && (odd = !odd)){ acc += dt; go(); return; }
+        fn(t, dt + acc); acc = 0; go();
+      };
       const go = ()=>{ if(!raf && vis && !document.hidden && !reduce() && !dead) raf = requestAnimationFrame(tick); };
       const io = new IntersectionObserver((es)=>{ vis = es[es.length - 1].isIntersecting; if(vis){ last = 0; go(); } });
       io.observe(el);

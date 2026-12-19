@@ -8,6 +8,7 @@ const BASE = process.argv[2] || "http://localhost:8411";
   const page = await browser.newPage();
   await page.goto(BASE + "/shopping/");
   await page.waitForFunction(() => window.KOCHBUCH_UTILS && window.KOCHBUCH_ACCOUNT);
+  await page.addScriptTag({ url: BASE + "/assets/subs.js" });
   const fails = await page.evaluate(() => {
     const U = window.KOCHBUCH_UTILS, M = window.KOCHBUCH_ACCOUNT._merge3, out = [];
     const eq = (name, got, want) => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) out.push(`${name}: erwartet ${w}, bekommen ${g}`); };
@@ -48,8 +49,8 @@ const BASE = process.argv[2] || "http://localhost:8411";
     eq("stepWait ruhen", U.stepWait("30 Min ruhen lassen").min, 30);
     eq("timeParts", ["ca. 1 Std 30 Min", "25–35 Min", "ca. 45 Min + über Nacht marinieren"].map((t) => { const p = U.timeParts(t); return [p.active, p.wait]; }), [[90, 0], [35, 0], [45, 1200]]);
 
-    // --- Ersatz ---
-    const sub = (x) => U.subFor(x);
+    // --- Ersatz (assets/subs.js lädt nur auf der Rezeptseite – hier eigens nachgeladen) ---
+    const sub = (x) => window.KOCHBUCH_SUBS(x);
     ok("Ersatz Brühe → Pulver", /Brühpulver/.test(sub("Gemüsebrühe")));
     ok("Ersatz Pulver → Brühe", /Brühe/.test(sub("Gemüsebrühpulver")));
     ok("Rucola nicht Cola", !/Malzbier/.test(sub("Rucola")));
