@@ -145,17 +145,22 @@
         var to = new URL(e.activation.entry.url).pathname;
         if (!isRecipe(to) || location.pathname === to) return;
         var img = cardImage(to);
-        if (img){ img.style.viewTransitionName = slug(to); named = img; }
+        if (img){ img.style.viewTransitionName = slug(to); img.style.viewTransitionClass = 'hero'; named = img; }
       });
       window.addEventListener('pagereveal', function(e){
-        if (named){ named.style.viewTransitionName = ''; named = null; }   // zurück aus dem Cache
+        if (named){ named.style.viewTransitionName = ''; named.style.viewTransitionClass = ''; named = null; }   // zurück aus dem Cache
         if (!e.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return;
         var from = new URL(navigation.activation.from.url).pathname;
+        // Rezept öffnen: die alte Seite blendet mit aus, sonst schien die Liste durch die Lücke, in die das Foto fliegt (Dez. 2026)
+        if (isRecipe(location.pathname) && !isRecipe(from)){
+          R.classList.add('vtHero');
+          e.viewTransition.finished.finally(function(){ R.classList.remove('vtHero'); });
+        }
         if (!isRecipe(from) || location.pathname === from) return;
         var img = cardImage(from);
         if (!img) return;
-        img.style.viewTransitionName = slug(from);
-        e.viewTransition.finished.finally(function(){ img.style.viewTransitionName = ''; });
+        img.style.viewTransitionName = slug(from); img.style.viewTransitionClass = 'hero';
+        e.viewTransition.finished.finally(function(){ img.style.viewTransitionName = ''; img.style.viewTransitionClass = ''; });
       });
     })();
   </script>

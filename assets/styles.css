@@ -1171,6 +1171,14 @@ body.layout-recipe .section:first-of-type{margin-top:0}
 ::view-transition-new(root){animation:vtIn .16s var(--ease) both}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0}}
+/* Rezept öffnen (html.vtHero): Liste blendet aus, dahinter der Grund der Rezeptseite – in der Lücke, in die das Foto fliegt,
+   stand sonst die alte Liste („Alle Rezepte“) */
+html.vtHero::view-transition{background:var(--bg)}
+html.vtHero::view-transition-old(root){animation:vtOut .14s var(--ease) both}
+/* Das fliegende Foto ist von Anfang an deckend (sonst schien beim Überblenden die Zeile „Kochen“ hindurch); das Kartenbild blendet schnell aus */
+::view-transition-group(*.hero){overflow:clip}
+::view-transition-new(*.hero){animation:none;opacity:1}
+::view-transition-old(*.hero){animation:vtOut .12s var(--ease) both}
 /* Rezeptfoto: weicher Flug */
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:var(--easeSheet)}
 /* Während des Wechsels ohne Glas (html.vtSnap, gesetzt bei pageswap/pagereveal): iOS zeichnet backdrop-filter im Übergangsbild nicht */
