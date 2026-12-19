@@ -848,9 +848,11 @@ function renderGroup(container, items, checks){
       // „n× gekocht“ rollt beim Ändern (Dez. 2026, 50er-Liste Nr. 36)
       const was = Number(statsLine.dataset.n || n); statsLine.dataset.n = String(n);
       if(was !== n) setTimeout(()=> UI.roll?.(statsLine, n - was), 0);
+      // Oben in der Infozeile (H77): „3× gekocht · zuletzt am 20.11.2026“
       statsLine.textContent = n > 0
         ? `${Number(n).toLocaleString("de-DE")}× gekocht${e.lastCooked ? ` · zuletzt am ${fmt(e.lastCooked)}` : ''}`
         : '';
+      const pill = statsLine.closest("#cookedPill"); if(pill) pill.hidden = n <= 0;
     }
     if(cookedBtn){
       cookedBtn.innerHTML = `<span class="rowGlyph" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Gekocht${(e.cookedCount||0)>0 ? ` · ${e.cookedCount||0}×` : ''}</span>`;
@@ -1912,8 +1914,12 @@ const cookOverlay = $("#cookOverlay");
   document.addEventListener('keydown', (e)=>{
     if(!cookOverlay?.classList.contains('open')) return;
     if(e.key === 'Escape') closeCook();
+    // Pfeiltasten und „T“ nicht beim Tippen („Frag den Koch“) und nicht mit Sondertasten (H82)
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.key === 'ArrowRight') { stepIdx++; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
     if(e.key === 'ArrowLeft') { stepIdx--; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
+    if(e.key === 't' || e.key === 'T'){ const b = document.querySelector('#ckTimer [data-ck="go"]') || document.querySelector('#ckTimer [data-ck="stop"]') || cookStepText?.querySelector(".cookTime"); if(b){ e.preventDefault(); b.click(); } }
   });
 
   // Timer: Leiste im Kochmodus + kleiner Hinweis auf der Rezeptseite, solange einer läuft
@@ -2131,4 +2137,31 @@ const cookOverlay = $("#cookOverlay");
   // Erst wenn der Browser Luft hat (beim ersten Besuch eines Rezepts ~20–30 ms Bildauswertung), danach gemerkt
   const later = ()=> (window.requestIdleCallback ? requestIdleCallback(pick, { timeout: 1500 }) : setTimeout(pick, 300));
   if(img.complete && img.naturalWidth) later(); else img.addEventListener("load", later, { once: true });
+})();
+
+// Sprungmarken (Dez. 2026, H76): oben in der Zubereitung „Springen zu: Tipps · Notizen · Ähnliche“, scrollt unter den klebenden Umschalter
+(()=>{
+  const pane = document.getElementById("stepsPane"); if(!pane) return;
+  const targets = [
+    ["Tipps", document.getElementById("tipps")],
+    ["Notizen", document.getElementById("notesTitle")],
+    ["Ähnliche Rezepte", document.getElementById("similarTitle")],
+  ].filter(([, el])=> el);
+  if(targets.length < 2) return;
+  const nav = document.createElement("nav");
+  nav.className = "jumpRow"; nav.setAttribute("aria-label", "Springen zu");
+  nav.innerHTML = targets.map(([t, el])=> `<a class="jumpLink pressable" href="#${el.id}">${t}</a>`).join("");
+  const firstStepsHead = pane.querySelector("h2");
+  (firstStepsHead && firstStepsHead.parentNode === pane ? firstStepsHead : pane.firstElementChild)?.insertAdjacentElement("beforebegin", nav);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  nav.addEventListener("click", (e)=>{
+    const a = e.target.closest("a.jumpLink"); if(!a) return;
+    const el = document.getElementById(a.getAttribute("href").slice(1)); if(!el) return;
+    e.preventDefault();
+    const wrap = document.getElementById("recipeSegWrap");
+    const stick = wrap && getComputedStyle(wrap).display !== "none" ? (parseFloat(getComputedStyle(wrap).top) || 0) + wrap.offsetHeight : 0;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stick - 16, behavior: reduce.matches ? "auto" : "smooth" });
+    if(!el.hasAttribute("tabindex")){ el.setAttribute("tabindex", "-1"); el.classList.add("jumpTarget"); }
+    el.focus({ preventScroll: true });
+  });
 })();

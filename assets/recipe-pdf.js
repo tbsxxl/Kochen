@@ -249,7 +249,7 @@
     try{ const p = await prepare(); await deliver(p.file); }
     catch(err){
       console.error('PDF:', err);
-      console.warn('PDF', err); alert('Das PDF konnte nicht erstellt werden. Prüf die Verbindung und versuch es noch einmal.');
+      console.warn('PDF', err); (window.KOCHBUCH_UI?.toast ? window.KOCHBUCH_UI.toast('Das PDF ließ sich nicht erstellen – prüf die Verbindung und versuch es noch einmal') : alert('Das PDF konnte nicht erstellt werden.'));
     }
     finally{ setBusy(false); }
   });

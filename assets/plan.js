@@ -702,6 +702,9 @@
   render(); renderFreezer(); renderWishes();
   // Ziehen zum Aktualisieren (Homescreen-App, Dez. 2026): gemeinsamen Wochenplan abgleichen
   UI.pullRefresh?.(()=>{ const A = window.KOCHBUCH_ACCOUNT; return (A && A.profile && A.profile() ? A.syncNow().catch(()=>{}) : Promise.resolve()).then(()=>{ render(); renderFreezer(); renderWishes(); }); });
+  // Langer Druck auf den Tab „Plan“ (H79): gleich ein Gericht für heute wählen
+  window.addEventListener("kochbuch:planToday", ()=> openPicker(todayKey));
+  if(new URLSearchParams(location.search).get("heute")){ history.replaceState(null, "", location.pathname); setTimeout(()=> openPicker(todayKey), 80); }
   // Heute in den Blick (Dez. 2026, 50er-Liste Nr. 5): steht der heutige Tag beim Öffnen unterhalb der Bildmitte, sanft dorthin scrollen
   requestAnimationFrame(()=>{
     const t = document.querySelector("#weekDays .planDayCard.isToday"); if(!t) return;

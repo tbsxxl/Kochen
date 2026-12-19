@@ -1241,7 +1241,7 @@ body{background:#fff !important}
 .recipePageHero::after{display:none}
 .recipePageHero .recipeHeroImg{height:60mm !important;border-radius:8px}
 .recipePageHero{margin:0 0 6mm !important}
-.chips,#statsLine,.ingBase,.uLead,.kvFreezer,.kvFav{display:none !important}
+.chips,#statsLine,#cookedPill,.ingBase,.uLead,.kvFreezer,.kvFav{display:none !important}
 .recipePageBody .h1{font-size:24pt !important;margin:0 0 3mm !important}
 .kv{border:0 !important;padding:0 8px 0 0 !important;background:none !important}
 .listGroup .uRow{min-height:0 !important;padding:1.5mm 0 !important}
@@ -4782,3 +4782,34 @@ html.tabbarMin .tabBadge{top:-2px}
 .onboard .onbN{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);color:var(--sub);font-size:var(--fs14);font-weight:600}
 .onboard .onbN.isDone{border-color:var(--leaf);color:var(--leaf)}
 .onboard .onbN .ico{width:16px;height:16px}
+/* „Transparenz reduzieren“ (H75): kein Glas mehr, auch nicht im Dunkelmodus und in Skins (spätere Regeln überschrieben die Abfrage oben);
+   der Schalter „Hoher Kontrast“ tut dasselbe, weil Safari die Abfrage nicht überall kennt */
+@media (prefers-reduced-transparency: reduce){
+  *,*::before,*::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  .bottomRail,.navCompact,.sheet,.sortMenu,.uiToast,.nowCooking,.navGlass,.recipeBack,.recipeSeg{background:var(--surface) !important}
+}
+body.highContrast *,body.highContrast *::before,body.highContrast *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+body.highContrast :is(.bottomRail,.navCompact,.sheet,.sortMenu,.uiToast,.nowCooking,.navGlass,.recipeBack,.recipeSeg){background:var(--surface) !important}
+/* „Zuletzt gekocht“ oben in der Infozeile (H77) */
+#cookedPill #statsLine{padding:0 !important;font-size:inherit}
+/* Sprungmarken in der Zubereitung (H76) */
+.jumpRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:4px 0 8px}
+.jumpRow::before{content:"Springen zu";content:"Springen zu" / "";color:var(--sub2);font-size:var(--fs14)}
+.jumpLink{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-size:var(--fs14);font-weight:600;text-decoration:none}
+@media (hover:hover) and (pointer:fine){ .jumpLink:hover{text-decoration:underline} }
+.jumpTarget:focus{outline:none}
+/* iPad quer (H81): laufen Timer, stehen sie als dritte Spalte rechts (Schritt · Zutaten · Timer) statt als Leiste über allem.
+   Nur Standard-Look; ohne Timer bleibt es bei zwei Spalten. */
+@media (min-width:1024px) and (orientation:landscape){
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimers:not([hidden]){
+    position:absolute;top:120px;right:24px;bottom:24px;width:260px;margin:0;
+    display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;overflow-y:auto;overscroll-behavior:contain;max-height:none}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimers:not([hidden])::before{content:"Timer";content:"Timer" / "";flex:none;color:var(--sA,#BFE8CB);font-size:var(--fs14);font-weight:600}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimers .cookTimer{flex:none}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimers .cookTimerMain{flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTimers .cookTimerLabel{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew:has(.cookTimers:not([hidden])) .cookBody{margin-right:284px}
+  html:not(.skin):not(.retro) .cookOverlay.ckNew:has(.cookTimers:not([hidden])) .cookTabs{margin-right:284px}
+}
+/* Leere Favoriten mit einer Handlung (H83) */
+.homeEmptyLink{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-size:var(--fs14);font-weight:600;text-decoration:none}
