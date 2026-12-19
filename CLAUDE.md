@@ -194,6 +194,25 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Menü für Gäste**: im Menü „Link für die Gäste“ → `/menues/?gast=<base64url>` (`{ n, d, g, i: [[name, gang]] }`, nichts auf dem Server), nur lesen mit Foto,
   Untertitel, Schärfe und Allergenen (`allergens`/`heat` in `#allRecipesJson` von `menues.md`), „In meine Menüs übernehmen“ legt eine Kopie an.
 
+## Bedienung (Dez. 2026, 100er-Liste H)
+
+- **Textgröße des iPhones** (74) galt schon seit Okt. 2026 (`html{font:-apple-system-body}`, Abschnitt 11).
+- **„Transparenz reduzieren“** (75): am Ende von `styles.css` ohne Glas (auch Dunkelmodus/Skins, `!important`); der Schalter „Hoher Kontrast“
+  (`body.highContrast`) tut dasselbe, weil Safari die Abfrage nicht überall kennt.
+- **Sprungmarken** (76): `.jumpRow` oben in der Zubereitung (Tipps · Notizen · Ähnliche Rezepte, ab zwei Zielen), scrollt unter den klebenden
+  Umschalter und setzt den Fokus (`.jumpTarget`).
+- **„n× gekocht · zuletzt am …“** (77) steht als `#cookedPill` in der Infozeile oben (enthält `#statsLine`).
+- **Langer Druck auf Tabs** (79, utils.js): Rezepte = Suche, Liste = `/shopping/?neu=1` (Eingabefeld bereit), Plan = `/wochenplan/?heute=1` (Auswahl für
+  heute); auf der eigenen Seite per Ereignis `kochbuch:shopNew`/`kochbuch:planToday`.
+- **Zurück wischen im Browser** (80) bewusst nicht: Safari und Android haben die Geste selbst, eine eigene würde doppelt zurückgehen
+  (`bindEdgeBack()` nur in der Homescreen-App).
+- **iPad quer** (81): laufen Timer, stehen sie im Kochmodus (Standard-Look, ≥ 1024 px quer) als dritte Spalte rechts („Timer“), Labels umbrechen.
+- **Tastenkürzel** (82): `/` bzw. ⌘K Suche, R/P/L Rezepte/Plan/Liste, K Kochen (Rezeptseite), `?` Übersicht; im Kochmodus ← → und T (Timer des Schritts).
+  Nie beim Tippen, mit Sondertasten oder bei offenem Blatt.
+- **Leere Zustände** (83): Favoriten (Start), „Was koche ich?“ (Alle Rezepte / Filter zurücksetzen), Vorschläge haben jetzt einen Knopf.
+- **Hinweise** (84): `alert()` in Datensicherung/PDF → `UI.toast`; Ersetzen/Zusammenführen der Sicherung ohne Rückfrage, mit „Rückgängig“.
+  Dauer: mit Knopf 5 s, sonst 2,4 s, lange Texte bis 6 s. `confirm()` bleibt nur, wo nichts rückgängig zu machen ist (Konto, Rezept löschen).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

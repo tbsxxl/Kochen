@@ -804,21 +804,41 @@
       e.preventDefault(); window.KOCHBUCH_GSEARCH();
     }
   });
+  // Tastenkürzel am Mac/iPad (H82): R Rezepte · P Plan · L Liste · K Kochen (auf der Rezeptseite) · ? Übersicht.
+  // Nicht beim Tippen, nicht mit Sondertasten, nicht bei offenem Blatt oder Kochmodus.
+  document.addEventListener("keydown", (e)=>{
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if(typing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if(document.querySelector(".cookOverlay.open, .sheet.open, [role=dialog].open, .gsWrap:not([hidden])")) return;
+    const go = { r: "/rezeptindex/", p: "/wochenplan/", l: "/shopping/" }[e.key.toLowerCase()];
+    if(go){ if(location.pathname !== go){ e.preventDefault(); location.href = go; } return; }
+    if((e.key === "k" || e.key === "K") && document.getElementById("cookingModeQuick")){ e.preventDefault(); document.getElementById("cookingModeQuick").click(); return; }
+    if(e.key === "?"){ e.preventDefault(); window.KOCHBUCH_UI?.toast?.("Tasten: / Suchen · R Rezepte · P Plan · L Liste · K Kochen · im Kochmodus ← → und T für den Timer"); }
+  });
   document.addEventListener("click", (e)=>{
     if(!e.target.closest("#moreSearch")) return;
     document.getElementById("sheetClose")?.click();
     setTimeout(()=> window.KOCHBUCH_GSEARCH(), 120);
   });
+  // Langer Druck auf Tabs (H79): Rezepte = Suche, Liste = gleich etwas eintippen (?neu=1), Plan = heute ein Gericht wählen (?heute=1)
   (function(){
     let timer = null, fired = false;
+    const TABS = ".tabItemBrand,#shopTab,.tabItem[href='/wochenplan/']";
+    const act = (tab)=>{
+      if(tab.classList.contains("tabItemBrand")) return window.KOCHBUCH_GSEARCH();
+      const plan = tab.getAttribute("href") === "/wochenplan/";
+      const here = location.pathname === (plan ? "/wochenplan/" : "/shopping/");
+      if(here) return window.dispatchEvent(new CustomEvent(plan ? "kochbuch:planToday" : "kochbuch:shopNew"));
+      location.href = plan ? "/wochenplan/?heute=1" : "/shopping/?neu=1";
+    };
     document.addEventListener("pointerdown", (e)=>{
-      const tab = e.target.closest(".tabItemBrand"); if(!tab || e.button > 0) return;
+      const tab = e.target.closest(TABS); if(!tab || e.button > 0) return;
       fired = false; clearTimeout(timer);
-      timer = setTimeout(()=>{ fired = true; try{ navigator.vibrate?.(10); }catch{} window.KOCHBUCH_GSEARCH(); }, 500);
+      timer = setTimeout(()=>{ fired = true; try{ navigator.vibrate?.(10); }catch{} act(tab); }, 500);
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach((ev)=> document.addEventListener(ev, ()=> clearTimeout(timer), true));
-    document.addEventListener("click", (e)=>{ if(fired && e.target.closest(".tabItemBrand")){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
-    document.addEventListener("contextmenu", (e)=>{ if(e.target.closest(".tabItemBrand")) e.preventDefault(); });
+    document.addEventListener("click", (e)=>{ if(fired && e.target.closest(TABS)){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+    document.addEventListener("contextmenu", (e)=>{ if(e.target.closest(TABS)) e.preventDefault(); });
   })();
 
   // Offene Einkaufsartikel (Dez. 2026, D40 + H78): Zahl am Tab „Liste“ und – in der Homescreen-App mit Mitteilungs-Erlaubnis – am App-Symbol
@@ -1115,7 +1135,8 @@
     if(action){ const t = document.createElement('span'); t.className = 'uiToastTime'; t.setAttribute('aria-hidden','true'); el.appendChild(t); }
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=> el.classList.remove('show'), action ? 5000 : 2400);
+    // Eine Dauer für alle (H84): mit Knopf 5 s, sonst 2,4 s – lange Texte (Fehlermeldungen) bleiben länger lesbar, höchstens 6 s
+    toastTimer = setTimeout(()=> el.classList.remove('show'), action ? 5000 : Math.min(6000, Math.max(2400, String(text).length * 55)));
   }
 
   // Datei speichern: iPhone → Teilen-Menü („In Dateien sichern“), sonst normaler Download

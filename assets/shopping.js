@@ -773,6 +773,11 @@
     addInput.focus();
   }
 
+  // Langer Druck auf den Tab „Liste“ (H79): Eingabefeld gleich bereit
+  const focusAdd = ()=>{ const i = document.getElementById("addShopItem"); if(!i) return; i.scrollIntoView({ block: "center" }); i.focus(); };
+  window.addEventListener("kochbuch:shopNew", focusAdd);
+  if(new URLSearchParams(location.search).get("neu")){ history.replaceState(null, "", location.pathname); setTimeout(focusAdd, 50); }
+
   // Per Link hinzufügen (Dez. 2026, D39): /shopping/?add=Milch, Eier und Brot – für einen Siri-Kurzbefehl („Diktieren“ → „URL öffnen“).
   // Schon offene gleiche Artikel kommen nicht doppelt; danach verschwindet der Parameter aus der Adresse.
   setTimeout(function(){   // erst nach dem ganzen Skript (render() braucht spätere Konstanten)

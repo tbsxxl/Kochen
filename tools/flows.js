@@ -157,6 +157,18 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await go('/rezepte/tiramisu/?portionen=7');
   check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
 
+  // ---------- Bedienung (H76/H77/H79): Sprungmarken, „n× gekocht“ oben, langer Druck auf Liste/Plan ----------
+  await page.evaluate(() => localStorage.setItem('kochbuch.stats', JSON.stringify({ '/rezepte/tiramisu/': { cookedCount: 2, lastCooked: '2026-11-20T18:00:00Z', history: [] } })));
+  await go('/rezepte/tiramisu/');
+  const hb = await page.evaluate(() => ({ jump: [...document.querySelectorAll('.jumpRow .jumpLink')].map(a => a.textContent), pill: !document.getElementById('cookedPill').hidden && /2× gekocht/.test(document.getElementById('cookedPill').textContent) }));
+  check(hb.jump.includes('Tipps') && hb.jump.includes('Notizen'), `Sprungmarken fehlen (${hb.jump})`);
+  check(hb.pill, '„2× gekocht“ fehlt oben in der Infozeile');
+  await page.evaluate(() => localStorage.removeItem('kochbuch.stats'));
+  await go('/wochenplan/?heute=1'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.getElementById('pickSheet')?.classList.contains('open')), 'Plan ?heute=1 öffnet die Auswahl nicht');
+  await go('/shopping/?neu=1'); await page.waitForTimeout(150);
+  check(await page.evaluate(() => document.activeElement?.id === 'addShopItem'), 'Liste ?neu=1 setzt den Fokus nicht ins Eingabefeld');
+
   // ---------- Beilagen (Dez. 2026): Wahl hängt Zutaten, Schritte und Kochmodus an ----------
   await go('/rezepte/indisches-butter-chicken-aus-dem-ofen/');
   const before = await page.evaluate(() => document.querySelectorAll('#ingredientsList .uRow').length);

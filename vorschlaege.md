@@ -70,7 +70,7 @@ permalink: /vorschlaege/
             ${x.status === 'pending' ? `<button class="sugWithdraw" data-id="${esc(x.id)}" type="button">Zurückziehen</button>` : ''}
           </div>
         </div>`;}).join('')}</div>`
-      : `<div class="uEmpty"><div class="uEmptyTitle">Noch keine Vorschläge</div><div class="uEmptyText">Du kennst ein gutes Rezept? Schlag es vor – auch per Link von einer Rezeptseite.</div></div>`}`;
+      : `<div class="uEmpty"><div class="uEmptyTitle">Noch keine Vorschläge</div><div class="uEmptyText">Du kennst ein gutes Rezept? Schlag es vor – auch per Link von einer Rezeptseite.</div><div class="uEmptyActs"><a class="btn btnGhost uEmptyBtn" href="{{ '/neues-rezept/' | relative_url }}">Rezept vorschlagen</a></div></div>`}`;
     host.querySelectorAll('.sugWithdraw').forEach(b=> b.addEventListener('click', async ()=>{
       if(!confirm('Vorschlag zurückziehen?')) return;
       try{ await A().api(`/api/suggestions/${encodeURIComponent(b.dataset.id)}/withdraw`, { method: 'POST', body: {} }); load(); }

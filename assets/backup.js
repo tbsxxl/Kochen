@@ -115,20 +115,17 @@
 
   $("#copyExport")?.addEventListener("click", async ()=>{
     try{ await navigator.clipboard.writeText(out.value || ""); toast("Kopiert"); }
-    catch{ alert("Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn selbst."); }
+    catch{ toast("Kopieren hat nicht geklappt – markiere den Text und kopiere ihn selbst"); out.focus(); out.select(); }
   });
 
-  $("#doImport")?.addEventListener("click", ()=>{
-    if(!confirm("Die Bereiche aus der Sicherung auf diesem Gerät ersetzen? Bereiche, die nicht in der Sicherung sind, bleiben unverändert.")) return;
-    // vorher den jetzigen Stand merken, damit „Rückgängig“ geht
+  // Ersetzen und Zusammenführen ohne Rückfrage, dafür mit „Rückgängig“ (H84: ein Hinweis-Stil statt alert/confirm)
+  const withUndo = (mode, done, fail)=>{
     const before = {}; KEYS.forEach(k=>{ before[k] = localStorage.getItem(k); });
     try{
-      applyImport("overwrite");
-      toast("Daten ersetzt", { label: "Rückgängig", run: ()=>{ KEYS.forEach(k=>{ try{ before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]); }catch{} }); toast("Alter Stand wiederhergestellt"); } });
-    }catch(e){ alert(e.message || "Wiederherstellen hat nicht geklappt."); }
-  });
-
-  $("#mergeImport")?.addEventListener("click", ()=>{
-    try{ applyImport("merge"); toast("Daten zusammengeführt"); }catch(e){ alert(e.message || "Zusammenführen hat nicht geklappt."); }
-  });
+      applyImport(mode);
+      toast(done, { label: "Rückgängig", run: ()=>{ KEYS.forEach(k=>{ try{ before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]); }catch{} }); toast("Alter Stand wiederhergestellt"); } });
+    }catch(e){ toast(e.message || fail); }
+  };
+  $("#doImport")?.addEventListener("click", ()=> withUndo("overwrite", "Daten ersetzt", "Wiederherstellen hat nicht geklappt"));
+  $("#mergeImport")?.addEventListener("click", ()=> withUndo("merge", "Daten zusammengeführt", "Zusammenführen hat nicht geklappt"));
 })();

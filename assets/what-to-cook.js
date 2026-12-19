@@ -98,7 +98,7 @@
       .sort((a,b)=> (a.missing.length - b.missing.length) || (b.have.length - a.have.length) || a.r.title.localeCompare(b.r.title, "de"));
 
     if(!scored.length){
-      resultsEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Kein Rezept gefunden</div><div class="uEmptyText">Versuch es mit anderen oder allgemeineren Zutaten, z. B. „Hähnchen“ statt „Hähnchenbrustfilet“.</div></div>`;
+      resultsEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Kein Rezept gefunden</div><div class="uEmptyText">Versuch es mit anderen oder allgemeineren Zutaten, z. B. „Hähnchen“ statt „Hähnchenbrustfilet“.</div><div class="uEmptyActs"><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Alle Rezepte ansehen</a></div></div>`;
       return;
     }
     resultsEl.innerHTML = scored.slice(0, 30).map(({r, have, missing})=>{
@@ -187,7 +187,8 @@
   function renderRandom(){
     const r = pickRandom();
     if(!r){
-      randomHost.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Nichts gefunden</div><div class="uEmptyText">Mit diesen Filtern gibt es kein Rezept. Nimm einen Filter weg.</div></div>`;
+      randomHost.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Nichts gefunden</div><div class="uEmptyText">Mit diesen Filtern gibt es kein Rezept.</div><div class="uEmptyActs"><button class="btn btnGhost uEmptyBtn" type="button" data-rf-reset>Filter zurücksetzen</button></div></div>`;
+      randomHost.querySelector("[data-rf-reset]")?.addEventListener("click", ()=>{ document.querySelectorAll("#randomFilters [data-filter][aria-pressed='true']").forEach((b)=> b.click()); });
       return;
     }
     lastPick = r.id;
