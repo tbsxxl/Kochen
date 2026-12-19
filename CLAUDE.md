@@ -147,6 +147,22 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Wischen nach rechts** auf offenen Artikeln = +1 Packung (`plusOne()`, Größe aus `PACKS`) bzw. +1, mit Rückgängig.
 - **Plan-Vorlagen** (`kochbuch.ui.planTpl`, im Blatt „Woche füllen“): Woche speichern, „Einsetzen“ füllt nur freie Tage ab heute nach Wochentag.
 
+## Finden (Dez. 2026, 100er-Liste E)
+
+- **Tippfehler-tolerante Suche** (`U.fuzzy` in utils.js: `fold()` faltet Umlaute/Akzente, ab 4 Buchstaben 1 Fehler, ab 7 zwei; Wortanfänge) in der
+  Rezeptliste (`c._fz` je Karte) und der globalen Suche; Test in `tools/unit.js`.
+- **„Den Koch fragen“ auf /was-koche-ich/** (`POST /api/ideas`, `cookIdeas()`): vorhandene Zutaten + Rezeptliste (Titel, Zutatennamen) → bis zu drei
+  Rezepte mit Begründung/Fehlendem (ids gegen die Liste geprüft) und eine schnelle eigene Idee. Gemeinsamer Helfer für alle KI-Funktionen:
+  `claudeJson()` (json_schema, effort low, `fallbacks: "default"`) + `aiBudget()` (`ai:<uid>:<datum>`, 40 am Tag). `/api/me` meldet `ai`.
+- **Sammlungen** (`U.collections`, `kochbuch.collections`, synchronisiert + Datensicherung): Rezept → Mehr → „In eine Sammlung“ (`#colSheet`),
+  Rezeptliste zeigt je nicht leerer Sammlung eine Filter-Kapsel (`#colChips`).
+- **Sprachsuche** (`#searchMic` im Suchfeld der Rezeptliste, nur mit SpeechRecognition).
+- **Globale Suche** (`assets/gsearch.js`, erst beim Öffnen geladen über `KOCHBUCH_GSEARCH()`): „/“ oder Strg/⌘+K, „Mehr“ → Suchen, langer Druck auf
+  den Tab „Rezepte“; Rezepte (aus `recipes-min.json`), Bereiche, Artikel auf der Liste, Geplantes; Pfeiltasten/Enter/Escape.
+- **Ähnliche Rezepte** beim Bauen (`page.similar` aus `_plugins/recipe_facts.rb`: gemeinsame Hauptzutaten ohne Grundzutaten + Kategorie-Bonus).
+- **Startseite** (home-more.js): „Neu für dich“ (Front Matter `date` der letzten 45 Tage, noch nie gekocht; `d` in `#homeData`) und ein Monatsthema
+  (`THEME`, z. B. „Festlich im Dezember“: Schmorgerichte, Wochenendprojekte, Süßes, Ente; täglich andere drei).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -157,7 +173,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   `sync:<uid>`, `invite:`); alte Einzelprofil-Daten werden per `migrate()` übernommen.
   Sitzung = signiertes Cookie mit uid (Schlüssel im KV), „Überall abmelden“ erhöht `epoch:<uid>`.
   Menüpunkte nur für den Besitzer tragen `data-owner-only` (von `assets/account.js` ein-/ausgeblendet).
-- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes/pantry` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
+- Sync (`assets/account.js`): `kochbuch.stats/freezer/shopping/plan/notes/shopsections/spices/fridge/avoid/wishes/pantry/collections` (und menus) pro Profil (Liste `SYNC_KEYS` im Worker und in account.js). Versionsnummer pro Schlüssel; das Gerät
   merkt sich den zuletzt abgeglichenen Stand („base“) und führt bei Änderungen auf beiden Seiten Eintrag für Eintrag zusammen
   (3-Wege-Merge, `merge3`). Der Server lehnt veraltete Stände ab (`conflicts`), das Gerät führt dann erneut zusammen.
   Meldet sich auf einem Gerät ein anderes Profil an, werden dessen lokale Daten ersetzt.

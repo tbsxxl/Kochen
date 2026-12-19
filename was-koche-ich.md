@@ -22,6 +22,10 @@ permalink: /was-koche-ich/
     <datalist id="pantrySuggest"></datalist>
     <div class="chips pantryChips" id="pantryChips"></div>
   </div>
+  <div class="section aiBox" id="ideasBox" hidden>
+    <button class="btn btnGhost aiBtn" id="ideasBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Den Koch fragen, was am besten passt</span></button>
+    <div class="aiOut" id="ideasOut" aria-live="polite"></div>
+  </div>
   <div class="section">
     <div class="stack" id="pantryResults"></div>
   </div>

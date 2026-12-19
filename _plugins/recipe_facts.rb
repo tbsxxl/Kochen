@@ -61,11 +61,40 @@ module KochbuchFacts
   end
 end
 
+module KochbuchFacts
+  # Ähnliche Rezepte (Dez. 2026, 100er-Liste E54): gemeinsame Hauptzutaten (ohne Grundzutaten wie Salz, Öl, Zwiebel, Knoblauch)
+  # nach Jaccard, +0,15 bei gleicher Hauptkategorie, +0,05 je gemeinsamer weiterer Kategorie. page.similar = bis zu 6 Adressen.
+  BASIC = /\A(salz|pfeffer|öl|olivenöl|pflanzenöl|wasser|zucker|butter|zwiebel|knoblauch|mehl|ei|eier|milch|sahne|brühe|gemüsebrühe|hühnerbrühe|essig|honig|petersilie|zitrone|limette|paprikapulver|chiliflocken)\z/
+  def self.keys(doc)
+    items(doc).map do |i|
+      t = i["item"].to_s.downcase.sub(/\(.*?\)/, "").split(/,| oder | für | zum | zur /).first.to_s.strip
+      w = t.split(/\s+/).last.to_s.sub(/(en|n|e|s)\z/, "")
+      w.length >= 3 ? w : nil
+    end.compact.uniq.reject { |w| w.match?(BASIC) || "#{w}e".match?(BASIC) || "#{w}n".match?(BASIC) }
+  end
+  def self.similar(doc, all)
+    a = keys(doc)
+    cats = [doc.data["category"], *Array(doc.data["categories"])].compact
+    all.reject { |o| o.equal?(doc) }.map do |o|
+      b = o.data["_fkeys"]
+      inter = (a & b).size
+      next nil if inter.zero? && o.data["category"] != doc.data["category"]
+      j = inter.to_f / [(a | b).size, 1].max
+      oc = [o.data["category"], *Array(o.data["categories"])].compact
+      j += 0.15 if o.data["category"] == doc.data["category"]
+      j += 0.05 * ((cats & oc).size - (o.data["category"] == doc.data["category"] ? 1 : 0)).clamp(0, 3)
+      [o, j]
+    end.compact.sort_by { |o, j| [-j, o.data["title"].to_s] }.first(6).map { |o, _| o.url }
+  end
+end
+
 Jekyll::Hooks.register :site, :post_read do |site|
   coll = site.collections["recipes"]
   next unless coll
   coll.docs.each do |doc|
     doc.data["heat"] = KochbuchFacts.heat(doc) unless doc.data.key?("heat")
     doc.data["allergens"] = KochbuchFacts.allergens(doc) unless doc.data.key?("allergens")
+    doc.data["_fkeys"] = KochbuchFacts.keys(doc)
   end
+  coll.docs.each { |doc| doc.data["similar"] = KochbuchFacts.similar(doc, coll.docs) unless doc.data.key?("similar") }
 end

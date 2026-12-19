@@ -196,7 +196,13 @@ layout: default
   </div>
 </div>
 
+{%- comment -%} Ähnliche Rezepte nach gemeinsamen Zutaten (page.similar aus _plugins/recipe_facts.rb, E54); ohne Liste wie früher nach Kategorie {%- endcomment -%}
+{%- if page.similar and page.similar.size > 0 -%}
+{%- assign similar = "" | split: "" -%}
+{%- for u in page.similar -%}{%- assign hit = site.recipes | where: "url", u | first -%}{%- if hit -%}{%- assign similar = similar | push: hit -%}{%- endif -%}{%- endfor -%}
+{%- else -%}
 {%- assign similar = site.recipes | where_exp: "r", "r.url != page.url" | where_exp: "r", "r.category == page.category or r.categories contains page.category" | sample: 6 -%}
+{%- endif -%}
 {%- if similar.size > 0 %}
 <div class="section similarSection">
   <div class="homeSectionHead"><h2 class="homeSectionTitle">Ähnliche Rezepte</h2></div>
@@ -259,6 +265,7 @@ layout: default
     <button class="sheetRow" id="sheetFreezerBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M4 10.3l3.4.9-.9-3.4M20 13.7l-3.4-.9.9 3.4M17.5 7.8l-.9 3.4 3.4-.9M6.5 16.2l.9-3.4-3.4.9"/></svg></span><span>Kühltruhe</span></button>
     <a class="sheetRow" id="sheetTogetherBtn" href="{{ '/zusammen-kochen/' | relative_url }}?r={{ page.url | relative_url | uri_escape }}&amp;pick=1"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="3" y="4" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><path d="M11 8h4a2 2 0 012 2v2M13 16H9a2 2 0 01-2-2v-2"/></svg></span><span>Mit einem anderen Rezept zusammen kochen</span></a>
     <a class="sheetRow" id="sheetMenuBtn" href="{{ '/menues/' | relative_url }}?add={{ page.url | relative_url | uri_escape }}"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M5 3v18M5 3h11a3 3 0 013 3v12a3 3 0 01-3 3H5M9 8h6M9 12h6M9 16h3"/></svg></span><span>Zu einem Menü hinzufügen</span></a>
+    <button class="sheetRow" id="sheetColBtn" type="button" aria-haspopup="dialog"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M4 4h6l2 3h8v12a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M12 11v6M9 14h6"/></svg></span><span>In eine Sammlung</span></button>
     <button class="sheetRow" id="sheetWishBtn" type="button" role="switch" aria-checked="false"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span><span data-label>Hätte ich gern</span></button>
     <button class="sheetRow" id="undoCookedBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></span><span>„Gekocht“ zurücknehmen</span></button>
     {%- assign pdf_name = page.url | slugify | remove_first: "rezepte-" | append: ".pdf" -%}
@@ -329,6 +336,26 @@ layout: default
     <p class="nutriTotal num" id="nutriTotal"></p>
     <ul class="nutriRows" id="nutriRows"></ul>
     <p class="sub nutriFoot">Grob geschätzt aus Durchschnittswerten je 100 g roh. Marinaden und Panaden zählen nur teilweise, Frittieröl kaum.</p>
+  </div>
+</section>
+
+<!-- Sammlungen (Dez. 2026, E51) -->
+<div class="sheetOverlay" id="colSheetOverlay"></div>
+<section class="sheet" id="colSheet" aria-labelledby="colSheetTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <h2 class="sheetTitle" id="colSheetTitle">Sammlungen</h2>
+    <button class="navIconBtn pressable" id="colSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody colBody">
+    <div class="colScroll">
+    <div class="colList" id="colList" role="group" aria-label="Sammlungen"></div>
+    <div class="searchRow searchRowCompact">
+      <input id="colNew" type="text" maxlength="40" placeholder="Neue Sammlung, z. B. Weihnachten" autocomplete="off" enterkeyhint="done" aria-label="Neue Sammlung" />
+      <button class="btn brandBtn shopAddBtn" id="colNewBtn" type="button" aria-label="Sammlung anlegen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    </div>
+    <button class="btn action" id="colDone" type="button">Fertig</button>
   </div>
 </section>
 

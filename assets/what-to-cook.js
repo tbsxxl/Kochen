@@ -133,6 +133,28 @@
     ls.set(PANTRY_KEY, pantry); renderChips(); renderResults();
   });
 
+  // ---------- Den Koch fragen (Dez. 2026, E50): /api/ideas mit den eingegebenen Zutaten und allen Rezepten (Titel + Zutatennamen) ----------
+  const ideasBox = $("#ideasBox"), ideasOut = $("#ideasOut"), ideasBtn = $("#ideasBtn");
+  (async ()=>{
+    try{ if(!localStorage.getItem("kochbuch.profile")) return; const me = await window.KOCHBUCH_ACCOUNT?.me(); if(me && me.loggedIn && me.ai && ideasBox) ideasBox.hidden = false; }catch{}
+  })();
+  ideasBtn?.addEventListener("click", async ()=>{
+    if(!pantry.length){ input?.focus(); window.KOCHBUCH_UI?.toast?.("Erst oben eintragen, was da ist"); return; }
+    ideasBtn.disabled = true; ideasOut.innerHTML = `<p class="sub">Der Koch überlegt …</p>`;
+    try{
+      const res = await fetch("/api/ideas", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ have: pantry, recipes: prepared.map((r)=> ({ id: r.id, t: r.title, i: (r.ings || []).slice(0, 30) })) }) });
+      const d = await res.json().catch(()=> ({}));
+      if(!res.ok) throw new Error(d.error || "Gerade keine Antwort");
+      const byId = new Map(prepared.map((r)=> [r.id, r]));
+      const picks = (d.picks || []).filter((p)=> byId.has(p.id)).map((p)=> rowCard(byId.get(p.id), `<div class="aiWhy">${esc(p.why)}</div>${p.missing && p.missing.length ? `<div class="pantryMissing">Es fehlt: ${esc(p.missing.join(", "))}</div>` : `<div class="pantryMissing isComplete">Du hast alles da</div>`}`)).join("");
+      const i = d.idea;
+      const idea = i ? `<div class="aiIdea"><h3 class="aiIdeaTitle">Oder schnell selbst: ${esc(i.title)}</h3><ul class="aiIdeaIngs">${(i.ingredients || []).map((x)=> `<li>${esc(x)}</li>`).join("")}</ul><ol class="aiIdeaSteps">${(i.steps || []).map((x)=> `<li>${esc(x)}</li>`).join("")}</ol></div>` : "";
+      ideasOut.innerHTML = (picks ? `<div class="stack">${picks}</div>` : "") + idea || `<p class="sub">Dazu fällt dem Koch gerade nichts ein.</p>`;
+    }catch(e){ ideasOut.innerHTML = `<p class="sub aiErr">${esc(e.message || "Gerade keine Antwort")}</p>`; }
+    finally{ ideasBtn.disabled = false; }
+  });
+
   // ---------- Zufall ----------
   const randomHost = $("#randomHost");
   const filters = new Set();

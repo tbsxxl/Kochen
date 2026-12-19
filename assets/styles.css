@@ -4694,4 +4694,50 @@ html.tabbarMin .tabBadge{top:-2px}
 .weekTplBtn{min-height:44px;flex:0 0 auto}
 .weekOptsScroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
 .weekOptsScroll > *{flex-shrink:0}
+/* KI-Helfer (E50 u. a.): leiser Knopf, Antwort ohne Karte */
+.aiBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.aiBtn .ico{width:1.125rem;height:1.125rem}
+.aiOut{margin-top:12px}
+.aiWhy{font-size:var(--fs14);color:var(--text);margin-top:4px}
+.aiIdea{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.aiIdeaTitle{font-size:var(--fs18);font-weight:600;margin:0 0 8px}
+.aiIdeaIngs,.aiIdeaSteps{margin:0 0 10px;padding-left:1.25rem;font-size:var(--fs16)}
+.aiIdeaSteps li{margin-bottom:6px}
+.aiErr{color:var(--danger, #B3261E)}
+/* Sammlungen (E51) */
+.colChips{display:contents}
+.colList{display:flex;flex-direction:column;margin-bottom:12px}
+.colRow{display:flex;align-items:center;gap:12px}
+.colBox{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--line2, var(--sub2));display:grid;place-items:center;color:var(--onLeaf,#fff)}
+.colRow[aria-checked="true"] .colBox{background:var(--leaf);border-color:var(--leaf)}
+.colBox .ico{width:16px;height:16px}
+.colN{margin-left:auto;color:var(--sub2);font-variant-numeric:tabular-nums}
+.colBody .searchRow{margin-bottom:12px}
+
+.colBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.colScroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#colDone{flex:none}
+#colDone{width:100%}
+.searchMic.isOn{color:var(--leaf) !important}
+/* Globale Suche (E53) */
+.gsWrap{position:fixed;inset:0;z-index:2000}
+.gsOverlay{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.gsPanel{position:absolute;left:50%;top:max(12px, env(safe-area-inset-top));transform:translateX(-50%);width:min(640px, calc(100% - 24px));max-height:calc(100% - 24px - env(safe-area-inset-top));display:flex;flex-direction:column;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.gsHead{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.gsHead .ico{flex:0 0 auto;width:20px;height:20px;color:var(--sub2)}
+.gsInput{flex:1 1 auto;min-width:0;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:none}
+.gsClose{min-height:44px;padding:0 12px;border:0;background:none;color:var(--leaf);font:inherit;font-weight:600;cursor:pointer}
+.gsList{list-style:none;margin:0;padding:6px 0;overflow:auto;overscroll-behavior:contain}
+.gsRow{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px;color:inherit;text-decoration:none}
+.gsRow:focus-visible{outline:none;background:var(--fill)}
+@media (hover:hover) and (pointer:fine){.gsRow:hover{background:var(--fill)}}
+.gsKind{flex:0 0 4.5rem;font-size:var(--fs12);color:var(--sub2)}
+.gsText{display:flex;flex-direction:column;min-width:0}
+.gsTitle{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsSub{font-size:var(--fs14);color:var(--sub2)}
+.gsEmpty{padding:16px;color:var(--sub2)}
+.rowKey{margin-left:auto;min-width:1.5rem;padding:0 6px;border:1px solid var(--line);border-radius:6px;font-size:var(--fs12);color:var(--sub2);text-align:center}
+@media (hover:none){.rowKey{display:none}}
+@media (prefers-reduced-motion:no-preference){html:not(.skin):not(.retro) .gsPanel{animation:gsIn .2s cubic-bezier(.23,1,.32,1)}}
+@keyframes gsIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.98)}to{opacity:1;transform:translateX(-50%)}}
 

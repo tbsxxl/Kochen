@@ -44,6 +44,28 @@
         return `<li class="hmRow"><a class="hmLink pressable" href="/rezeptindex/?q=${encodeURIComponent(word)}"><span class="hmImg hmFresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="hmText"><span class="hmTitle">${esc(e.item)}</span><span class="hmSub">${esc(sub)}</span></span></a><button class="hmEat pressable" type="button" data-fresh="${esc(e.k)}">Verbraucht</button></li>`;
       }).join("") + `</ul>`;
     }
+    // Neu für dich (Dez. 2026, E55): Rezepte der letzten 45 Tage (Front Matter `date`), noch nie gekocht – die neuesten drei
+    const fresh45 = Date.now() - 45 * 864e5;
+    const newer = recipes.filter((r)=> r.date && Date.parse(r.date) >= fresh45 && !Number(stats[r.id]?.cookedCount)).sort((a, b)=> String(b.date).localeCompare(String(a.date))).slice(0, 3);
+    if(newer.length){
+      const ago2 = (d)=>{ const n = Math.max(0, Math.round((Date.now() - Date.parse(d)) / 864e5)); return n === 0 ? "heute neu" : n === 1 ? "seit gestern" : `seit ${n} Tagen`; };
+      html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Neu für dich</h2></div><ul class="hmList">` + newer.map((r)=> row(r, `${esc(ago2(r.date))} im Kochbuch${r.time ? " · " + esc(r.time) : ""}`)).join("") + `</ul>`;
+    }
+    // Zur Jahreszeit (Dez. 2026, E56): je Monat ein Thema aus Kategorien/Tags; täglich wechselnde Auswahl von drei Rezepten
+    const M = new Date().getMonth(), THEME = [
+      ["Wärmendes für den Januar", /Suppen & Eintöpfe|Schmorgerichte|Curry/], ["Gemütlich im Februar", /Schmorgerichte|Pasta|Suppen & Eintöpfe/],
+      ["Frisch in den März", /Bowls & Salate|Schnell|Vegetarisch/], ["Leicht im April", /Bowls & Salate|Fisch|Schnell/],
+      ["Mai: draußen essen", /Burger & Sandwiches|Bowls & Salate|Fisch/], ["Sommerküche im Juni", /Bowls & Salate|Burger & Sandwiches|Mexikanisch/],
+      ["Heiße Tage im Juli", /Bowls & Salate|Schnell|Asiatisch/], ["Grillzeit im August", /Burger & Sandwiches|Mexikanisch|Amerikanisch/],
+      ["Herbstanfang im September", /Pasta|Curry|Suppen & Eintöpfe/], ["Oktober: Schmoren und Kürbis", /Suppen & Eintöpfe|Schmorgerichte|Curry/],
+      ["November: Soulfood", /Schmorgerichte|Pasta|Knusprig & Frittiert/], ["Festlich im Dezember", /Schmorgerichte|Wochenendprojekt|Süßes & Backen|Ente/]
+    ][M];
+    const dayN = Math.floor(Date.now() / 864e5);
+    const pool = recipes.filter((r)=> THEME[1].test([r.category, ...(r.categories || [])].join("|")) && r.image && !newer.some((x)=> x.id === r.id));
+    const pickSeason = pool.map((r, i)=> ({ r, k: ((i + 1) * 2654435761 + dayN * 40503) % 1000 })).sort((a, b)=> a.k - b.k).slice(0, 3).map((x)=> x.r);
+    if(pickSeason.length >= 2){
+      html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">${esc(THEME[0])}</h2></div><ul class="hmList">` + pickSeason.map((r)=> row(r, esc([r.category, r.time].filter(Boolean).join(" · ")))).join("") + `</ul>`;
+    }
     if(again.length){
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Nochmal kochen?</h2></div><ul class="hmList">` + again.map((id)=> row(byId.get(id), `${STAR} ${notes[id].rating} · zuletzt ${ago(stats[id].lastCooked)}`)).join("") + `</ul>`;
     }

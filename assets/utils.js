@@ -745,6 +745,82 @@
     return SEASON.filter(([, re, ms])=> ms.includes(m) && re.test(t)).map(([n])=> n);
   }
 
+  // Eigene Sammlungen (Dez. 2026, 100er-Liste E51): `kochbuch.collections` = { <id>: { name, items: [rezept-id], u } } (synchronisiert,
+  // Datensicherung). Rezept → Mehr → „In eine Sammlung“; Rezeptliste zeigt je Sammlung eine Filter-Kapsel.
+  const COL_KEY = "kochbuch.collections";
+  const collections = {
+    key: COL_KEY,
+    get(){ try{ const v = JSON.parse(localStorage.getItem(COL_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }catch{ return {}; } },
+    set(v){ try{ localStorage.setItem(COL_KEY, JSON.stringify(v)); }catch{} window.dispatchEvent(new Event("kochbuch:collections")); },
+    list(){ const c = collections.get(); return Object.keys(c).filter((k)=> c[k] && c[k].name).map((k)=> ({ id: k, ...c[k], items: Array.isArray(c[k].items) ? c[k].items : [] })).sort((a, b)=> String(a.name).localeCompare(String(b.name), "de")); },
+    create(name){ const c = collections.get(), id = "c" + Date.now().toString(36); c[id] = { name: String(name).trim().slice(0, 40), items: [], u: Date.now() }; collections.set(c); return id; },
+    toggle(cid, rid, on){ const c = collections.get(), e = c[cid]; if(!e) return; const it = new Set(Array.isArray(e.items) ? e.items : []); (on ?? !it.has(rid)) ? it.add(rid) : it.delete(rid); c[cid] = { ...e, items: [...it], u: Date.now() }; collections.set(c); },
+    remove(cid){ const c = collections.get(); delete c[cid]; collections.set(c); }
+  };
+
+  // Tippfehler-tolerante Suche (Dez. 2026, 100er-Liste E49): Umlaute/Akzente gefaltet („hahnchen“, „haehnchen“ = „Hähnchen“),
+  // ab 4 Buchstaben 1 Fehler, ab 7 Buchstaben 2 Fehler (Vertauschen zählt als einer) gegen den Anfang jedes Worts.
+  function fold(t){ return String(t || "").toLowerCase().replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function editDist(a, b, max){
+    if(Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j)=> j);
+    for(let i = 1; i <= a.length; i++){
+      const cur = [i]; let best = i;
+      for(let j = 1; j <= b.length; j++){
+        let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if(prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur[j] = v; if(v < best) best = v;
+      }
+      if(best > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  const fuzzy = {
+    fold,
+    // hay: bereits gefalteter Text; words: Wörter daraus (einmal berechnen und merken)
+    words(hayFold){ return [...new Set(hayFold.split(/[^a-z0-9]+/).filter((w)=> w.length >= 3))]; },
+    match(term, hayFold, words){
+      const t = fold(term); if(!t) return true;
+      if(hayFold.includes(t)) return true;
+      if(t.length < 4) return false;
+      const max = t.length >= 7 ? 2 : 1;
+      return (words || fuzzy.words(hayFold)).some((w)=> editDist(t, w.slice(0, t.length + max), max) <= max || (w.length >= 4 && w.length < t.length && editDist(t, w, max) <= max));
+    }
+  };
+
+  // Globale Suche (E53) – Skript lädt erst beim Öffnen. Auslöser: „/“ oder Strg/⌘+K (nicht in Eingabefeldern), „Mehr“ → Suchen,
+  // langer Druck auf den Tab „Rezepte“ (H79, 500 ms; danach öffnet der Tab nicht zusätzlich die Liste).
+  window.KOCHBUCH_GSEARCH = function(){
+    if(window.KOCHBUCH_GSEARCH_OPEN) return window.KOCHBUCH_GSEARCH_OPEN();
+    const sc = document.createElement("script"); sc.src = `/assets/gsearch.js?v=${window.KOCHBUCH_VER || ""}`;
+    sc.onload = ()=> window.KOCHBUCH_GSEARCH_OPEN && window.KOCHBUCH_GSEARCH_OPEN();
+    document.head.appendChild(sc);
+  };
+  document.addEventListener("keydown", (e)=>{
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if(((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)){
+      if(document.querySelector(".cookOverlay.open")) return;
+      e.preventDefault(); window.KOCHBUCH_GSEARCH();
+    }
+  });
+  document.addEventListener("click", (e)=>{
+    if(!e.target.closest("#moreSearch")) return;
+    document.getElementById("sheetClose")?.click();
+    setTimeout(()=> window.KOCHBUCH_GSEARCH(), 120);
+  });
+  (function(){
+    let timer = null, fired = false;
+    document.addEventListener("pointerdown", (e)=>{
+      const tab = e.target.closest(".tabItemBrand"); if(!tab || e.button > 0) return;
+      fired = false; clearTimeout(timer);
+      timer = setTimeout(()=>{ fired = true; try{ navigator.vibrate?.(10); }catch{} window.KOCHBUCH_GSEARCH(); }, 500);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((ev)=> document.addEventListener(ev, ()=> clearTimeout(timer), true));
+    document.addEventListener("click", (e)=>{ if(fired && e.target.closest(".tabItemBrand")){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+    document.addEventListener("contextmenu", (e)=>{ if(e.target.closest(".tabItemBrand")) e.preventDefault(); });
+  })();
+
   // Offene Einkaufsartikel (Dez. 2026, D40 + H78): Zahl am Tab „Liste“ und – in der Homescreen-App mit Mitteilungs-Erlaubnis – am App-Symbol
   // (Badging API). Jede Änderung an `kochbuch.shopping` (egal von welchem Skript) aktualisiert sie über einen Haken an setItem.
   let badgeT = 0;
@@ -767,7 +843,7 @@
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) queueBadge(); });
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintBadge, { once: true }); else paintBadge();
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
+  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, fuzzy, collections, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)
