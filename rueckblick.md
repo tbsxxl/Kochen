@@ -13,6 +13,7 @@ permalink: /rueckblick/
   {
     "id": "{{ r.url | relative_url }}",
     "title": {{ r.title | jsonify }},
+    "lang": {{ r.title_lang | default: "" | jsonify }},
     "category": {{ r.category | jsonify }},
     "time": {{ r.time | jsonify }},
     "image": "{% if r.image %}{{ r.image | relative_url }}?v={{ site.image_version }}{% endif %}",

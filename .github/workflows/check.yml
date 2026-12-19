@@ -48,7 +48,8 @@ jobs:
           node tools/unit.js http://localhost:8411
           node tools/flows.js http://localhost:8411
           node tools/layout.js http://localhost:8411
-          node tools/a11y.js http://localhost:8411
+          node tools/a11y.js http://localhost:8411 --skins
+          node tools/contrast.js http://localhost:8411
 
   # Safari-Engine (Dez. 2026): Fehler, die nur auf dem iPhone auftreten (Seitenübergänge, Datum, Regex), fallen hier vor dem Merge auf.
   webkit:

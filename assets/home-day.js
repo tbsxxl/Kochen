@@ -55,7 +55,8 @@
       const t = times(next, tomorrow);
       if(t && t.wait && sameDay(t.wait.at, now) && now < t.wait.at) html = `<span class="sdText">Für morgen: heute ab <b>${hm(t.wait.at)}</b> ${esc(t.wait.what)}.</span>`;
     }
-    host.innerHTML = html; host.hidden = !html;
+    if(host.dataset.html !== html){ host.dataset.html = html; host.innerHTML = html; }   // Live-Region: nur bei echter Änderung neu (I85)
+    host.hidden = !html;
   }
   function sameDay(a, b){ return a.toDateString() === b.toDateString(); }
 

@@ -137,6 +137,15 @@ for(const name of files){
   }
 }
 
+// Sprache der Rezeptnamen (I89): Schlüssel in _data/title_lang.yml müssen Rezepte sein, Werte kurze Sprachcodes
+{
+  const TL = loadYaml("_data/title_lang.yml") || {}, all = new Set(fs.readdirSync(path.join(ROOT, "_recipes")).filter((f)=> f.endsWith(".md")).map((f)=> f.slice(0, -3)));
+  Object.entries(TL).forEach(([k, v])=>{
+    if(!all.has(k)) add(k, "✗", "steht in _data/title_lang.yml, das Rezept gibt es nicht (umbenannt?)");
+    else if(!/^[a-z]{2}$/.test(String(v))) add(k, "✗", `title_lang „${v}“ ist kein Sprachcode wie it/en/fr`);
+  });
+}
+
 (async ()=>{
   if(withSite){
     let chromium;

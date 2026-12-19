@@ -1,0 +1,41 @@
+# Sprache fremdsprachiger Rezeptnamen (Dez. 2026, 100er-Liste I89): damit die Vorlesestimme sie richtig ausspricht (lang="…" am Namen).
+# Schlüssel = Dateiname des Rezepts. Nur, wo eine deutsche Stimme falsch läge; Lehnwörter (Lasagne, Spaghetti Bolognese, Spareribs) und
+# umschriebene Namen (Pad Kra Pao, Oyakodon, Siu Yuk) bleiben ohne Angabe. Hier statt im Front Matter, weil „Rezept bearbeiten“ das neu schreibt.
+chef-style-ragu: it
+cremiger-nudelauflauf-mit-tomaten-und-mozzarella: it
+hackbaellchen-toscana: it
+haehnchen-mit-parmaschinken-mozzarella-in-tomaten-sahne-sauce-mit-pesto-fries: it
+lasagne-wie-beim-italiener: it
+one-pot-paccheri-pesto-creme: it
+pasta-al-pomodoro-haehnchen: it
+pasta-alla-vodka: it
+pesto-ligurisch: it
+pizza-mit-24h-teig-san-marzano-sauce-parmaschinken-rucola: it
+ragu-di-manzo-paccheri: it
+spaghetti-aglio-e-olio: it
+tiramisu: it
+trueffel-pasta: it
+american-cookies-wie-bei-subway: en
+american-double-smash-burger: en
+buttriges-haehnchen-korma: en
+chicken-wings-mit-cola-butter-glasur: en
+crispy-chicken-tenders: en
+fish: en
+grilled-beef-cheese-sandwich: en
+hot-honey-chicken-bao-buns-knusprigen-kartoffelwedges-und-br: en
+indisches-butter-chicken-aus-dem-ofen: en
+interstellar-pfirsich-pork-belly: en
+keema-matar-curry-haehnchen: en
+marry-me-chicken: en
+marry-me-chicken-parmesan: en
+marry-me-pueree-mit-geschmorten-rinder-short-ribs: en
+nashville-hot-chicken: en
+nigerianischer-jollof-reis-mit-haehnchenkeulen-in-wuerziger: en
+one-pot-haehnchen-auf-cremiger-pasta-alfredo-mit-brokkoli-un: en
+philly-cheesesteak-sandwich: en
+spicy-sambal-chicken-bowl: en
+korean-fried-chicken-gochujang: en
+fettuccine-dandan-style: en
+coq-au-vin: fr
+mezze-hackpfanne-weiderind: tr
+tuerkische-rinderhackfleisch-pasta: tr

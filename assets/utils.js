@@ -1110,6 +1110,21 @@
     ['pointercancel','dragstart','scroll'].forEach(name=> scope.addEventListener(name, clear, true));
   }
 
+  // Ansage fürs Vorlesen (I85): unsichtbare Live-Regionen, „assertive“ für Timer-Ende. Gleicher Text zweimal wird trotzdem angesagt.
+  function say(text, assertive){
+    try{
+      const id = assertive ? "a11yAlert" : "a11yStatus";
+      let el = document.getElementById(id);
+      if(!el){
+        el = document.createElement("div"); el.id = id; el.className = "srOnly";
+        el.setAttribute("aria-live", assertive ? "assertive" : "polite"); el.setAttribute("aria-atomic", "true");
+        document.body.appendChild(el);
+      }
+      el.textContent = "";
+      setTimeout(()=>{ el.textContent = String(text || ""); }, 60);
+    }catch{}
+  }
+
   // Kurze Meldung unten am Bildschirm
   let toastTimer = null;
   // action (optional): { label, run } → Knopf in der Meldung, z. B. „Rückgängig“
@@ -1215,6 +1230,7 @@
     return any;
   }
   window.KOCHBUCH_UI = {
+    say,
     haptic,
     roll,
     starsFill,

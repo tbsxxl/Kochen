@@ -54,6 +54,7 @@ permalink: /was-koche-ich/
     "id": "{{ r.url | relative_url }}",
     "vt": "{{ r.url | slugify }}",
     "title": {{ r.title | jsonify }},
+    "lang": {{ r.title_lang | default: "" | jsonify }},
     "category": {{ r.category | jsonify }},
     "categories": {{ r.categories | jsonify }},
     "time": {{ r.time | jsonify }},

@@ -90,7 +90,8 @@
     const start = rows[0].at;
     const open = rows.filter((r)=> !st.done[r.key]);
     const next = open[0];
-    $("#tgSum").innerHTML = st.prep ? `Anfangen um <b>${hm(start)}</b> · alles fertig um <b>${hm(eat)}</b>${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}` : `${st.n ? `Für ${st.n} Personen · ` : ""}Anfangen um <b>${hm(start)}</b> · Essen um <b>${hm(eat)}</b>${late ? " (früher nicht zu schaffen)" : ""}${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}`;
+    const sumHtml = st.prep ? `Anfangen um <b>${hm(start)}</b> · alles fertig um <b>${hm(eat)}</b>${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}` : `${st.n ? `Für ${st.n} Personen · ` : ""}Anfangen um <b>${hm(start)}</b> · Essen um <b>${hm(eat)}</b>${late ? " (früher nicht zu schaffen)" : ""}${open.length && open.length < rows.length ? ` · noch ${open.length} von ${rows.length} Schritten` : ""}`;
+    if($("#tgSum").innerHTML !== sumHtml) $("#tgSum").innerHTML = sumHtml;   // Live-Region: nur bei echter Änderung neu (I85)
     list.innerHTML = rows.map((r)=>{
       const done = !!st.done[r.key], same = rows.filter((o)=> o !== r && o.x !== r.x && Math.abs(o.at - r.at) < 60000).length;
       const head = r.text.match(/^([^:]{2,40}):\s+(.*)$/);

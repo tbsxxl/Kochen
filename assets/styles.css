@@ -4813,3 +4813,5 @@ body.highContrast :is(.bottomRail,.navCompact,.sheet,.sortMenu,.uiToast,.nowCook
 }
 /* Leere Favoriten mit einer Handlung (H83) */
 .homeEmptyLink{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-size:var(--fs14);font-weight:600;text-decoration:none}
+/* Fokus nicht unter der unteren Leiste (I87, WCAG 2.4.11): Tab-Taste scrollt Ziele über die Tab-Leiste */
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}

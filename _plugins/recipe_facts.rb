@@ -95,6 +95,9 @@ Jekyll::Hooks.register :site, :post_read do |site|
     doc.data["heat"] = KochbuchFacts.heat(doc) unless doc.data.key?("heat")
     doc.data["allergens"] = KochbuchFacts.allergens(doc) unless doc.data.key?("allergens")
     doc.data["_fkeys"] = KochbuchFacts.keys(doc)
+    # Sprache des Namens fürs Vorlesen (I89, _data/title_lang.yml)
+    lang = (site.data["title_lang"] || {})[doc.basename_without_ext]
+    doc.data["title_lang"] = lang if lang && !doc.data.key?("title_lang")
     # Vorschaubild für geteilte Links (tools/og-images.js), sonst bleibt das Rezeptfoto
     og = "assets/og/#{doc.basename_without_ext}.jpg"
     doc.data["og_image"] = "/#{og}" if File.exist?(File.join(site.source, og))
