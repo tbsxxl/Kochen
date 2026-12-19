@@ -1179,6 +1179,10 @@ html.vtHero::view-transition-old(root){animation:vtOut .14s var(--ease) both}
 ::view-transition-group(*.hero){overflow:clip}
 ::view-transition-new(*.hero){animation:none;opacity:1}
 ::view-transition-old(*.hero){animation:vtOut .12s var(--ease) both}
+/* Das Blatt mit „Kochen“ liegt 24 px über dem unteren Fotorand (.recipePageBody margin-top:-24px). Im Übergang liegt das Foto über allem –
+   darum schneidet es seinen unteren Rand im Flug weg, sonst deckte es oben die Knöpfe ab */
+html.vtHero:not(.skin):not(.retro)::view-transition-new(*.hero){animation:heroTrim .34s var(--easeSheet) both}
+@keyframes heroTrim{from{clip-path:inset(0)}to{clip-path:inset(0 0 24px 0)}}
 /* Rezeptfoto: weicher Flug */
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:var(--easeSheet)}
 /* Während des Wechsels ohne Glas (html.vtSnap, gesetzt bei pageswap/pagereveal): iOS zeichnet backdrop-filter im Übergangsbild nicht */
