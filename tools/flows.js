@@ -112,7 +112,12 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   const tiles = await page.$$('.catTile');
   check(tiles.length > 0, 'keine Kategorie-Kacheln');
   if (tiles.length) {
-    await tiles[0].tap(); await page.waitForTimeout(400); current = page.url().replace(BASE, '');
+    await tiles[0].tap();
+    // WebKit lädt die neue Seite langsamer: auf Seite und Filter warten (höchstens 5 s), statt nach festen 0,4 s zu zählen
+    await page.waitForURL(/rezeptindex/, { timeout: 5000 }).catch(() => {});
+    await page.waitForLoadState('load').catch(() => {});
+    await page.waitForFunction((all) => { const n = document.querySelectorAll('[data-recipe-card]:not([style*="none"])').length; return n > 0 && n < all; }, RECIPES.length, { timeout: 5000 }).catch(() => {});
+    current = page.url().replace(BASE, '');
     const n = await page.evaluate(() => document.querySelectorAll('[data-recipe-card]:not([style*="none"])').length);
     check(n > 0 && n < RECIPES.length, `Kachel filtert nicht (zeigt ${n})`);
   }
