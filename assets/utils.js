@@ -973,12 +973,25 @@
     try{ notes = JSON.parse(localStorage.getItem("kochbuch.notes") || "{}") || {}; }catch{}
     const ratingById = {};
     Object.keys(notes).forEach(k=>{ const r = Number(notes[k] && notes[k].rating || 0); if(r > 0) ratingById[trimPath(k)] = r; });
+    // Im Haushalt (G67): bewerten mindestens zwei, steht der Durchschnitt auf der Karte („Ø 4,5“)
+    const hhAvg = {};
+    try{
+      const prof = JSON.parse(localStorage.getItem("kochbuch.profile") || "null");
+      if(prof && prof.household && (prof.household.members || []).length > 1){
+        const hh = JSON.parse(localStorage.getItem("kochbuch.hhnotes") || "{}") || {};
+        Object.keys(hh).forEach(k=>{
+          const rs = Object.values(hh[k] || {}).map(v=> Number(v && v.r) || 0).filter(r=> r > 0);
+          if(rs.length >= 2) hhAvg[trimPath(k)] = { avg: rs.reduce((a, b)=> a + b, 0) / rs.length, n: rs.length };
+        });
+      }
+    }catch{}
     document.querySelectorAll('[data-rating-badge][data-recipe-id]').forEach(el=>{
-      const r = ratingById[trimPath(el.getAttribute('data-recipe-id'))] || 0;
+      const key = trimPath(el.getAttribute('data-recipe-id')), r = ratingById[key] || 0, h = hhAvg[key];
       // Alle eigenen Bewertungen zeigen (1–5), damit „nicht bewertet“ und „schlecht bewertet“ unterscheidbar sind
-      el.hidden = !r;
-      el.innerHTML = r ? `<svg class="ico rateStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg><span>${r}</span>` : "";
-      el.setAttribute('aria-label', r ? `Deine Bewertung: ${r} von 5` : '');
+      const shown = h ? `Ø ${(Math.round(h.avg * 10) / 10).toLocaleString("de-DE")}` : r ? String(r) : "";
+      el.hidden = !shown;
+      el.innerHTML = shown ? `<svg class="ico rateStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg><span>${shown}</span>` : "";
+      el.setAttribute('aria-label', h ? `Im Haushalt im Schnitt ${shown.slice(2)} von 5 aus ${h.n} Bewertungen` : r ? `Deine Bewertung: ${r} von 5` : '');
     });
   };
 

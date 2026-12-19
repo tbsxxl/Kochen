@@ -184,7 +184,8 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Notizen/Bewertung im Haushalt** (`kochbuch.hhnotes`, synchronisiert und im Haushalt geteilt über `SHARED`; Datensicherung): Schalter „Mit dem Haushalt
   teilen“ unter „Meine Notizen“ (`#noteShare`) schreibt `{ <rezept>: { <name>: { r, n, u } } }`; `renderHh()` in recipe.js zeigt „Im Haushalt ★ Ø … aus n“
   und die Notizen der anderen (`#hhNotes`). Bestehende Haushalte bringen den Schlüssel einmal ein (`meta.hhNotes` in account.js).
-- **Willkommen** für neue Profile (home-more.js, ohne Statistik/Plan, bis „Alles klar“ → `kochbuch.ui.onboarded`).
+- **Willkommen** für neue Profile (home-more.js, ohne Statistik/Plan, bis „Alles klar“ → `kochbuch.ui.onboarded`): drei Schritte Profil · Haushalt · Mitteilungen mit Haken.
+- **Durchschnitt auf der Karte**: bewerten im Haushalt mindestens zwei ein Rezept, zeigt `data-rating-badge` „Ø 4,5“ statt der eigenen Zahl (`updateFavBadges()` in utils.js).
 - **Wünsche mit Stimmen**: `kochbuch.wishes[id].votes` (Namen), Rezept „Ich auch (n)“, Wochenplan sortiert nach Stimmen, „Woche füllen“ +15 je weitere Stimme.
 - **Als Video teilen** (`assets/share-video.js`, erst beim Antippen geladen; Knopf `#shareVideoBtn` nur mit MediaRecorder + `captureStream`): ~15 s 1080 × 1920
   (Foto + Titel, Zutaten, bis zu 5 Schritt-Überschriften, Abspann), MP4 wenn möglich, sonst WebM. `KOCHBUCH_MAKE_VIDEO()` für Tests.

@@ -4779,3 +4779,6 @@ html.tabbarMin .tabBadge{top:-2px}
 .mnGNote{margin:6px 0 0;color:var(--sub2);font-size:var(--fs14)}
 .mnGFoot{margin:18px 4px 12px;color:var(--sub2);font-size:var(--fs14)}
 .mnGuest #mnGuestSave{width:100%}
+.onboard .onbN{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);color:var(--sub);font-size:var(--fs14);font-weight:600}
+.onboard .onbN.isDone{border-color:var(--leaf);color:var(--leaf)}
+.onboard .onbN .ico{width:16px;height:16px}
