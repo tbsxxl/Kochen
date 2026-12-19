@@ -445,7 +445,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   Abhaken (gekauft) zurück in den Schrank.
 - **Zweite Ideenliste (Dez. 2026, alle zehn vom Besitzer gewählt, Abschnitt 53 in `styles.css`):**
   **Ersatz** – „Fehlt etwas?“ am Ende des Rezepts direkt über „Meine Notizen“ (offen, seit Dez. 2026 auf Wunsch des Besitzers; vorher zugeklappt unter den Zutaten) und im Zutaten-Reiter des Kochmodus (`#subBox`/`#cookSubBox`, `renderSubs()` in recipe.js, Tabelle `SUBS` +
-  `subFor()` in utils.js, ~140 Regeln, jedes Rezept hat Treffer; Sonderfälle wie Rucola/Dillgurken/Balsamicoessig stehen oben, weil sonst „cola“/„dill“/„essig“ greift; eigene Tipps je Rezept per Front Matter `subs: [{ for, tip }]` gehen vor (z. B. `- { for: "Sahne", tip: "…" }`);
+  `subFor()` in utils.js, ~240 Regeln – auf Wunsch des Besitzers für praktisch jede Zutat ein Notfall-Tipp, auch Salz, Pfeffer, Öl, Wasser, Hefe, Pasten, Brot; allgemeine Notfall-Regeln stehen am Ende der Liste; Sonderfälle wie Rucola/Dillgurken/Balsamicoessig stehen oben, weil sonst „cola“/„dill“/„essig“ greift; eigene Tipps je Rezept per Front Matter `subs: [{ for, tip }]` gehen vor (z. B. `- { for: "Sahne", tip: "…" }`);
   Worker/upload.js reichen `subs` beim Bearbeiten durch. Marry Me Chicken gibt es zweimal: `marry-me-chicken` = HelloFresh, `marry-me-chicken-parmesan` = nach
   Little Sunny Kitchen (Schritte in eigenen Worten – deren Text darf nicht kopiert werden)). **Backform** – Front Matter `form: "26 cm"` (rund) oder `"20x30 cm"`; Auswahl `#formSelect` unter den Portionen, Mengen nach
   Fläche (`formFactor()` in recipe.js); im Formular Feld „Backform“, Worker übernimmt `form` (gesetzt bei Tiramisu, Lasagne, Nudelauflauf).
