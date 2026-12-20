@@ -43,6 +43,9 @@ exclude:
   - README.md
   - CLAUDE.md
   - skills-lock.json
+  - eslint.config.mjs
+  - tsconfig.json
+  - types
   - agent
   - docs
   - plans

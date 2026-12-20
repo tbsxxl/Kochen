@@ -1,4 +1,48 @@
 (function(){
+  // Versionierte Speicherformate (Dez. 2026, 20er-Liste 18): jede synchronisierte Datenart hat eine erwartete Form (Liste oder Objekt) und eine
+  // Versionsnummer in `kochbuch.schema`. Beim Laden jeder Seite (bevor irgendein Skript liest):
+  //  1. Unlesbares oder ein Wert in falscher Form (z. B. Text statt Liste) wird nach `kochbuch.broken.<schlüssel>` kopiert (nichts geht verloren)
+  //     und entfernt – die App startet mit leeren Daten statt abzustürzen; das Fehlerprotokoll bekommt eine Meldung.
+  //  2. Ist die gespeicherte Version kleiner als die Zahl der Schritte in MIGRATIONS, laufen die fehlenden Schritte nacheinander.
+  // Neue Formatänderung: Funktion hinten an die Liste des Schlüssels hängen (alte Daten rein, neue raus) und in tools/unit.js prüfen.
+  // Nie einen Schritt ändern oder entfernen, der schon ausgeliefert ist – Geräte, die ihn schon hatten, laufen ihn nicht noch einmal.
+  const STORE_SHAPES = { "kochbuch.shopping": "array", "kochbuch.avoid": "array" };
+  ["stats", "freezer", "plan", "notes", "shopsections", "spices", "menus", "fridge", "wishes", "pantry", "collections", "hhnotes"].forEach((k)=> STORE_SHAPES["kochbuch." + k] = "object");
+  const isObj = (v)=> !!v && typeof v === "object" && !Array.isArray(v);
+  const MIGRATIONS = {
+    // 1: nur Einträge, die Objekte sind (null/Text in der Liste warf beim Zeichnen)
+    "kochbuch.shopping": [(v)=> v.filter(isObj)],
+    // 1: Tage als Liste von Einträgen (ein einzelner Eintrag als Objekt wird zur Liste, Unlesbares fällt weg)
+    "kochbuch.plan": [(v)=>{ const o = {}; for(const [d, x] of Object.entries(v)){ const a = Array.isArray(x) ? x.filter(isObj) : isObj(x) ? [x] : []; if(a.length) o[d] = a; } return o; }],
+    // 1: nur Texte
+    "kochbuch.avoid": [(v)=> v.filter((x)=> typeof x === "string" && x.trim())]
+  };
+  function checkStore(){
+    let schema = {}; try{ schema = JSON.parse(localStorage.getItem("kochbuch.schema") || "{}") || {}; }catch{}
+    let changed = false;
+    for(const [key, shape] of Object.entries(STORE_SHAPES)){
+      let raw; try{ raw = localStorage.getItem(key); }catch{ return; }
+      if(raw == null) continue;
+      let v, ok = true;
+      try{ v = JSON.parse(raw); }catch{ ok = false; }
+      if(ok) ok = shape === "array" ? Array.isArray(v) : isObj(v);
+      if(!ok){
+        try{ if(localStorage.getItem("kochbuch.broken." + key) == null) localStorage.setItem("kochbuch.broken." + key, raw); localStorage.removeItem(key); }catch{}
+        try{ window.KOCHBUCH_LOG_ERROR?.(`Speicher: ${key} hatte ein unerwartetes Format und wurde beiseitegelegt`, "utils.js", 0, 0, ""); }catch{}
+        continue;
+      }
+      const steps = MIGRATIONS[key] || [], from = Number(schema[key]) || 0;
+      if(from >= steps.length) continue;
+      let out = v;
+      try{ for(let i = from; i < steps.length; i++) out = steps[i](out); }catch{ continue; }   // Schritt scheitert: Daten bleiben, nächstes Laden versucht es wieder
+      if(JSON.stringify(out) !== raw){ try{ localStorage.setItem(key, JSON.stringify(out)); }catch{ continue; } }
+      schema[key] = steps.length; changed = true;
+    }
+    if(changed){ try{ localStorage.setItem("kochbuch.schema", JSON.stringify(schema)); }catch{} }
+  }
+  checkStore();
+  window.KOCHBUCH_STORE = { check: checkStore, shapes: STORE_SHAPES, migrations: MIGRATIONS };
+
   const UNIT_ALIASES = {
     "gramm":"g","gram":"g","g":"g",
     "kilogramm":"kg","kilogram":"kg","kg":"kg",
@@ -1475,17 +1519,63 @@
       if(!k){ const c = (el.getAttribute("class") || "").split(/\s+/).find((x)=> x && !/^(pressable|active|is[A-Z]|btn$|chip$)/.test(x)); if(c) k = "." + c; }
       if(!k) return;
       // Beschriftung nur bei Elementen mit fester Kennung (deren Text ist eine Beschriftung, kein Inhalt wie ein Rezeptname)
-      const label = el.id || el.dataset.use ? (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      const label = el.id || el.dataset.use ? (el.getAttribute("aria-label") || (el.children.length ? "" : el.textContent) || "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
       useCount(k, label);
     }, { capture: true, passive: true });
   }
+  // Leistung echter Besuche (20er-Liste 14): je Seitentyp die letzten 40 Messungen auf dem Gerät (kochbuch.ui.vitals) – erstes Bild (FCP),
+  // größtes Bild (LCP), langsamste Reaktion auf Antippen/Tasten (INP), Verrutschen (CLS), Serverantwort (TTFB). Was der Browser nicht kennt
+  // (ältere Safari: LCP/INP), bleibt leer. Gespeichert beim Verlassen der Seite; Konto → „Leistung auf diesem Gerät“ zeigt das 75. Perzentil.
+  const VIT_KEY = "kochbuch.ui.vitals";
+  function bindVitals(){
+    if(!("PerformanceObserver" in window)) return;
+    const v = { fcp: null, lcp: null, inp: null, cls: 0 };
+    const watch = (type, fn, extra)=>{ try{ new PerformanceObserver((l)=> l.getEntries().forEach(fn)).observe({ type, buffered: true, ...extra }); }catch{} };
+    watch("paint", (e)=>{ if(e.name === "first-contentful-paint") v.fcp = e.startTime; });
+    watch("largest-contentful-paint", (e)=>{ v.lcp = e.startTime; });
+    watch("layout-shift", (e)=>{ if(!e.hadRecentInput) v.cls += e.value; });
+    watch("event", (e)=>{ if(e.interactionId) v.inp = Math.max(v.inp || 0, e.duration); }, { durationThreshold: 16 });
+    let saved = false;
+    const save = ()=>{
+      if(saved) return; saved = true;
+      try{
+        const nav = performance.getEntriesByType("navigation")[0];
+        if(nav && nav.type === "back_forward") return;   // aus dem Zwischenspeicher: misst nichts Echtes
+        const all = JSON.parse(localStorage.getItem(VIT_KEY) || "null") || {};
+        const k = usePath(location.pathname), r = (x)=> x == null ? null : Math.round(x);
+        (all[k] = all[k] || []).push([r(v.fcp), r(v.lcp), r(v.inp), Math.round(v.cls * 1000) / 1000, r(nav && nav.responseStart), Date.now()]);
+        if(all[k].length > 40) all[k] = all[k].slice(-40);
+        localStorage.setItem(VIT_KEY, JSON.stringify(all));
+      }catch{}
+    };
+    addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden") save(); });
+  }
+  window.KOCHBUCH_VITALS = {
+    get(){ try{ return JSON.parse(localStorage.getItem(VIT_KEY) || "null") || {}; }catch{ return {}; } },
+    reset(){ try{ localStorage.removeItem(VIT_KEY); }catch{} },
+    // 75. Perzentil je Spalte (0 FCP, 1 LCP, 2 INP, 3 CLS, 4 TTFB), nur vorhandene Werte
+    p75(rows, i){ const a = rows.map((x)=> x[i]).filter((x)=> x != null).sort((a, b)=> a - b); return a.length ? a[Math.min(a.length - 1, Math.ceil(a.length * 0.75) - 1)] : null; }
+  };
   window.KOCHBUCH_USAGE = {
     get(){ try{ return JSON.parse(localStorage.getItem(USE_KEY) || "null") || { since: Date.now(), c: {} }; }catch{ return { since: Date.now(), c: {} }; } },
     reset(){ try{ localStorage.removeItem(USE_KEY); }catch{} }
   };
-  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack(); bindUsage();
+  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack(); bindUsage(); bindVitals();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
-    navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
+    navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); });
+    bindUpdateNotice(); }
+  // Neue Version (20er-Liste 19): sw.js übernimmt sofort (skipWaiting + clients.claim). Eine offene Seite hätte dann altes HTML mit neuen
+  // Skripten/Styles gemischt. Hatte die Seite schon einen Service Worker und kommt ein neuer, bietet ein Hinweis „Neu laden“ an –
+  // nicht automatisch neu laden (Kochmodus, halb getippte Einträge). Einmal je Seite.
+  function bindUpdateNotice(){
+    const sw = navigator.serviceWorker; if(!sw || !sw.addEventListener) return;
+    const had = !!sw.controller; let shown = false;
+    sw.addEventListener("controllerchange", ()=>{
+      if(!had || shown) return; shown = true;
+      setTimeout(()=> window.KOCHBUCH_UI?.toast?.("Neue Version der App ist da", [{ label: "Neu laden", run: ()=> location.reload() }]), 400);
+    });
+  }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

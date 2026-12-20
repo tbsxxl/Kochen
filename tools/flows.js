@@ -26,6 +26,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   const page = await ctx.newPage();
   let current = '';
   page.on('pageerror', e => problems.push(`${current}: JS-Fehler: ${e.message}`));
+  page.on('console', m => { if (/Content Security Policy|Content-Security-Policy|Refused to (execute|load|apply|connect|frame)/i.test(m.text())) problems.push(`${current}: CSP: ${m.text().slice(0, 200)}`); });
   // Rezeptliste merkt sich Suche/Filter je Sitzung (kochbuch.ui.listState) – jeder Ablauf startet mit leerer Liste
   const go = async (p) => { current = p; await page.evaluate(() => { try { sessionStorage.removeItem('kochbuch.ui.listState'); } catch (e) {} }).catch(() => {}); await page.goto(BASE + p); await page.waitForTimeout(150); };
   const check = (ok, msg) => { if (!ok) problems.push(`${current}: ${msg}`); };

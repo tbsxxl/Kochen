@@ -778,6 +778,7 @@
   function typeJitter(){
     const on = skin() === "akte";
     document.querySelectorAll(".homeGreetingTitle, .pageTitleBlock .h1, .homeSectionTitle, .recipeName").forEach((el)=>{
+      // eslint-disable-next-line no-self-assign -- gewollt: ersetzt die eingefügten Buchstaben-Spans wieder durch reinen Text
       if(!on){ if(el.dataset.jit){ el.textContent = el.textContent; delete el.dataset.jit; } return; }
       if(el.dataset.jit === el.textContent) return;
       const txt = el.textContent;

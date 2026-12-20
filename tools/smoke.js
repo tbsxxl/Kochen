@@ -23,6 +23,8 @@ const FILES = ['/assets/vendor/jspdf.umd.min.js', '/assets/vendor/js-yaml.min.js
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   let current = '';
   page.on('pageerror', e => problems.push(`${current}: JS-Fehler: ${e.message}`));
+  // CSP (20er-Liste 20): jede Verletzung ist ein Fehler – sonst fällt ein vergessenes Inline-Skript nur auf dem Gerät auf
+  page.on('console', m => { if (/Content Security Policy|Content-Security-Policy|Refused to (execute|load|apply|connect|frame)/i.test(m.text())) problems.push(`${current}: CSP: ${m.text().slice(0, 200)}`); });
   page.on('response', r => {
     const u = new URL(r.url());
     if (u.origin === new URL(BASE).origin && !u.pathname.startsWith('/api/') && r.status() >= 400) problems.push(`${current}: ${r.status()} ${u.pathname}`);

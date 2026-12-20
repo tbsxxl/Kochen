@@ -23,10 +23,16 @@ jobs:
         with:
           node-version: 22
 
-      - name: Playwright installieren
+      - name: Playwright und ESLint installieren
         run: |
-          npm i --no-save playwright@1
+          npm i --no-save playwright@1 eslint@9.17.0 globals@15.14.0 typescript@5.7.2
           npx playwright install --with-deps chromium
+
+      - name: ESLint (nicht definierte Namen, Lookbehind, doppelte Schlüssel)
+        run: npx eslint --no-warn-ignored .
+
+      - name: Typprüfung des Workers (tsc --checkJs)
+        run: npx tsc -p tsconfig.json
 
       - name: Worker-Code prüfen
         run: node --import ./tools/cf-workers-stub.mjs -e "import('./worker/index.js').then(()=>console.log('Worker ok'))"
@@ -50,6 +56,7 @@ jobs:
           node tools/layout.js http://localhost:8411
           node tools/a11y.js http://localhost:8411 --skins
           node tools/contrast.js http://localhost:8411
+          node tools/color-lint.js http://localhost:8411
 
   # Safari-Engine (Dez. 2026): Fehler, die nur auf dem iPhone auftreten (Seitenübergänge, Datum, Regex), fallen hier vor dem Merge auf.
   webkit:
@@ -107,11 +114,11 @@ jobs:
           python3 -m http.server 8411 --directory /tmp/site-alt >/dev/null 2>&1 &
           python3 -m http.server 8412 --directory /tmp/site-neu >/dev/null 2>&1 &
           sleep 1
-          SK=standard,retro,bildband,galerie,bordeaux,brigade
+          SK=standard,retro,bildband,galerie,bordeaux,brigade,std-bordeaux,std-mokka,std-mitternacht,std-wada27,std-wada42,std-wada151,std-wada16,std-basilikum-dunkel,std-bordeaux-dunkel
           node tools/visual.js shoot /tmp/vis-alt http://localhost:8411 $SK
           node tools/visual.js shoot /tmp/vis-neu http://localhost:8412 $SK
           VIS_OUT=/tmp/vis-diff node tools/visual.js diff /tmp/vis-alt /tmp/vis-neu | tee /tmp/vis.txt || true
-          { echo "### Bildvergleich (6 Skins × 13 Seiten)"; echo '```'; cat /tmp/vis.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Bildvergleich (6 Skins + 9 Farbwelten × 13 Seiten)"; echo '```'; cat /tmp/vis.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: bildvergleich

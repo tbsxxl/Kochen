@@ -29,6 +29,8 @@
   {%- endif %}
   <meta name="theme-color" content="{% if field_page %}#1D4A33{% else %}#FFFFFF{% endif %}">
   <script>
+    // Bild-Ersatz ohne onerror-Attribut (20er-Liste 20, CSP erlaubt keine Inline-Handler): <img data-fallback="…"> lädt beim Fehler einmal die Ersatzdatei
+    document.addEventListener('error', function(e){ var i = e.target; if (i && i.tagName === 'IMG' && i.dataset.fallback && !i.dataset.f) { i.dataset.f = '1'; i.src = i.dataset.fallback; } }, true);
     // Fehlerprotokoll (Dez. 2026): JS-Fehler dieser Seite gesammelt an /api/log (der Besitzer sieht sie unter Konto).
     // Nur eigene Skripte, höchstens 5 je Seite und 15 je Sitzung, gleiche Meldung nur einmal; nichts Persönliches.
     (function(){

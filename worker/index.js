@@ -160,7 +160,7 @@ async function route(request, env, url){
   if(p === "/api/auth/logout" && m === "POST") return logout(request, env);
   if(p === "/api/sync" && m === "GET") return syncGet(request, env);
   if(p === "/api/sync" && m === "PUT") return syncPut(request, env);
-  if(p === "/api/recipes" && m === "POST") return recipeUpload(request, env, url);
+  if(p === "/api/recipes" && m === "POST") return recipeUpload(request, env);
   if(p === "/api/recipe" && m === "GET") return recipeGet(request, env, url);
   if(p === "/api/recipe" && m === "PUT") return recipeUpdate(request, env);
   if(p === "/api/recipe/delete" && m === "POST") return recipeDelete(request, env);
@@ -174,7 +174,7 @@ function json(data, status = 200, headers = {}){
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers }
   });
 }
-function fail(msg, status = 400){ const e = new Error(msg); e.status = status; throw e; }
+function fail(msg, status = 400){ throw Object.assign(new Error(msg), { status }); }
 
 function cookies(request){
   const out = {};
