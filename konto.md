@@ -199,6 +199,12 @@ permalink: /konto/
         <p class="sub">Fehler, die in der App auf einem Gerät aufgetreten sind – zum Weitergeben, wenn etwas nicht klappt.</p>
         <div class="errLog" id="errLog"><div class="sub">Wird geladen …</div></div>
         <div class="fieldRow"><button class="btn accountBtn" id="errLogCopy" type="button">Kopieren</button><button class="btn btnGhost accountBtn" id="errLogClear" type="button">Leeren</button></div>
+      </div>
+      <div class="card cardPad accountCard" id="usageCard">
+        <h2 class="h2 accountTitle">Nutzung auf diesem Gerät</h2>
+        <p class="sub">Welche Seiten und Knöpfe du wie oft benutzt – nur Zähler, keine Inhalte, nichts verlässt das Gerät. Nach ein paar Wochen zeigt die Liste, was weg kann.</p>
+        <div class="errLog" id="usageList"></div>
+        <div class="fieldRow"><button class="btn accountBtn" id="usageCopy" type="button">Kopieren</button><button class="btn btnGhost accountBtn" id="usageReset" type="button">Neu anfangen</button></div>
       </div>` : ''}
 
       <div class="card cardPad accountCard">
@@ -346,6 +352,24 @@ permalink: /konto/
       }catch(ex){ errBox.innerHTML = `<div class="sub">${esc(ex.message || 'Konnte nicht geladen werden.')}</div>`; }
     }
     loadErrors();
+    // Funktions-Inventur (20er-Liste 10): Zähler aus utils.js (kochbuch.ui.usage), nur dieses Gerät
+    let usageText = '';
+    function loadUsage(){
+      const box = document.getElementById('usageList'); if(!box || !window.KOCHBUCH_USAGE) return;
+      const u = window.KOCHBUCH_USAGE.get(), rows = Object.entries(u.c).sort((a, b)=> b[1][0] - a[1][0]);
+      const since = new Date(u.since).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+      usageText = `Nutzung seit ${since} (${rows.length} Einträge)\n` + rows.map(([k, v])=> `${v[0]}× ${k}${v[2] ? ' – ' + v[2] : ''} (zuletzt ${new Date(v[1]).toLocaleDateString('de-DE')})`).join('\n');
+      box.innerHTML = `<div class="sub">Seit ${esc(since)} · ${rows.length} Einträge</div>` + rows.slice(0, 25).map(([k, v])=>
+        `<div class="errRow"><div class="errMsg">${v[0]}× ${esc(v[2] || k)}</div>${v[2] ? `<div class="sub">${esc(k)}</div>` : ''}</div>`).join('');
+    }
+    loadUsage();
+    document.getElementById('usageCopy')?.addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(usageText); toast('Nutzung kopiert'); }catch{ toast('Kopieren ging nicht'); }
+    });
+    document.getElementById('usageReset')?.addEventListener('click', ()=>{
+      const old = window.KOCHBUCH_USAGE.get(); window.KOCHBUCH_USAGE.reset(); loadUsage();
+      window.KOCHBUCH_UI?.toast?.('Zähler neu gestartet', { label: 'Rückgängig', run: ()=>{ try{ localStorage.setItem('kochbuch.ui.usage', JSON.stringify(old)); }catch{} loadUsage(); } });
+    });
     // Wöchentliche Sicherungen des Servers (Dez. 2026): Sonntags automatisch, die letzten vier
     (async ()=>{
       const box = document.getElementById('backupList'); if(!box) return;

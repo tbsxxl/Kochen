@@ -66,6 +66,16 @@ const BASE = process.argv[2] || "http://localhost:8411";
     ok("Dillgurken nicht Dill", /Gurken|Cornichon/.test(sub("Dillgurken")));
     ok("jede Zutat hat einen Tipp", ["Salz", "Pfeffer", "Öl", "Wasser", "Zwiebel", "Hefe", "Currypaste"].every((x) => sub(x)));
 
+    // --- Funktions-Inventur (20er-Liste 10): Kennung statt Inhalt, Rezeptseiten zusammengefasst ---
+    window.KOCHBUCH_USAGE.reset();
+    const ub = document.createElement("button"); ub.id = "unitUseBtn"; ub.setAttribute("aria-label", "Testknopf"); document.body.appendChild(ub);
+    const ua = document.createElement("a"); ua.href = "/rezepte/irgendwas/"; ua.textContent = "Geheimes Rezept"; ua.addEventListener("click", (e) => e.preventDefault()); document.body.appendChild(ua);
+    ub.click(); ub.click(); ua.click();
+    const uc = window.KOCHBUCH_USAGE.get().c;
+    eq("Nutzung zählt Knöpfe", uc.unitUseBtn && [uc.unitUseBtn[0], uc.unitUseBtn[2]], [2, "Testknopf"]);
+    ok("Nutzung fasst Rezeptseiten zusammen, ohne Namen", uc["link /rezepte/*"] && uc["link /rezepte/*"][2] === "" && !JSON.stringify(uc).includes("Geheim"));
+    ub.remove(); ua.remove(); window.KOCHBUCH_USAGE.reset();
+
     // --- 3-Wege-Merge ---
     const base = { a: 1, b: 1, c: 1 }, local = { a: 2, b: 1 }, remote = { a: 1, b: 3, c: 1, d: 4 };
     eq("merge3 Objekt", M("kochbuch.freezer", base, local, remote), { a: 2, b: 3, d: 4 });
