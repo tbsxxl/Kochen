@@ -525,8 +525,47 @@
     inp.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); run(); } });
   })();
 
-  $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
-  $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });
+  // Woche wechseln (Dez. 2026, Wunsch des Besitzers): Pfeile oder auf den Tagen nach links/rechts wischen. Die Liste folgt dem
+  // Finger, die neue Woche gleitet von der anderen Seite herein. Nur transform/opacity; bei „Bewegung reduzieren“ sofort.
+  const calmMotion = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function goWeek(dir, fromX){
+    weekStart = new Date(weekStart.getTime() + dir*7*DAY); render();
+    const days = $("#weekDays"); if(calmMotion() || !days.animate) return;
+    const w = days.offsetWidth || innerWidth, from = fromX != null ? fromX + dir*w : dir*w*.35;
+    days.animate([{ transform: `translate3d(${from}px,0,0)`, opacity: fromX != null ? 1 : 0 }, { transform: "translate3d(0,0,0)", opacity: 1 }],
+      { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" });
+  }
+  $("#weekPrev").addEventListener("click", ()=> goWeek(-1));
+  $("#weekNext").addEventListener("click", ()=> goWeek(1));
+  (function(){
+    const days = $("#weekDays"); let on = false, decided = false, sx = 0, sy = 0, t0 = 0, dx = 0;
+    const reset = (anim)=>{ days.style.transition = anim ? "transform .3s cubic-bezier(.32,.72,0,1)" : ""; days.style.transform = "";
+      if(anim) setTimeout(()=>{ days.style.transition = ""; }, 320); };
+    days.addEventListener("touchstart", (e)=>{
+      const p = e.touches[0];
+      // Rand links gehört der Zurück-Geste der Homescreen-App, ein laufendes Ziehen eines Gerichts geht vor
+      if(e.touches.length !== 1 || p.clientX < 24 || document.body.classList.contains("planDragging")){ on = false; return; }
+      on = true; decided = false; sx = p.clientX; sy = p.clientY; t0 = performance.now(); dx = 0;
+    }, { passive: true });
+    days.addEventListener("touchmove", (e)=>{
+      if(!on) return;
+      if(document.body.classList.contains("planDragging")){ on = false; reset(false); return; }
+      const p = e.touches[0]; dx = p.clientX - sx; const dy = Math.abs(p.clientY - sy);
+      if(!decided){ if(Math.abs(dx) < 10 && dy < 10) return; decided = true; if(dy > Math.abs(dx) * .8){ on = false; return; } }
+      e.preventDefault();
+      if(!calmMotion()){ days.style.transition = "none"; days.style.transform = `translate3d(${dx * .9}px,0,0)`; }
+    }, { passive: false });
+    const done = ()=>{
+      if(!on) return; on = false; if(!decided) return;
+      const fast = Math.abs(dx) > 40 && Math.abs(dx) / Math.max(1, performance.now() - t0) > .4;
+      if(Math.abs(dx) > innerWidth / 4 || fast){
+        days.style.transition = ""; days.style.transform = "";
+        goWeek(dx < 0 ? 1 : -1, dx * .9); try{ UI.haptic?.("light"); }catch{}
+      }else reset(!calmMotion());
+    };
+    days.addEventListener("touchend", done);
+    days.addEventListener("touchcancel", ()=>{ on = false; reset(!calmMotion()); });
+  })();
 
   // Optionen für „Woche füllen“ im Blatt (Dez. 2026, Durchsicht: vorher standen vier Auswahlfelder vor dem Plan)
   const woOverlay = $("#weekOptsOverlay"), woSheet = $("#weekOptsSheet");
