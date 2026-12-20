@@ -18,7 +18,8 @@
   // Sätze trennen, ohne an „Min.“, „ca.“, „z. B.“, „°C“ oder Zahlen zu brechen
   function sentences(text){
     const t = String(text || "").replace(/\b(Min|Std|ca|z|B|bzw|evtl|ggf|TL|EL|Pck|Stk|Nr|inkl|max|mind)\./g, "$1\u0001").replace(/(\d)\.(\d)/g, "$1\u0001$2");
-    return t.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9])/).map((s)=> s.replace(/\u0001/g, ".").trim()).filter((s)=> s.length > 3);
+    // ohne Lookbehind (iOS vor 16.4 kennt ihn nicht – die ganze Datei fiel dort aus): Satzende markieren, dann teilen
+    return t.replace(/([.!?])\s+(?=[A-ZÄÖÜ0-9])/g, "$1\u0002").split("\u0002").map((s)=> s.replace(/\u0001/g, ".").trim()).filter((s)=> s.length > 3);
   }
   // „**Für die Pickles**: Gurke …“ → „Gurke …“
   const clean = (s)=> s.replace(/\*\*[^*]+\*\*\s*:?\s*/g, "").replace(/\s+/g, " ").replace(/[.;]\s*$/, "").trim();
@@ -73,5 +74,6 @@
     return { start, tasks: tasks.concat(ing), later: [], manual: false };
   }
   const api = { build, sentences };
+  /* global module */
   if(typeof module !== "undefined" && module.exports) module.exports = api; else root.KOCHBUCH_PREP = api;
 })(typeof window !== "undefined" ? window : globalThis);

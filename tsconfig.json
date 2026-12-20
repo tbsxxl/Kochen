@@ -1,0 +1,8 @@
+{
+  "//": "Typprüfung ohne Build-Schritt (20er-Liste 16): npx tsc -p tsconfig.json – prüft den Worker; im GitHub-Check.",
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "skipLibCheck": true,
+    "target": "es2022", "module": "es2022", "moduleResolution": "bundler", "lib": ["es2022", "webworker"]
+  },
+  "files": ["worker/index.js", "worker/push.js", "worker/webauthn.js", "worker/github.js", "types/cloudflare.d.ts"]
+}

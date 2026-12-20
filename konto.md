@@ -205,6 +205,12 @@ permalink: /konto/
         <p class="sub">Welche Seiten und Knöpfe du wie oft benutzt – nur Zähler, keine Inhalte, nichts verlässt das Gerät. Nach ein paar Wochen zeigt die Liste, was weg kann.</p>
         <div class="errLog" id="usageList"></div>
         <div class="fieldRow"><button class="btn accountBtn" id="usageCopy" type="button">Kopieren</button><button class="btn btnGhost accountBtn" id="usageReset" type="button">Neu anfangen</button></div>
+      </div>
+      <div class="card cardPad accountCard" id="vitalsCard">
+        <h2 class="h2 accountTitle">Leistung auf diesem Gerät</h2>
+        <p class="sub">Wie schnell Seiten hier wirklich laden und reagieren (75 % der Besuche sind schneller). Gut: erstes Bild unter 1,8 s, größtes unter 2,5 s, Reaktion unter 200 ms.</p>
+        <div class="errLog" id="vitalsList"></div>
+        <div class="fieldRow"><button class="btn accountBtn" id="vitalsCopy" type="button">Kopieren</button></div>
       </div>` : ''}
 
       <div class="card cardPad accountCard">
@@ -363,6 +369,21 @@ permalink: /konto/
         `<div class="errRow"><div class="errMsg">${v[0]}× ${esc(v[2] || k)}</div>${v[2] ? `<div class="sub">${esc(k)}</div>` : ''}</div>`).join('');
     }
     loadUsage();
+    // Leistung echter Besuche (20er-Liste 14, utils.js bindVitals): 75. Perzentil je Seitentyp
+    let vitalsText = '';
+    (function(){
+      const box = document.getElementById('vitalsList'); const V = window.KOCHBUCH_VITALS; if(!box || !V) return;
+      const all = V.get(), rows = Object.entries(all).sort((a, b)=> b[1].length - a[1].length);
+      const ms = (x)=> x == null ? '–' : x >= 1000 ? (x / 1000).toFixed(1).replace('.', ',') + ' s' : x + ' ms';
+      const line = ([k, r])=> ({ k, n: r.length, fcp: ms(V.p75(r, 0)), lcp: ms(V.p75(r, 1)), inp: ms(V.p75(r, 2)), cls: V.p75(r, 3) == null ? '–' : String(V.p75(r, 3)).replace('.', ',') });
+      const L = rows.map(line);
+      vitalsText = 'Seite · Besuche · erstes Bild · größtes Bild · Reaktion · Verrutschen\n' + L.map((x)=> `${x.k} · ${x.n} · ${x.fcp} · ${x.lcp} · ${x.inp} · ${x.cls}`).join('\n');
+      box.innerHTML = L.length ? L.slice(0, 12).map((x)=> `<div class="errRow"><div class="errMsg">${esc(x.k)}</div><div class="sub">${x.n} Besuche · erstes Bild ${x.fcp} · größtes ${x.lcp} · Reaktion ${x.inp}</div></div>`).join('')
+        : '<div class="sub">Noch keine Messungen – sie entstehen beim Benutzen der App.</div>';
+    })();
+    document.getElementById('vitalsCopy')?.addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(vitalsText || 'Keine Messungen.'); toast('Messwerte kopiert'); }catch{ toast('Kopieren ging nicht'); }
+    });
     document.getElementById('usageCopy')?.addEventListener('click', async ()=>{
       try{ await navigator.clipboard.writeText(usageText); toast('Nutzung kopiert'); }catch{ toast('Kopieren ging nicht'); }
     });

@@ -1,0 +1,36 @@
+# Live-Check (Dez. 2026, 20er-Liste 15): Der Cloudflare-Check „Workers Builds: kochbuch“ meldete oft „failure“, obwohl alles live war.
+# Dieser Job fragt nach jedem Push auf main die echte Seite: steht in /version.json dieser Commit (oder ein späterer)?
+# Grün = der Stand ist ausgeliefert. Rot nach 25 Minuten = nichts davon ist live (dann das Build-Log in Cloudflare ansehen).
+name: Live-Check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Auf den neuen Stand warten
+        run: |
+          for i in $(seq 1 50); do
+            live=$(curl -fsS "https://kochbuch.tobis.workers.dev/version.json?t=$(date +%s)" | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p' || true)
+            if [ -n "$live" ]; then
+              git fetch -q origin main || true
+              if [ "$live" = "$GITHUB_SHA" ] || git merge-base --is-ancestor "$GITHUB_SHA" "$live" 2>/dev/null; then
+                echo "Live: $live (enthält $GITHUB_SHA)"; echo "Live: \`$live\`" >> "$GITHUB_STEP_SUMMARY"; exit 0
+              fi
+            fi
+            echo "Versuch $i: live ist ${live:-unbekannt}, erwartet $GITHUB_SHA"; sleep 30
+          done
+          echo "::error::Nach 25 Minuten ist $GITHUB_SHA nicht live (live: ${live:-unbekannt}). Cloudflare-Build-Log ansehen."
+          exit 1

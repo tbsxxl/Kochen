@@ -7,6 +7,7 @@ https://kochbuch.tobis.workers.dev/ — Cloudflare baut jeden Push auf `main` au
 
 - Änderungen auf einem eigenen Branch machen, Pull Request erstellen und ihn **selbst mergen**,
   sobald alles lokal geprüft ist (ausdrücklicher Wunsch des Besitzers).
+- **Seit Dez. 2026 gibt es den Check „live“ (Action Live-Check)**: er prüft auf der echten Seite (`/version.json`), ob der Commit ausgeliefert ist.
 - Der Cloudflare-Check auf Nicht-`main`-Branches („Workers Builds: kochbuch“) schlägt ohne Log sofort
   fehl; maßgeblich ist der Build nach dem Merge auf `main`. **Nach jedem Merge prüfen**, ob er grün ist:
   `curl -s https://api.github.com/repos/tbsxxl/Kochen/commits/<sha>/check-runs` (Eintrag „Workers Builds: kochbuch“;
@@ -276,6 +277,33 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Konto → „Nutzung auf diesem Gerät“ (Besitzer) mit Kopieren/Neu anfangen. Nach ein paar Wochen die Liste vom Besitzer holen und Unbenutztes vorschlagen.
 - **Vegetarische Fassung abschalten** (9): Front Matter `vegetarian: false` (Worker/upload.js reichen es beim Bearbeiten durch) – gesetzt bei Oyakodon,
   Chipotle-Honig-Hähnchen, Hähnchenbrust in Pfefferrahmsoße, beiden Marry Me Chicken und Aprikosen-Hähnchen (ganzes Fleisch ist das Gericht).
+
+### 20er-Liste, Technik (11–20)
+
+- **Kaskadenebenen (`@layer`, 11) bewusst nicht eingeführt:** unlayered Regeln schlagen alle Ebenen, `!important` kehrt sich in Ebenen um, und
+  `split_cook_css.rb` liest nur Regeln auf oberster Ebene. Ein Umbau der ~5000 Zeilen + 23 Skin-Dateien wäre reines Risiko. Absicherung stattdessen über 12/13.
+- **Feste Farben finden** (12): `node tools/color-lint.js` öffnet jede andere Farbwelt hell/dunkel (7 Seiten) und meldet sichtbare Elemente in Basilikum-Grün
+  (Schrift, Fläche, Rand, fill, stroke); Ausnahmen in `ALLOW` (Logo, Kategorie-Kacheln, Farbmuster). Im GitHub-Check. Fand das grüne Etikett auf dem Heute-Foto.
+- **Bildvergleich der Farbwelten** (13): `tools/visual.js shoot <ordner> <url> std-bordeaux,std-mokka-dunkel` bzw. `farben` (alle 16); der Job `visual`
+  fotografiert zusätzlich 9 Farbwelt-Fassungen.
+- **Leistung echter Besuche** (14): `bindVitals()` in utils.js misst FCP, LCP, INP, CLS, TTFB je Seitentyp und speichert die letzten 40 auf dem Gerät
+  (`kochbuch.ui.vitals`, keine Server-Schreibvorgänge); Konto → „Leistung auf diesem Gerät“ (Besitzer, 75. Perzentil, Kopieren). Erster Befund: Wochenplan
+  verrutschte beim Laden (CLS 0,30 → 0,04: `#weekDays:empty{min-height}`, Platz für den Zeitraum).
+- **Live-Check** (15): `_plugins/version_json.rb` schreibt `_site/version.json` (`sha` aus `WORKERS_CI_COMMIT_SHA`, sonst git). Die Action „Live-Check“
+  (`.github/workflows/live.yml`) wartet nach jedem Push auf main bis 25 Min, bis die echte Seite diesen Commit (oder einen späteren) ausliefert.
+  **Nach einem Merge diesen Check ansehen** (Check-Run „live“) – er sagt verlässlicher als „Workers Builds: kochbuch“, ob etwas live ist.
+- **Typprüfung** (16): `npx tsc -p tsconfig.json` prüft den Worker (`checkJs`, Cloudflare-Typen in `types/cloudflare.d.ts`); im Check. Der Browser-Code
+  ist nicht typgeprüft (~400 Funde, fast nur DOM-Typen) – dort fängt ESLint nicht definierte Namen.
+- **ESLint** (17): `eslint.config.mjs` (no-undef, doppelte Schlüssel, unerreichbarer Code, **Lookbehind verboten**); im Check mit `eslint@9.17.0`/`globals@15.14.0`.
+  Fand einen echten Lookbehind in `prep.js` (`sentences()`: iOS vor 16.4 hätte die Datei nicht geladen) – ersetzt, `prep-check` unverändert.
+- **Speicherformate** (18): `checkStore()` ganz oben in utils.js – erwartete Form je synchronisiertem Schlüssel (`STORE_SHAPES`), Versionen in
+  `kochbuch.schema`, Umwandlungsschritte in `MIGRATIONS` (nur anhängen, nie ändern). Unlesbares/falsche Form → Kopie `kochbuch.broken.<schlüssel>`,
+  Meldung im Fehlerprotokoll, App startet leer statt abzustürzen. Leser bleiben trotzdem tolerant (vom Server kann ein älterer Stand kommen). Tests in unit.js.
+- **Neue Version** (19): übernimmt ein neuer Service Worker eine offene Seite, Hinweis „Neue Version der App ist da · Neu laden“ (`bindUpdateNotice()`).
+- **Content-Security-Policy** (20): `_plugins/csp.rb` (nach asset_hash, Priorität 0) setzt je Seite `<meta http-equiv="Content-Security-Policy">` mit
+  SHA-256 jedes Inline-Skripts; Skripte nur von der eigenen Adresse, Bilder/Medien auch `data:`/`blob:`, `object-src 'none'`. **Keine Inline-Handler**
+  (`onclick=`, `onerror=`) mehr – per addEventListener; Bild-Ersatz über `data-fallback` (Listener im Kopf von default.html). Neue Inline-Skripte sind
+  automatisch erlaubt. Styles weiter `unsafe-inline`. smoke.js/flows.js werten CSP-Meldungen als Fehler.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

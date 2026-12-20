@@ -66,6 +66,26 @@ const BASE = process.argv[2] || "http://localhost:8411";
     ok("Dillgurken nicht Dill", /Gurken|Cornichon/.test(sub("Dillgurken")));
     ok("jede Zutat hat einen Tipp", ["Salz", "Pfeffer", "Öl", "Wasser", "Zwiebel", "Hefe", "Currypaste"].every((x) => sub(x)));
 
+    // --- Versionierte Speicherformate (20er-Liste 18) ---
+    {
+      const keep = {}; ["kochbuch.shopping", "kochbuch.plan", "kochbuch.notes", "kochbuch.schema", "kochbuch.broken.kochbuch.notes", "kochbuch.avoid"].forEach((k) => keep[k] = localStorage.getItem(k));
+      localStorage.removeItem("kochbuch.schema"); localStorage.removeItem("kochbuch.broken.kochbuch.notes");
+      localStorage.setItem("kochbuch.shopping", JSON.stringify([{ item: "Milch" }, null, "Text", { item: "Brot", qty: 1 }]));
+      localStorage.setItem("kochbuch.plan", JSON.stringify({ "2026-12-20": { id: "/rezepte/a/" }, "2026-12-21": [{ id: "/rezepte/b/" }, 5], "2026-12-22": "x" }));
+      localStorage.setItem("kochbuch.notes", "{kaputt");
+      localStorage.setItem("kochbuch.avoid", JSON.stringify(["Pilze", 3, ""]));
+      window.KOCHBUCH_STORE.check();
+      eq("Speicher: Einkaufsliste nur Objekte", JSON.parse(localStorage.getItem("kochbuch.shopping")).map((e) => e.item), ["Milch", "Brot"]);
+      eq("Speicher: Plan-Tage als Listen", JSON.parse(localStorage.getItem("kochbuch.plan")), { "2026-12-20": [{ id: "/rezepte/a/" }], "2026-12-21": [{ id: "/rezepte/b/" }] });
+      eq("Speicher: Unlesbares beiseitegelegt", [localStorage.getItem("kochbuch.notes"), localStorage.getItem("kochbuch.broken.kochbuch.notes")], [null, "{kaputt"]);
+      eq("Speicher: Gemieden nur Texte", JSON.parse(localStorage.getItem("kochbuch.avoid")), ["Pilze"]);
+      eq("Speicher: Version gemerkt", JSON.parse(localStorage.getItem("kochbuch.schema"))["kochbuch.plan"], 1);
+      // Zweiter Lauf ändert nichts mehr (Schritte laufen nur einmal)
+      localStorage.setItem("kochbuch.shopping", JSON.stringify([null])); window.KOCHBUCH_STORE.check();
+      eq("Speicher: Schritt läuft nur einmal", JSON.parse(localStorage.getItem("kochbuch.shopping")), [null]);
+      Object.entries(keep).forEach(([k, v]) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v));
+    }
+
     // --- Funktions-Inventur (20er-Liste 10): Kennung statt Inhalt, Rezeptseiten zusammengefasst ---
     window.KOCHBUCH_USAGE.reset();
     const ub = document.createElement("button"); ub.id = "unitUseBtn"; ub.setAttribute("aria-label", "Testknopf"); document.body.appendChild(ub);
