@@ -4834,3 +4834,20 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 :where(.skHead,.mnGTitle,.mnGName,.skinPvTitle,.hhNotesTitle){font-family:var(--fontHead);font-weight:var(--headWeight);text-transform:var(--headCase)}
 /* Farbwelt „Nach Jahreszeit“ (J96) */
 .stdSwSeason .stdSwNow{display:block;color:var(--sub2);font-size:var(--fs12);font-weight:400}
+/* Claude-Helfer (K97–100): Zeile aus Eingabefeld + Knopf, Ergebnisliste */
+.aiLbl{display:block;margin:0 4px 8px;font-size:var(--fs16);font-weight:600}
+.aiRow{display:flex;gap:8px;align-items:stretch}
+.aiRow .fieldInput{flex:1;min-width:0}
+.aiRow .btn{flex:none;width:auto;min-height:44px;padding:0 16px}
+.aiList{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.aiList li{padding:10px 12px;border-radius:12px;background:var(--fill)}
+.aiList .aiWhere{display:block;color:var(--sub2);font-size:var(--fs14)}
+.fridgeAiBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;cursor:pointer}
+.fridgeAiBtn .ico{width:20px;height:20px}
+.fridgeBody{display:flex;flex-direction:column;min-height:0}
+.fridgeScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.fridgeRow{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.fridgeRow input{width:22px;height:22px;accent-color:var(--leaf)}
+.fridgeList li{padding:0 12px}
+.adaptBody{display:flex;flex-direction:column;gap:10px}
+.aiHint{margin:6px 4px 0;font-size:var(--fs14)}

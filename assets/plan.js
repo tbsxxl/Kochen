@@ -489,6 +489,42 @@
   }
   window.addEventListener("kochbuch:plan", ()=>{ if(!filling) lastFill = null; renderFill(); });
 
+  // ---------- Woche per Satz (K97): freie Tage der angezeigten Woche + Rezepte → /api/ai/week; Ergebnis mit „Rückgängig“ ----------
+  (async function(){
+    const box = $("#aiWeek"), inp = $("#aiWeekIn"), go = $("#aiWeekGo"), out = $("#aiWeekOut");
+    if(!box) return;
+    try{ if(!localStorage.getItem("kochbuch.profile")) return; const me = await window.KOCHBUCH_ACCOUNT?.me(); if(!(me && me.loggedIn && me.ai)) return; }catch{ return; }
+    box.hidden = false;
+    const run = async ()=>{
+      const text = inp.value.trim(); if(!text){ inp.focus(); return; }
+      const plan = U.plan.get(), days = freeDays(plan);
+      if(!days.length){ out.textContent = "Diese Woche ist schon voll."; return; }
+      const recent = new Set(); Object.keys(plan).forEach((k)=>{ if(k >= U.plan.key(new Date(Date.now() - 14 * DAY)) && k < todayKey) (plan[k] || []).forEach((e)=> e && recent.add(e.id)); });
+      const avoidList = U.avoid ? U.avoid.get() : [];
+      const avoided = (r)=> avoidList.length && U.avoid.hits([r.title, ...(r.ingredients || []).map((i)=> i && i.item || "")].join(" | "), avoidList).length;
+      const pool = recipes.filter((r)=> r.category && !NOT_MAIN.test(r.category) && !avoided(r));
+      go.disabled = true; out.textContent = "Der Koch plant …";
+      try{
+        const res = await fetch("/api/ai/week", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text, days: days.map(({ d, k })=> ({ d: k, w: WD[d.getDay()] })), recent: [...recent], avoid: avoidList,
+            recipes: pool.map((r)=> ({ id: r.id, t: r.title, c: r.category, z: r.time || "" })) }) });
+        const d = await res.json().catch(()=> ({}));
+        if(!res.ok) throw new Error(d.error || "Gerade keine Antwort");
+        const entries = (d.plan || []).filter((e)=> byId.has(e.id) && days.some((x)=> x.k === e.day));
+        if(!entries.length){ out.textContent = d.note || "Dazu fiel dem Koch nichts Passendes ein."; return; }
+        const before = JSON.parse(JSON.stringify(U.plan.get())), next = JSON.parse(JSON.stringify(before));
+        const servPref = Number(readLS("kochbuch.ui.weekServ", "2"));
+        entries.forEach((e)=>{ const r = byId.get(e.id); next[e.day] = [{ id: e.id, servings: e.guests || (servPref > 0 ? servPref : (Number(r.servings) || 2)), ...(e.leftover ? { leftover: true } : {}) }]; });
+        U.plan.set(next); lastFill = null; render();
+        out.textContent = d.note || "";
+        UI.toast?.(`${entries.length} ${entries.length === 1 ? "Tag" : "Tage"} geplant`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); out.textContent = ""; } });
+      }catch(e){ out.textContent = e.message || "Gerade keine Antwort"; }
+      finally{ go.disabled = false; }
+    };
+    go.addEventListener("click", run);
+    inp.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); run(); } });
+  })();
+
   $("#weekPrev").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() - 7*DAY); render(); });
   $("#weekNext").addEventListener("click", ()=>{ weekStart = new Date(weekStart.getTime() + 7*DAY); render(); });
 

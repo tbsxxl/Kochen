@@ -135,6 +135,31 @@ assert.equal((await call("GET", "/api/history?r=../x", { uid: "gast" })).status,
 const h1 = await call("GET", "/api/history?r=dal", { uid: "gast" });
 assert.equal(h1.data.items[0].msg, "Dal: Linsen"); await call("GET", "/api/history?r=dal", { uid: "gast" });
 assert.equal(ghCalls, 1, "zwischengespeichert"); delete env.GITHUB_TOKEN;
+// --- Claude in der App (K97–100): Antworten werden gegen die Eingaben geprüft ---
+globalThis.fetch = async (url, init) => { if(String(url).startsWith("https://api.anthropic.com/")){ sent = JSON.parse(init.body); sent.headers = init.headers; return new Response(JSON.stringify(reply), { status: 200 }); } return realFetch(url, init); };
+const R = (o) => { reply = { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(o) }] }; };
+const weekBody = { text: "Wenig Zeit, einmal Fisch", days: [{ d: "2030-01-07", w: "Montag" }, { d: "2030-01-08", w: "Dienstag" }, { d: "2030-01-09", w: "Mittwoch" }],
+  recipes: [{ id: "/rezepte/dal/", t: "Dal", c: "Curry", z: "30 Min" }, { id: "/rezepte/fisch/", t: "Fisch", c: "Fisch", z: "25 Min" }], recent: [] };
+R({ plan: [{ day: "2030-01-07", id: "/rezepte/dal/", why: "schnell", leftover: false, guests: 0 }, { day: "2030-01-08", id: "/rezepte/dal/", why: "Reste", leftover: true, guests: 0 },
+  { day: "2030-01-09", id: "/rezepte/erfunden/", why: "x", leftover: false, guests: 0 }, { day: "2031-01-01", id: "/rezepte/fisch/", why: "x", leftover: false, guests: 0 }], note: "Eine ruhige Woche mit Sauce." });
+assert.equal((await call("POST", "/api/ai/week", { body: weekBody, ip: "6.6.6.1" })).status, 401, "Woche per Satz nur angemeldet");
+const wk = await call("POST", "/api/ai/week", { uid: "gast", body: weekBody, ip: "6.6.6.2" });
+assert.equal(wk.status, 200); assert.equal(wk.data.plan.length, 2, "nur Rezepte und Tage aus der Anfrage"); assert.equal(wk.data.plan[1].leftover, true); assert.match(wk.data.note, /Soße/);
+R({ plan: [{ day: "2030-01-07", id: "/rezepte/dal/", why: "a", leftover: false, guests: 0 }, { day: "2030-01-08", id: "/rezepte/dal/", why: "b", leftover: false, guests: 0 }], note: "" });
+assert.equal((await call("POST", "/api/ai/week", { uid: "gast", body: weekBody, ip: "6.6.6.3" })).data.plan.length, 1, "ein Rezept nicht zweimal (außer als Reste)");
+const adaptBody = { wish: "ohne Sahne", title: "Pasta", servings: 2, ingredients: [{ i: 0, text: "200 g Sahne" }, { i: 2, text: "250 g Nudeln" }], steps: [{ s: 0, text: "Sahne aufkochen." }] };
+R({ summary: "Ohne Sahne.", servings: 0, changes: [{ kind: "i", idx: 0, text: "statt Sahne Kochcreme" }, { kind: "i", idx: 1, text: "gibt es nicht" }, { kind: "s", idx: 0, text: "Kochcreme erwärmen" }, { kind: "s", idx: 0, text: "doppelt" }] });
+const ad = await call("POST", "/api/ai/adapt", { uid: "gast", body: adaptBody, ip: "6.6.6.4" });
+assert.equal(ad.status, 200); assert.deepEqual(ad.data.changes.map((c) => c.kind + c.idx), ["i0", "s0"], "nur vorhandene Zutaten/Schritte, je einmal");
+R({ seen: ["Milch", "Butter"], present: ["Butter", "Erfunden"] });
+const fr = await call("POST", "/api/ai/fridge", { uid: "gast", body: { image: "aGFsbG8=", type: "image/jpeg", needed: ["Butter", "Sahne"] }, ip: "6.6.6.5" });
+assert.equal(fr.status, 200); assert.deepEqual(fr.data.present, ["Butter"]); assert.deepEqual(fr.data.missing, ["Sahne"]); assert.equal(sent.messages[0].content[0].type, "image");
+assert.equal((await call("POST", "/api/ai/fridge", { uid: "gast", body: { image: "x y", needed: ["Butter"] }, ip: "6.6.6.6" })).status, 400, "kaputtes Foto");
+R({ text: "Du hast 42 Gerichte gekocht, am liebsten mit Sauce." });
+const yr = await call("POST", "/api/ai/year", { uid: "gast", body: { year: 2026, facts: { gekocht: 42, liebste: "Curry" } }, ip: "6.6.6.7" });
+assert.equal(yr.status, 200); assert.match(yr.data.text, /Soße/);
+assert.equal((await call("POST", "/api/ai/year", { uid: "gast", body: { facts: {} }, ip: "6.6.6.8" })).status, 400, "ohne Zahlen nichts");
+
 globalThis.fetch = realFetch; delete env.ANTHROPIC_API_KEY;
 
 // --- „Ich bin einkaufen“ (/api/household/shopping) ---
@@ -146,4 +171,4 @@ const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.
 assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
 assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen, Text-Import, Verlauf und Einkaufen-Meldung in Ordnung");
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen, Text-Import, Verlauf, Einkaufen-Meldung und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");

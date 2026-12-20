@@ -14,6 +14,12 @@ permalink: /shopping/
   <div class="shopSuggest" id="shopSuggest" aria-label="Vorschläge" hidden></div>
 </div>
 
+<!-- Was fehlt? (Dez. 2026, 100er-Liste K99): Foto vom Kühlschrank → /api/ai/fridge vergleicht mit dem, was die geplanten Gerichte brauchen -->
+<div class="section fridgeAi" id="fridgeAi" hidden>
+  <label class="btn btnGhost fridgeAiBtn pressable" for="fridgeAiFile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Was fehlt? Kühlschrank fotografieren</span></label>
+  <input id="fridgeAiFile" type="file" accept="image/*" capture="environment" hidden>
+</div>
+
 <div class="shopToolbar" id="reweStartRow" hidden>
   <div class="shopToolbarInfo"><span id="shopOpenCount"></span><span class="shopFor" id="shopFor"></span><span class="shopPrice" id="shopPrice" hidden></span></div>
   <div class="shopToolbarBtns">
@@ -30,6 +36,17 @@ permalink: /shopping/
   <div id="shopList"></div>
 </div>
 
+
+<div class="sheetOverlay" id="fridgeSheetOverlay"></div>
+<section class="sheet" id="fridgeSheet" aria-labelledby="fridgeSheetTitle" aria-hidden="true">
+  <div class="sheetGrab"></div>
+  <div class="sheetHead">
+    <div class="sheetTitle" id="fridgeSheetTitle">Was fehlt</div>
+    <button class="navIconBtn pressable" id="fridgeSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheetBody fridgeBody"><div class="fridgeScroll" id="fridgeOut" aria-live="polite"></div>
+    <button class="btn action" id="fridgeAdd" type="button" hidden>Auf die Liste</button></div>
+</section>
 
 <div class="sheetOverlay" id="shopItemOverlay"></div>
 <section class="sheet" id="shopItemSheet" aria-labelledby="shopItemTitle" aria-hidden="true">
