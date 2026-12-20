@@ -30,6 +30,7 @@ const ALLOW = ['.homeBrand', '.brandLogo', '.catTile', '.stdSw', '.logoLight', '
         const G = GREENS.map(hex);
         const parse = (s) => {
           let m = String(s).match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return (v[3] ?? 1) > 0.05 ? v.slice(0, 3) : null; }
+          m = String(s).match(/oklch\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean); let L = parseFloat(v[0]); if (/%/.test(v[0])) L /= 100; const C = parseFloat(v[1]) || 0, H = (parseFloat(v[2]) || 0) * Math.PI / 180, A = C * Math.cos(H), B = C * Math.sin(H); const l = (L + .3963377774 * A + .2158037573 * B) ** 3, q = (L - .1055613458 * A - .0638541728 * B) ** 3, z = (L - .0894841775 * A - 1.291485548 * B) ** 3; const enc = (x) => { x = Math.max(0, Math.min(1, x)); return 255 * (x <= .0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - .055); }; const al = v[3] == null ? 1 : parseFloat(v[3]) / (/%/.test(v[3]) ? 100 : 1); return al > 0.05 ? [enc(4.0767416621 * l - 3.3077115913 * q + .2309699292 * z), enc(-1.2684380046 * l + 2.6097574011 * q - .3413193965 * z), enc(-.0041960863 * l - .7034186147 * q + 1.707614701 * z)] : null; }   // oklch(…) aus color-mix(in oklch) (Abschnitt 67)
           m = String(s).match(/color\(srgb ([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return (v[3] ?? 1) > 0.05 ? v.slice(0, 3).map((x) => x * 255) : null; }
           return null;
         };

@@ -4905,3 +4905,33 @@ html:not(.skin):not(.retro) body.hasNowCooking .nowCookingBar{left:16px;right:16
 /* 14 (Befund der Messung): Wochenplan verrutschte beim Laden (CLS 0,3) – Platz für Zeitraum und Tage vorhalten, bis plan.js gezeichnet hat */
 .weekNavRange:empty::after{content:"\a0"}
 #weekDays:empty{min-height:440px}
+
+/* ==========================================================================
+   67. Sechs Design-Details aus einem Reel (Dez. 2026, Besitzer: „Ja“), nur Standard-Look
+   1  Innerer Radius = äußerer − Abstand: gemessen (tools/radius-check.js, im Check) – im Standard-Look schon erfüllt, Kapseln ausgenommen
+   2  Halbtransparente Linien: --line/--lineStrong als Tinte mit Deckkraft statt fester (grünlicher) Farbe – passen sich jedem Grund an
+      (Foto, Fotofarbe, Farbwelt, Karte); Werte so gewählt, dass sie auf Weiß bzw. Schwarz aussehen wie vorher
+   3  Mischfarben in OKLCH statt sRGB: gleichmäßige Helligkeit, keine grauen/schmutzigen Zwischentöne (Fotofarbe, helle Töne der Farbwelten)
+   4  Verläufe in OKLCH (Kopf der Rezeptseite) – ältere Browser ignorieren die Zeile und behalten die sRGB-Fassung darüber
+   5  Strichstärke passend zur Schrift (unten)  6  Symbolwechsel mit kurzer Unschärfe (UI.swapIcon in utils.js)
+   ========================================================================== */
+html:not(.skin):not(.retro) body:not(.highContrast){--line:rgba(16,21,17,.11);--lineStrong:rgba(16,21,17,.21)}
+html[data-theme="dark"]:not(.skin):not(.retro) body:not(.highContrast){--line:rgba(255,255,255,.17);--lineStrong:rgba(255,255,255,.25)}
+html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro){--sSoft:color-mix(in oklch, var(--sF) 14%, #FFFFFF);--sSoftD:color-mix(in oklch, var(--sLD) 16%, #000000)}
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{--pageBg:color-mix(in oklch, var(--photo) 9%, var(--bg))}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{--pageBg:color-mix(in oklch, var(--photo) 14%, #000)}
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(in oklch to bottom, color-mix(in oklch, var(--photo) 11%, var(--surface)) 0, var(--pageBg) 100%)}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(in oklch to bottom, color-mix(in oklch, var(--photo) 16%, var(--surface)) 0, var(--pageBg) 100%)}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeInnerCard{background:color-mix(in oklch, var(--text) 7%, var(--pageBg, var(--bg)))}
+html:not(.skin):not(.retro) .recipeSeg{background:color-mix(in oklch, var(--text) 8%, var(--pageBg, var(--bg)))}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg{background:color-mix(in oklch, var(--text) 12%, var(--pageBg, var(--bg)))}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg .segBtn.active{background:color-mix(in oklch, var(--text) 26%, var(--pageBg, var(--bg)))}
+:root[data-theme="dark"]:not(.skin):not(.retro) .cookTime{background:color-mix(in oklch, var(--sLD,#7EC48A) 16%, transparent)}
+/* 5  Strichstärke = Schriftgewicht: sichtbare Linie (Strich × Symbolgröße / 24) ≈ Strichstärke der Buchstaben daneben
+      (16 px: 400 ≈ 1,4 px, 500 ≈ 1,6 px, 600 ≈ 1,9 px). Kleine Symbole neben halbfetter Schrift waren mit Strich 2 zu dünn. */
+html:not(.skin):not(.retro) :is(.planAdd, .hmLink, .pillToggle, .fzPrepLink) :is(.ico, .ico *){stroke-width:2.6}
+html:not(.skin):not(.retro) :is(.btn, .spCal) > :is(.ico, .ico *){stroke-width:2.3}
+html:not(.skin):not(.retro) .cookNavBtn :is(.ico, .ico *){stroke-width:2.5}
+html:not(.skin):not(.retro) :is(.kvIcon svg, .kvIcon svg *, .startPlan .spIco, .startPlan .spIco *){stroke-width:1.9}
