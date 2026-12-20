@@ -8,6 +8,7 @@ category: "Schnell"
 categories: ["Bowls & Salate", "Hähnchen", "Asiatisch"]
 time: "ca. 15 Min"
 image: /recipes/images/oyakodon-mwse92dh.jpg
+vegetarian: false
 servings: 2
 ingredients:
   - { qty: 150, unit: "g", item: "Jasminreis" }

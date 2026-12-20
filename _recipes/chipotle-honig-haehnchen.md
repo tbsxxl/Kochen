@@ -8,6 +8,7 @@ categories: ["Mexikanisch"]
 tags: ["high-protein", "pfanne"]
 time: "30–40 Min"
 image: /recipes/images/chipotle-honig-haehnchen-mvuzm431.jpg
+vegetarian: false
 servings: 2
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet in Lake" }

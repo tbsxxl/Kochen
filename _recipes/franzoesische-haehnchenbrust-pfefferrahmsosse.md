@@ -7,6 +7,7 @@ category: "Hähnchen"
 tags: ["französisch", "high-protein"]
 time: "25–35 Min"
 image: /recipes/images/haehnchenbrust-in-pfefferrahmsosse-mvuzvlxo.jpg
+vegetarian: false
 servings: 2
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }

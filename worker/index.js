@@ -1286,6 +1286,7 @@ function buildMarkdown(r, imagePath, date, author){
   if(r.tags.length) lines.push(`tags: [${r.tags.map(q).join(", ")}]`);
   if(r.time) lines.push(`time: ${q(r.time)}`);
   if(r.active) lines.push(`active: ${q(r.active)}`);
+  if(r.vegetarian === false) lines.push("vegetarian: false");   // keine automatische vegetarische Fassung
   if(imagePath) lines.push(`image: ${imagePath}`);
   lines.push(`servings: ${r.servings}`);
   if(r.form) lines.push(`form: ${q(r.form)}`);
@@ -1348,6 +1349,7 @@ function validateRecipe(b){
     tags: list(b.tags, 20, 40),
     time: clean(b.time, 160),
     active: /^(ca\. )?\d{1,3} (Min|Std)( \d{1,2} Min)?$/.test(clean(b.active, 30)) ? clean(b.active, 30) : "",   // Arbeitszeit, nur beim Bearbeiten durchgereicht
+    vegetarian: b.vegetarian === false ? false : undefined,   // nur beim Bearbeiten durchgereicht
     form: /^\d{1,3}(?:[.,]\d)?\s*(?:[x×]\s*\d{1,3}(?:[.,]\d)?\s*)?cm$/i.test(clean(b.form, 20)) ? clean(b.form, 20) : "",
     notes: clean(b.notes, 3000),
     sides: list(b.sides, 8, 30).filter(s => /^[a-z0-9-]+$/.test(s)),   // Beilagen-Schlüssel aus _data/sides.yml
@@ -1686,7 +1688,7 @@ async function timerList(request, env){
   return json({ ok: true, now: Date.now(), timers, removed });
 }
 // SQLite-Durable-Objects müssen von DurableObject erben (Node/GitHub-Check: Ersatz in tools/cf-workers-stub.mjs)
-export { planReminders, berlinMs, dayKey };
+export { planReminders, berlinMs, dayKey, validateRecipe, buildMarkdown };
 export class TimerAlarms extends DurableObject {
   async fetch(request){
     const action = new URL(request.url).pathname.slice(1);

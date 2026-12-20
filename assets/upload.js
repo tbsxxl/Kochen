@@ -16,7 +16,7 @@
   let editSidesAt = 0;   // sides_at des bearbeiteten Rezepts bleibt erhalten
   let editSubs = null;   // eigene Ersatz-Tipps (subs:) bleiben beim Bearbeiten erhalten
   let editVar = null, editVarLabel = "", editVarBase = "";   // Varianten (z. B. Hähnchenbrust) bleiben beim Bearbeiten erhalten
-  let editAf = null, editSidesAf = [], editActive = "";   // airfryer-Variante und sides_airfryer bleiben beim Bearbeiten erhalten
+  let editAf = null, editSidesAf = [], editActive = "", editNoVeg = false;   // airfryer-Variante und sides_airfryer bleiben beim Bearbeiten erhalten
   const SUG_ID = params.get("vorschlag") || "";               // Besitzer prüft einen Vorschlag
   const reviewing = !editing && !!SUG_ID;
   const rowsMode = editing || reviewing;                      // Zutaten als Zeilen statt Freitext
@@ -367,6 +367,7 @@
       sides_airfryer: editing ? editSidesAf : [],
       airfryer: editing ? editAf : null,
       active: editing ? editActive : "",
+      vegetarian: editing && editNoVeg ? false : undefined,
       variants: editing ? editVar : null, subs: editing ? editSubs : null, variant_label: editing ? editVarLabel : "", variant_base: editing ? editVarBase : "",
       tags: $("#tagsIn").value.split(",").map(s=>s.trim()).filter(Boolean),
       ingredients: ingredients(),
@@ -507,6 +508,7 @@
     editSidesAt = Number(fm.sides_at) || 0;
     editSubs = Array.isArray(fm.subs) ? fm.subs : null;
     editVar = Array.isArray(fm.variants) ? fm.variants : null; editVarLabel = fm.variant_label || ""; editVarBase = fm.variant_base || "";
+    editNoVeg = fm.vegetarian === false;
     editActive = String(fm.active || ""); editAf = fm.airfryer || null; editSidesAf = Array.isArray(fm.sides_airfryer) ? fm.sides_airfryer : [];
     document.querySelectorAll("#sidePicker [data-side]").forEach((b)=>{ const on = (fm.sides || []).includes(b.dataset.side); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("pillToggleActive", on); });
     $("#tagsIn").value = (fm.tags || []).join(", ");

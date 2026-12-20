@@ -1,7 +1,7 @@
 // Prüft Fehlerprotokoll (/api/log) und Ratenbegrenzung des Workers (Dez. 2026, 100er-Liste A2/A8).
 // Aufruf: node --import ./tools/cf-workers-stub.mjs tools/worker-check.mjs
 import assert from "node:assert/strict";
-import worker, { weeklyBackup } from "../worker/index.js";
+import worker, { weeklyBackup, validateRecipe, buildMarkdown } from "../worker/index.js";
 import { b64url } from "../worker/webauthn.js";
 
 const ORIGIN = "https://kochbuch.test", SECRET = "nur-fuer-den-test";
@@ -160,4 +160,10 @@ const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.
 assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
 assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Ideen, Text-Import, Verlauf, Einkaufen-Meldung und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");
+// --- 20er-Liste 9: `vegetarian: false` bleibt beim Bearbeiten stehen, sonst kommt nichts dazu ---
+const vr = (extra) => buildMarkdown(validateRecipe({ title: "Test", category: "Schnell", servings: 2, ingredients: [{ qty: 1, unit: "", item: "Zwiebel" }], markdown: "1. Schneiden.", ...extra }), null, "2026-12-20", "Tobi");
+assert.match(vr({ vegetarian: false }), /^vegetarian: false$/m);
+assert.doesNotMatch(vr({}), /vegetarian/);
+assert.doesNotMatch(vr({ vegetarian: "nein" }), /vegetarian/);
+
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Ideen, Text-Import, Verlauf, Einkaufen-Meldung, vegetarian-Feld und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");
