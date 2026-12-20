@@ -124,6 +124,10 @@ async function route(request, env, url){
   if(p === "/api/household/leave" && m === "POST") return householdLeave(request, env);
   if(p === "/api/household/shopping" && m === "POST") return householdShopping(request, env);
   if(p === "/api/ideas" && m === "POST") return cookIdeas(request, env);
+  if(p === "/api/ai/week" && m === "POST") return aiWeek(request, env);
+  if(p === "/api/ai/adapt" && m === "POST") return aiAdapt(request, env);
+  if(p === "/api/ai/fridge" && m === "POST") return aiFridge(request, env);
+  if(p === "/api/ai/year" && m === "POST") return aiYear(request, env);
   if(p === "/api/history" && m === "GET") return recipeHistory(request, env, url);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
@@ -886,6 +890,115 @@ async function cookIdeas(request, env){
   const i = out.idea || {};
   const idea = i.title ? { title: sosse(i.title).slice(0, 80), ingredients: (i.ingredients || []).slice(0, 14).map((x)=> sosse(x).slice(0, 80)), steps: (i.steps || []).slice(0, 6).map((x)=> sosse(x).slice(0, 300)) } : null;
   return json({ picks, idea, left });
+}
+
+// ---------- Claude in der App (Dez. 2026, 100er-Liste K97–100) – alle über claudeJson()/aiBudget(), Ergebnisse gegen die Eingaben geprüft ----------
+const clip = (v, n)=> sosse(String(v || "")).replace(/\s+/g, " ").trim().slice(0, n);
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, RID_RE = /^\/rezepte\/[a-z0-9-]+\/$/;
+
+// K97 Wochenplan per Satz: „Nächste Woche wenig Zeit, einmal Fisch, Samstag Gäste“ → Gerichte aus dem Kochbuch für die freien Tage
+const WEEK_PROMPT = `Du planst für einen Haushalt das Abendessen der kommenden Tage aus seinem eigenen Kochbuch und hältst dich an den Wunsch.
+Regeln: nur Rezepte aus der Liste (id) und nur die genannten Tage; jedes Rezept höchstens einmal kochen; nichts aus der Liste „kürzlich
+gekocht“; nicht zweimal hintereinander dieselbe Hauptkategorie, wenn es sich vermeiden lässt. „Wenig Zeit“ heißt Zeitangabe bis etwa 35 Min
+ohne Wartezeit (über Nacht, marinieren). Gäste: ein Gericht, das sich für mehrere eignet, und die Personenzahl in guests (sonst 0).
+Soll ein Tag frei bleiben (auswärts essen, nicht zu Hause), plane dort nichts. Reste: ein Tag darf die Reste des Vortags sein
+(leftover true, gleiche id wie am Vortag), wenn das zum Wunsch passt. Begründe jede Wahl in höchstens acht Wörtern. In note ein kurzer Satz
+zur ganzen Woche. Schreibe „Soße“ statt „Sauce“.`;
+async function aiWeek(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 120_000);
+  const text = clip(b.text, 400); if(!text) fail("Bitte in einem Satz sagen, wie die Woche aussehen soll.");
+  const days = (Array.isArray(b.days) ? b.days : []).filter((d)=> d && DAY_RE.test(d.d)).slice(0, 14).map((d)=> ({ d: d.d, w: clip(d.w, 12) }));
+  if(!days.length) fail("Es ist kein Tag frei.");
+  const recipes = (Array.isArray(b.recipes) ? b.recipes : []).slice(0, 200).map((r)=> ({ id: String(r && r.id || ""), t: clip(r && r.t, 80), c: clip(r && r.c, 40), z: clip(r && r.z, 40) })).filter((r)=> RID_RE.test(r.id) && r.t);
+  const recent = new Set((Array.isArray(b.recent) ? b.recent : []).map(String).filter((x)=> RID_RE.test(x)).slice(0, 60));
+  const avoid = (Array.isArray(b.avoid) ? b.avoid : []).map((x)=> clip(x, 30)).filter(Boolean).slice(0, 20);
+  const left = await aiBudget(env, s);
+  const schema = { type: "object", additionalProperties: false, required: ["plan", "note"], properties: {
+    plan: { type: "array", items: { type: "object", additionalProperties: false, required: ["day", "id", "why", "leftover", "guests"],
+      properties: { day: { type: "string" }, id: { type: "string" }, why: { type: "string" }, leftover: { type: "boolean" }, guests: { type: "integer" } } } },
+    note: { type: "string" } } };
+  const out = await claudeJson(env, { system: WEEK_PROMPT, schema, what: "Der Koch",
+    content: `Wunsch: ${text}\n\nFreie Tage: ${days.map((d)=> `${d.d} (${d.w})`).join(", ")}${avoid.length ? `\nNicht gemocht: ${avoid.join(", ")}` : ""}`
+      + `\nKürzlich gekocht: ${[...recent].join(", ") || "–"}\n\nRezeptliste (id | Name | Hauptkategorie | Zeit):\n${recipes.map((r)=> `${r.id} | ${r.t} | ${r.c} | ${r.z}`).join("\n")}` });
+  const ids = new Set(recipes.map((r)=> r.id)), okDays = new Set(days.map((d)=> d.d)), seenDay = new Set(), used = new Set();
+  const plan = [];
+  (Array.isArray(out.plan) ? out.plan : []).slice().sort((a, b)=> String(a && a.day).localeCompare(String(b && b.day))).forEach((e)=>{
+    if(!e || !okDays.has(e.day) || seenDay.has(e.day) || !ids.has(e.id)) return;
+    const prev = plan[plan.length - 1], leftover = !!e.leftover && !!prev && prev.id === e.id;
+    if(!leftover && used.has(e.id)) return;
+    seenDay.add(e.day); used.add(e.id);
+    plan.push({ day: e.day, id: e.id, why: clip(e.why, 80), leftover, guests: Math.max(0, Math.min(20, Number(e.guests) || 0)) });
+  });
+  return json({ plan, note: clip(out.note, 200), left });
+}
+
+// K98 Rezept anpassen per Satz: „ohne Ofen“, „für 6 Personen in der Heißluftfritteuse“ → Notizen zu Zutaten/Schritten (= eigene Änderungen)
+const ADAPT_PROMPT = `Du passt ein Rezept an einen Wunsch an (z. B. „ohne Ofen“, „in der Heißluftfritteuse“, „ohne Sahne“, „für 6 Personen“).
+Gib nur die nötigen Änderungen zurück, als kurze Notizen zu einzelnen Zutaten (kind "i", Index aus der Liste) und Schritten (kind "s"),
+je höchstens 150 Zeichen, z. B. „statt 200 g Sahne 200 g Kochcreme“ oder „in der Heißluftfritteuse bei 180 °C 12–14 Min garen statt im Ofen“.
+Ändere nichts, was nicht nötig ist, und nenne neue Zutaten nur als Ersatz. Geht es um eine andere Personenzahl, setze servings auf diese
+Zahl (sonst 0) und rechne Mengen in den Notizen nur um, wo das Umrechnen nicht einfach linear ist (Backzeit, Form, Eier). Ist der Wunsch
+nicht sinnvoll umsetzbar, erkläre es in summary und gib keine Änderungen zurück. summary = ein kurzer Satz, was sich ändert.
+Schritte im Infinitiv, „Soße“ statt „Sauce“, deutsche Einheiten.`;
+async function aiAdapt(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 120_000);
+  const wish = clip(b.wish, 300); if(!wish) fail("Bitte sagen, wie das Rezept anders werden soll.");
+  const ings = (Array.isArray(b.ingredients) ? b.ingredients : []).slice(0, 80).map((x)=> ({ i: Number(x && x.i), text: clip(x && x.text, 120) })).filter((x)=> Number.isInteger(x.i) && x.i >= 0 && x.text);
+  const steps = (Array.isArray(b.steps) ? b.steps : []).slice(0, 40).map((x)=> ({ s: Number(x && x.s), text: clip(x && x.text, 700) })).filter((x)=> Number.isInteger(x.s) && x.s >= 0 && x.text);
+  if(!ings.length || !steps.length) fail("Das Rezept fehlt.");
+  const left = await aiBudget(env, s);
+  const schema = { type: "object", additionalProperties: false, required: ["summary", "servings", "changes"], properties: {
+    summary: { type: "string" }, servings: { type: "integer" },
+    changes: { type: "array", items: { type: "object", additionalProperties: false, required: ["kind", "idx", "text"],
+      properties: { kind: { type: "string", enum: ["i", "s"] }, idx: { type: "integer" }, text: { type: "string" } } } } } };
+  const out = await claudeJson(env, { system: ADAPT_PROMPT, schema, what: "Der Koch",
+    content: `Wunsch: ${wish}\n\nRezept: ${clip(b.title, 80)} (${Math.max(1, Number(b.servings) || 1)} Portionen)\nZutaten:\n${ings.map((x)=> `i${x.i}: ${x.text}`).join("\n")}\n\nSchritte:\n${steps.map((x)=> `s${x.s}: ${x.text}`).join("\n")}` });
+  const iOk = new Set(ings.map((x)=> x.i)), sOk = new Set(steps.map((x)=> x.s)), seen = new Set();
+  const changes = (Array.isArray(out.changes) ? out.changes : []).filter((c)=> c && (c.kind === "i" ? iOk.has(c.idx) : c.kind === "s" && sOk.has(c.idx)))
+    .filter((c)=>{ const k = c.kind + c.idx; if(seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 20).map((c)=> ({ kind: c.kind, idx: c.idx, text: clip(c.text, 160) })).filter((c)=> c.text);
+  return json({ summary: clip(out.summary, 240), servings: Math.max(0, Math.min(40, Number(out.servings) || 0)), changes, left });
+}
+
+// K99 Einkaufsliste aus einem Kühlschrank-Foto: was von dem, was die geplanten Gerichte brauchen, ist zu sehen? Der Rest fehlt.
+const FRIDGE_PROMPT = `Du siehst ein Foto vom Inneren eines Kühlschranks oder Vorratsschranks. Liste in seen auf, welche Lebensmittel du erkennst
+(kurze deutsche Namen, höchstens 40). Gib in present genau die Einträge aus der Liste „gebraucht“ zurück (Wortlaut unverändert), die auf
+dem Foto zu sehen sind oder sehr wahrscheinlich gemeint sind (z. B. „Sahne“ bei einem Becher Schlagsahne). Im Zweifel nicht aufnehmen.`;
+async function aiFridge(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 8_000_000);
+  const type = /^image\/(jpeg|png|webp)$/.test(String(b.type || "")) ? b.type : "image/jpeg";
+  const data = String(b.image || "").replace(/^data:[^,]*,/, "");
+  if(!data || data.length > 7_000_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) fail("Das Foto ist zu groß oder beschädigt.");
+  const needed = [...new Set((Array.isArray(b.needed) ? b.needed : []).map((x)=> clip(x, 60)).filter(Boolean))].slice(0, 120);
+  if(!needed.length) fail("Für die geplanten Gerichte steht noch nichts fest.");
+  const left = await aiBudget(env, s);
+  const schema = { type: "object", additionalProperties: false, required: ["seen", "present"], properties: { seen: { type: "array", items: { type: "string" } }, present: { type: "array", items: { type: "string" } } } };
+  const out = await claudeJson(env, { system: FRIDGE_PROMPT, schema, what: "Der Koch", maxTokens: 4000,
+    content: [{ type: "image", source: { type: "base64", media_type: type, data } }, { type: "text", text: `Gebraucht:\n${needed.join("\n")}` }] });
+  const need = new Set(needed);
+  const present = [...new Set((Array.isArray(out.present) ? out.present : []).map(String).filter((x)=> need.has(x)))];
+  return json({ seen: (Array.isArray(out.seen) ? out.seen : []).slice(0, 40).map((x)=> clip(x, 40)).filter(Boolean), present, missing: needed.filter((x)=> !present.includes(x)), left });
+}
+
+// K100 „Dein Kochjahr“ als kurzer persönlicher Absatz – nur aus den mitgeschickten Zahlen, nichts dazuerfinden
+const YEAR_PROMPT = `Schreibe einen kurzen, warmen, persönlichen Absatz (drei bis vier Sätze, du-Form, Deutsch) über das Kochjahr einer Person.
+Benutze nur die mitgeschickten Angaben; erfinde keine Zahlen, Gerichte, Personen oder Anlässe. Kein Emoji, keine Ausrufezeichen-Ketten,
+keine Floskeln wie „Was für ein Jahr“. Nenne höchstens drei Zahlen. Schreibe „Soße“ statt „Sauce“.`;
+async function aiYear(request, env){
+  const s = await requireSession(request, env);
+  const b = await readJson(request, 20_000);
+  const f = b.facts && typeof b.facts === "object" ? b.facts : {};
+  const lines = Object.entries(f).slice(0, 20).map(([k, v])=> `${clip(k, 40)}: ${clip(Array.isArray(v) ? v.join(", ") : v, 300)}`).filter((l)=> !/: $/.test(l));
+  if(!lines.length) fail("Für dieses Jahr gibt es noch nichts zu erzählen.");
+  const left = await aiBudget(env, s);
+  const schema = { type: "object", additionalProperties: false, required: ["text"], properties: { text: { type: "string" } } };
+  const out = await claudeJson(env, { system: YEAR_PROMPT, schema, what: "Der Koch", maxTokens: 2000,
+    content: `Jahr: ${Number(b.year) || new Date().getFullYear()}\n${lines.join("\n")}` });
+  const text = clip(out.text, 900); if(!text) fail("Darauf gibt es gerade keine Antwort.", 424);
+  return json({ text, left });
 }
 
 async function recipePhotoImport(request, env){

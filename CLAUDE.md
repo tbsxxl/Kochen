@@ -153,7 +153,7 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
   Rezeptliste (`c._fz` je Karte) und der globalen Suche; Test in `tools/unit.js`.
 - **„Den Koch fragen“ auf /was-koche-ich/** (`POST /api/ideas`, `cookIdeas()`): vorhandene Zutaten + Rezeptliste (Titel, Zutatennamen) → bis zu drei
   Rezepte mit Begründung/Fehlendem (ids gegen die Liste geprüft) und eine schnelle eigene Idee. Gemeinsamer Helfer für alle KI-Funktionen:
-  `claudeJson()` (json_schema, effort low, `fallbacks: "default"`) + `aiBudget()` (`ai:<uid>:<datum>`, 40 am Tag). `/api/me` meldet `ai`.
+  `claudeJson()` (json_schema, effort low, `fallbacks: "default"`) + `aiBudget()` (`ai:<uid>:<datum>`, 40 am Tag; auch für die Helfer aus K). `/api/me` meldet `ai`.
 - **Sammlungen** (`U.collections`, `kochbuch.collections`, synchronisiert + Datensicherung): Rezept → Mehr → „In eine Sammlung“ (`#colSheet`),
   Rezeptliste zeigt je nicht leerer Sammlung eine Filter-Kapsel (`#colChips`).
 - **Sprachsuche** (`#searchMic` im Suchfeld der Rezeptliste, nur mit SpeechRecognition).
@@ -248,6 +248,19 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
   `outline()` = Kanten in der eigenen Farbe × 0,52 + 28 % Tinte; Fotos unverändert).
 - **Farbwelt „Nach Jahreszeit“** (96, `kochbuch.ui.stdColor = "saison"`): `KOCHBUCH_SEASON_STD()` – Dez–Feb Mokka, Mär–Mai Basilikum, Jun–Aug Petrol & Schwefel,
   Sep–Nov Bordeaux; `KOCHBUCH_STD_PICK()` = gespeicherte Wahl, `KOCHBUCH_STD()` = aufgelöste Farbwelt.
+
+## Claude in der App (Dez. 2026, 100er-Liste K)
+
+Alle vier unter `/api/ai/…` (Ratenbegrenzung `"/api/ai/"`), über `claudeJson()` + `aiBudget()` (gemeinsames Tageskontingent 40), nur angemeldet; das Gerät
+zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden gegen die Eingaben geprüft (nur geschickte ids/Tage/Indizes); Tests in `worker-check.mjs`.
+- **Woche per Satz** (97, `aiWeek()`/`WEEK_PROMPT`, `#aiWeek` auf /wochenplan/): Satz + freie Tage der angezeigten Woche (`freeDays()`) + Hauptgerichte (ohne „Ohne …“)
+  + zuletzt Geplantes → `{ plan: [{ day, id, why, leftover, guests }], note }`; Einträge mit Portionen (`guests` bzw. `weekServ`), „Rückgängig“.
+- **Rezept anpassen** (98, `aiAdapt()`/`ADAPT_PROMPT`, Rezept → Mehr → „Rezept anpassen lassen“, `#adaptSheet`): Wunsch + Zutaten `i<idx>` + Schritte `s<i>` →
+  Notizen, die als **eigene Änderungen** (`notes.tw`) gespeichert werden; `servings` > 0 stellt die Portionen um. Mit „Rückgängig“.
+- **Was fehlt? Kühlschrank-Foto** (99, `aiFridge()`/`FRIDGE_PROMPT`, `#fridgeAi` auf /shopping/, nur mit geplanten Gerichten der nächsten 7 Tage): gebraucht =
+  Zutatennamen der geplanten Rezepte (`recipes-min.json`, `shopName()`), ohne Gewürzschrank, Vorrat und offene Listeneinträge; Foto auf 1600 px → `present`
+  (nur Wörter aus „gebraucht“) und `missing`; Blatt `#fridgeSheet` mit Häkchen → „Auf die Liste“ (mit Rückgängig).
+- **Kochjahr in einem Absatz** (100, `aiYear()`/`YEAR_PROMPT`, Karte `.yrAi` in year.js): nur die Zahlen der Seite gehen hin, Text gemerkt in `kochbuch.ui.yearText` (je Jahr + Anzahl).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

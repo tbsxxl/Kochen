@@ -778,6 +778,53 @@
   window.addEventListener("kochbuch:shopNew", focusAdd);
   if(new URLSearchParams(location.search).get("neu")){ history.replaceState(null, "", location.pathname); setTimeout(focusAdd, 50); }
 
+  // Was fehlt? (K99): Kühlschrank-Foto + was die geplanten Gerichte der nächsten 7 Tage brauchen (ohne Gewürzschrank, Vorrat und was schon auf
+  // der Liste steht) → /api/ai/fridge; was nicht zu sehen ist, steht zum Abhaken im Blatt und kommt auf Wunsch auf die Liste.
+  (async function(){
+    const box = document.getElementById("fridgeAi"), file = document.getElementById("fridgeAiFile");
+    const sh = document.getElementById("fridgeSheet"), ov = document.getElementById("fridgeSheetOverlay"), out = document.getElementById("fridgeOut"), addBtn = document.getElementById("fridgeAdd");
+    if(!box || !file || !sh || !U) return;
+    try{ if(!localStorage.getItem("kochbuch.profile")) return; const me = await window.KOCHBUCH_ACCOUNT?.me(); if(!(me && me.loggedIn && me.ai)) return; }catch{ return; }
+    const esc = (t)=> String(t ?? "").replace(/[&<>"']/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const plannedIds = ()=>{ const p = U.plan.get(), ids = new Set(); for(let i = 0; i < 7; i++){ (p[U.plan.key(new Date(Date.now() + i * 864e5))] || []).forEach((e)=>{ if(e && e.id && !e.leftover) ids.add(e.id); }); } return [...ids]; };
+    const refresh = ()=>{ box.hidden = !plannedIds().length; };
+    refresh(); window.addEventListener("kochbuch:plan", refresh); window.addEventListener("kochbuch:synced", refresh);
+    const open = ()=>{ ov?.classList.add("open"); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false"); };
+    const close = ()=>{ ov?.classList.remove("open"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); };
+    [document.getElementById("fridgeSheetClose"), ov].forEach((el)=> el?.addEventListener("click", close));
+    const shrink = (f)=> new Promise((ok, no)=>{ const img = new Image(); img.onload = ()=>{ const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg", .85)); }; img.onerror = ()=> no(new Error("Das Foto ließ sich nicht lesen.")); img.src = URL.createObjectURL(f); });
+    file.addEventListener("change", async ()=>{
+      const f = file.files && file.files[0]; file.value = ""; if(!f) return;
+      addBtn.hidden = true; out.innerHTML = `<p class="sub">Der Koch schaut nach …</p>`; open();
+      try{
+        const idx = await (recipeIndex || (recipeIndex = fetch("/assets/recipes-min.json").then((r)=> r.json()).catch(()=> ({}))));
+        const pantryNow = U.pantry.get(), onList = new Set(getList().filter((e)=> !e.checked).map((e)=> U.nameKey(e.item))), seen = new Set(), needed = [];
+        plannedIds().forEach((id)=> ((idx[id] || {}).i || []).forEach((n)=>{
+          const name = U.shopName(n), k = U.nameKey(name);
+          if(!name || seen.has(k) || onList.has(k) || pantryNow[k] || U.spices.has(name)) return;
+          seen.add(k); needed.push(name);
+        }));
+        if(!needed.length){ out.innerHTML = `<p class="sub">Für die geplanten Gerichte ist alles da oder steht schon auf der Liste.</p>`; return; }
+        const image = await shrink(f);
+        const res = await fetch("/api/ai/fridge", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ image, type: "image/jpeg", needed: needed.slice(0, 120) }) });
+        const d = await res.json().catch(()=> ({}));
+        if(!res.ok) throw new Error(d.error || "Gerade keine Antwort");
+        const miss = d.missing || [];
+        out.innerHTML = (d.present && d.present.length ? `<p class="sub">Gesehen: ${esc(d.present.join(", "))}</p>` : "")
+          + (miss.length ? `<ul class="aiList fridgeList">${miss.map((m, i)=> `<li><label class="fridgeRow"><input type="checkbox" checked data-fm="${i}"><span>${esc(m)}</span></label></li>`).join("")}</ul>` : `<p class="sub">Es scheint alles da zu sein.</p>`);
+        addBtn.hidden = !miss.length;
+        addBtn.onclick = ()=>{
+          const pick = miss.filter((m, i)=> out.querySelector(`[data-fm="${i}"]`)?.checked); if(!pick.length){ close(); return; }
+          const before = getList(), l = before.slice(), have = new Set(l.filter((e)=> !e.checked).map((e)=> U.nameKey(e.item)));
+          const added = pick.filter((m)=> !have.has(U.nameKey(m)));
+          added.forEach((m)=> l.unshift({ item: m, qty: null, unit: "", checked: false }));
+          setList(l); added.forEach(countItem); render(); close();
+          UI.toast?.(`${added.length} ${added.length === 1 ? "Artikel" : "Artikel"} hinzugefügt`, { label: "Rückgängig", run: ()=>{ setList(before); render(); } });
+        };
+      }catch(e){ out.innerHTML = `<p class="sub aiErr">${esc(e.message || "Gerade keine Antwort")}</p>`; }
+    });
+  })();
+
   // Per Link hinzufügen (Dez. 2026, D39): /shopping/?add=Milch, Eier und Brot – für einen Siri-Kurzbefehl („Diktieren“ → „URL öffnen“).
   // Schon offene gleiche Artikel kommen nicht doppelt; danach verschwindet der Parameter aus der Adresse.
   setTimeout(function(){   // erst nach dem ganzen Skript (render() braucht spätere Konstanten)

@@ -86,6 +86,32 @@
     ${year === 2026 ? `<p class="yrText yrNote">Ohne Oktober – da wurden die schon früher gekochten Rezepte nachgetragen.</p>` : ""}</section>`);
   host.innerHTML = cards.join("");
 
+  // Das Jahr in einem Absatz (K100): Claude schreibt aus genau diesen Zahlen einen kurzen persönlichen Text (/api/ai/year);
+  // gemerkt je Jahr und Anzahl (kochbuch.ui.yearText), damit er beim nächsten Öffnen nicht neu angefragt wird.
+  (async function(){
+    try{ if(!localStorage.getItem("kochbuch.profile")) return; const me = await window.KOCHBUCH_ACCOUNT?.me(); if(!(me && me.loggedIn && me.ai)) return; }catch{ return; }
+    const KEY = "kochbuch.ui.yearText", saved = read(KEY), ok = saved && saved.year === year && saved.n === cooks.length && saved.text;
+    const facts = { "Anzahl gekocht": cooks.length, "verschiedene Gerichte": distinct, "zum ersten Mal": fresh, "Nummer eins": top[0] ? `${top[0].r.title} (${top[0].k}-mal)` : "",
+      "weitere oft gekocht": top.slice(1, 4).map((x)=> x.r.title), "Lieblingsrichtung": favCat, "liebster Wochentag": favCat ? WD[favWd] : "",
+      "Stunden am Herd": hours >= 1 ? hours : "", "stärkster Monat": maxMon ? MONL[bestMon] : "", "am besten bewertet": rated ? `${rated.r.title} (${rated.s} Sterne)` : "" };
+    const card = document.createElement("section"); card.className = "yrCard yrIn yrAi";
+    card.innerHTML = `<p class="yrKick">In einem Absatz</p><p class="yrText yrAiText" aria-live="polite">${ok ? esc(saved.text) : ""}</p>
+      <div class="yrBtns"><button class="yrBtn${ok ? " yrBtnGhost" : ""}" type="button" id="yrAiGo">${ok ? "Neu schreiben lassen" : "Vom Koch schreiben lassen"}</button></div>`;
+    (host.children[1] || host.lastElementChild)?.insertAdjacentElement("afterend", card);
+    const out = card.querySelector(".yrAiText"), go = card.querySelector("#yrAiGo");
+    go.addEventListener("click", async ()=>{
+      go.disabled = true; out.textContent = "Der Koch schreibt …";
+      try{
+        const res = await fetch("/api/ai/year", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ year, facts }) });
+        const d = await res.json().catch(()=> ({}));
+        if(!res.ok) throw new Error(d.error || "Gerade keine Antwort");
+        out.textContent = d.text; go.textContent = "Neu schreiben lassen"; go.classList.add("yrBtnGhost");
+        try{ localStorage.setItem(KEY, JSON.stringify({ year, n: cooks.length, text: d.text })); }catch{}
+      }catch(e){ out.textContent = e.message || "Gerade keine Antwort"; }
+      finally{ go.disabled = false; }
+    });
+  })();
+
   // Eigene Fotos dieses Jahres (nur auf diesem Gerät, my-photos.js) – als Karte vor „Und jetzt?“
   window.KOCHBUCH_MYPHOTOS?.all().then((all)=>{
     const mine = all.filter((p)=> new Date(p.t).getFullYear() === year && byId.has(norm(p.rid))).slice(0, 9);

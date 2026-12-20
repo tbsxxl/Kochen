@@ -2069,6 +2069,51 @@ const cookOverlay = $("#cookOverlay");
   $("#twSheetClose")?.addEventListener("click", closeTweak); twOv?.addEventListener("click", closeTweak);
   window.addEventListener("kochbuch:synced", ()=>{ renderIngredients(); paintStepTweaks(); renderTweakList(); });
 
+  // ---------- Rezept anpassen per Satz (K98): Vorschläge von /api/ai/adapt → eigene Änderungen (tw), Portionen optional ----------
+  (async function(){
+    const btn = $("#sheetAdaptBtn"), sh = $("#adaptSheet"), ov = $("#adaptSheetOverlay"), inp = $("#adaptIn"), go = $("#adaptGo"), out = $("#adaptOut"), save = $("#adaptSave");
+    if(!btn || !sh) return;
+    try{ if(!localStorage.getItem("kochbuch.profile")) return; const me = await window.KOCHBUCH_ACCOUNT?.me(); if(!(me && me.loggedIn && me.ai)) return; }catch{ return; }
+    btn.hidden = false;
+    let result = null;
+    const close = ()=>{ ov?.classList.remove("open"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); };
+    btn.addEventListener("click", ()=>{
+      document.getElementById("recipeSheetOverlay")?.classList.remove("open"); const rs = document.getElementById("recipeSheet"); rs?.classList.remove("open"); rs?.setAttribute("aria-hidden", "true");
+      ov?.classList.add("open"); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
+      setTimeout(()=> inp.focus(), 300);
+    });
+    [$("#adaptSheetClose"), ov].forEach((el)=> el?.addEventListener("click", close));
+    const run = async ()=>{
+      const wish = inp.value.trim(); if(!wish){ inp.focus(); return; }
+      const ings = scaledIngredients().filter((x)=> !x.section && x.item).map((x)=> ({ i: x.idx, text: `${fmtQty(x)} ${x.item}`.trim() }));
+      const st = (steps.length ? steps : collectSteps()).map((t, i)=> ({ s: i, text: String(t).replace(/<[^>]+>/g, "") }));
+      go.disabled = true; save.hidden = true; result = null; out.innerHTML = `<p class="sub">Der Koch überlegt …</p>`;
+      try{
+        const res = await fetch("/api/ai/adapt", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ wish, title: data.title, servings: Number(servingsInput?.value) || baseServings, ingredients: ings, steps: st }) });
+        const d = await res.json().catch(()=> ({}));
+        if(!res.ok) throw new Error(d.error || "Gerade keine Antwort");
+        result = d;
+        out.innerHTML = `<p class="aiWhy">${escHtml(d.summary || "")}</p>`
+          + (d.servings ? `<p class="sub">Portionen: ${d.servings}</p>` : "")
+          + (d.changes && d.changes.length ? `<ul class="aiList">${d.changes.map((c)=> `<li><span class="aiWhere">${escHtml(twLabel(c.kind + c.idx))}</span>${escHtml(c.text)}</li>`).join("")}</ul>` : "");
+        save.hidden = !((d.changes && d.changes.length) || d.servings);
+      }catch(e){ out.innerHTML = `<p class="sub aiErr">${escHtml(e.message || "Gerade keine Antwort")}</p>`; }
+      finally{ go.disabled = false; }
+    };
+    go.addEventListener("click", run);
+    inp.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); run(); } });
+    save.addEventListener("click", ()=>{
+      if(!result) return;
+      const old = { ...tweaks() }, oldServ = Number(servingsInput?.value) || baseServings, tw = { ...old };
+      (result.changes || []).forEach((c)=>{ tw[c.kind + c.idx] = c.text; });
+      saveNote({ tw }); if(result.servings) setServings(result.servings);
+      renderIngredients(); paintStepTweaks(); renderCookIngredients(); renderTweakList();
+      close(); successTap();
+      UI.toast?.("Anpassung gespeichert – steht jetzt direkt im Rezept", { label: "Rückgängig", run: ()=>{ saveNote({ tw: old }); setServings(oldServ); renderIngredients(); paintStepTweaks(); renderCookIngredients(); renderTweakList(); } });
+    });
+  })();
+
   renderIngredients();
   renderFreezer();
   renderStats();
