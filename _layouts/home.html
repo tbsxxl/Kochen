@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     favEntries.sort((a,b)=>{
-      if(a.at&&b.at) return b.at.localeCompare(a.at);
+      if(a.at&&b.at) return String(b.at).localeCompare(String(a.at));   // auch, falls ein Zeitpunkt als Zahl gespeichert ist
       if(a.at) return -1;
       if(b.at) return 1;
       const ra = byId.get(withSlash(a.id)), rb = byId.get(withSlash(b.id));

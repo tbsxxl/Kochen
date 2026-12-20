@@ -1803,6 +1803,8 @@ html.tabbarMin .nowCooking{transform:none}
 .recipeMeta{flex-wrap:nowrap;min-width:0}
 .recipeMeta .metaItem{min-width:0;flex-shrink:1}
 .recipeMeta .metaItem:first-child{flex:0 1 auto}
+/* Nur die Zeit kürzt sich („24 Std Teigreife + …“), Portionen/Bewertung bleiben ganz – vorher schrumpfte bei großer Schrift die Portionenzahl auf nichts */
+.recipeMeta .metaItem:not(:first-child){flex:none}
 .recipeMeta .metaItem > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .recipeMeta .metaIcon,.recipeMeta .metaRating,.recipeMeta .metaFav{flex-shrink:0}
 .favBadge .ico{width:16px;height:16px;display:block}
