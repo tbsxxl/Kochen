@@ -43,7 +43,7 @@
     if(show === visible) return;
     clearTimeout(outTimer);
     if(show){ bar.classList.remove("ncOut"); bar.hidden = false; if(!calm && seen){ bar.classList.remove("ncIn"); void bar.offsetWidth; bar.classList.add("ncIn"); } return; }
-    if(calm || bar.hidden){ bar.hidden = true; return; }
+    if(calm || bar.hidden || !seen){ bar.hidden = true; return; }   // beim Seitenaufbau nicht sichtbar hinausgleiten
     bar.classList.remove("ncIn"); bar.classList.add("ncOut");
     outTimer = setTimeout(()=>{ bar.hidden = true; bar.classList.remove("ncOut"); }, 220);
   }
@@ -55,7 +55,8 @@
     // (außer es läuft ein Timer, dessen Restzeit sie zeigt).
     const here = c && !timers.length && (window.RECIPE_DATA && window.RECIPE_DATA.id === c.id);
     const show = !cookOpen && !here && (c || timers.length);
-    slide(!!show);
+    // „Weiterkochen“ bzw. Timer-Karte der Startseite im Bild → Kapsel gleitet hinaus (vorher display:none, sprang weg)
+    slide(!!show && !away());
     document.body.classList.toggle("hasNowCooking", !!show);
     if(!show) return;
 
@@ -116,6 +117,10 @@
     render();
   });
 
+  const away = ()=>{ const b = document.body.classList; return b.contains("continueVisible") || b.contains("homeTimerVisible"); };
+  let wasAway = false;
+  new MutationObserver(()=>{ const a = away(); if(a !== wasAway){ wasAway = a; render(); } })
+    .observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("kochbuch:cookmode", (e)=>{ cookOpen = !!(e.detail && e.detail.open); render(); });
   window.addEventListener("kochbuch:cooking", render);
   window.addEventListener("storage", (e)=>{ if(e.key === COOK_KEY) render(); });

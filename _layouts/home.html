@@ -80,9 +80,11 @@ layout: default
     if(c.image){ var i = document.getElementById('continueImg'); i.src = c.image; i.hidden = false; }
     var box = document.getElementById('homeContinue');
     box.hidden = false;
+    // Nur „sichtbar“, solange mindestens die Hälfte der Karte im freien Bild steht: ein Rest hinter der Statusleiste
+    // (oben 60 px) oder hinter der Tab-Leiste zählt nicht – sonst verschwand die „Kochen läuft“-Kapsel beim Hochscrollen grundlos.
     if('IntersectionObserver' in window) new IntersectionObserver(function(e){
-      document.body.classList.toggle('continueVisible', e[0].isIntersecting);
-    }).observe(box);
+      document.body.classList.toggle('continueVisible', e[0].isIntersecting && e[0].intersectionRatio >= .5);
+    }, { rootMargin: '-60px 0px -140px 0px', threshold: [0, .5] }).observe(box);
   }catch(e){}
 })();
 </script>

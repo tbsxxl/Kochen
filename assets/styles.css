@@ -2010,8 +2010,7 @@ body.compact .recipePageHero .recipeHeroImg{height:clamp(300px, 90vw, 440px)}
   #stepsPane > h2:first-child{display:none}
 #stepsPane > h2:first-child + *{margin-top:8px}
 }
-/* „Weiterkochen“ sichtbar → keine doppelte „Kochen läuft“-Kapsel */
-body.continueVisible .nowCooking{display:none}
+/* „Weiterkochen“ sichtbar → keine doppelte „Kochen läuft“-Kapsel (blendet now-cooking.js aus, mit Übergang) */
 .recipeSegWrap::before{content:"";position:absolute;z-index:-1;pointer-events:none;
   left:calc(-16px - env(safe-area-inset-left));right:calc(-16px - env(safe-area-inset-right));
   top:calc(-62px - env(safe-area-inset-top));bottom:-14px;
@@ -3322,7 +3321,7 @@ html.skin .worldClock.wcIdle:not(#_x#_y) .wcTime{font-size:var(--fs16) !importan
 html.skin .worldClock.wcIdle:not(#_x#_y) .wcLabel{font-size:11px !important;margin:0 !important}
 html.skin .worldClock.wcIdle:not(#_x#_y) .wcNums{display:none !important}
 /* Timer: auf der Startseite nur einmal (Karte/Uhr im Bild → Kapsel aus); Karte mit Endzeit */
-body.homeTimerVisible .nowCooking:not(#_x#_y){display:none !important}
+/* (Kapsel ausblenden übernimmt now-cooking.js über body.homeTimerVisible, mit Übergang) */
 .homeTimer .htTop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .homeTimer .htEnd{font-size:var(--fs14);color:var(--onField2,rgba(255,255,255,.8));font-variant-numeric:tabular-nums}
 /* „Kochen läuft“-Kapsel flacher: eine Zeile (Foto, Name, Zeit) */
@@ -4903,8 +4902,11 @@ html:not(.skin):not(.retro) body.hasNowCooking .nowCooking{
   bottom:calc(max(10px, calc(env(safe-area-inset-bottom) - 6px)) + 70px);
   border-radius:22px 22px 0 0;transform-origin:50% 100%;
   box-shadow:0 -10px 24px -14px rgba(0,0,0,.22);border-bottom:.5px solid var(--glassLine, rgba(0,0,0,.08))}
-/* Kapsel ausgeblendet („Weiterkochen“ bzw. Timer-Karte auf der Startseite) → Leiste behält ihre runde Form */
-html:not(.skin):not(.retro) body.hasNowCooking:not(.continueVisible):not(.homeTimerVisible):has(.nowCooking:not([hidden])) .bottomRail{border-radius:0 0 35px 35px}
+/* Kapsel ausgeblendet („Weiterkochen“ bzw. Timer-Karte auf der Startseite, beim Hinausgleiten schon) → Leiste wieder rund.
+   Rund = 35 px (halbe Höhe 70) statt 999 px, damit die Ecken gleichmäßig in die Kapsel-Form übergehen */
+html:not(.skin):not(.retro) .bottomRail{border-radius:35px;transition:transform .3s var(--easeSheet), border-radius .3s var(--easeSheet)}
+html:not(.skin):not(.retro) body.hasNowCooking:has(.nowCooking:not([hidden]):not(.ncOut)) .bottomRail{border-radius:0 0 35px 35px}
+@media (prefers-reduced-motion: reduce){ html:not(.skin):not(.retro) .bottomRail{transition:none} }
 html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:translate3d(0,14.2px,0) scale(.88)}
 html:not(.skin):not(.retro) body.hasNowCooking .nowCookingBar{left:16px;right:16px}
 @media (prefers-reduced-motion: reduce){ html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:none} }
