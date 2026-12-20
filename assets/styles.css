@@ -1408,7 +1408,7 @@ body{font-feature-settings:normal;letter-spacing:-.003em}
 .navCompact.show{opacity:1;transform:translate3d(-50%,0,0);transition:opacity .28s var(--easeSheet), transform .45s var(--easeSheet)}
 /* 20er-Liste 4: Fläche hinter Titelleiste und Zurück-Taste (utils.js bindCompactTitle), läuft nach unten weich aus */
 .navShade{display:none}
-html:not(.skin):not(.retro) .navShade{display:block;position:fixed;z-index:60;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 62px);pointer-events:none;
+html:not(.skin):not(.retro) body.layout-recipe .navShade{display:block;position:fixed;z-index:60;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 62px);pointer-events:none;
   background:linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 18px), color-mix(in srgb, var(--bg) 0%, transparent));opacity:0;transition:opacity .2s var(--easeIn)}
 html:not(.skin):not(.retro) .navShade.show{opacity:1;transition:opacity .28s var(--easeSheet)}
 html:not(.skin):not(.retro):has(.cookOverlay.open) .navShade,html.sheetOpen:not(.skin):not(.retro) .navShade{opacity:0}
@@ -4884,7 +4884,10 @@ html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
 html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
   background:linear-gradient(to bottom, color-mix(in srgb, var(--photo) 16%, var(--surface)) 0, var(--pageBg) 100%)}
 html:not(.skin):not(.retro) .recipeSegWrap::before{background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, var(--pageBg, var(--bg)) calc(100% - 14px), transparent)}
-html:not(.skin):not(.retro) .navShade{background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, var(--pageBg, var(--bg)) calc(100% - 8px), transparent)}
+/* Besitzer: „weißer Balken oben ist hässlich“ – nur noch auf der Rezeptseite (nicht auf Start/Listen über Fotos) und als weicher Auslauf
+   ohne Kante, wie der Scroll-Rand in iOS 26: oben deckend, nach unten über die ganze Höhe durchsichtig */
+html:not(.skin):not(.retro) body.layout-recipe .navShade{height:calc(env(safe-area-inset-top) + 84px);
+  background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, color-mix(in srgb, var(--pageBg, var(--bg)) 86%, transparent) 45%, color-mix(in srgb, var(--pageBg, var(--bg)) 40%, transparent) 75%, transparent 100%)}
 html:not(.skin):not(.retro) .recipeInnerCard{background:var(--bg)}
 html[data-theme="dark"]:not(.skin):not(.retro) .recipeInnerCard{background:color-mix(in srgb, var(--text) 7%, var(--pageBg, var(--bg)))}
 html:not(.skin):not(.retro) #ingPane #ingredientsGroup{background:transparent;box-shadow:none;border-radius:0}

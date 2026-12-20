@@ -267,7 +267,8 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   start-plan.js; offen/zu in `kochbuch.ui.spOpen`), „Ich habe noch …“ steht unter der Zutatenliste.
 - **Kapsel „Kochen läuft“** (3): `.nowCookingSub` war ein Scroll-Container mit `min-width:auto` (= 0) und schrumpfte bis auf nichts. Jetzt ist der
   erste Teil (Restzeit bzw. „Schritt n von m“) die Mindestbreite, `.ncRest` hat `contain:inline-size` und füllt nur freien Platz, der Name weicht.
-- **Titel-Fläche** (4): `.navShade` (utils.js `bindCompactTitle()`, nur Standard-Look) liegt hinter Zurück-Taste und Titelkapsel, sobald der große Titel weg ist.
+- **Titel-Fläche** (4): `.navShade` (utils.js `bindCompactTitle()`, nur Standard-Look) liegt hinter Zurück-Taste und Titelkapsel, sobald der große Titel weg ist –
+  **nur auf der Rezeptseite** und als weicher Auslauf ohne Kante (Besitzer: „weißer Balken oben ist hässlich“, auf der Startseite lag er hart über Fotos).
 - **Ein Grund** (8): `--pageBg` auf `body.layout-recipe` (mit Fotofarbe); Kopf-Verlauf läuft in sie aus, Umschalter-Fläche, `.navShade` und Karten richten sich
   danach. Zutaten-Teil ohne Karte in der Karte (6), Umschalter grauer Kanal + weiße Markierung (7).
 - **Kapsel und Tab-Leiste als ein Block** (2, nur Standard-Look): `.nowCooking` sitzt ohne Lücke auf der Leiste (oben rund, Leiste unten rund), schrumpft beim
