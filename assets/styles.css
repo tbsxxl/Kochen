@@ -3895,6 +3895,8 @@ html[data-std="wada27"]:not(.skin):not(.retro){--sF:#34454C;--sFD:#212D32;--sA:#
 html[data-std="wada42"]:not(.skin):not(.retro){--sF:#4F4086;--sFD:#2F2652;--sA:#E2B540;--sLD:#E2B540}
 html[data-std="wada151"]:not(.skin):not(.retro){--sF:#064F6E;--sFD:#043246;--sA:#F5ECC2;--sLD:#8FC9E0}
 html[data-std="wada16"]:not(.skin):not(.retro){--sF:#82241F;--sFD:#521612;--sA:#A7D4E4;--sLD:#A7D4E4}
+/* Hauptkategorie auf der Rezeptseite: in den Farbwelten in der Akzentfarbe statt der festen Kategoriefarbe (die beißt sich sonst, z. B. grünes „Schnell“ auf Bordeaux) */
+html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro) .recipeTags .chipMainCat{background:var(--leaf);color:var(--onLeaf, #fff)}
 /* Auswahl im Skin-Blatt (nur sichtbar, wenn Standard gewählt ist) */
 .stdColors{margin:2px 0 18px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .stdColors[hidden]{display:none}
