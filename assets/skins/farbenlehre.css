@@ -112,3 +112,6 @@ html.skin-farbenlehre:not(#_x#_y) .cookOverlay .cookTimerBar{background:#EBD3A2 
 html.skin-farbenlehre:not(#_x#_y) .recipePageHero{background:transparent !important}
 html.skin-farbenlehre:not(#_x#_y) .recipeSeg{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:transparent !important}
 html.skin-farbenlehre:not(#_x#_y) #recipeGrid .recipeCard .rcBody{padding:10px 16px 4px !important}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-farbenlehre{--fontHead:Fraunces, Georgia, serif;--headWeight:800;--headCase:none}

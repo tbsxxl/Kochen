@@ -76,7 +76,10 @@
       window.KOCHBUCH_STD_COLORS = { basilikum:['#1D4A33','#123120','#BFE8CB'], bordeaux:['#5A1A26','#3A1018','#F2C4CB'], mokka:['#4A3328','#2E1F18','#E9CDB4'],
         mitternacht:['#1F2A44','#121A2C','#F3D27A'], wada27:['#34454C','#212D32','#F8B6BA'], wada42:['#4F4086','#2F2652','#E2B540'],
         wada151:['#064F6E','#043246','#F5ECC2'], wada16:['#82241F','#521612','#A7D4E4'] };
-      window.KOCHBUCH_STD = function(){ var c = 'basilikum'; try { c = JSON.parse(localStorage.getItem('kochbuch.ui.stdColor')) || c; } catch(e){} return window.KOCHBUCH_STD_COLORS[c] ? c : 'basilikum'; };
+      // „Nach Jahreszeit“ (J96): Winter Mokka (ruhig, warm), Frühling Basilikum, Sommer Petrol & Schwefel, Herbst Bordeaux – alle schon kontrastgeprüft
+      window.KOCHBUCH_SEASON_STD = function(){ var m = new Date().getMonth(); return m === 11 || m < 2 ? 'mokka' : m < 5 ? 'basilikum' : m < 8 ? 'wada151' : 'bordeaux'; };
+      window.KOCHBUCH_STD_PICK = function(){ var c = 'basilikum'; try { c = JSON.parse(localStorage.getItem('kochbuch.ui.stdColor')) || c; } catch(e){} return c === 'saison' || window.KOCHBUCH_STD_COLORS[c] ? c : 'basilikum'; };
+      window.KOCHBUCH_STD = function(){ var c = window.KOCHBUCH_STD_PICK(); return c === 'saison' ? window.KOCHBUCH_SEASON_STD() : c; };
       document.documentElement.setAttribute('data-std', window.KOCHBUCH_STD());
       var stdC = window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()];
       document.querySelector('meta[name="theme-color"]').setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? stdC[1] : stdC[0]) : (dark ? '#000000' : '#FFFFFF'));
@@ -93,6 +96,8 @@
     window.KOCHBUCH_SKINS = { standard:'', retro:'#000080', terminal:'#23271F', diner:'#B3122E', bauhaus:'#111111', nordwall:'#0E1217', zauberschule:'#0C0F1C', jahr3000:'#0D1830', zweistaedte:'#0F1418', insel:'#0E1311', akte:'#11161B', brigade:'#EEF0F1', boxengasse:'#282C20', bildband:'#EFE7D8', wortwelt:'#161515', blauraum:'#0C0CD6', glasklar:'#0B0B0C', tiefsee:'#E6E4EE', formlabor:'#F5F3EE', brandbrief:'#E2473A', farbenlehre:'#EBD3A2', bordeaux:'#5A1520', galerie:'#DCDAD1' };
     window.KOCHBUCH_SKIN = function(){
       var s = null;
+      // Live-Vorschau im Skin-Blatt (J92): im eigenen iframe gilt ?skinPreview=<skin>, ohne etwas zu speichern
+      try { if (window.top !== window) { var pv = new URLSearchParams(location.search).get('skinPreview'); if (pv && Object.prototype.hasOwnProperty.call(window.KOCHBUCH_SKINS, pv)) return pv; } } catch(e){}
       try { s = JSON.parse(localStorage.getItem('kochbuch.ui.skin')); if (!s && JSON.parse(localStorage.getItem('kochbuch.ui.retro'))) s = 'retro'; } catch(e){}
       return s && Object.prototype.hasOwnProperty.call(window.KOCHBUCH_SKINS, s) ? s : 'standard';
     };
@@ -123,6 +128,8 @@
       (old.length ? old[old.length - 1] : (document.getElementById('cookCss') || main)).after(l);
     };
     try { window.KOCHBUCH_APPLY_SKIN(); } catch(e){}
+    // In der Live-Vorschau (J92) nur ansehen und scrollen: Links führen nicht weiter (die nächste Seite hätte den Vorschau-Look nicht)
+    try { if (window.top !== window && new URLSearchParams(location.search).get('skinPreview')) document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('a,button')) { e.preventDefault(); e.stopPropagation(); } }, true); } catch(e){}
     window.KOCHBUCH_RENAMED = {{ site.data.renamed | jsonify }};
 
     // Seitenwechsel: Das Rezeptfoto „fliegt“ nur zwischen einer Karte und ihrer Rezeptseite (hin und zurück).
@@ -350,12 +357,15 @@
     <div class="sheetBody">
       <div class="stdColors" id="stdColors" role="radiogroup" aria-labelledby="stdColorsTitle" hidden>
         <div class="stdColorsHead"><span id="stdColorsTitle">Farbe</span><small>nur im Standard-Look</small></div>
+        <div class="stdColorGroup">Automatisch</div>
+        <div class="stdColorRow"><button class="stdSw stdSwSeason" type="button" role="radio" data-std-opt="saison" aria-checked="false"><i aria-hidden="true"></i>Nach Jahreszeit<small class="stdSwNow" id="stdSeasonNow"></small></button></div>
         <div class="stdColorGroup">Klassisch und Trend</div>
         <div class="stdColorRow"><button class="stdSw" type="button" role="radio" data-std-opt="basilikum" aria-checked="false" style="--a:#1D4A33;--b:#BFE8CB"><i aria-hidden="true"></i>Basilikum</button><button class="stdSw" type="button" role="radio" data-std-opt="bordeaux" aria-checked="false" style="--a:#5A1A26;--b:#F2C4CB"><i aria-hidden="true"></i>Bordeaux</button><button class="stdSw" type="button" role="radio" data-std-opt="mokka" aria-checked="false" style="--a:#4A3328;--b:#E9CDB4"><i aria-hidden="true"></i>Mokka</button><button class="stdSw" type="button" role="radio" data-std-opt="mitternacht" aria-checked="false" style="--a:#1F2A44;--b:#F3D27A"><i aria-hidden="true"></i>Mitternacht</button></div>
         <div class="stdColorGroup">Aus Sanzo Wadas Farbbuch</div>
         <div class="stdColorRow"><button class="stdSw" type="button" role="radio" data-std-opt="wada27" aria-checked="false" style="--a:#34454C;--b:#F8B6BA"><i aria-hidden="true"></i>Schiefer &amp; Rosa</button><button class="stdSw" type="button" role="radio" data-std-opt="wada42" aria-checked="false" style="--a:#4F4086;--b:#E2B540"><i aria-hidden="true"></i>Violett &amp; Ocker</button><button class="stdSw" type="button" role="radio" data-std-opt="wada151" aria-checked="false" style="--a:#064F6E;--b:#F5ECC2"><i aria-hidden="true"></i>Petrol &amp; Schwefel</button><button class="stdSw" type="button" role="radio" data-std-opt="wada16" aria-checked="false" style="--a:#82241F;--b:#A7D4E4"><i aria-hidden="true"></i>Ziegel &amp; Hellblau</button></div>
       </div>
-      <div class="skinGrid" role="radiogroup" aria-label="Skin">
+      <p class="skinHint" id="skinHint">Lange drücken: erst live ansehen</p>
+      <div class="skinGrid" role="radiogroup" aria-label="Skin" aria-describedby="skinHint">
         <button class="skinTile pressable" type="button" role="radio" data-skin-opt="standard" style="--swField:#1D4A33;--swBg:#FFFFFF;--swAcc:#1D4A33"><span class="skinSwatch skinShot" aria-hidden="true"><img data-src="{{ '/assets/skins/standard.jpg' | relative_url }}?v=2" alt="" loading="lazy" decoding="async" width="300" height="400"></span><span class="skinName">Standard</span></button>
         <button class="skinTile pressable" type="button" role="radio" data-skin-opt="retro" style="--swField:#000080;--swBg:#C3C3C3;--swAcc:#FFFF00"><span class="skinSwatch skinShot" aria-hidden="true"><img data-src="{{ '/assets/skins/retro.jpg' | relative_url }}?v=2" alt="" loading="lazy" decoding="async" width="300" height="400"></span><span class="skinName">Retro</span></button>
         <button class="skinTile pressable" type="button" role="radio" data-skin-opt="terminal" style="--swField:#23271F;--swBg:#050A06;--swAcc:#33FF66"><span class="skinSwatch skinShot" aria-hidden="true"><img data-src="{{ '/assets/skins/terminal.jpg' | relative_url }}?v=2" alt="" loading="lazy" decoding="async" width="300" height="400"></span><span class="skinName">Terminal</span></button>
@@ -492,7 +502,10 @@
       document.documentElement.setAttribute('data-std', window.KOCHBUCH_STD());
       if (skin === 'standard') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', window.KOCHBUCH_FIELD ? (dark ? window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()][1] : window.KOCHBUCH_STD_COLORS[window.KOCHBUCH_STD()][0]) : dark ? '#000000' : '#FFFFFF');
       document.getElementById('stdColors')?.toggleAttribute('hidden', skin !== 'standard');
-      document.querySelectorAll('[data-std-opt]').forEach(b=> b.setAttribute('aria-checked', String(b.dataset.stdOpt === window.KOCHBUCH_STD())));
+      document.querySelectorAll('[data-std-opt]').forEach(b=> b.setAttribute('aria-checked', String(b.dataset.stdOpt === window.KOCHBUCH_STD_PICK())));
+      (function(){ const ss = window.KOCHBUCH_SEASON_STD(), c = window.KOCHBUCH_STD_COLORS[ss], b = document.querySelector('.stdSwSeason'), n = document.getElementById('stdSeasonNow');
+        if (b){ b.style.setProperty('--a', c[0]); b.style.setProperty('--b', c[2]); }
+        if (n) n.textContent = 'jetzt ' + (document.querySelector(`[data-std-opt="${ss}"]`)?.textContent.trim() || ss); })();
       skinOpts.forEach(b=>{ const on = b.dataset.skinOpt === skin; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
       const val = document.getElementById('skinRowValue');
       if (val) val.textContent = document.querySelector(`[data-skin-opt="${skin}"] .skinName`)?.textContent || '';
@@ -562,10 +575,70 @@
     skinOverlay?.addEventListener('click', closeSkin);
     document.getElementById('skinClose')?.addEventListener('click', closeSkin);
     document.querySelectorAll('[data-std-opt]').forEach(b=> b.addEventListener('click', ()=>{ if (b.getAttribute('aria-checked') === 'true') return; set('kochbuch.ui.stdColor', b.dataset.stdOpt); reveal(b, apply); }));
+    // Skin-Wechsel als Pixel-Auflösen (J91): der alte Look zerfällt in zufälliger Reihenfolge in Blöcke, darunter erscheint der neue.
+    // View Transition hält das alte Bild, bis die CSS-Datei des neuen Skins geladen ist (höchstens 2,5 s). Ohne Unterstützung oder bei
+    // „Bewegung reduzieren“ wechselt es wie bisher sofort.
+    function pixelSwap(fn){
+      const h = document.documentElement;
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn();
+      if (!document.getElementById('pxfxCss')){
+        const C = 10, R = 20, N = 8, ord = [];
+        for (let i = 0; i < C * R; i++) ord.push(i);
+        for (let i = ord.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+        const frame = (k)=>{ const keep = ord.slice(Math.round(ord.length * k / N)); const d = keep.map((i)=> 'M' + (i % C) + ' ' + Math.floor(i / C) + 'h1v1h-1z').join('');
+          return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + C + ' ' + R + '" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="' + (d || 'M0 0') + '"/></svg>') + '")'; };
+        let kf = ''; for (let k = 0; k <= N; k++) kf += (k * 100 / N).toFixed(1) + '%{-webkit-mask-image:' + frame(k) + ';mask-image:' + frame(k) + '}';
+        const st = document.createElement('style'); st.id = 'pxfxCss';
+        st.textContent = '@keyframes pxOut{' + kf + '}html.pixelSwap::view-transition-old(root){z-index:2;animation:pxOut .56s steps(1,end) both;-webkit-mask-size:100% 100%;mask-size:100% 100%}html.pixelSwap::view-transition-new(root){animation:none}';
+        document.head.appendChild(st);
+      }
+      h.classList.add('pixelSwap');
+      try {
+        document.startViewTransition(()=> new Promise((res)=>{
+          fn();
+          const l = [...document.querySelectorAll('link[data-skin-css]')].pop(), done = ()=> setTimeout(res, 80);
+          if (!l || l.sheet) return done();
+          l.addEventListener('load', done, { once: true }); l.addEventListener('error', done, { once: true }); setTimeout(res, 2500);
+        })).finished.finally(()=> h.classList.remove('pixelSwap'));
+      } catch(e){ h.classList.remove('pixelSwap'); fn(); }
+    }
+    // Live-Vorschau (J92): langer Druck auf eine Kachel zeigt die echte Startseite im neuen Look (iframe, scrollbar) mit „Übernehmen“/„Zurück“.
+    // Antippen wählt wie bisher sofort.
+    let pvFired = false;
+    function skinPreview(tile){
+      const sk = tile.dataset.skinOpt, name = tile.querySelector('.skinName')?.textContent || sk;
+      let box = document.getElementById('skinPv');
+      if (!box){
+        box = document.createElement('div'); box.id = 'skinPv'; box.className = 'skinPv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+        box.innerHTML = '<div class="skinPvHead"><button class="btn btnGhost skinPvBack pressable" type="button" data-pv-close>Zurück</button><h2 class="skinPvTitle"></h2><button class="btn action skinPvOk pressable" type="button" data-pv-ok>Übernehmen</button></div><div class="skinPvFrame"><iframe title="Vorschau der Startseite" loading="eager"></iframe></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e)=>{
+          if (e.target.closest('[data-pv-close]')) closePv();
+          else if (e.target.closest('[data-pv-ok]')){ const t = document.querySelector(`[data-skin-opt="${box.dataset.skin}"]`); closePv(); pvFired = false; t?.click(); }
+        });
+        box.addEventListener('keydown', (e)=>{ if (e.key === 'Escape'){ e.stopPropagation(); closePv(); } });
+      }
+      const closePv = ()=>{ box.classList.remove('open'); box.querySelector('iframe').src = 'about:blank'; box.hidden = true; box._from?.focus(); };
+      box._from = tile; box.dataset.skin = sk; box.hidden = false;
+      box.setAttribute('aria-label', 'Vorschau: ' + name);
+      box.querySelector('.skinPvTitle').textContent = name;
+      box.querySelector('iframe').src = '/?skinPreview=' + encodeURIComponent(sk);
+      requestAnimationFrame(()=>{ box.classList.add('open'); box.querySelector('[data-pv-ok]').focus(); });
+    }
+    (function(){
+      let t = null;
+      skinOpts.forEach(b=>{
+        b.addEventListener('pointerdown', (e)=>{ if (e.button > 0) return; pvFired = false; clearTimeout(t); t = setTimeout(()=>{ pvFired = true; try{ navigator.vibrate?.(10); }catch{} skinPreview(b); }, 500); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev)=> b.addEventListener(ev, ()=> clearTimeout(t)));
+        b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); if (!pvFired) skinPreview(b); });
+      });
+    })();
     skinOpts.forEach(b=> b.addEventListener('click', ()=>{
+      if (pvFired){ pvFired = false; return; }
+      if (b.getAttribute('aria-checked') === 'true') return;
       window.KOCHBUCH_LOAD_SKINS?.();
       if (b.dataset.skinOpt === 'standard') { try{ localStorage.removeItem(skinKey); }catch{} } else set(skinKey, b.dataset.skinOpt);
-      apply();
+      pixelSwap(apply);
     }));
     // Verstecktes Freischalten: 5× schnell auf Logo/Schriftzug der Startseite tippen
     (function(){

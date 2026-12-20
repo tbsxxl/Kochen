@@ -208,3 +208,6 @@ html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimer{background:#0B0B0F !
 html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#E9E7F3 !important}
 html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(233,231,243,.14) !important;color:#E9E7F3 !important}
 html.skin-tiefsee:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#E9E7F3 !important}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-tiefsee{--fontHead:"Skin Zwei", "Bebas Neue", "Arial Narrow", sans-serif;--headWeight:400;--headCase:uppercase}

@@ -2,6 +2,10 @@
 // Unter warmen Wärmelampen hängen an der Bonschiene echte Rezeptfotos als „Bestellungen“, jede mit einem Streifen blauem Malerband,
 // auf dem der Name steht; neue rutschen von rechts nach (wie im Service). Darüber eine Abzugshaube, Dampf steigt auf.
 // Die Fotos sind unverändert (nur zugeschnitten). Three.js r170.
+// Dez. 2026 (100er-Liste J95): Regeln aus Lemo-Opuscar „precise-mechanism“ (MIT, github.com/lemomo-ai/lemo-opuscar, styles/precise-mechanism/STYLE.md):
+// weiches Zwei-Ton-Cel-Shading ohne Spiegelungen (`cel()`, drei Stufen), Umrisse in der dunkleren eigenen Farbe mit etwas Tinte
+// (`outline()`, nie schwarz), Farbe nach Rolle: kühles Neutral für Edelstahl, Tinte für Schiene/Klammern, Blau (Malerband) als einziger Akzent,
+// warmes Gelb nur für die Wärmelampen.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
 
@@ -32,35 +36,44 @@ function tapeTex(text){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
+// Cel-Shading: hell = Eigenfarbe, Schatten × 0,8, abgewandt dunkler (Stufen, keine Verläufe)
+const GRAD = (()=>{ const t = new THREE.DataTexture(new Uint8Array([140, 204, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const INK = new THREE.Color(0x25282D);
+const cel = (color, extra = {})=> new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...extra });
+function outline(mesh, color){
+  const c = new THREE.Color(color).multiplyScalar(.52).lerp(INK, .28);
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), new THREE.LineBasicMaterial({ color: c })));
+  return mesh;
+}
+
 export function create(canvas, opts){
   const recipes = (opts && opts.recipes || []).slice(0, 12);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xD8DCDE);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xE4E7E9);
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = 1;
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, .8));
   const r = rng(41);
 
   const br = brushed();
-  const steel = new THREE.MeshStandardMaterial({ color: 0xD0D4D8, metalness: .95, roughness: .32, roughnessMap: br, map: br });
-  br.repeat.set(4, 1);
+  const STEEL = 0xD3D7DA, steel = cel(STEEL); void br;
   // Fliesenwand
   const tt = tiles(); tt.repeat.set(10, 4);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ map: tt, roughness: .25, metalness: 0 })); wall.position.set(0, 5, -3); scene.add(wall);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), cel(0xFFFFFF, { map: tt })); wall.position.set(0, 5, -3); scene.add(wall);
   // Pass: Arbeitsplatte und Aufbau
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(40, .25, 3.2), steel); counter.position.set(0, -.12, 0); scene.add(counter);
-  const front = new THREE.Mesh(new THREE.BoxGeometry(40, 3, .1), steel); front.position.set(0, -1.65, 1.6); scene.add(front);
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(40, .12, 1.1), steel); shelf.position.set(0, 4.3, -.6); scene.add(shelf);
+  const counter = outline(new THREE.Mesh(new THREE.BoxGeometry(40, .25, 3.2), steel), STEEL); counter.position.set(0, -.12, 0); scene.add(counter);
+  const front = outline(new THREE.Mesh(new THREE.BoxGeometry(40, 3, .1), steel), STEEL); front.position.set(0, -1.65, 1.6); scene.add(front);
+  const shelf = outline(new THREE.Mesh(new THREE.BoxGeometry(40, .12, 1.1), steel), STEEL); shelf.position.set(0, 4.3, -.6); scene.add(shelf);
   // Bonschiene (Edelstahl-Profil)
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(40, .16, .22), steel); rail.position.set(0, 3.6, -.2); scene.add(rail);
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(40, .05, .05), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: .5, roughness: .5 })); lip.position.set(0, 3.52, -.08); scene.add(lip);
+  const rail = outline(new THREE.Mesh(new THREE.BoxGeometry(40, .16, .22), cel(0x4A5058)), 0x4A5058); rail.position.set(0, 3.6, -.2); scene.add(rail);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(40, .05, .05), cel(0x25282D)); lip.position.set(0, 3.52, -.08); scene.add(lip);
   // Wärmelampen
-  const lampMat = new THREE.MeshStandardMaterial({ color: 0x2a2c2e, metalness: .9, roughness: .35 });
-  const bulb = new THREE.MeshBasicMaterial({ color: 0xFFB45A });
+  const LAMP = 0x3A3F45, lampMat = cel(LAMP);
+  const bulb = new THREE.MeshBasicMaterial({ color: 0xE6B94F });
   const glowT = dotTex("rgba(255,170,80,.55)", "rgba(255,140,50,0)");
   for(let x = -15; x <= 15; x += 3.2){
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.35, .55, .5, 24, 1, true), lampMat); shade.position.set(x, 5.6, .3); scene.add(shade);
+    const shade = outline(new THREE.Mesh(new THREE.CylinderGeometry(.35, .55, .5, 24, 1, true), lampMat), LAMP); shade.position.set(x, 5.6, .3); scene.add(shade);
     const b = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 10), bulb); b.position.set(x, 5.4, .3); scene.add(b);
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 3), lampMat); cord.position.set(x, 7.3, .3); scene.add(cord);
     const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false })); g.position.set(x, 5.2, .35); g.scale.set(2.2, 2.2, 1); scene.add(g);
@@ -72,15 +85,15 @@ export function create(canvas, opts){
   // Bestellungen: echte Rezeptfotos an der Schiene, mit blauem Malerband und Namen
   const loader = new THREE.TextureLoader(), orders = [];
   const W0 = 2.3, H0 = 1.75, GAP = 2.9;
-  const paper = new THREE.MeshStandardMaterial({ color: 0xFAFAF7, roughness: .9 });
+  const paper = cel(0xFAFAF7);
   recipes.forEach((rc, i)=>{
     const g = new THREE.Group(); scene.add(g);
-    const card = new THREE.Mesh(new THREE.BoxGeometry(W0 + .16, H0 + .5, .02), paper); card.position.y = -H0 / 2 - .15; g.add(card);
+    const card = outline(new THREE.Mesh(new THREE.BoxGeometry(W0 + .16, H0 + .5, .02), paper), 0xC9CCCF); card.position.y = -H0 / 2 - .15; g.add(card);
     const mat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: .6 });
     loader.load(rc.i, (t)=>{ t.colorSpace = THREE.SRGBColorSpace; const ia = t.image.width / t.image.height, ca = W0 / H0; if(ia > ca){ t.repeat.set(ca / ia, 1); t.offset.set((1 - ca / ia) / 2, 0); } else { t.repeat.set(1, ia / ca); t.offset.set(0, (1 - ia / ca) / 2); } mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; });
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(W0, H0), mat); photo.position.set(0, -H0 / 2 - .08, .012); g.add(photo);
-    const tape = new THREE.Mesh(new THREE.PlaneGeometry(W0 * .92, .36), new THREE.MeshStandardMaterial({ map: tapeTex(rc.t || ""), roughness: .7 })); tape.position.set(0, -H0 - .32, .02); tape.rotation.z = (r() - .5) * .05; g.add(tape);
-    const clip = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .08), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: .6, roughness: .4 })); clip.position.set(0, .05, .03); g.add(clip);
+    const tape = new THREE.Mesh(new THREE.PlaneGeometry(W0 * .92, .36), cel(0xFFFFFF, { map: tapeTex(rc.t || "") })); tape.position.set(0, -H0 - .32, .02); tape.rotation.z = (r() - .5) * .05; g.add(tape);
+    const clip = outline(new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .08), cel(0x2B2F34)), 0x2B2F34); clip.position.set(0, .05, .03); g.add(clip);
     orders.push({ g, i, sw: r() * TAU, tilt: (r() - .5) * .06 });
   });
 

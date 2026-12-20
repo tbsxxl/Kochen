@@ -333,3 +333,6 @@ html.skin-nordwall:not(#_x#_y#_z#_w) .recipePageBody{margin-top:0 !important}
 
 /* Prüfrunde neue Funktionen (Dez. 2026): Knöpfe über der Einkaufsliste in Tinte statt Gold (Pergament) */
 html.skin-nordwall:not(#_x#_y#_z#_w#_v) .reweChip:not([aria-pressed="true"]){color:#2B241B !important}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-nordwall{--fontHead:"Skin Nordwall", Georgia, serif;--headWeight:700;--headCase:uppercase}

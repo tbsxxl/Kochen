@@ -131,3 +131,6 @@ html.skin-brandbrief:not(#_x#_y#_z#_w#_v) .tgStep.isNext{background:rgba(255,255
 html.skin-brandbrief .bbrCat{min-height:44px}
 html.skin-brandbrief .bbrAll{position:relative}
 html.skin-brandbrief .bbrAll::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-brandbrief{--fontHead:"Skin Brief", sans-serif;--headWeight:800;--headCase:uppercase}

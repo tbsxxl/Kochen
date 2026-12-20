@@ -240,3 +240,6 @@ html.skin-blauraum:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel
 html.skin-blauraum:not(#_x#_y#_z#_w) .cookOverlay .cookTimerTime{font-weight:800 !important}
 html.skin-blauraum:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(12,12,214,.1) !important;color:#0C0CD6 !important}
 html.skin-blauraum:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#0C0CD6 !important}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-blauraum{--fontHead:"Skin Raum", -apple-system, Inter, sans-serif;--headWeight:200;--headCase:none}

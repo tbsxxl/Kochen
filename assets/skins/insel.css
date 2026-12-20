@@ -292,3 +292,6 @@ html.skin-insel:not(#_x#_y#_z#_w) .cookOverlay .cookTimer:not(.isDone) .cookTime
 html.skin-insel:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#FFB547 !important}
 html.skin-insel:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#FFB547 !important;color:#07100C !important}
 .isRadio .isTone1{color:#E4EEE8}.isRadio .isTone2{color:#9DB5AA}.isRadio .isTone3{color:#7A9888}.isRadio .isKat{color:#9DB5AA}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-insel{--fontHead:"Skin Funk", monospace;--headWeight:400;--headCase:uppercase}
