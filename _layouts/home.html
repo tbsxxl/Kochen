@@ -297,7 +297,8 @@ layout: default
     if(sp && r){
       const esc = (t)=> String(t || '').replace(/[&<>"]/g, (c)=> ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
       const wd = new Date().toLocaleDateString('de-DE', { weekday:'long' });
-      const meta = (x)=> [x.time, x.servings ? x.servings + (Number(x.servings) === 1 ? ' Portion' : ' Portionen') : ''].filter(Boolean).join(' · ');
+      // geschützte Leerzeichen: „6 Portionen“ bricht nie zwischen Zahl und Wort um (vorher „… · 6“ / „Portionen“)
+      const meta = (x)=> [x.time, x.servings ? x.servings + (Number(x.servings) === 1 ? '\u00a0Portion' : '\u00a0Portionen') : ''].filter(Boolean).join('\u00a0· ');
       // Ohne Plan für heute: Tagesvorschlag (nicht das Gericht von morgen), nie dasselbe wie in der zweiten Zeile
       let next = tomorrow ? { r: tomorrow.r, k: 'Morgen', leftover: tomorrow.leftover }
         : (!todayPlanned && planned.length ? { r: planned[0], k: (nextLabel || '').replace(/ geplant$/, '') || 'Geplant' } : null);
