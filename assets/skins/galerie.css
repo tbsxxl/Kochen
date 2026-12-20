@@ -261,3 +261,10 @@ html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookTime{background:transparen
 html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookIngQty{font-family:"Inter", -apple-system, sans-serif;color:#55524B !important}
 html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay .cookNavBtn.primary{background:#1A1917 !important;color:#F4F2EC !important}
 html.skin-galerie:not(#_x#_y#_z#_w) .cookOverlay :is(.cookStep,.cookIngs,.cookStepIngsList,.cookNextPreview,.prepHead){background:transparent !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important}
+/* Tippflächen ≥ 44 pt (I88): Inhaltsverzeichnis und „Alle“ unsichtbar vergrößert */
+html.skin-galerie .gaToc a{position:relative}
+html.skin-galerie .gaToc a::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+html.skin-galerie .gaShAll{position:relative}
+html.skin-galerie .gaShAll::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html.skin-galerie:not(#_x#_y) .homeAllLink{position:relative}
+html.skin-galerie:not(#_x#_y) .homeAllLink::before{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}

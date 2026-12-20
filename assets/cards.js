@@ -54,7 +54,7 @@
         <div class="card recipeCard cardHover"${kindOf(r) ? ` data-kind="${kindOf(r)}"` : ""}${proteinOf(r) ? ` data-protein="${proteinOf(r)}"` : ""}${levelOf(r) ? ` data-level="${levelOf(r)}"` : ""}>
           ${img}
           <div class="rcBody">
-            <${opts.hLevel || "h2"} class="recipeTitle">${esc(r.title)}</${opts.hLevel || "h2"}>
+            <${opts.hLevel || "h2"} class="recipeTitle"${r.lang ? ` lang="${esc(r.lang)}"` : ""}>${esc(r.title)}</${opts.hLevel || "h2"}>
             <div class="recipeMeta">${opts.meta != null ? opts.meta : metaLine(r) + dietBadge(r)}<span class="metaRating" data-rating-badge data-recipe-id="${esc(id)}" hidden></span><span class="favBadge rcFavBadge metaFav${opts.fav ? " isFav" : ""}" data-fav-badge data-recipe-id="${esc(id)}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span></div>
           </div>
         </div>

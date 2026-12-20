@@ -210,3 +210,5 @@ html.skin-wortwelt:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel
 html.skin-wortwelt:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(22,21,21,.12) !important;color:#161515 !important}
 html.skin-wortwelt:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#161515 !important}
 html.skin-wortwelt:not(#_x#_y#_z#_w) .recipePageBody :is(.recipeMetaRow,.recipeInfo,.recipeAuthor,.metaRow){justify-content:flex-start !important;text-align:left !important}
+/* Tippflächen ≥ 44 pt (I88): Seitenpunkte unsichtbar breiter, die Reihe bleibt gleich lang */
+.wwDots button::after{content:"";position:absolute;top:0;bottom:0;left:-8px;right:-8px}

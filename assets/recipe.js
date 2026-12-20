@@ -1174,6 +1174,7 @@ const cookOverlay = $("#cookOverlay");
   let steps = [];
   let stepOrig = [];   // je Schritt im Kochmodus die Nummer im Rezept (−1 = Beilage)
   let stepIdx = 0;
+  let ckSaid = -1;   // zuletzt angesagter Schritt (I85)
   let wakeLock = null;
 
   function collectSteps(){
@@ -1554,6 +1555,8 @@ const cookOverlay = $("#cookOverlay");
     stepIdx = Math.max(0, Math.min(total-1, stepIdx));
     if(T) cookStepText.innerHTML = T.linkify(steps[stepIdx] || '—');
     else cookStepText.textContent = steps[stepIdx] || '—';
+    // Vorlesen (I85): nur beim Schrittwechsel bzw. Öffnen „Schritt 3 von 6. …“ ansagen (vorher las aria-live jede Neuzeichnung)
+    if(cookOverlay?.classList.contains('open') && ckSaid !== stepIdx){ ckSaid = stepIdx; UI.say?.(`Schritt ${stepIdx+1} von ${total}. ${cookStepText.textContent}`); }
     typeStep(cookStepText);
     // Schrittzahl rollt beim Weiterblättern (Dez. 2026, 50er-Liste Nr. 32)
     const pillWas = parseInt(cookStepPill.textContent, 10);
@@ -1742,6 +1745,7 @@ const cookOverlay = $("#cookOverlay");
     askSync();
   }
   function closeCook(){
+    ckSaid = -1;
     try{ localStorage.removeItem(OPEN_KEY); }catch{}
     try{ voiceStop(); }catch{}
     try{ waveStop(); }catch{}

@@ -227,6 +227,7 @@
       if(!t.rang && t.end <= now){
         t.rang = true; changed = true;
         if(now - t.end < 120000){ ring(); speak(t); }        // lange vorbei (Seite war zu): ohne Ton, nur Hinweis
+        try{ window.KOCHBUCH_UI?.say?.(`Timer fertig: ${t.label || ""}${t.title ? `, ${t.title}` : ""}`, true); }catch{}   // Vorlesen (I85)
         if(document.visibilityState === "visible"){ remoteSeen(t.id); clearRunning(t.id); }  // hier bemerkt → keine Push-Mitteilung mehr, Timer bleibt bis „OK“
         if(!alertId) showAlert(t);
       }

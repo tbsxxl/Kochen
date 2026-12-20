@@ -147,7 +147,34 @@ function audit(scopeSel) {
     if (after.open) problems.push(`${where}: Escape schließt das Blatt nicht`);
     else if (after.focus === 'body') problems.push(`${where}: nach dem Schließen ist der Fokus verloren (sollte auf dem Auslöser stehen)`);
   }
+  // Alle Skins (I88, `--skins`): Namen, Tippflächen und Tastatur auf den Hauptseiten jedes Skins (dauert ~4 Min; im Check eigener Schritt)
+  if (process.argv.includes('--skins')) {
+    const SK = ['retro', 'terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband',
+      'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux'];
+    for (const sk of SK) {
+      await page.evaluate((k) => localStorage.setItem('kochbuch.ui.skin', JSON.stringify(k)), sk);
+      for (const p of ['/', '/rezeptindex/', '/rezepte/tiramisu/', '/shopping/', '/wochenplan/']) {
+        await go(p); await page.waitForTimeout(300);
+        (await page.evaluate(audit, null)).forEach((x) => problems.push(`[${sk}] ${p}: ${x}`));
+      }
+    }
+    await page.evaluate(() => localStorage.removeItem('kochbuch.ui.skin'));
+  }
+
+  // Fokus nicht verdeckt (I87, WCAG 2.4.11): mit Tab durch die Rezeptseite, kein Ziel unter der Tab-Leiste oder dem angehefteten Umschalter
+  await page.goto(BASE + '/rezepte/tiramisu/', { waitUntil: 'load' }); await page.waitForTimeout(400);
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press('Tab'); await page.waitForTimeout(20);
+    const r = await page.evaluate(() => {
+      const a = document.activeElement; if (!a || a === document.body || a.closest('.bottomRail,.nowCooking,#recipeSegWrap,.recipeBack,.navCompact')) return null;
+      const rc = a.getBoundingClientRect(), bar = document.querySelector('.bottomRail')?.getBoundingClientRect(), wrap = document.getElementById('recipeSegWrap');
+      const seg = wrap && wrap.classList.contains('isStuck') ? wrap.getBoundingClientRect() : null;
+      if ((bar && rc.top >= bar.top - 1) || (seg && rc.bottom <= seg.bottom + 1)) return (a.textContent || a.getAttribute('aria-label') || a.id).trim().slice(0, 40);
+      return null;
+    });
+    if (r) problems.push(`/rezepte/tiramisu/: Fokus verdeckt bei „${r}“`);
+  }
   await browser.close();
   if (problems.length) { console.log(problems.join('\n')); console.log(`\n${problems.length} Fundstellen.`); process.exit(1); }
-  console.log(`OK: ${PAGES.length} Seiten und ${SHEETS.length} Blätter geprüft (Namen, Tippflächen, Tastatur, Fokus).`);
+  console.log(`OK: ${PAGES.length} Seiten und ${SHEETS.length} Blätter geprüft (Namen, Tippflächen, Tastatur, Fokus)${process.argv.includes('--skins') ? ', dazu 22 Skins × 5 Seiten' : ''}.`);
 })();

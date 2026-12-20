@@ -213,6 +213,22 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Hinweise** (84): `alert()` in Datensicherung/PDF → `UI.toast`; Ersetzen/Zusammenführen der Sicherung ohne Rückfrage, mit „Rückgängig“.
   Dauer: mit Knopf 5 s, sonst 2,4 s, lange Texte bis 6 s. `confirm()` bleibt nur, wo nichts rückgängig zu machen ist (Konto, Rezept löschen).
 
+## Barrierefreiheit (Dez. 2026, 100er-Liste I)
+
+- **Ansagen** (85): `UI.say(text, assertive)` (utils.js, unsichtbare Live-Regionen `#a11yStatus`/`#a11yAlert`). Kochmodus sagt beim Schrittwechsel
+  „Schritt n von m. …“ (`ckSaid`), Timer-Ende assertiv (cook-timer.js). `#cookTimers` und `#cookStepText` sind **keine** Live-Regionen mehr – die Timer-Leiste
+  wird alle 0,5 s neu gezeichnet und wurde sonst ständig vorgelesen. Minütlich neu gezeichnete Live-Regionen (`#tgSum`, `#stdDay`) nur bei echter Änderung schreiben.
+- **Kontrast** (86): `node tools/contrast.js` – 8 Farbwelten × hell/dunkel × 5 Seiten, Text gegen den echten Grund (auch das Feld, das `<html>` als Verlauf
+  malt; `color(srgb …)` aus color-mix wird gelesen; Text über Fotos wird übersprungen). Im GitHub-Check. Stand Dez. 2026: alles ≥ 4,5 : 1.
+- **Fokus nicht verdeckt** (87, WCAG 2.4.11): `html{scroll-padding-bottom}` (Tab-Leiste) und auf der Rezeptseite beim ersten Tab `scrollPaddingTop` = angehefteter
+  Umschalter; `tools/a11y.js` geht die Rezeptseite mit Tab durch.
+- **Alle Skins** (88): `node tools/a11y.js <url> --skins` prüft zusätzlich 22 Skins × 5 Seiten (im Check). Kleine Links in Skins unsichtbar vergrößern
+  (`::after` mit negativem `top`/`left`), nicht die Zeilen höher machen.
+- **Sprache der Namen** (89): `_data/title_lang.yml` (Rezept → it/en/fr/tr) → `page.title_lang` (recipe_facts.rb) → `lang` an Rezeptname, Karten (`l` in
+  `#homeData`, `lang` in `#allRecipesJson`), Heute-Karte. Bei neuen Rezepten mit fremdem Namen eintragen, bei Umbenennungen mitziehen (`recipe-check.js` prüft).
+- **Stillstand** (90): `node tools/still-check.js [url] [skin,…]` – jede Leinwand (auch 3D, Software-WebGL + `kochbuch.ui.cineForce = "1"`) zweimal im
+  Abstand von 1,5 s, oben und unten; mit „Bewegung reduzieren“ darf sich nichts ändern (Dez. 2026: 23 Skins in Ordnung). Dauert ~5 Min, nicht im Check.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
@@ -911,7 +927,7 @@ Elementen (nur die untere Leiste).
 ## Umbenannte Rezepte
 
 Neue Rezeptdateinamen nur mit a–z, 0–9 und Bindestrich (keine Umlaute). Wird ein Rezept umbenannt, alte → neue Adresse
-in `_data/renamed.yml` eintragen: daraus entstehen die Weiterleitungen (`_redirects`), und `assets/account.js` stellt
+in `_data/renamed.yml` eintragen (und einen Eintrag in `_data/title_lang.yml` umbenennen): daraus entstehen die Weiterleitungen (`_redirects`), und `assets/account.js` stellt
 gespeicherte Favoriten, Kühltruhe, Wochenplan und Notizen im Browser um. PDF in `assets/pdf/` mit umbenennen.
 
 ## GitHub Actions

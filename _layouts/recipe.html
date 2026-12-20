@@ -53,7 +53,7 @@ layout: default
           decoding="async"
         ></picture>
         <div class="recipeHeroText">
-          <h1 class="h1 recipeName{% if page.title.size > 44 %} recipeNameLong{% endif %}">{{ page.title }}</h1>
+          <h1 class="h1 recipeName{% if page.title.size > 44 %} recipeNameLong{% endif %}"{% if page.title_lang %} lang="{{ page.title_lang }}"{% endif %}>{{ page.title }}</h1>
           {%- if page.subtitle %}<p class="recipeSubtitle">{{ page.subtitle }}</p>{% endif %}
         </div>
       </div>
@@ -61,7 +61,7 @@ layout: default
 
     <div class="recipePageBody">
       {%- unless page.image %}
-      <h1 class="h1 recipeName">{{ page.title }}</h1>
+      <h1 class="h1 recipeName"{% if page.title_lang %} lang="{{ page.title_lang }}"{% endif %}>{{ page.title }}</h1>
       {%- if page.subtitle %}<p class="recipeSubtitle">{{ page.subtitle }}</p>{% endif %}
       {%- endunless %}
       <div class="recipeActions" role="group" aria-label="Rezept-Aktionen">
@@ -238,6 +238,13 @@ layout: default
     addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(stick); } }, { passive: true });
     window.KOCHBUCH_SHOWPANE = (pane) => show(pane, false);
     show('ing', false);
+    // Fokus nicht unter dem angehefteten Umschalter (I87, WCAG 2.4.11): Tab-Taste scrollt Ziele unterhalb von Umschalter + Titelleiste.
+    // Erst beim ersten Tastendruck messen (beim Laden keine zusätzliche Layout-Berechnung); ab 900 px ist der Umschalter ausgeblendet.
+    addEventListener('keydown', function pad(e){
+      if (e.key !== 'Tab') return;
+      const cs = getComputedStyle(wrap);
+      if (cs.display !== 'none') document.documentElement.style.scrollPaddingTop = Math.round((parseFloat(cs.top) || 0) + wrap.offsetHeight + 12) + 'px';
+    });
   })();
 </script>
 
@@ -438,7 +445,7 @@ layout: default
     <button class="cookTab" id="cookTabIngs" type="button" role="tab" aria-selected="false">Zutaten</button>
   </div>
 
-  <div class="cookTimers" id="cookTimers" hidden aria-live="polite"></div>
+  <div class="cookTimers" id="cookTimers" hidden></div>
 
   <div class="cookBody" id="cookBody">
     <div class="cookPanel" id="cookPanelSteps" role="tabpanel">
@@ -446,7 +453,7 @@ layout: default
       <div class="cookPrep" id="cookPrep" hidden></div>
       <!-- Standard-Look (assets/cook-scene.js): Schritt-Punkte und Überschrift, großer Timer, Draufsicht, Bon „Jetzt“ -->
       <div class="ckHead" id="ckHead" hidden></div>
-      <div class="cookStep" id="cookStepText" aria-live="polite"></div>
+      <div class="cookStep" id="cookStepText"></div>
       <div class="ckPause" id="ckPause" hidden></div>
       <div class="ckTimer" id="ckTimer" hidden></div>
       <div class="ckWhile ckNow" id="ckNow" hidden></div>
@@ -482,7 +489,7 @@ layout: default
     <div class="cdPhoto">{% if page.image %}<img alt="" decoding="async" src="{{ page.image | replace: '.jpg', '-960.webp' | relative_url }}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='{{ page.image | relative_url }}'}">{% endif %}</div>
     <p class="cdKick">Fertig</p>
     <h2 class="cdTitle" tabindex="-1">Guten Appetit!</h2>
-    <p class="cdName">{{ page.title }}</p>
+    <p class="cdName"{% if page.title_lang %} lang="{{ page.title_lang }}"{% endif %}>{{ page.title }}</p>
     <div class="cdStars" role="radiogroup" aria-label="Wie war’s?">
       <span class="cdAsk">Wie war’s?</span>
       <div class="cdStarRow">{% for n in (1..5) %}<button class="cdStar pressable" type="button" role="radio" aria-checked="false" data-star="{{ n }}" aria-label="{{ n }} von 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>{% endfor %}</div>

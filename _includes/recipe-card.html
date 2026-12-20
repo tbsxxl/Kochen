@@ -38,7 +38,7 @@
     <div class="rcImg rcImgEmpty" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pot"/></svg>{% include freezer-flag.html id=r.url %}</div>
     {%- endif %}
     <div class="rcBody">
-      <h2 class="recipeTitle">{{ r.title }}</h2>
+      <h2 class="recipeTitle"{% if r.title_lang %} lang="{{ r.title_lang }}"{% endif %}>{{ r.title }}</h2>
       <div class="recipeMeta">
         {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-egg"/></svg></span><span>{{ r.time }}</span></span>{% endif %}
         {%- if r.servings %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-people"/></svg></span><span>{{ r.servings }}<span class="srOnly"> Portionen</span></span></span>{% endif %}
