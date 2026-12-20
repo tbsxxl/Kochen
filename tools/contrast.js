@@ -24,6 +24,7 @@ const PAGES = ['/', '/rezeptindex/', '/wochenplan/', '/shopping/', '/rezepte/tir
         const parse = (s) => {
           s = String(s);
           let m = s.match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] == null ? 1 : v[3]]; }
+          m = s.match(/oklch\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean); let L = parseFloat(v[0]); if (/%/.test(v[0])) L /= 100; const C = parseFloat(v[1]) || 0, H = (parseFloat(v[2]) || 0) * Math.PI / 180, A = C * Math.cos(H), B = C * Math.sin(H); const l = (L + .3963377774 * A + .2158037573 * B) ** 3, q = (L - .1055613458 * A - .0638541728 * B) ** 3, z = (L - .0894841775 * A - 1.291485548 * B) ** 3; const enc = (x) => { x = Math.max(0, Math.min(1, x)); return 255 * (x <= .0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - .055); }; const al = v[3] == null ? 1 : parseFloat(v[3]) / (/%/.test(v[3]) ? 100 : 1); return [enc(4.0767416621 * l - 3.3077115913 * q + .2309699292 * z), enc(-1.2684380046 * l + 2.6097574011 * q - .3413193965 * z), enc(-.0041960863 * l - .7034186147 * q + 1.707614701 * z), al]; }   // oklch(…) aus color-mix(in oklch) (Abschnitt 67)
           m = s.match(/color\(srgb ([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0] * 255, v[1] * 255, v[2] * 255, v[3] == null ? 1 : v[3]]; }   // color-mix()
           return null;
         };
@@ -34,7 +35,7 @@ const PAGES = ['/', '/rezeptindex/', '/wochenplan/', '/shopping/', '/rezepte/tir
           for (let e = el; e; e = e.parentElement) {
             const cs = getComputedStyle(e);
             // Das Farbfeld oben malt <html> als Verlauf (erste Farbe = Feld): Text, der bis hierher keine deckende Fläche hat, steht darauf
-            if (e === document.documentElement && /gradient/.test(cs.backgroundImage)) { const f = parse((cs.backgroundImage.match(/(rgba?\([^)]+\)|color\([^)]+\))/) || [])[1]); if (f) { layers.push(f); break; } }
+            if (e === document.documentElement && /gradient/.test(cs.backgroundImage)) { const f = parse((cs.backgroundImage.match(/(rgba?\([^)]+\)|color\([^)]+\)|oklch\([^)]+\))/) || [])[1]); if (f) { layers.push(f); break; } }
             if (cs.backgroundImage !== 'none' || e.tagName === 'IMG' || e.tagName === 'PICTURE') return null;   // Foto/Verlauf: nicht messbar
             const b = parse(cs.backgroundColor); if (b && b[3] > 0) { layers.push(b); if (b[3] >= 1) break; }
           }

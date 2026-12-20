@@ -935,7 +935,7 @@ function renderGroup(container, items, checks){
   }
   function closePantry(){ pantryOverlay?.classList.remove("open"); pantrySheet?.classList.remove("open"); pantrySheet?.setAttribute("aria-hidden", "true"); }
   const flyImg = ()=> document.querySelector(".recipeHeroImg")?.currentSrc || data.image || "";
-  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste", { label: "Liste öffnen", run: ()=>{ location.href = "/shopping/"; } }); UI.flyTo?.(addBtn, "/shopping/", flyImg()); } });
+  addBtn?.addEventListener("click", ()=>{ if(pantrySheet) openPantry(); else { U.mergeIntoShopping(scaledIngredients(), data.title || ""); UI.toast?.("Zutaten auf der Einkaufsliste", { label: "Liste öffnen", run: ()=>{ location.href = "/shopping/"; } }); UI.swapIcon?.(addBtn, null, 1800); UI.flyTo?.(addBtn, "/shopping/", flyImg()); } });
   $("#pantrySheetClose")?.addEventListener("click", closePantry);
   pantryOverlay?.addEventListener("click", closePantry);
   pantryAdd?.addEventListener("click", ()=>{
@@ -945,7 +945,7 @@ function renderGroup(container, items, checks){
     ls.set("kochbuch.ui.pantry", mem);
     closePantry();
     const done = need.length ? `${need.length} ${need.length === 1 ? "Zutat" : "Zutaten"} auf der Einkaufsliste` : "Alles da – nichts auf die Liste";
-    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); successTap(); setTimeout(()=> UI.flyTo?.(addBtn, "/shopping/", flyImg()), 260); }
+    if(need.length){ U.mergeIntoShopping(need, data.title || "", { keepSpices: true }); successTap(); UI.swapIcon?.(addBtn, null, 1800); setTimeout(()=> UI.flyTo?.(addBtn, "/shopping/", flyImg()), 260); }
     // Gewürzschrank lernt mit (Dez. 2026): Abgehaktes, das in den Schrank gehört, einmal anbieten – je Zutat nur einmal fragen
     const asked = ls.get("kochbuch.ui.spiceAsked", {});
     const cand = items.filter((i)=> pantryHave.has(i.idx) && U.spices.candidate(i.item) && !U.spices.has(i.item) && !asked[U.spices.key(i.item)]);
@@ -1038,7 +1038,7 @@ function renderGroup(container, items, checks){
   $("#planDone")?.addEventListener('click', ()=>{
     const n = myDays(U.plan.get()).length;
     closePlanSheet();
-    if(n) setTimeout(()=> UI.flyTo?.($("#planQuick"), "/wochenplan/", flyImg()), 260);
+    if(n){ UI.swapIcon?.($("#planQuick"), null, 1800); setTimeout(()=> UI.flyTo?.($("#planQuick"), "/wochenplan/", flyImg()), 260); }
     if(n) UI.toast?.(n === 1 ? "Eingeplant" : `An ${n} Tagen eingeplant${leftoverOn() ? " – einmal kochen" : ""}`);
   });
   planLeftover?.addEventListener('click', ()=>{

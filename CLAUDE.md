@@ -305,6 +305,20 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   (`onclick=`, `onerror=`) mehr – per addEventListener; Bild-Ersatz über `data-fallback` (Listener im Kopf von default.html). Neue Inline-Skripte sind
   automatisch erlaubt. Styles weiter `unsafe-inline`. smoke.js/flows.js werten CSP-Meldungen als Fehler.
 
+### Sechs Design-Details (Dez. 2026, nach einem Reel des Besitzers; Abschnitt 67 in `styles.css`, nur Standard-Look)
+
+- **Innerer Radius = äußerer − Abstand**: `node tools/radius-check.js` (im Check; 10 Seiten + 5 offene Blätter/Kochmodus, Kapseln ausgenommen, `.uLead` erlaubt) –
+  war schon erfüllt, bleibt jetzt so.
+- **Halbtransparente Linien**: `--line`/`--lineStrong` = Tinte mit Deckkraft (hell `rgba(16,21,17,.11/.21)`, dunkel Weiß `.17/.25`) statt fester, leicht
+  grünlicher Farben; nicht bei „Hoher Kontrast“.
+- **OKLCH**: Mischfarben (`color-mix(in oklch, …)`: Fotofarbe/`--pageBg`, `--sSoft`/`--sSoftD` der Farbwelten, Umschalter, Karten) und der Kopf-Verlauf
+  (`linear-gradient(in oklch …)`) – die sRGB-Fassung davor bleibt als Rückfall. `contrast.js`/`color-lint.js` rechnen `oklch(…)` nach sRGB um.
+- **Strichstärke = Schriftgewicht**: kleine Symbole neben halbfetter Schrift 2,3–2,6, neben normaler Schrift 1,9 (sichtbarer Strich ≈ Buchstabenstrich).
+- **Symbolwechsel mit Unschärfe**: `UI.swapIcon(knopf, svg?, ms?)` (utils.js; ohne svg = Haken, mit ms = danach zurück): „Zur Liste“ und „Planen“ zeigen
+  1,8 s einen Haken. Kurzer Weichzeichner nur am Symbol; ohne Bewegung/in Skins sofort.
+- Nicht übernommen: Produktbild-Mischung (`mix-blend-mode: multiply`) – die Rezeptfotos sind keine freigestellten Produkte. 100dvh, Ränder an
+  wischbaren Reihen (`fadeL`/`fadeR`) und leise Schatten gab es schon.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

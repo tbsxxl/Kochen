@@ -1169,6 +1169,28 @@
     }catch{}
   }
 
+  // Symbolwechsel mit kurzer Unschärfe (Reel-Detail 6, Dez. 2026): das alte Symbol verschwimmt und schrumpft, das neue schärft sich auf
+  // (140 + 220 ms) – das Auge liest es als Verwandlung, nicht als Sprung. ms > 0: danach wieder zurück. Ohne Bewegung/in Skins: sofort.
+  // Der kleine Weichzeichner gilt nur fürs Symbol (≤ 24 px) und nur kurz – sonst bleibt es bei transform/opacity.
+  const CHECK_SVG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  function swapIcon(btn, html, ms){
+    const old = btn && btn.querySelector(":scope > svg"); if(!old || btn.dataset.swapping) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = String(html || CHECK_SVG).trim();
+    const neu = tmp.firstElementChild; if(!neu) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.matches(".skin, .retro") || !old.animate;
+    const OUT = [{ opacity: 1, filter: "blur(0px)", transform: "scale(1)" }, { opacity: 0, filter: "blur(4px)", transform: "scale(.6)" }];
+    const put = (from, to, done)=>{
+      if(still){ from.replaceWith(to); done && done(); return; }
+      from.animate(OUT, { duration: 140, easing: "cubic-bezier(.4,0,1,1)" }).onfinish = ()=>{
+        from.replaceWith(to);
+        to.animate(OUT.slice().reverse(), { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }).onfinish = ()=> done && done();
+      };
+    };
+    btn.dataset.swapping = "1";
+    put(old, neu, ()=>{ if(!ms) delete btn.dataset.swapping; });
+    if(ms) setTimeout(()=> put(neu, old, ()=>{ delete btn.dataset.swapping; }), ms);
+  }
+
   // Kurze Meldung unten am Bildschirm
   let toastTimer = null;
   // action (optional): { label, run } → Knopf in der Meldung, z. B. „Rückgängig“
@@ -1281,6 +1303,7 @@
     pullRefresh,
     toast,
     flyTo,
+    swapIcon,
     saveFile,
     pop(el){ replayClass(el, 'uiPop'); },
     pulse(el){ replayClass(el, 'uiPulse'); },
