@@ -144,6 +144,8 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Woche in den Kalender** (`#weekIcs`): .ics mit „Kochen: …“ von anfangen bis Essenszeit, Vorlauf als eigener Termin, Reste kurz vorm Essen.
 - **Zuletzt entfernt** (`kochbuch.ui.shopGone`, 24 Std, 40): `setList()` merkt Verschwundenes, unter der Liste zum Zurückholen.
 - **Wischen nach rechts** auf offenen Artikeln = +1 Packung (`plusOne()`, Größe aus `PACKS`) bzw. +1, mit Rückgängig.
+- **Woche wischen** (Dez. 2026, Wunsch des Besitzers): auf `#weekDays` nach links/rechts wischen = nächste/vorige Woche (`goWeek()` in plan.js, auch
+  für die Pfeile; Liste folgt dem Finger, neue Woche gleitet herein). Nicht ab dem linken Rand (24 px, Zurück-Geste) und nicht beim Ziehen eines Gerichts.
 - **Plan-Vorlagen** (`kochbuch.ui.planTpl`, im Blatt „Woche füllen“): Woche speichern, „Einsetzen“ füllt nur freie Tage ab heute nach Wochentag.
 
 ## Finden (Dez. 2026, 100er-Liste E)
