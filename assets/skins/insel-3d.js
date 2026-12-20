@@ -1,6 +1,9 @@
 // Die Insel – 3D-Kopf (Dez. 2026, vierte Fassung): Strand in der Abenddämmerung mit dem Rumpf eines abgestürzten Flugzeugs, abgerissener
 // Tragfläche und Triebwerk im Sand, Palmen, die sich im Wind wiegen, ein Lagerfeuer mit Funken, dahinter dunkler Dschungel und das
 // bewegte Meer, in dem sich der letzte Himmelsstreifen spiegelt. Die Kamera gleitet langsam am Wrack entlang. Three.js r170.
+// Dez. 2026 (100er-Liste J95): Regeln aus Lemo-Opuscar „lowpoly-island“ (MIT, github.com/lemomo-ai/lemo-opuscar, styles/lowpoly-island/STYLE.md):
+// alles flach schattiert (Facetten statt glatter Flächen), Meer aus Dreiecken, die einzeln glitzern (Normalen aus dem Shader, darum keine
+// computeVertexNormals() je Bild mehr), Dschungel aus Ikosaedern ohne Unterteilung, Trümmer mit leicht gestreuter Helligkeit.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
 
@@ -38,8 +41,9 @@ export function create(canvas){
   const r = rng(29);
 
   // Meer: bewegte Wellen (Vertex-Verschiebung), spiegelt den Himmel über die Umgebung
-  const seaGeo = new THREE.PlaneGeometry(400, 200, 160, 80); seaGeo.rotateX(-Math.PI / 2);
-  const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: 0x1E3A50, metalness: .6, roughness: .18 })); sea.position.set(0, -.2, -100); scene.add(sea);
+  const seaGeo = new THREE.PlaneGeometry(400, 200, 110, 55); seaGeo.rotateX(-Math.PI / 2);
+  // nicht zu glatt, sonst blitzen die Facetten weiß (STYLE.md)
+  const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: 0x1E3A50, metalness: .35, roughness: .38, flatShading: true })); sea.position.set(0, -.2, -100); scene.add(sea);
   const seaBase = seaGeo.attributes.position.array.slice();
   // Sonnenglitzern auf dem Wasser
   const glint = new THREE.Mesh(new THREE.PlaneGeometry(14, 120), new THREE.MeshBasicMaterial({ map: dotTex("rgba(255,200,130,.55)", "rgba(255,170,90,0)"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -68,7 +72,7 @@ export function create(canvas){
   const eng = new THREE.Mesh(new THREE.CylinderGeometry(.9, .75, 2.8, 28), hull); eng.rotation.z = Math.PI / 2; eng.position.set(-1.2, -2, -4); eng.castShadow = true; plane.add(eng);
   const engIn = new THREE.Mesh(new THREE.CircleGeometry(.75, 28), darkM); engIn.rotation.y = -Math.PI / 2; engIn.position.set(-2.62, -2, -4); plane.add(engIn);
   // Trümmer und Koffer im Sand
-  for(let i = 0; i < 22; i++){ const d = new THREE.Mesh(new THREE.BoxGeometry(.3 + r() * 1.2, .1 + r() * .5, .3 + r() * .8), i % 3 ? hull : new THREE.MeshStandardMaterial({ color: [0x6a2a1a, 0x2a3a5a, 0x3a3a2a][i % 3], roughness: .8 })); d.position.set(-8 + r() * 22, -.4, -8 + r() * 12); d.rotation.set(r(), r() * 3, r() * .3); d.castShadow = true; scene.add(d); }
+  for(let i = 0; i < 22; i++){ const d = new THREE.Mesh(new THREE.BoxGeometry(.3 + r() * 1.2, .1 + r() * .5, .3 + r() * .8), i % 3 ? hull : new THREE.MeshStandardMaterial({ color: new THREE.Color([0x6a2a1a, 0x2a3a5a, 0x3a3a2a][i % 3]).offsetHSL(0, 0, (r() - .5) * .06), roughness: .8 })); d.position.set(-8 + r() * 22, -.4, -8 + r() * 12); d.rotation.set(r(), r() * 3, r() * .3); d.castShadow = true; scene.add(d); }
 
   // Palmen
   const trunkM = new THREE.MeshStandardMaterial({ color: 0x5A4430, roughness: .95 }), leafM = new THREE.MeshStandardMaterial({ color: 0x1E3A22, roughness: .8, side: THREE.DoubleSide });
@@ -78,14 +82,14 @@ export function create(canvas){
     const g = new THREE.Group(); g.position.set(x, -.5, z); scene.add(g);
     const pts = []; for(let k = 0; k <= 10; k++){ const u = k / 10; pts.push(new THREE.Vector3(Math.sin(u * 1.4) * lean * h * .4, u * h, 0)); }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const tr = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, .22, 8), trunkM); tr.castShadow = true; g.add(tr);
+    const tr = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, .22, 6), trunkM); tr.castShadow = true; g.add(tr);
     const top = new THREE.Group(); top.position.copy(pts[10]); g.add(top);
     for(let k = 0; k < 11; k++){ const f = new THREE.Mesh(frondGeo, leafM); f.rotation.y = k / 11 * TAU + r() * .3; f.rotation.z = .25 + r() * .3; f.castShadow = true; top.add(f); }
     palms.push({ top, ph: r() * TAU });
   });
   // Dschungel dahinter: dunkle, unregelmäßige Hügel
   const jung = new THREE.MeshStandardMaterial({ color: 0x0E1E12, roughness: 1 });
-  for(let i = 0; i < 30; i++){ const b = new THREE.Mesh(new THREE.IcosahedronGeometry(3 + r() * 5, 1), jung); b.position.set(-60 + i * 4.2 + r() * 2, 1 + r() * 3, 26 + r() * 8); b.scale.y = .6 + r() * .8; scene.add(b); }
+  for(let i = 0; i < 30; i++){ const b = new THREE.Mesh(new THREE.IcosahedronGeometry(3 + r() * 5, 0), jung); b.position.set(-60 + i * 4.2 + r() * 2, 1 + r() * 3, 26 + r() * 8); b.scale.y = .6 + r() * .8; scene.add(b); }
 
   // Lagerfeuer mit Funken
   const fire = new THREE.Group(); fire.position.set(-3, -.4, 1.5); scene.add(fire);
@@ -95,6 +99,9 @@ export function create(canvas){
   const NS = 60, spos = new Float32Array(NS * 3), S = []; for(let i = 0; i < NS; i++) S.push({ y: r() * 2.5, x: (r() - .5) * .4, z: (r() - .5) * .4, v: .6 + r() });
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(spos, 3));
   const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: dotTex("rgba(255,200,120,1)", "rgba(255,120,40,0)"), size: .09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fire.add(sparks);
+
+  // Facetten-Look für alles Feste (Himmel, Funken, Flamme sind keine Standard-Materialien und bleiben weich)
+  scene.traverse((o)=>{ const m = o.material; if(m && m.isMeshStandardMaterial && !m.flatShading){ m.flatShading = true; m.needsUpdate = true; } });
 
   let W = 1, H = 1, mx = 0, my = 0;
   return {
@@ -107,7 +114,7 @@ export function create(canvas){
       camera.lookAt(-1 + a * 2, port ? 3.4 : 2.2, -10);
       const p = seaGeo.attributes.position.array;
       for(let i = 0; i < p.length; i += 3){ const x = seaBase[i], z = seaBase[i + 2]; p[i + 1] = Math.sin(x * .12 + T * .0011) * .25 + Math.sin(z * .2 - T * .0016) * .35 + Math.sin((x + z) * .4 + T * .002) * .08; }
-      seaGeo.attributes.position.needsUpdate = true; seaGeo.computeVertexNormals();
+      seaGeo.attributes.position.needsUpdate = true;   // flatShading: Normalen kommen aus dem Shader
       foam.material.opacity = .35 + Math.sin(T * .0016) * .2; foam.position.z = -23.5 + Math.sin(T * .0016) * .5;
       palms.forEach((pl)=>{ pl.top.rotation.z = Math.sin(T * .0012 + pl.ph) * .06; pl.top.rotation.x = Math.sin(T * .0009 + pl.ph) * .04; });
       flame.scale.set(1.5 + Math.sin(T * .02) * .15, 2.1 + Math.sin(T * .017) * .25, 1); fl.intensity = 13 + Math.sin(T * .023) * 3;

@@ -137,3 +137,6 @@ html.skin-boxengasse.bxList:not(#_x#_y) #recipeGrid .recipeMeta>:nth-child(n+2),
 /* ==== unslop-Durchgang Dez. 2026: Lesbarkeit (gemessen) ==== */
 /* Titel in der Rezeptliste nicht nach einer Zeile abschneiden („CHICKEN…“ sagte nichts) – zwei Zeilen */
 html.skin-boxengasse.bxList:not(#_x#_y#_z) #recipeGrid .recipeTitle{-webkit-line-clamp:2 !important;line-clamp:2;white-space:normal !important;hyphens:manual}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-boxengasse{--fontHead:-apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;--headWeight:800;--headCase:uppercase}

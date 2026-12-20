@@ -180,3 +180,6 @@ html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimer{background:#F2F2F0 
 html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimer :is(.cookTimerLabel,.cookTimerTime){color:#0B0B0C !important}
 html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBtn{background:rgba(11,11,12,.1) !important;color:#0B0B0C !important}
 html.skin-glasklar:not(#_x#_y#_z#_w) .cookOverlay .cookTimerBar{background:#0B0B0C !important}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-glasklar{--fontHead:"Skin Glas", -apple-system, Inter, sans-serif;--headWeight:850;--headCase:uppercase}

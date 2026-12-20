@@ -330,3 +330,6 @@ html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsStar{text-shadow:0 1px 8px rgba(5
 html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsCenter{text-shadow:0 2px 18px rgba(5,8,20,.85)}
 /* langes Gericht des Tages passt in die Breite (vorher lief „Hähnchengeschnetzeltes“ aus dem Bild) */
 html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsTitle{font-size:clamp(2rem,10vw,5rem);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;max-width:100%}
+
+/* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
+html.skin-zauberschule{--fontHead:"Skin Sternschrift", Georgia, serif;--headWeight:300;--headCase:none}

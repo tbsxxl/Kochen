@@ -229,6 +229,26 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Stillstand** (90): `node tools/still-check.js [url] [skin,…]` – jede Leinwand (auch 3D, Software-WebGL + `kochbuch.ui.cineForce = "1"`) zweimal im
   Abstand von 1,5 s, oben und unten; mit „Bewegung reduzieren“ darf sich nichts ändern (Dez. 2026: 23 Skins in Ordnung). Dauert ~5 Min, nicht im Check.
 
+## Skins und Gestaltung (Dez. 2026, 100er-Liste J)
+
+- **Pixel-Auflösen beim Skin-Wechsel** (91, `pixelSwap()` in `_layouts/default.html`): View Transition hält den alten Look, bis die neue Skin-CSS geladen
+  ist (höchstens 2,5 s), dann zerfällt er in 10 × 20 Blöcken (8 Masken-Stufen als SVG, `@keyframes pxOut`, 0,56 s, `html.pixelSwap`). Ohne Unterstützung oder
+  bei „Bewegung reduzieren“ sofort.
+- **Live-Vorschau** (92): langer Druck (oder Rechtsklick) auf eine Skin-Kachel öffnet `#skinPv` mit der echten Startseite im iframe (`/?skinPreview=<skin>`,
+  gilt nur im iframe, speichert nichts; Links/Knöpfe darin tun nichts), „Übernehmen“/„Zurück“/Escape. Antippen wählt weiter sofort. Dafür `_headers`
+  `X-Frame-Options: SAMEORIGIN` (vorher DENY – das hätte auch das eigene iframe gesperrt).
+- **Token-Schicht** (93): Farben neuer Bauteile aus `--bg/--surface/--text/--sub/--sub2/--leaf/--line/--fill/--onLeaf` (setzen alle Skins), Überschriften aus
+  `--fontHead/--headWeight/--headCase` (Standard in `styles.css`, je Skin ein Block „Token-Schicht“ am Ende der Datei, Werte aus den gerenderten Abschnittstiteln).
+  Neue Überschriften: Klasse `.skHead` oder in die `:where(…)`-Liste am Ende von `styles.css` – dann **keine** eigene `font-weight` setzen. Die alten
+  Überschreibe-Ketten der Skins bleiben (Umbau wäre reines Risiko).
+- **Ein Bauteil in allen Skins** (94): `node tools/skin-shot.js <seite> <selektor> [ausgabe.png] [--click …] [--dark]` → Kontaktbogen der 23 Skins.
+- **Lemo-Opuscar-Regeln für drei 3D-Köpfe** (95, `/home/user/lemomo-ai/lemo-opuscar`, MIT): Insel = „lowpoly-island“ (alles `flatShading`, Facetten-Meer ohne
+  `computeVertexNormals()` je Bild, Ikosaeder-Dschungel), Akte = „dark-documentary“ (`scan()` in akte-3d.js: der Leuchtturmstrahl tastet die Insel ab – Front,
+  Nachglühen, Höhenlinien-Echo in Kaltblau, kalter Saum; warm nur Lampe/Fenster), Brigade = „precise-mechanism“ (`cel()` MeshToonMaterial mit 3 Stufen,
+  `outline()` = Kanten in der eigenen Farbe × 0,52 + 28 % Tinte; Fotos unverändert).
+- **Farbwelt „Nach Jahreszeit“** (96, `kochbuch.ui.stdColor = "saison"`): `KOCHBUCH_SEASON_STD()` – Dez–Feb Mokka, Mär–Mai Basilikum, Jun–Aug Petrol & Schwefel,
+  Sep–Nov Bordeaux; `KOCHBUCH_STD_PICK()` = gespeicherte Wahl, `KOCHBUCH_STD()` = aufgelöste Farbwelt.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
