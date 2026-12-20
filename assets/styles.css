@@ -4900,7 +4900,8 @@ html:not(.skin):not(.retro) body.hasNowCooking .nowCooking{
   bottom:calc(max(10px, calc(env(safe-area-inset-bottom) - 6px)) + 70px);
   border-radius:22px 22px 0 0;transform-origin:50% 100%;
   box-shadow:0 -10px 24px -14px rgba(0,0,0,.22);border-bottom:.5px solid var(--glassLine, rgba(0,0,0,.08))}
-html:not(.skin):not(.retro) body.hasNowCooking:has(.nowCooking:not([hidden])) .bottomRail{border-radius:0 0 35px 35px}
+/* Kapsel ausgeblendet („Weiterkochen“ bzw. Timer-Karte auf der Startseite) → Leiste behält ihre runde Form */
+html:not(.skin):not(.retro) body.hasNowCooking:not(.continueVisible):not(.homeTimerVisible):has(.nowCooking:not([hidden])) .bottomRail{border-radius:0 0 35px 35px}
 html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:translate3d(0,14.2px,0) scale(.88)}
 html:not(.skin):not(.retro) body.hasNowCooking .nowCookingBar{left:16px;right:16px}
 @media (prefers-reduced-motion: reduce){ html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:none} }
@@ -4937,3 +4938,7 @@ html:not(.skin):not(.retro) :is(.planAdd, .hmLink, .pillToggle, .fzPrepLink) :is
 html:not(.skin):not(.retro) :is(.btn, .spCal) > :is(.ico, .ico *){stroke-width:2.3}
 html:not(.skin):not(.retro) .cookNavBtn :is(.ico, .ico *){stroke-width:2.5}
 html:not(.skin):not(.retro) :is(.kvIcon svg, .kvIcon svg *, .startPlan .spIco, .startPlan .spIco *){stroke-width:1.9}
+/* Kartenflächen (--surface/--surface2) waren in allen Farbwelten basilikum-grünlich (#F4F6F4/#E8EDE9) – fiel z. B. bei „Weiterkochen“ auf Bordeaux
+   auf. In den anderen Farbwelten neutral mit einem Hauch der eigenen Farbe (hell; dunkel sind sie schon neutral). */
+html[data-std]:not([data-std="basilikum"]):not([data-theme="dark"]):not(.skin):not(.retro){
+  --surface:color-mix(in oklch, var(--sF) 4%, #F6F6F5);--surface2:color-mix(in oklch, var(--sF) 7%, #ECECEA)}
