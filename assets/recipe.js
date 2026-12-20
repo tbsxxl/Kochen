@@ -102,7 +102,8 @@
   // Vegetarische Fassung (Dez. 2026, 100er-Liste C31): Rezepte ohne eigene Varianten, deren Fleisch sich 1 : 1 tauschen lässt
   // (Hähnchen → Tofu, Hack → veganes Hack, Speck → Räuchertofu, Fleischbrühe → Gemüsebrühe …), bekommen „Fassung: Wie im Rezept · Vegetarisch“.
   // Die Schritte bleiben (der Hinweis sagt, was man anders macht); Liste, Nährwerte, Preis und Kochmodus nehmen die getauschten Zutaten.
-  if(!Array.isArray(data.variants) || !data.variants.length){
+  // Front Matter `vegetarian: false` schaltet sie ab (20er-Liste 9: wo das Fleisch das Gericht ist – Oyakodon heißt „Eltern und Kind“ = Huhn und Ei)
+  if((!Array.isArray(data.variants) || !data.variants.length) && !data.noVeg){
     const cats = [data.category, ...(data.categories || [])].join("|");
     const VSWAP = [
       [/^(hähnchen|chicken|huhn|pute)(?!.*(flügel|wings|keule|schenkel|ganz))/i, "fester Tofu", "Tofu trocken tupfen, in Stücke schneiden und rundum 6–8 Min knusprig braten – kürzer als Hähnchen."],

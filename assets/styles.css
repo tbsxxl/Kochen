@@ -1406,6 +1406,12 @@ body{font-feature-settings:normal;letter-spacing:-.003em}
   transition:opacity .2s var(--easeIn), transform .26s var(--easeIn);
 }
 .navCompact.show{opacity:1;transform:translate3d(-50%,0,0);transition:opacity .28s var(--easeSheet), transform .45s var(--easeSheet)}
+/* 20er-Liste 4: Fläche hinter Titelleiste und Zurück-Taste (utils.js bindCompactTitle), läuft nach unten weich aus */
+.navShade{display:none}
+html:not(.skin):not(.retro) .navShade{display:block;position:fixed;z-index:60;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 62px);pointer-events:none;
+  background:linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 18px), color-mix(in srgb, var(--bg) 0%, transparent));opacity:0;transition:opacity .2s var(--easeIn)}
+html:not(.skin):not(.retro) .navShade.show{opacity:1;transition:opacity .28s var(--easeSheet)}
+html:not(.skin):not(.retro):has(.cookOverlay.open) .navShade,html.sheetOpen:not(.skin):not(.retro) .navShade{opacity:0}
 
 /* Schwebende Tab-Leiste (Kapsel aus Glas) */
 .bottomRail{
@@ -3372,9 +3378,13 @@ html.skin-insel .worldClock.wcIdle:not(#_x#_y){padding:4px 0 !important}
 /* break-ui: fünf Timer gleichzeitig verdeckten im Kochmodus den Inhalt → Leiste höchstens gut zwei Zeilen hoch, der Rest scrollt */
 .cookTimers{max-height:156px;overflow-y:auto;overscroll-behavior:contain;flex:none}
 /* Kapsel: die Restzeit wird nie gekürzt; Endzeit, „(+n)“ und „Schritt n von m“ weichen zuerst, dann der Name */
-.nowCookingSub{display:flex;flex:0 3 auto;min-width:auto;overflow:hidden}
+/* 20er-Liste 3: vorher war .nowCookingSub ein Scroll-Container mit min-width:auto (= 0) und schrumpfte bis auf nichts
+   („Schritt 3 von ´“, mit Timer sogar die Restzeit weg). Jetzt: der erste Teil (Restzeit bzw. „Schritt n von m“) ist die
+   Mindestbreite, der Name weicht, und der Rest (.ncRest, contain = keine Eigenbreite) füllt nur den freien Platz. */
+.nowCookingSub{display:flex;flex:1 1 auto;min-width:min-content;overflow:hidden}
 .nowCookingSub .ncTime{flex:none;white-space:nowrap}
-.nowCookingSub .ncRest{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.nowCookingSub .ncRest{flex:1 1 auto;min-width:0;contain:inline-size;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.nowCookingTitle{flex:0 1 auto}
 .nowCookingTitle{min-width:4ch}
 .cookTimers > *{flex:none}
 @media (min-width:768px){ .cookTimers{max-height:none;overflow:visible} }
@@ -3726,18 +3736,30 @@ html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:var(--sLD,#7EC48A)}
    Vorratscheck, Fertig-Moment, Wochenplan ziehen, Fotofarbe, Startseite nach Tageszeit. Gilt in allen Skins über die Tokens;
    die Skins können es am Ende ihrer Datei umfärben.
    ========================================================================== */
-.startPlan{margin:16px 0 4px;padding:12px 14px;border-radius:16px;background:var(--fill);max-width:560px}
+.startPlan{margin:10px 0 4px;max-width:560px}
+/* 20er-Liste 1 + 5: zugeklappt ein Satz in einer ruhigen Zeile, aufgeklappt die Fläche mit Essenszeit und Zeitpunkten */
+.startPlan .spSum{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;color:var(--text);font-size:var(--fs16, 1rem);line-height:1.3}
+.startPlan .spSum::-webkit-details-marker{display:none}
+.startPlan .spSent{flex:1;min-width:0}
+.startPlan .spSent b{font-weight:700;color:var(--leaf)}
+.startPlan .spEatTxt{color:var(--sub)}
+.startPlan .spIco{width:18px;height:18px;flex:none;color:var(--sub)}
+.startPlan .spChev{width:18px;height:18px;flex:none;color:var(--sub);transition:transform .2s var(--ease)}
+.startPlan .spBox[open] .spChev{transform:rotate(180deg)}
+.startPlan .spSum:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:8px}
+.startPlan .spBody{margin-top:6px;padding:12px 14px;border-radius:16px;background:var(--fill)}
 .startPlan .spHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .startPlan .spLbl{font-weight:600;color:var(--text)}
 .startPlan .spEat{font:600 1rem/1 var(--fontUi, system-ui);font-variant-numeric:tabular-nums;color:var(--leaf);background:var(--bg);
   border:0;border-radius:999px;min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .startPlan .spList{list-style:none;margin:8px 0 0;padding:0}
-.startPlan .spList li{display:flex;gap:14px;align-items:baseline;min-height:32px;padding:4px 0;color:var(--sub)}
-.startPlan .spTime{min-width:4.6em;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.startPlan .spList li{display:flex;gap:10px;align-items:baseline;min-height:32px;padding:4px 0;color:var(--sub)}
+.startPlan .spTime{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .startPlan .spMain .spTime,.startPlan .spMain .spWhat{color:var(--leaf);font-weight:700}
 .startPlan .spCal{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 -6px -2px;padding:0 4px;border:0;background:none;
   color:var(--leaf);font:600 .9375rem var(--fontUi, system-ui);cursor:pointer}
 .startPlan .spCal .ico{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){ .startPlan .spChev{transition:none} }
 /* Vorratscheck-Blatt: Liste scrollt, Knopf bleibt sichtbar */
 .pantrySheetBody #pantryList{max-height:min(58vh,520px);overflow:auto;overscroll-behavior:contain}
 .pantrySheetBody .pantryAdd{margin-top:14px}
@@ -4206,7 +4228,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .ckWhileBtn{border-top-color:rgba
    54) Dritte Ideenliste (Dez. 2026): Ich habe noch …, Einkaufen nach Tagen, Woche als Bild, Schnell-Timer, Wünsche
    ========================================================= */
 /* „Ich habe noch …“ über den Zutaten (wie „Fehlt etwas?“) */
-.haveBox{margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.haveBox{margin:10px 0 0;border-top:1px solid var(--line);padding-top:4px}
 .haveSum{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--leaf);list-style:none}
 .haveSum::-webkit-details-marker{display:none}
 .haveSum::after{content:"";width:.5rem;height:.5rem;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease, ease)}
@@ -4842,3 +4864,29 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .fridgeList li{padding:0 12px}
 .adaptBody{display:flex;flex-direction:column;gap:10px}
 .aiHint{margin:6px 4px 0;font-size:var(--fs14)}
+
+/* ==========================================================================
+   66. 20er-Liste (Dez. 2026, Besitzer: „Alle“), Rezeptseite im Standard-Look
+   6  Zutaten nicht als Karte in der Karte: die Liste hat im Zutaten-Teil keine eigene Fläche
+   7  Umschalter „Zutaten | Zubereitung“: grauer Kanal, aktiver Teil weiß mit Schatten (vorher fast weiß auf weiß)
+   8  Ein Grund: --pageBg = Seitenfarbe (mit Fotofarbe); der getönte Kopf läuft in sie aus, Umschalter-Fläche,
+      Titel-Fläche (.navShade) und Karten richten sich danach (vorher harte Kante unter den Kapseln, grünliche Karten)
+   ========================================================================== */
+html:not(.skin):not(.retro) body.layout-recipe{--pageBg:var(--bg)}
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{--pageBg:color-mix(in srgb, var(--photo) 9%, var(--bg));background:var(--pageBg)}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint{--pageBg:color-mix(in srgb, var(--photo) 14%, #000);background:var(--pageBg)}
+html:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--photo) 11%, var(--surface)) 0, var(--pageBg) 100%)}
+html[data-theme="dark"]:not(.skin):not(.retro) body.layout-recipe.hasPhotoTint .recipePageBody{
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--photo) 16%, var(--surface)) 0, var(--pageBg) 100%)}
+html:not(.skin):not(.retro) .recipeSegWrap::before{background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, var(--pageBg, var(--bg)) calc(100% - 14px), transparent)}
+html:not(.skin):not(.retro) .navShade{background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, var(--pageBg, var(--bg)) calc(100% - 8px), transparent)}
+html:not(.skin):not(.retro) .recipeInnerCard{background:var(--bg)}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeInnerCard{background:color-mix(in srgb, var(--text) 7%, var(--pageBg, var(--bg)))}
+html:not(.skin):not(.retro) #ingPane #ingredientsGroup{background:transparent;box-shadow:none;border-radius:0}
+html:not(.skin):not(.retro) .recipeSeg{background:color-mix(in srgb, var(--text) 8%, var(--pageBg, var(--bg)));border-color:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html:not(.skin):not(.retro) .recipeSeg .segBtn{color:var(--sub)}
+html:not(.skin):not(.retro) .recipeSeg .segBtn.active{color:var(--text);background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05)}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg{background:color-mix(in srgb, var(--text) 12%, var(--pageBg, var(--bg)))}
+html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg .segBtn.active{background:color-mix(in srgb, var(--text) 26%, var(--pageBg, var(--bg)));box-shadow:0 1px 3px rgba(0,0,0,.4)}

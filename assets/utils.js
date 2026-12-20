@@ -1253,9 +1253,15 @@
     bar.setAttribute('aria-hidden', 'true');
     bar.textContent = big.classList.contains('homeGreetingTitle') ? (document.querySelector('.brandWordmark')?.textContent || '') : big.textContent.trim();
     document.body.appendChild(bar);
+    // 20er-Liste 4: ruhige Fläche hinter Zurück-Taste und Titel (sonst lief Text halb durchsichtig dahinter durch; nur Standard-Look, CSS)
+    const shade = document.createElement('div');
+    shade.className = 'navShade';
+    shade.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(shade);
     new IntersectionObserver(([e])=>{
       const show = !e.isIntersecting && e.boundingClientRect.top < 0;
       bar.classList.toggle('show', show);
+      shade.classList.toggle('show', show);
     }, { rootMargin: '-40px 0px 0px 0px' }).observe(
       // Seiten mit grünem Feld: die kleine Leiste erst zeigen, wenn das ganze Feld (inkl. Suche/Schnellknöpfe) weggescrollt ist
       document.body.classList.contains('fieldPage') ? (document.querySelector('.homeQuick, .pageTitleBlock') || big) : big);

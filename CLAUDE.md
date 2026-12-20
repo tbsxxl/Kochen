@@ -260,6 +260,18 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   (nur Wörter aus „gebraucht“) und `missing`; Blatt `#fridgeSheet` mit Häkchen → „Auf die Liste“ (mit Rückgängig).
 - **Kochjahr in einem Absatz** (100, `aiYear()`/`YEAR_PROMPT`, Karte `.yrAi` in year.js): nur die Zahlen der Seite gehen hin, Text gemerkt in `kochbuch.ui.yearText` (je Jahr + Anzahl).
 
+## 20er-Liste (Dez. 2026, Besitzer: „Alle“; Abschnitt 66 in `styles.css`)
+
+- **Rezeptseite kürzer bis zu den Zutaten** (1): Zeitplan zugeklappt als ein Satz „Anfangen um 18:45 · Essen um 19:00“ (`<details class="spBox">`,
+  start-plan.js; offen/zu in `kochbuch.ui.spOpen`), „Ich habe noch …“ steht unter der Zutatenliste.
+- **Kapsel „Kochen läuft“** (3): `.nowCookingSub` war ein Scroll-Container mit `min-width:auto` (= 0) und schrumpfte bis auf nichts. Jetzt ist der
+  erste Teil (Restzeit bzw. „Schritt n von m“) die Mindestbreite, `.ncRest` hat `contain:inline-size` und füllt nur freien Platz, der Name weicht.
+- **Titel-Fläche** (4): `.navShade` (utils.js `bindCompactTitle()`, nur Standard-Look) liegt hinter Zurück-Taste und Titelkapsel, sobald der große Titel weg ist.
+- **Ein Grund** (8): `--pageBg` auf `body.layout-recipe` (mit Fotofarbe); Kopf-Verlauf läuft in sie aus, Umschalter-Fläche, `.navShade` und Karten richten sich
+  danach. Zutaten-Teil ohne Karte in der Karte (6), Umschalter grauer Kanal + weiße Markierung (7).
+- **Vegetarische Fassung abschalten** (9): Front Matter `vegetarian: false` (Worker/upload.js reichen es beim Bearbeiten durch) – gesetzt bei Oyakodon,
+  Chipotle-Honig-Hähnchen, Hähnchenbrust in Pfefferrahmsoße, beiden Marry Me Chicken und Aprikosen-Hähnchen (ganzes Fleisch ist das Gericht).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

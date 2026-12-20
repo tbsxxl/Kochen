@@ -9,6 +9,7 @@ categories: ["Schnell"]
 tags: ["ofen"]
 time: "ca. 30 Min"
 image: /recipes/images/aprikosen-haehnchen-vom-blech-mvwdtyd4.jpg
+vegetarian: false
 servings: 2
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet" }

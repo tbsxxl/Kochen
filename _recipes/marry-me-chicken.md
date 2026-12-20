@@ -8,6 +8,7 @@ categories: ["Amerikanisch"]
 tags: ["high-protein"]
 time: "30–40 Min"
 image: /recipes/images/marry-me-chicken-mxs1d5ck.jpg
+vegetarian: false
 servings: 2
 ingredients:
   - { qty: 350, unit: "g", item: "Hähnchenbrustfilet (2 Stück)" }
