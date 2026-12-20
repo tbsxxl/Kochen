@@ -1451,7 +1451,39 @@
       }else{ main.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; main.style.transform = ""; setTimeout(()=>{ main.style.transition = ""; }, 320); }
     });
   }
-  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack();
+  // Funktions-Inventur (20er-Liste 10): zählt nur auf diesem Gerät, welche Seiten und Bedienelemente benutzt werden – Kennungen (id/data-use,
+  // Seitentyp), keine Inhalte, nichts geht an den Server. Konto → „Nutzung auf diesem Gerät“ zeigt und kopiert die Liste.
+  const USE_KEY = "kochbuch.ui.usage";
+  const usePath = (p)=> p.replace(/^\/rezepte\/[^/]+\/?$/, "/rezepte/*").replace(/\/+$/, "/") || "/";
+  function useCount(k, label){
+    if(!k) return;
+    try{
+      const u = JSON.parse(localStorage.getItem(USE_KEY) || "null") || { since: Date.now(), c: {} };
+      if(!u.c[k] && Object.keys(u.c).length >= 500) return;
+      const e = u.c[k] || (u.c[k] = [0, 0, ""]);
+      e[0]++; e[1] = Date.now(); if(label && !e[2]) e[2] = label;
+      localStorage.setItem(USE_KEY, JSON.stringify(u));
+    }catch{}
+  }
+  function bindUsage(){
+    useCount("seite " + usePath(location.pathname));
+    document.addEventListener("click", (ev)=>{
+      const el = ev.target.closest?.("button, a, summary, [role=button], [role=switch], [role=tab], [role=radio], [role=menuitem]");
+      if(!el || el.closest(".skinPv")) return;
+      let k = el.dataset.use || el.id || "";
+      if(!k && el.tagName === "A" && el.origin === location.origin) k = "link " + usePath(el.pathname) + (el.closest(".bottomRail") ? " (Tab)" : "");
+      if(!k){ const c = (el.getAttribute("class") || "").split(/\s+/).find((x)=> x && !/^(pressable|active|is[A-Z]|btn$|chip$)/.test(x)); if(c) k = "." + c; }
+      if(!k) return;
+      // Beschriftung nur bei Elementen mit fester Kennung (deren Text ist eine Beschriftung, kein Inhalt wie ein Rezeptname)
+      const label = el.id || el.dataset.use ? (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      useCount(k, label);
+    }, { capture: true, passive: true });
+  }
+  window.KOCHBUCH_USAGE = {
+    get(){ try{ return JSON.parse(localStorage.getItem(USE_KEY) || "null") || { since: Date.now(), c: {} }; }catch{ return { since: Date.now(), c: {} }; } },
+    reset(){ try{ localStorage.removeItem(USE_KEY); }catch{} }
+  };
+  function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack(); bindUsage();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

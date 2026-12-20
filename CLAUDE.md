@@ -269,6 +269,11 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
 - **Titel-Fläche** (4): `.navShade` (utils.js `bindCompactTitle()`, nur Standard-Look) liegt hinter Zurück-Taste und Titelkapsel, sobald der große Titel weg ist.
 - **Ein Grund** (8): `--pageBg` auf `body.layout-recipe` (mit Fotofarbe); Kopf-Verlauf läuft in sie aus, Umschalter-Fläche, `.navShade` und Karten richten sich
   danach. Zutaten-Teil ohne Karte in der Karte (6), Umschalter grauer Kanal + weiße Markierung (7).
+- **Kapsel und Tab-Leiste als ein Block** (2, nur Standard-Look): `.nowCooking` sitzt ohne Lücke auf der Leiste (oben rund, Leiste unten rund), schrumpft beim
+  Runterscrollen mit (`translate 14,2 px + scale .88`, Ursprung unten = Oberkante der verkleinerten Leiste). Leistenhöhe 70 px ist dabei fest eingerechnet.
+- **Funktions-Inventur** (10): `bindUsage()` in utils.js zählt je Gerät Seiten (`seite /rezepte/*`) und Klicks auf Bedienelemente (id, `data-use`, Link-Ziel
+  oder erste Klasse) in `kochbuch.ui.usage` (`{ since, c: { key: [n, zuletzt, Beschriftung] } }`, höchstens 500 Kennungen, Beschriftung nur bei id/`data-use`).
+  Konto → „Nutzung auf diesem Gerät“ (Besitzer) mit Kopieren/Neu anfangen. Nach ein paar Wochen die Liste vom Besitzer holen und Unbenutztes vorschlagen.
 - **Vegetarische Fassung abschalten** (9): Front Matter `vegetarian: false` (Worker/upload.js reichen es beim Bearbeiten durch) – gesetzt bei Oyakodon,
   Chipotle-Honig-Hähnchen, Hähnchenbrust in Pfefferrahmsoße, beiden Marry Me Chicken und Aprikosen-Hähnchen (ganzes Fleisch ist das Gericht).
 

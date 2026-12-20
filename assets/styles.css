@@ -4890,3 +4890,13 @@ html:not(.skin):not(.retro) .recipeSeg .segBtn{color:var(--sub)}
 html:not(.skin):not(.retro) .recipeSeg .segBtn.active{color:var(--text);background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05)}
 html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg{background:color-mix(in srgb, var(--text) 12%, var(--pageBg, var(--bg)))}
 html[data-theme="dark"]:not(.skin):not(.retro) .recipeSeg .segBtn.active{background:color-mix(in srgb, var(--text) 26%, var(--pageBg, var(--bg)));box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* 2  Kapsel „Kochen läuft“ und Tab-Leiste als ein Block (wie der Mini-Player in Apple Music): keine Lücke, gemeinsame Kante,
+      eine Fläche, die beim Runterscrollen zusammen schrumpft (Leiste: scale .88 um die Mitte + 10 px → Oberkante +14,2 px) */
+html:not(.skin):not(.retro) body.hasNowCooking .nowCooking{
+  bottom:calc(max(10px, calc(env(safe-area-inset-bottom) - 6px)) + 70px);
+  border-radius:22px 22px 0 0;transform-origin:50% 100%;
+  box-shadow:0 -10px 24px -14px rgba(0,0,0,.22);border-bottom:.5px solid var(--glassLine, rgba(0,0,0,.08))}
+html:not(.skin):not(.retro) body.hasNowCooking:has(.nowCooking:not([hidden])) .bottomRail{border-radius:0 0 35px 35px}
+html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:translate3d(0,14.2px,0) scale(.88)}
+html:not(.skin):not(.retro) body.hasNowCooking .nowCookingBar{left:16px;right:16px}
+@media (prefers-reduced-motion: reduce){ html.tabbarMin:not(.skin):not(.retro) body.hasNowCooking .nowCooking{transform:none} }
