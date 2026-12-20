@@ -85,23 +85,10 @@ assert.equal(bl.data.backups.length, 4);
 assert.equal((await call("GET", "/api/backup?tag=" + bl.data.backups[0], { uid: "chef" })).status, 200);
 assert.equal((await call("GET", "/api/backup?tag=../x", { uid: "chef" })).status, 404);
 
-// --- Frag den Koch (/api/ask) ---
-const realFetch = globalThis.fetch; let sent = null, reply = { stop_reason: "end_turn", content: [{ type: "text", text: "Etwa **5 Min**, bis die Sauce glänzt." }] };
+// --- Claude-Mock für die KI-Helfer ---
+const realFetch = globalThis.fetch; let sent = null, reply = null;
 globalThis.fetch = async (url, init) => { if(String(url).startsWith("https://api.anthropic.com/")){ sent = JSON.parse(init.body); sent.headers = init.headers; return new Response(JSON.stringify(reply), { status: 200 }); } return realFetch(url, init); };
-const askBody = { question: "Wie lange noch rühren?", step: 1, recipe: { title: "Biergulasch", ingredients: ["1 kg Rindergulasch"], steps: ["Anbraten.", "Mit Bier ablöschen."] } };
-assert.equal((await call("POST", "/api/ask", { body: askBody, ip: "3.3.3.1" })).status, 401, "nur angemeldet");
-assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.2" })).status, 412, "ohne Schlüssel nicht eingerichtet");
 env.ANTHROPIC_API_KEY = "test";
-const ok = await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.3" });
-assert.equal(ok.status, 200); assert.equal(ok.data.answer, "Etwa 5 Min, bis die Soße glänzt.", "ohne Markdown, Soße statt Sauce");
-assert.equal(sent.model, "claude-opus-5-5"); assert.equal(sent.output_config.effort, "low"); assert.equal(sent.fallbacks, "default");
-assert.equal(sent.headers["anthropic-beta"], "server-side-fallback-2026-07-01");
-assert.match(sent.messages[0].content, /Gerade dran: Schritt 2\./); assert.match(sent.messages[0].content, /Frage: Wie lange noch rühren\?/);
-assert.equal((await call("POST", "/api/ask", { uid: "gast", body: { ...askBody, question: "x" }, ip: "3.3.3.4" })).status, 400, "leere Frage");
-reply = { stop_reason: "refusal", content: [] };
-assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.5" })).status, 422, "Ablehnung verständlich");
-put(`ask:gast:${new Date().toISOString().slice(0, 10)}`, "40");
-assert.equal((await call("POST", "/api/ask", { uid: "gast", body: askBody, ip: "3.3.3.6" })).status, 429, "Tageslimit");
 // --- Was koche ich mit … (/api/ideas) ---
 reply = { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ picks: [{ id: "/rezepte/dal/", why: "Linsen und Sauce passen.", missing: ["Kokosmilch"] }, { id: "/rezepte/erfunden/", why: "x", missing: [] }], idea: { title: "Linsensuppe", ingredients: ["200 g Linsen"], steps: ["Linsen kochen."] } }) }] };
 const ideasBody = { have: ["Linsen", "Zwiebel"], recipes: [{ id: "/rezepte/dal/", t: "Dal", i: ["Rote Linsen", "Kokosmilch"] }, { id: "javascript:alert(1)", t: "x", i: [] }] };
@@ -110,6 +97,8 @@ assert.equal((await call("POST", "/api/ideas", { uid: "gast", body: { have: [] ,
 const id1 = await call("POST", "/api/ideas", { uid: "gast", body: ideasBody, ip: "5.5.5.3" });
 assert.equal(id1.status, 200); assert.equal(id1.data.picks.length, 1, "nur Rezepte aus der Liste"); assert.equal(id1.data.picks[0].why, "Linsen und Soße passen.");
 assert.equal(id1.data.idea.title, "Linsensuppe"); assert.equal(sent.output_config.format.type, "json_schema");
+assert.equal(sent.model, "claude-opus-5-5"); assert.equal(sent.output_config.effort, "low"); assert.equal(sent.fallbacks, "default");
+assert.equal(sent.headers["anthropic-beta"], "server-side-fallback-2026-07-01");
 assert.doesNotMatch(sent.messages[0].content, /javascript/, "ungültige Rezept-ids fliegen raus");
 // --- Import ohne schema.org (F57) ---
 const page = `<html><head><meta property="og:title" content="x"></head><body><nav>Menü</nav><article><h1>Omas Gulasch</h1><p>${"Eine lange Geschichte. ".repeat(20)}</p><ul><li>1 kg Rindergulasch</li><li>2 Zwiebeln</li></ul><ol><li>Fleisch anbraten.</li></ol></article><script>var x=1</script></body></html>`;
@@ -171,4 +160,4 @@ const sh1 = await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.
 assert.equal(sh1.data.sent, 1, "andere Mitglieder werden benachrichtigt");
 assert.equal((await call("POST", "/api/household/shopping", { uid: "chef", ip: "4.4.4.3" })).data.sent, 0, "höchstens einmal je 30 Min");
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Frag den Koch, Ideen, Text-Import, Verlauf, Einkaufen-Meldung und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Ideen, Text-Import, Verlauf, Einkaufen-Meldung und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");
