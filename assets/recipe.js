@@ -1709,41 +1709,6 @@ const cookOverlay = $("#cookOverlay");
   }
   window.KOCHBUCH_OPENCOOK = openCook;
 
-  // „Frag den Koch“ (Dez. 2026, 100er-Liste C21): Frage zum aktuellen Schritt → /api/ask (Claude, 1–3 Sätze). Nur angemeldet;
-  // die Antwort gehört zu ihrem Schritt und verschwindet, sobald ein anderer Schritt dran ist.
-  const ckAsk = $("#ckAsk"), ckAskIn = $("#ckAskIn"), ckAskOut = $("#ckAskOut"), ckAskGo = $("#ckAskGo");
-  let askStep = null;
-  const loggedIn = ()=>{ try{ return !!JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); }catch{ return false; } };
-  const askSync = ()=>{
-    if(!ckAsk) return;
-    ckAsk.hidden = !loggedIn() || !steps.length;
-    const cur = prepMode ? -1 : stepIdx;
-    if(askStep !== null && askStep !== cur){ ckAskOut.textContent = ""; ckAskIn.value = ""; ckAsk.open = false; askStep = null; }
-  };
-  if(ckAsk){
-    new MutationObserver(askSync).observe($("#cookStepText") || document.body, { childList: true, characterData: true, subtree: true });
-    if(cookPrep) new MutationObserver(askSync).observe(cookPrep, { attributes: true, attributeFilter: ["hidden"] });
-    ckAsk.addEventListener("toggle", ()=>{ if(ckAsk.open) setTimeout(()=> ckAskIn.focus({ preventScroll: true }), 50); });
-    $("#ckAskForm").addEventListener("submit", async (ev)=>{
-      ev.preventDefault();
-      const q = ckAskIn.value.trim(); if(q.length < 3 || ckAskGo.disabled) return;
-      const cur = prepMode ? -1 : stepIdx;
-      const ings = scaledIngredients().filter((i)=> !i.section).map((i)=> [i.qty != null && i.qty !== "" ? U.roundSmart(Number(i.qty), i.unit) || i.qty : "", i.unit || "", i.item].join(" ").replace(/\s+/g, " ").trim());
-      ckAskGo.disabled = true; ckAskOut.classList.remove("isErr"); ckAskOut.textContent = "Der Koch überlegt …";
-      try{
-        const r = await fetch("/api/ask", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question: q, step: cur, recipe: { title: data.title, ingredients: ings, steps } }) });
-        const d = await r.json().catch(()=> ({}));
-        if(!r.ok) throw new Error(d.error || (r.status === 401 ? "Bitte zuerst unter Konto anmelden." : "Darauf gibt es gerade keine Antwort."));
-        ckAskOut.textContent = d.answer; askStep = cur;
-      }catch(e){
-        ckAskOut.classList.add("isErr");
-        ckAskOut.textContent = navigator.onLine === false ? "Offline – der Koch braucht eine Verbindung." : (e.message && !/fetch|load failed/i.test(e.message) ? e.message : "Keine Verbindung zum Koch. Bitte gleich noch einmal versuchen.");
-      }
-      ckAskGo.disabled = false;
-    });
-    askSync();
-  }
   function closeCook(){
     ckSaid = -1;
     try{ localStorage.removeItem(OPEN_KEY); }catch{}
@@ -1918,7 +1883,7 @@ const cookOverlay = $("#cookOverlay");
   document.addEventListener('keydown', (e)=>{
     if(!cookOverlay?.classList.contains('open')) return;
     if(e.key === 'Escape') closeCook();
-    // Pfeiltasten und „T“ nicht beim Tippen („Frag den Koch“) und nicht mit Sondertasten (H82)
+    // Pfeiltasten und „T“ nicht beim Tippen und nicht mit Sondertasten (H82)
     const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.key === 'ArrowRight') { stepIdx++; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }

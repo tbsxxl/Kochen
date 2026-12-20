@@ -100,8 +100,6 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 
 ## Kochen (Dez. 2026, 100er-Liste C)
 
-- **Frag den Koch** (`POST /api/ask`, `cookAsk()`/`ASK_PROMPT` im Worker): im Kochmodus `#ckAsk` (nur angemeldet), Frage + aktueller Schritt +
-  Rezept → Claude (gleiche Einstellungen wie der Foto-Import), 40 Fragen/Tag (`ask:<uid>:<datum>`), Antwort verschwindet beim Schrittwechsel.
 - **Kerntemperatur** (`CORE`/`coreHints()` in recipe.js): `.coreHint` beim letzten Brat-/Back-Schritt je Fleischsorte (Fleisch und Garen im selben
   Satz), `#cookCore` im Kochmodus. Nicht bei Schmor-/Suppen-/Süß-/Soßen-Kategorien, nicht wenn das Rezept selbst eine Kerntemperatur nennt,
   nicht in der vegetarischen Fassung. Hack nur bei Patties/Bällchen (krümeliges Hack im Ragù braucht keine).

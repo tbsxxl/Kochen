@@ -4629,17 +4629,6 @@ html:not(.skin):not(.retro) .uRow.isPressed{transform:scale(.985)}
 .errMsg{font:500 var(--fs14)/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
 /* A7 wöchentliche Sicherungen */
 .backupList .backupRow{display:flex;justify-content:space-between;align-items:center;min-height:44px}
-/* C21 „Frag den Koch“ im Kochmodus (Aussehen vom Aufklapper „Fehlt etwas?“ geerbt, darum in allen Skins passend) */
-.ckAsk{margin-top:18px}
-.ckAskForm{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
-.ckAskIn{flex:1;min-width:0;font-size:max(16px, 1rem);min-height:44px}
-.ckAskGo{flex:none;min-height:44px;padding:0 16px}
-.ckAskOut{margin:8px 0 4px;font-size:var(--fs16);line-height:1.45}
-.ckAskOut:empty{display:none}
-.ckAskOut.isErr{opacity:.8}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskOut{color:#fff}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskIn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
-html:not(.skin):not(.retro) .cookOverlay.ckNew .ckAskIn::placeholder{color:var(--sA,#BFE8CB);opacity:.75}
 /* C22 Kerntemperatur unter dem Schritt und im Kochmodus (wie die Fritteusen-Faustregel .afHint) */
 .coreHint{display:block;margin-top:6px;font-size:var(--fs14);color:var(--sub)}
 .cookCore{margin:10px 0 0;font-size:var(--fs16);opacity:.85}

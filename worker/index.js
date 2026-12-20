@@ -58,7 +58,7 @@ export default {
 // Ratenbegrenzung (Dez. 2026): je Isolat im Speicher, ohne KV-Schreibvorgänge (KV hat ein Tageslimit). Schützt Anmeldung,
 // Einladungen, Import und das Fehlerprotokoll vor Massenanfragen; normale Bedienung erreicht die Grenzen nie.
 const RATE = { "/api/auth/": [30, 60], "/api/invites": [10, 60], "/api/household/": [20, 60], "/api/import": [12, 60],
-  "/api/import-photo": [6, 60], "/api/log": [20, 60], "/api/suggestions": [10, 60], "/api/ask": [10, 60], "/api/ideas": [6, 60], "/api/ai/": [10, 60] };
+  "/api/import-photo": [6, 60], "/api/log": [20, 60], "/api/suggestions": [10, 60], "/api/ideas": [6, 60], "/api/ai/": [10, 60] };
 const RATE_HITS = new Map();
 function rateLimit(request, url){
   const p = url.pathname, m = request.method;
@@ -131,7 +131,6 @@ async function route(request, env, url){
   if(p === "/api/history" && m === "GET") return recipeHistory(request, env, url);
   if(p === "/api/import" && m === "POST") return recipeImport(request, env);
   if(p === "/api/import-photo" && m === "POST") return recipePhotoImport(request, env);
-  if(p === "/api/ask" && m === "POST") return cookAsk(request, env);
   if(p === "/api/reminders" && m === "POST") return reminderSettings(request, env);
   if(p === "/api/ical" && m === "POST") return icalToken(request, env, url);
   if(p === "/api/plan.ics" && m === "GET") return icalFeed(request, env, url);
@@ -781,54 +780,8 @@ Regeln:
 - tips: Tipps/Hinweise aus der Vorlage (oder leer).
 - category: die beste Hauptkategorie aus der Liste (Art des Gerichts, sonst Hauptzutat); categories: bis zu drei weitere passende aus derselben Liste.
 - Schreib Unleserliches nicht dazu, sondern lass es weg. Ist auf dem Foto kein Rezept, setze isRecipe auf false und lass die Felder leer.`;
-// „Frag den Koch“ (Dez. 2026, 100er-Liste C21): eine kurze Frage zum aktuellen Schritt im Kochmodus → 1–3 Sätze von Claude.
-// Nur angemeldet, höchstens 40 Fragen pro Profil und Tag (Kosten). Rezept und Schritt schickt das Gerät mit (es ist das eigene Rezept).
-const ASK_PROMPT = `Du bist ein erfahrener, ruhiger Koch und hilfst jemandem, der gerade nach einem Rezept kocht und das Handy mit
-mehligen Fingern hält. Antworte auf Deutsch in höchstens drei kurzen Sätzen, ohne Aufzählungen, ohne Markdown und ohne Einleitung.
-Beziehe dich auf das Rezept und den aktuellen Schritt. Nenne konkrete Zeiten, Temperaturen, Mengen und woran man etwas erkennt.
-Wenn etwas unsicher oder gefährlich ist (rohes Geflügel, Allergien, heißes Fett), sag das klar. Schreibe „Soße“ statt „Sauce“.
-Wenn die Frage nichts mit Kochen zu tun hat, sag freundlich, dass du nur beim Kochen hilfst.`;
-async function cookAsk(request, env){
-  const s = await requireSession(request, env);
-  if(!env.ANTHROPIC_API_KEY) fail("„Frag den Koch“ ist noch nicht eingerichtet.", 412);
-  const b = await readJson(request, 40_000);
-  const q = String(b.question || "").trim().slice(0, 400);
-  if(q.length < 3) fail("Bitte eine Frage eingeben.");
-  const r = b.recipe || {}, list = (x, n, m)=> (Array.isArray(x) ? x : []).slice(0, n).map((v)=> String(v || "").slice(0, m));
-  const title = String(r.title || "").slice(0, 120), ings = list(r.ingredients, 60, 160), steps = list(r.steps, 40, 900);
-  const idx = Math.max(-1, Math.min(steps.length - 1, Number(b.step) || 0));
-  const dayKey = `ask:${s.uid}:${new Date().toISOString().slice(0, 10)}`;
-  const used = Number(await env.KV.get(dayKey)) || 0;
-  if(used >= 40) fail("Für heute sind genug Fragen gestellt (40). Morgen geht es weiter.", 429);
-  await env.KV.put(dayKey, String(used + 1), { expirationTtl: 2 * 86400 });
-  const ctx = `Rezept: ${title}\nZutaten:\n${ings.map((x)=> "- " + x).join("\n")}\nSchritte:\n${steps.map((x, i)=> `${i + 1}. ${x}`).join("\n")}\n` +
-    (idx >= 0 ? `Gerade dran: Schritt ${idx + 1}.` : "Gerade dran: Vorbereiten.");
-  let res;
-  try{
-    res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21",
-        "anthropic-beta": "server-side-fallback-2026-07-01" },
-      body: JSON.stringify({
-        model: "claude-opus-5-5", max_tokens: 4000,
-        fallbacks: "default",                                   // bei einer Ablehnung durch Schutzfilter übernimmt ein anderes Modell
-        output_config: { effort: "low" },
-        system: ASK_PROMPT,
-        messages: [{ role: "user", content: `${ctx}\n\nFrage: ${q}` }]
-      })
-    });
-  }catch{ fail("Keine Verbindung zum Koch. Bitte gleich noch einmal versuchen.", 424); }
-  const out = await res.json().catch(() => null);
-  if(!res.ok || !out){ console.log("ask", res.status, JSON.stringify(out || {}).slice(0, 300)); fail(res.status === 429 || res.status === 529 ? "Der Koch ist gerade sehr beschäftigt. Bitte gleich noch einmal versuchen." : "Darauf gibt es gerade keine Antwort.", 424); }
-  if(out.stop_reason === "refusal") fail("Darauf kann ich hier nicht antworten.", 422);
-  const text = (out.content || []).filter((x)=> x.type === "text").map((x)=> x.text).join("").trim()
-    .replace(/[*_#`]/g, "").replace(/(\p{L}*?)([Ss])auce\b/gu, (m, pre, S)=> /worcester|worcestershire|hollandaise|sriracha|hoisin|tabasco/i.test(m) ? m : `${pre}${S === "S" && !pre ? "S" : "s"}oße`).slice(0, 900);
-  if(!text) fail("Darauf gibt es gerade keine Antwort.", 424);
-  return json({ answer: text, left: Math.max(0, 39 - used) });
-}
-
 // ---------- Gemeinsamer Claude-Aufruf für die KI-Helfer (Dez. 2026, 100er-Liste E50, F57, K97–100) ----------
-// Gleiche Einstellungen wie Foto-Import/„Frag den Koch“. Ein Tageskontingent für alle Helfer zusammen (`ai:<uid>:<datum>`, 40).
+// Gleiche Einstellungen wie der Foto-Import. Ein Tageskontingent für alle Helfer zusammen (`ai:<uid>:<datum>`, 40).
 // Antwort mit json_schema → geparstes Objekt. Fehler des Dienstes als 424 (nicht ≥ 500, sonst überschreibt der Fehler-Handler den Text).
 async function aiBudget(env, s, max = 40){
   const dayKey = `ai:${s.uid}:${new Date().toISOString().slice(0, 10)}`;
