@@ -13,7 +13,7 @@ ingredients:
   - { qty: 1000, unit: "g", item: "Weizenmehl Typ 00 (11–15 % Eiweiß)" }
   - { qty: 630, unit: "g", item: "Kaltes Wasser" }
   - { qty: 30, unit: "g", item: "Feines Meersalz" }
-  - { qty: 1, unit: "g", item: "Frische Hefe (oder 0,35 g Trockenhefe)" }
+  - { qty: 3, unit: "g", item: "Frische Hefe (oder 0,35 g Trockenhefe)" }
   - { section: "Tomatensoße" }
   - { qty: 400, unit: "g", item: "San-Marzano-Tomaten (Dose)" }
   - { qty: 1, unit: "TL", item: "Feines Salz" }
