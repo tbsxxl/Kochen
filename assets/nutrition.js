@@ -21,7 +21,7 @@
     [/pesto/, 450, 5, 0], [/tofu/, 150, 16, 200], [/miso/, 200, 12, 0], [/currypaste/, 110, 2, 0], [/dalsoße/, 100, 3, 0], [/kochcreme/, 150, 1, 0], [/salsa/, 35, 1.5, 0], [/trüffel/, 30, 6, 0],
     [/pommes/, 150, 2.5, 0], [/taco/, 470, 7, 12], [/stir fry|wokgemüse|gemüsemischung/, 30, 1.5, 0],
     [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|lasagne|fusilli|orzo|makkaroni|mie/, 355, 12, 0], [/gnocchi/, 150, 4, 0], [/reis|basmati|jasmin/, 350, 7, 0],
-    [/rote linsen|linsen/, 340, 24, 0], [/kichererbsen|bohnen/, 120, 7, 400], [/mehl|grieß/, 350, 10, 0], [/stärke/, 350, 0.5, 0], [/paniermehl|panko/, 370, 11, 0],
+    [/rote linsen|linsen/, 340, 24, 0], [/(kichererbsen|bohnen)[^,]*,?\s*(getrocknet|trocken)|getrocknete (kichererbsen|bohnen)/, 360, 20, 0], [/kichererbsen|bohnen/, 120, 7, 400], [/mehl|grieß/, 350, 10, 0], [/stärke/, 350, 0.5, 0], [/paniermehl|panko/, 370, 11, 0],
     [/brioche|bun|brötchen/, 280, 9, 70], [/baguette|ciabatta|brot|toast/, 260, 8.5, 40], [/tortilla|wrap/, 300, 8, 60], [/naan/, 290, 9, 90], [/bao/, 230, 7, 40],
     [/löffelbiskuit|biskuit/, 390, 8, 7], [/keks|cookie/, 480, 6, 0], [/schokolade/, 540, 6, 0], [/kakao/, 230, 20, 0], [/espresso|kaffee/, 2, 0.1, 0],
     [/cashew|mandel|erdnuss|walnuss|haselnuss|pinienkern|pistazie|nüsse/, 600, 20, 0], [/sesam/, 570, 18, 0], [/kokosraspel/, 660, 7, 0], [/rosinen|cranberr/, 300, 3, 0],
@@ -38,6 +38,7 @@
     const oil = /öl\b|öl$/.test(name);
     if(u === "g") return q; if(u === "kg") return q * 1000; if(u === "ml") return q; if(u === "l") return q * 1000; if(u === "cl") return q * 10;
     if(u === "el") return q * (oil ? 10 : 12); if(u === "tl") return q * (oil ? 4 : 4); if(u === "prise" || u === "prisen" || u === "msp") return 0;
+    if(/^stange/.test(u) && /sellerie/.test(name)) return q * 40;   // eine Stange Staudensellerie, nicht die ganze Staude
     if(PIECE[u] !== undefined) return q * (u.startsWith("zehe") ? 4 : u === "bund" || u === "handvoll" ? PIECE[u] : piece || PIECE[u]);
     if(!u || u === "stück" || u === "stk") return piece ? q * piece : null;
     return null;
@@ -46,12 +47,17 @@
     let kcal = 0, prot = 0, known = 0, all = 0; const miss = [], rows = [];
     let part = 1;   // Marinade/Panade: das meiste bleibt in der Schüssel
     for(const i of ings || []){
-      if(i && i.section){ part = /^(\S*marinade|\S*panade|(flüssige|trockene|knusprige) panade|panier|mehlmischung|zum wenden)/i.test(i.section) ? 0.35 : 1; continue; }
+      if(i && i.section){ part = /^(\S*marinade|\S*panade|(flüssige|trockene|knusprige) panade|panier|mehlmischung|zum wenden)/i.test(i.section) ? 0.35
+        : /dip|ranch|hot.?honey|zum (dippen|tunken)/i.test(i.section) ? 0.5 : 1; continue; }   // Dips: etwa die Hälfte wird gegessen
       if(!i || !i.item) continue;
       const name = String(i.item).toLowerCase().split(/\s(?:oder|zum|für)\s|\(/)[0];
       const q = typeof i.qty === "number" ? i.qty : Number(String(i.qty ?? "").replace(",", "."));
       const hit = T.find(([re])=> re.test(name));
       if(hit && hit[1] === 0){ continue; }
+      // Öl zum Ausbacken/Frittieren ohne Menge: etwa 10 g je Portion bleiben im Essen (Dez. 2026, vorher zählte es gar nicht)
+      if(hit && /öl\b|öl$/.test(name) && /frittier|ausback/.test(String(i.item).toLowerCase()) && String(i.qty ?? "").trim() === "" && servings > 0){
+        const gg = 10 * servings * part; kcal += hit[1] * gg / 100; prot += hit[2] * gg / 100; if(why) rows.push([i.item, Math.round(gg), Math.round(hit[1] * gg / 100), 0]); continue;
+      }
       if(!isFinite(q) || q <= 0 || String(i.qty ?? "").trim() === "") continue;   // „n. B.“ zählt nicht
       all++;
       if(!hit){ miss.push(i.item); continue; }

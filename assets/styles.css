@@ -630,7 +630,7 @@ body.layout-recipe .appMain{padding-top:0}
 .ingRow{border:1px solid var(--line);border-radius:var(--rBtn);margin:8px 0;background:var(--surface)}
 .listGroup .ingRow{border:0;border-radius:0;margin:0;background:transparent}
 .ingLeft{flex:1;min-width:0}
-.ingName,.uName{font-weight:400;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.ingName,.uName{font-weight:400;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}   /* keine Silbentrennung in Zutaten („Ge-schmack“) */
 .metaRating{margin-left:auto;color:var(--gold);font-size:var(--fs12);font-weight:600;white-space:nowrap}
 .metaRating:not([hidden]) + .metaFav{margin-left:8px}
 .ingQty,.uQty,.shopQty{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1659,6 +1659,7 @@ html:not(.listCards) body.compact .grid .rcImg{aspect-ratio:4/3}
 }
 /* Kategorien als Kacheln */
 .catTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:639px){ html:not(.skin):not(.retro) .catTiles .catTile.catWide{grid-column:1 / -1;aspect-ratio:2.1/1} }
 @media (min-width:640px){
 .catTiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (min-width:900px){

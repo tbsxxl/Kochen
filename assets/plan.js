@@ -131,7 +131,7 @@
       : "Zutaten auf die Einkaufsliste";
     $("#weekHint").textContent = upcoming.length
       ? "Du wählst danach die Tage. Gleiche Zutaten werden zusammengezählt."
-      : "Plane Gerichte über „Gericht“ bei einem Tag oder auf einer Rezeptseite über das Kalender-Symbol unter dem Foto.";
+      : "Bei einem Tag auf „Gericht“ tippen.";
   }
 
   function kw(d){
