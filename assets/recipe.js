@@ -1099,10 +1099,23 @@ const cookOverlay = $("#cookOverlay");
   function ingredientsForStep(text){
     const lower = String(text||"").toLowerCase();
     const tokens = lower.split(/[^a-zäöüß]+/).filter(t=>t.length>=4 && !STOP.has(t));
-    const hits = scaledIngredients().filter(i=>{
-      if(i.section) return false;
-      const keys = ingKeywords(i.item);
-      return keys.some(k => lower.includes(k) || tokens.some(t => k.includes(t)));
+    const all = scaledIngredients().filter((i)=> !i.section);
+    const keysOf = new Map(all.map((i)=> [i, ingKeywords(i.item)]));
+    // Ein Wort im Schritt, das eine andere Zutat genauer trifft, zählt nicht für die kürzere („Tomatenmark“ ≠ gehackte Tomaten,
+    // „Zwiebelpulver“ ≠ Zwiebel; Dez. 2026, Currywurst)
+    // (nur ein Pluralende mehr – „Karotten“ zu „Karotte“ – ist kein anderes Wort)
+    const PLURAL = new Set(["n", "e", "en", "s", "er", "es"]);
+    const longer = (i, k, t)=> all.some((j)=> j !== i && keysOf.get(j).some((kj)=> kj.length > k.length && kj.includes(k) && t.includes(kj) &&
+      !(kj.startsWith(k) && PLURAL.has(kj.slice(k.length)))));
+    // umgekehrt: „Zwiebel“ im Schritt ist die Zwiebel, nicht das Zwiebelpulver – wenn es eine Zutat genau dieses Namens gibt. Nur wenn das Wort
+    // vorn steht (Zwiebel|pulver, Tomaten|mark); als Grundwort (Voll|milch, Weizen|mehl) bleibt es dieselbe Zutat
+    const same = (a, b)=> a === b || (a.startsWith(b) && PLURAL.has(a.slice(b.length))) || (b.startsWith(a) && PLURAL.has(b.slice(a.length)));
+    // Grundwort = letztes Wort des Namens („gehackte Tomaten“ → tomaten; „Sweet Chili Soße“ → soße, nicht chili)
+    const headWord = (i)=> String(i.item).toLowerCase().replace(/\(.*?\)/g, " ").split(",")[0].split(/[^a-zäöüß]+/).filter(Boolean).pop() || "";
+    const exact = (i, k, t)=> k.startsWith(t) && !same(k, t) && all.some((j)=> j !== i && same(headWord(j), t));
+    const hits = all.filter(i=>{
+      const keys = keysOf.get(i);
+      return keys.some(k => tokens.some(t => (t.includes(k) && !longer(i, k, t)) || (k.includes(t) && !exact(i, k, t))));
     });
     const headOf = (i)=> String(i.item).toLowerCase().split(",")[0].trim();
     return hits.filter((i)=>{
@@ -1350,7 +1363,9 @@ const cookOverlay = $("#cookOverlay");
     let sec = "", secOf = new Map();
     all.forEach((i)=>{ if(i.section) sec = String(i.section); else secOf.set(i.idx, sec); });
     let hits = ingredientsForStep(text);
-    const named = [...new Set([...secOf.values()].filter(Boolean))].filter((n)=> { const w = n.toLowerCase().split(/[^a-zäöüß]+/).filter((x)=> x.length >= 4); return w.some((x)=> low.includes(x.slice(0, Math.max(4, x.length - 2)))); });
+    // Abschnitt im Schritt genannt („Für die Panade …“): nur am Wortanfang – „Gewürze“ nennt nicht „Zum Würzen“
+    const words = low.split(/[^a-zäöüß]+/);
+    const named = [...new Set([...secOf.values()].filter(Boolean))].filter((n)=> { const w = n.toLowerCase().split(/[^a-zäöüß]+/).filter((x)=> x.length >= 4); return w.some((x)=> { const st = x.slice(0, Math.max(4, x.length - 2)); return words.some((t)=> t.startsWith(st)); }); });
     if(named.length){ const only = hits.filter((i)=> named.includes(secOf.get(i.idx))); if(only.length) hits = only; }
     // „Fleisch zurück in den Bräter“: allgemeines Wort → die Fleisch-Zutat des Rezepts
     if(CS && /\bfleisch\b/i.test(low) && !hits.some((i)=> /^(fleisch|hack|haehnchen|speck)$/.test(CS.iconOf(i.item)))){
