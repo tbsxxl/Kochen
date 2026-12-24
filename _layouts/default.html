@@ -198,6 +198,13 @@
           R.classList.add('vtHero');
           e.viewTransition.finished.finally(function(){ R.classList.remove('vtHero'); });
         }
+        // Tab-Wechsel (Dez. 2026, Besitzer: „keine Animation, wenn man auf Rezepte wechselt“): das Überblenden allein war kaum zu sehen,
+        // wenn beide Seiten oben gleich aussehen – der neue Inhalt gleitet darum zusätzlich ein Stück herauf (nur Standard-Look)
+        if (!isRecipe(location.pathname) && !isRecipe(from) && location.pathname !== from && std() &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches){
+          R.classList.add('tabIn');
+          setTimeout(function(){ R.classList.remove('tabIn'); }, 420);
+        }
         if (!isRecipe(from) || location.pathname === from) return;
         var img = cardImage(from);
         if (!img) return;
