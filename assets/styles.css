@@ -4895,7 +4895,8 @@ html:not(.skin):not(.retro) body.layout-recipe .navShade{height:calc(env(safe-ar
   background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, color-mix(in srgb, var(--pageBg, var(--bg)) 86%, transparent) 45%, color-mix(in srgb, var(--pageBg, var(--bg)) 40%, transparent) 75%, transparent 100%)}
 html:not(.skin):not(.retro) .recipeInnerCard{background:var(--bg)}
 html[data-theme="dark"]:not(.skin):not(.retro) .recipeInnerCard{background:color-mix(in srgb, var(--text) 7%, var(--pageBg, var(--bg)))}
-html:not(.skin):not(.retro) #ingPane #ingredientsGroup{background:transparent;box-shadow:none;border-radius:0}
+html:not(.skin):not(.retro) #ingPane #ingredientsGroup,
+html:not(.skin):not(.retro) #ingPane .ingSectionGroup{background:transparent;box-shadow:none;border-radius:0}   /* auch Zutaten mit Abschnitten ohne graue Fläche (Besitzer, Dez. 2026) */
 html:not(.skin):not(.retro) .recipeSeg{background:color-mix(in srgb, var(--text) 8%, var(--pageBg, var(--bg)));border-color:transparent;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none}
 html:not(.skin):not(.retro) .recipeSeg .segBtn{color:var(--sub)}
