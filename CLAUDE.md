@@ -335,6 +335,11 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
 - **Leere Zustände** (A5) mit einem kurzen Satz statt Wegbeschreibung; **Kategorien** (A6): ungerade Anzahl in einer Gruppe → letzte Kachel volle Breite
   (`.catWide`, Skript in kategorien.md, nur Standard-Look unter 640 px). **Konto offline** (A3): bekanntes Profil mit „zuletzt abgeglichen“ statt nur Fehler.
 
+- **Startseite** (B7–B12): ist heute geplant, unter der Heute-Karte „Oder lieber …“ (`.homeAlt`, Standard-Look); Morgen frei → Vorschlag „Wie wär’s mit …?“ +
+  Knopf „Für morgen einplanen“ (`#stdTmAdd`, mit Rückgängig); Zeile „Liste · n Artikel offen“ (`#stdShop`); home-day.js: „Heute aus der Kühltruhe: … –
+  rechtzeitig auftauen“ (bis 30 Min vor dem Essen) und abends „Morgen gibt’s Reste von …“; home-more.js „Zuletzt angesehen“ (ab zwei, `kochbuch.ui.recent`,
+  recipe.js merkt die letzten 12).
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

@@ -1,5 +1,7 @@
 (function(){
   const data = window.RECIPE_DATA;
+  // B11 (Dez. 2026): zuletzt angesehene Rezepte fürs Gerät merken (Startseite „Zuletzt angesehen“), höchstens 12
+  try{ if(data && data.id){ const k = "kochbuch.ui.recent"; const a = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.setItem(k, JSON.stringify([data.id, ...(Array.isArray(a) ? a : []).filter((x)=> x !== data.id)].slice(0, 12))); } }catch{}
   if(!data) return;
   const U = window.KOCHBUCH_UTILS;
   const UI = window.KOCHBUCH_UI || {};
