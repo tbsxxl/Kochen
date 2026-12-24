@@ -45,6 +45,8 @@ jobs:
 
       - name: Rezepte prüfen
         run: node tools/recipe-check.js
+      - name: Nährwerte plausibel
+        run: node tools/nutri-check.js
 
       - name: Seiten testen
         run: |

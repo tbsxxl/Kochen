@@ -34,3 +34,13 @@ permalink: /kategorien/
   {%- endfor %}
   </div>
 </div>
+<script>
+  // Ungerade Anzahl in einer Gruppe: letzte Kachel über die volle Breite (am Handy 2 Spalten, Dez. 2026) – sonst bleibt eine halbe Reihe leer
+  (function(){
+    var box = document.querySelector('.catTiles'); if (!box) return;
+    var run = [];
+    function close(){ if (run.length % 2) run[run.length - 1].classList.add('catWide'); run = []; }
+    [].forEach.call(box.children, function(el){ if (el.classList.contains('catGroupTitle')) close(); else if (el.classList.contains('catTile')) run.push(el); });
+    close();
+  })();
+</script>

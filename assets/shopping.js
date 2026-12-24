@@ -663,7 +663,7 @@
     if(actions) actions.hidden = !list.length;
     if(clearCheckedBtn) clearCheckedBtn.hidden = list.length === openN;
     if(!list.length){
-      listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Füge oben etwas hinzu oder nimm die Zutaten eines Rezepts über das Listen-Symbol unter dem Foto mit.</div><div class="uEmptyActs"><a class="btn uEmptyBtn" href="/wochenplan/">Aus dem Wochenplan</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Rezepte ansehen</a></div></div>`;
+      listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Oben eintippen oder Zutaten aus dem Wochenplan holen.</div><div class="uEmptyActs"><a class="btn uEmptyBtn" href="/wochenplan/">Aus dem Wochenplan</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Rezepte ansehen</a></div></div>`;
       renderGone();
       return;
     }

@@ -326,6 +326,15 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
 - Nicht übernommen: Produktbild-Mischung (`mix-blend-mode: multiply`) – die Rezeptfotos sind keine freigestellten Produkte. 100dvh, Ränder an
   wischbaren Reihen (`fadeL`/`fadeR`) und leise Schatten gab es schon.
 
+## 50er-Liste 2 (Dez. 2026, Besitzer: „Mach alles“)
+
+- **Nährwerte** (A1, G45): getrocknete Hülsenfrüchte 360 kcal/100 g (vorher wie gekochte → Falafel 110 statt 300 kcal), Stange Staudensellerie 40 g, Öl zum
+  Ausbacken ohne Menge = 10 g je Portion, Dip-Abschnitte (Dip/Ranch/Hot Honey) zählen zur Hälfte. `node tools/nutri-check.js [--all]` (ohne Browser, im Check):
+  Hauptgerichte außerhalb 150–2000 kcal = ✗, außerhalb 200–1500 = Hinweis.
+- **Zutaten** (A4): Klammerzusatz am Ende steht klein in der zweiten Zeile (`getLabel`/`getSub` in recipe.js), keine Silbentrennung in Zutatennamen.
+- **Leere Zustände** (A5) mit einem kurzen Satz statt Wegbeschreibung; **Kategorien** (A6): ungerade Anzahl in einer Gruppe → letzte Kachel volle Breite
+  (`.catWide`, Skript in kategorien.md, nur Standard-Look unter 640 px). **Konto offline** (A3): bekanntes Profil mit „zuletzt abgeglichen“ statt nur Fehler.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten

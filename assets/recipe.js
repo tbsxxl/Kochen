@@ -482,8 +482,12 @@ function renderGroup(container, items, checks){
   U.renderToggleList(container, items, {
     emptyText: "Keine Zutaten.",
     getId: (it)=>String(it.idx),
-    getLabel: (it)=>it.item,
-    getSub: (it)=>{ const t = tweakOf("i" + it.idx); return t ? `Bei mir: ${t}` : ""; },
+    // Klammerzusatz am Ende („Currypulver (nach Geschmack mehr)“) leise in der zweiten Zeile statt mitten im Namen umbrochen (Dez. 2026)
+    getLabel: (it)=> String(it.item).replace(/\s*\(([^()]+)\)\s*$/, "") || it.item,
+    getSub: (it)=>{
+      const t = tweakOf("i" + it.idx), m = String(it.item).match(/\s*\(([^()]+)\)\s*$/);
+      return [m && String(it.item).replace(m[0], "") ? m[1] : "", t ? `Bei mir: ${t}` : ""].filter(Boolean).join(" · ");
+    },
     getRightText: (it)=>{
       const unit = U.normUnit(it.unit||"");
       const qn = num(it.qty);
