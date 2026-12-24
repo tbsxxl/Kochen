@@ -158,6 +158,12 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await go('/rezepte/tiramisu/?portionen=7');
   check(await page.inputValue('#servingsInput') === '7', 'Rezept übernimmt ?portionen nicht');
 
+  // ---------- Tab-Wechsel (Dez. 2026): Klick auf „Rezepte“ lässt den Inhalt heraufgleiten – auch in Safari (BROWSER=webkit) ----------
+  await go('/');
+  await Promise.all([page.waitForURL('**/rezeptindex/'), page.click('.tabbar a.tabItemBrand')]);
+  current = '/rezeptindex/ (Tab)'; await page.waitForTimeout(150);
+  check(await page.evaluate(() => window.KOCHBUCH_TABRISE === '/rezeptindex/'), 'Tab-Wechsel auf „Rezepte“ löst das Heraufgleiten nicht aus');
+
   // ---------- Bedienung (H76/H77/H79): Sprungmarken, „n× gekocht“ oben, langer Druck auf Liste/Plan ----------
   await page.evaluate(() => localStorage.setItem('kochbuch.stats', JSON.stringify({ '/rezepte/tiramisu/': { cookedCount: 2, lastCooked: '2026-11-20T18:00:00Z', history: [] } })));
   await go('/rezepte/tiramisu/');
