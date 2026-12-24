@@ -340,6 +340,13 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   rechtzeitig auftauen“ (bis 30 Min vor dem Essen) und abends „Morgen gibt’s Reste von …“; home-more.js „Zuletzt angesehen“ (ab zwei, `kochbuch.ui.recent`,
   recipe.js merkt die letzten 12).
 
+- **Rezeptseite/Kochmodus** (C13–C22): unter Zutaten leise „≈ 150 g“ (Stückgewicht aus nutrition.js `pieceGrams()`), „im Vorrat“/„im Gewürzschrank“/„auf der
+  Liste“ (`ingTags()`); über den Schritten „Du brauchst: Topf · Pfanne · …“ (`#gearLine`, `paintGear()`: Geräte aus `CS.analyze()` + `TOOLS`); im Kochmodus
+  eigene Notiz oben (`#cookNoteBox`, ✕ je Sitzung), Knopf „Schritt vorlesen“ (`#cookSpeak`), Herdstufe hinter Hitzeangaben („(Stufe 5–6)“, `.ckHeat`),
+  Timer „Schritt 4 · Nudeln kochen · 8 Min“ (`stepTimerLabel()`, „Schritt n ·“ bleibt vorn – daran erkennt der Kochmodus seinen Timer), nach 2 Min ohne
+  Berühren abgedunkelt (`.ckDim`); „Gut zu wissen“ bei scharfen Rezepten „Für Kinder milder“.
+- **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
