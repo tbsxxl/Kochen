@@ -182,6 +182,22 @@
         nameIt(activeTab(), 'tabpill');
         e.viewTransition.finished.finally(clearExtra);
       });
+      // Tab-Wechsel (Dez. 2026, Besitzer: „keine Animation, wenn man auf Rezepte wechselt“): der neue Inhalt gleitet ein Stück herauf
+      // (nur Standard-Look). Safari kennt navigation.activation nicht – darum merkt sich der Klick auf einen Tab das Ziel kurz selbst.
+      document.addEventListener('click', function(e){
+        var a = e.target.closest && e.target.closest('.tabbar a[href]');
+        if (!a || e.defaultPrevented) return;
+        try { sessionStorage.setItem('kochbuch.tabNav', JSON.stringify({ to: new URL(a.href).pathname, from: location.pathname, t: Date.now() })); } catch(x){}
+      }, true);
+      function tabRise(){
+        var n = null;
+        try { n = JSON.parse(sessionStorage.getItem('kochbuch.tabNav') || 'null'); sessionStorage.removeItem('kochbuch.tabNav'); } catch(x){}
+        if (!n || Date.now() - n.t > 4000 || n.to !== location.pathname || n.from === n.to || !std() ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        R.classList.add('tabIn');
+        setTimeout(function(){ R.classList.remove('tabIn'); }, 420);
+      }
+      if (!('onpagereveal' in window)) tabRise();   // ältere Browser ohne pagereveal: Klasse sofort, vor dem ersten Bild
       window.addEventListener('pageswap', function(e){
         if (!e.viewTransition || !e.activation || !e.activation.entry) return;
         var to = new URL(e.activation.entry.url).pathname;
@@ -191,19 +207,13 @@
       });
       window.addEventListener('pagereveal', function(e){
         if (named){ named.style.viewTransitionName = ''; named.style.viewTransitionClass = ''; named = null; }   // zurück aus dem Cache
+        tabRise();
         if (!e.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return;
         var from = new URL(navigation.activation.from.url).pathname;
         // Rezept öffnen: die alte Seite blendet mit aus, sonst schien die Liste durch die Lücke, in die das Foto fliegt (Dez. 2026)
         if (isRecipe(location.pathname) && !isRecipe(from)){
           R.classList.add('vtHero');
           e.viewTransition.finished.finally(function(){ R.classList.remove('vtHero'); });
-        }
-        // Tab-Wechsel (Dez. 2026, Besitzer: „keine Animation, wenn man auf Rezepte wechselt“): das Überblenden allein war kaum zu sehen,
-        // wenn beide Seiten oben gleich aussehen – der neue Inhalt gleitet darum zusätzlich ein Stück herauf (nur Standard-Look)
-        if (!isRecipe(location.pathname) && !isRecipe(from) && location.pathname !== from && std() &&
-            !matchMedia('(prefers-reduced-motion: reduce)').matches){
-          R.classList.add('tabIn');
-          setTimeout(function(){ R.classList.remove('tabIn'); }, 420);
         }
         if (!isRecipe(from) || location.pathname === from) return;
         var img = cardImage(from);
