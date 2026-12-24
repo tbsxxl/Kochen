@@ -1002,7 +1002,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
 
 ## Seitenwechsel (View Transitions)
 
-Tab-Wechsel: alte Seite bleibt stehen, die neue blendet in 0,16 s darüber ein und ihr Inhalt gleitet 14 px herauf (`html.tabIn` bei `pagereveal`, `tabRise` 0,34 s,
+Tab-Wechsel: alte Seite bleibt stehen, die neue blendet in 0,16 s darüber ein und ihr Inhalt gleitet 14 px herauf (`html.tabIn` bei `pagereveal`, `tabRise` 0,34 s; Klick auf einen Tab merkt das Ziel in `sessionStorage` `kochbuch.tabNav`, weil Safari `navigation.activation` nicht kennt,
 nur Standard-Look, nicht von/zu Rezeptseiten; Besitzer: „keine Animation, wenn man auf Rezepte wechselt“ – das Überblenden allein war bei gleich aussehenden Köpfen kaum zu sehen) (`vtIn` in `assets/styles.css`; Dez. 2026 – vorher blendete die
 alte zuerst ganz aus und auf dem iPhone blitzte in der Lücke die leere Feld-Farbe auf). Die untere Leiste hat **keinen** eigenen
 `view-transition-name` mehr (iOS malte ihren Glas-Schnappschuss als getönten Kasten); sie ist auf beiden Seiten gleich und steht so still.
