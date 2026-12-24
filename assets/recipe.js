@@ -1,5 +1,7 @@
 (function(){
   const data = window.RECIPE_DATA;
+  // B11 (Dez. 2026): zuletzt angesehene Rezepte fürs Gerät merken (Startseite „Zuletzt angesehen“), höchstens 12
+  try{ if(data && data.id){ const k = "kochbuch.ui.recent"; const a = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.setItem(k, JSON.stringify([data.id, ...(Array.isArray(a) ? a : []).filter((x)=> x !== data.id)].slice(0, 12))); } }catch{}
   if(!data) return;
   const U = window.KOCHBUCH_UTILS;
   const UI = window.KOCHBUCH_UI || {};
@@ -208,6 +210,22 @@
       const h = document.createElement("span"); h.className = "stepHead"; h.setAttribute("aria-hidden", "true"); h.textContent = t;
       first.prepend(h);
     });
+    paintGear(CSc);
+  }
+  // C15 (Dez. 2026): „Du brauchst: Topf · Pfanne · Pürierstab“ über den Schritten – Geräte aus der Erkennung des Kochmodus + Werkzeuge aus dem Text
+  const TOOLS = [[/pürierstab|stabmixer/, "Pürierstab"], [/handrührgerät|handmixer|rührgerät/, "Handrührgerät"], [/küchenmaschine/, "Küchenmaschine"],
+    [/thermometer/, "Thermometer"], [/nudelholz|teigrolle/, "Nudelholz"], [/\breibe\b|\breiben\b|\braspeln\b/, "Reibe"], [/mörser/, "Mörser"], [/frischhaltefolie/, "Frischhaltefolie"], [/backpapier/, "Backpapier"]];
+  function paintGear(CSc){
+    const ol = document.querySelector(".recipeBody ol"); if(!ol || !CSc) return;
+    const seen = new Map(), texts = afLis.map((li)=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .coreHint, .stepHead").forEach((n)=> n.remove()); return c.textContent; });
+    texts.forEach((t)=>{ const a = CSc.analyze(t); if(a.kind && a.kind !== "plate" && a.kind !== "board" && a.gear && !seen.has(a.kind)) seen.set(a.kind, a.gear); });
+    const all = texts.join(" ").toLowerCase();
+    TOOLS.forEach(([re, name])=>{ if(re.test(all) && ![...seen.values()].includes(name)) seen.set(name, name); });
+    let el = document.getElementById("gearLine");
+    if(seen.size < 2){ el?.remove(); return; }
+    if(!el){ el = document.createElement("p"); el.id = "gearLine"; el.className = "gearLine"; ol.parentNode.insertBefore(el, ol); }
+    el.textContent = "";
+    const b = document.createElement("span"); b.className = "gearK"; b.textContent = "Du brauchst"; el.append(b, " " + [...seen.values()].join(" · "));
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintHeads, { once: true }); else setTimeout(paintHeads, 0);
   function paintVar(){
@@ -478,6 +496,20 @@ function renderIngredients(){
     renderGroup(box, g.items, checks);
   }
 }
+// C13/C14/C20 (Dez. 2026): leise Hinweise unter der Zutat – im Vorrat, im Gewürzschrank, schon auf der Einkaufsliste, Stückgewicht
+function ingTags(it){
+  const out = [];
+  try{
+    const k = U.nameKey(U.shopName(it.item));
+    const qn = num(it.qty), unit = U.normUnit(it.unit || "");
+    if(qn !== null && !unit && window.KOCHBUCH_NUTRI?.pieceGrams){ const g = window.KOCHBUCH_NUTRI.pieceGrams(it.item); if(g >= 20) out.push(`≈ ${Math.round(qn * g / 10) * 10} g`); }
+    if(U.pantry && U.pantry.get()[k]) out.push("im Vorrat");
+    else if(U.spices && U.spices.has(it.item)) out.push("im Gewürzschrank");
+    const shop = JSON.parse(localStorage.getItem("kochbuch.shopping") || "[]");
+    if(Array.isArray(shop) && shop.some((x)=> x && x.item && !x.checked && U.nameKey(U.shopName(x.item)) === k)) out.push("auf der Liste");
+  }catch{}
+  return out;
+}
 function renderGroup(container, items, checks){
   U.renderToggleList(container, items, {
     emptyText: "Keine Zutaten.",
@@ -486,7 +518,7 @@ function renderGroup(container, items, checks){
     getLabel: (it)=> String(it.item).replace(/\s*\(([^()]+)\)\s*$/, "") || it.item,
     getSub: (it)=>{
       const t = tweakOf("i" + it.idx), m = String(it.item).match(/\s*\(([^()]+)\)\s*$/);
-      return [m && String(it.item).replace(m[0], "") ? m[1] : "", t ? `Bei mir: ${t}` : ""].filter(Boolean).join(" · ");
+      return [m && String(it.item).replace(m[0], "") ? m[1] : "", ...ingTags(it), t ? `Bei mir: ${t}` : ""].filter(Boolean).join(" · ");
     },
     getRightText: (it)=>{
       const unit = U.normUnit(it.unit||"");
@@ -1305,6 +1337,14 @@ const cookOverlay = $("#cookOverlay");
   }
   const mmss = (sec)=>{ sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60, p = (x)=> String(x).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(s2)}` : `${p(m)}:${p(s2)}`; };
   function ckHide(){ [ckHead, ckTimer, ckStage, ckBonWrap].forEach((el)=>{ if(el) el.hidden = true; }); }
+  // C19 (Dez. 2026): Timer tragen den Namen des Schritts („Schritt 4 · Nudeln kochen · 8 Min“) – „Schritt n ·“ bleibt vorn, daran erkennt
+  // der Kochmodus seinen Timer (ckStepTimer, „Was jetzt?“)
+  function stepTimerLabel(time){
+    let head = "";
+    try{ head = (ckInfo && ckInfo.title) || (CS ? CS.analyze(steps[stepIdx] || "").title : ""); }catch{}
+    head = String(head || "").replace(/[.!]$/, "").trim();
+    return head && head.length <= 40 ? `Schritt ${stepIdx + 1} · ${head} · ${time}` : `Schritt ${stepIdx + 1} · ${time}`;
+  }
   function ckStepTimer(){
     if(!T) return null;
     const mine = T.list().filter((t)=> t.title === (data.title || ""));
@@ -1353,7 +1393,7 @@ const cookOverlay = $("#cookOverlay");
   }
   ckTimer?.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-ck]"); if(!b || !T) return;
-    if(b.dataset.ck === "go" && ckInfo?.time){ T.start(ckInfo.time.secs, `Schritt ${stepIdx + 1} · ${ckInfo.time.label}`, { title: data.title, url: location.pathname + "?kochen=1", image: data.image }); successTap(); }
+    if(b.dataset.ck === "go" && ckInfo?.time){ T.start(ckInfo.time.secs, stepTimerLabel(ckInfo.time.label), { title: data.title, url: location.pathname + "?kochen=1", image: data.image }); successTap(); }
     if(b.dataset.ck === "plus" && ckTimer.dataset.id){ T.addTime(ckTimer.dataset.id, 60); lightTap(); }
     if(b.dataset.ck === "stop" && ckTimer.dataset.id){ T.remove(ckTimer.dataset.id); lightTap(); }
     ckRenderTimer();
@@ -1405,7 +1445,13 @@ const cookOverlay = $("#cookOverlay");
     // A2: Nebensätze („, bis …“) und Klammern treten in Salbei zurück (nur Text außerhalb von Tags)
     cookStepText.innerHTML = cookStepText.innerHTML
       .replace(/(,\s(?:bis|sobald|damit|bevor|nachdem|während|sodass|so dass|ohne|aber nicht)\s[^.<;]*)/g, '<span class="ckSub">$1</span>')
-      .replace(/(\([^)<]*\))/g, '<span class="ckSub">$1</span>');
+      .replace(/(\([^)<]*\))/g, '<span class="ckSub">$1</span>')
+      // C18 (Dez. 2026): Hitze zusätzlich als Herdstufe (von 9) – „mittlere Hitze (Stufe 5–6)“
+      .replace(/((?:mittlere[rn]?|mittel)[- ]?bis[- ]?(?:hohe[rn]?|starke[rn]?) (?:Hitze|Temperatur)|(?:niedrige[rn]?|schwache[rn]?|kleine[rn]?|geringe[rn]?) (?:Hitze|Temperatur|Flamme)|(?:mittlere[rn]?|mittel)(?:hohe[rn]?)? (?:Hitze|Temperatur|Flamme)|(?:hohe[rn]?|starke[rn]?|großer?) (?:Hitze|Temperatur|Flamme))/gi, (m)=>{
+        const t = m.toLowerCase();
+        const st = /bis|mittelhoh/.test(t) ? "6–7" : /niedrig|schwach|klein|gering/.test(t) ? "2–3" : /mittel/.test(t) ? "5–6" : "8–9";
+        return `${m} <span class="ckSub ckHeat">(Stufe ${st})</span>`;
+      });
     const dots = steps.map((_, i)=> `<button type="button" class="ckDot${i < stepIdx ? " isDone" : ""}" data-step="${i}"${i === stepIdx ? ' aria-current="step"' : ""} aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
     ckHead.hidden = false;
     ckHead.innerHTML = `<p class="ckEyebrow">Schritt ${stepIdx + 1} von ${total}</p><div class="ckDots" role="group" aria-label="Schritte">${dots}</div><h2 class="ckTitle" data-n="${stepIdx + 1}">${escHtml(ckInfo.title)}</h2>`;
@@ -1696,6 +1742,27 @@ const cookOverlay = $("#cookOverlay");
   // Kochmodus nach dem Sperren (Dez. 2026, C33): iOS lädt die Seite nach längerer Sperre oft neu – dann ist der Kochmodus wieder offen.
   // Merker in localStorage (gilt 3 Std); beim Wegnavigieren (pagehide) und beim Schließen gelöscht – Sperren löst kein pagehide aus.
   const OPEN_KEY = "kochbuch.ui.cookOpen";
+  // C17 (Dez. 2026): Schritt auf Knopfdruck vorlesen (Sprachausgabe des Geräts); nochmal tippen = aufhören
+  (function(){
+    const b = $("#cookSpeak"); if(!b || !("speechSynthesis" in window)) return;
+    b.hidden = false;
+    b.addEventListener("click", ()=>{
+      try{
+        if(speechSynthesis.speaking){ speechSynthesis.cancel(); b.setAttribute("aria-pressed", "false"); return; }
+        const prep = $("#cookPrep"), txt = prep && !prep.hidden ? prep.innerText : (steps[stepIdx] || "");
+        const u = new SpeechSynthesisUtterance(String(txt).replace(/\s+/g, " ").slice(0, 1200)); u.lang = "de-DE";
+        u.onend = u.onerror = ()=> b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true"); speechSynthesis.speak(u);
+      }catch{}
+    });
+  })();
+  // C22 (Dez. 2026): nach 2 Min ohne Berühren dunkelt der Kochmodus ab (Bildschirm bleibt an, spart Akku); jede Berührung hellt wieder auf
+  let dimT = 0;
+  function wake(){ clearTimeout(dimT); cookOverlay?.classList.remove("ckDim"); if(cookOverlay?.classList.contains("open")) dimT = setTimeout(()=> cookOverlay.classList.add("ckDim"), 120000); }
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((ev)=> cookOverlay?.addEventListener(ev, wake, { passive: true, capture: true }));
+  window.addEventListener("kochbuch:cookmode", (e)=>{ if(e.detail && e.detail.open) wake(); else { clearTimeout(dimT); cookOverlay?.classList.remove("ckDim"); } });
+  window.addEventListener("kochbuch:timer-done", wake);
+  $("#cookNoteX")?.addEventListener("click", ()=>{ $("#cookNoteBox").hidden = true; try{ sessionStorage.setItem("kochbuch.ui.noteHide", data.id); }catch{} });
   function openCook(){
     if(!cookOverlay) return;
     try{ localStorage.setItem(OPEN_KEY, JSON.stringify({ id: data.id, t: Date.now() })); }catch{}
@@ -1724,6 +1791,11 @@ const cookOverlay = $("#cookOverlay");
     // Neu begonnen (kein gemerkter Fortschritt) → erst die Vorbereiten-Seite
     const saved = ls.get(COOK_KEY, null), mine = saved && saved.id === data.id && cookAlive(saved);
     showPrep(stepIdx === 0 && (!mine || saved.prep));
+    // C16 (Dez. 2026): eigene Notiz zum Rezept oben im Kochmodus („Weniger Salz“), mit ✕ für diesen Durchgang ausblenden
+    try{
+      const nb = $("#cookNoteBox"), nt = $("#cookNoteText"), txt = String(((ls.get("kochbuch.notes", {}) || {})[data.id] || {}).text || "").trim();
+      if(nb && nt){ nt.textContent = txt.length > 220 ? txt.slice(0, 217) + "…" : txt; nb.hidden = !txt || sessionStorage.getItem("kochbuch.ui.noteHide") === data.id; }
+    }catch{}
     requestWakeLock();
     window.dispatchEvent(new CustomEvent("kochbuch:cookmode", { detail: { open: true } }));
   }
@@ -1880,7 +1952,7 @@ const cookOverlay = $("#cookOverlay");
   });
   cookStepText?.addEventListener('click', (e)=>{
     const tb = e.target.closest('.cookTime');
-    if(tb){ T?.start(Number(tb.dataset.secs), `Schritt ${stepIdx+1} · ${tb.dataset.label}`, { title: data.title, url: location.pathname + '?kochen=1', image: data.image }); successTap(); pop(tb); return; }
+    if(tb){ T?.start(Number(tb.dataset.secs), stepTimerLabel(tb.dataset.label), { title: data.title, url: location.pathname + '?kochen=1', image: data.image }); successTap(); pop(tb); return; }
     if(stepIdx < steps.length-1){ stepIdx++; renderCookStep(); lightTap(); } });
   // 2) Wischen: nach links = weiter, nach rechts = zurück
   let swipeX = null, swipeY = null;
@@ -2115,11 +2187,17 @@ const cookOverlay = $("#cookOverlay");
     const box = $("#storeBox"), dl = $("#storeList"); if(!box || !dl || !U.storeInfo) return;
     const si = U.storeInfo({ ...data, sides: data.sides || [] });
     const al = Array.isArray(data.allergens) ? data.allergens : null;
-    if(!si && !al) return;
+    // C21 (Dez. 2026): scharfe Rezepte – was man für Kinder weglässt oder erst am Tisch dazugibt
+    const heat = Number(document.querySelector(".kvHeat")?.dataset.heat || 0);
+    const HOT = /chili|cayenne|sriracha|gochujang|gochugaru|jalape|habanero|harissa|sambal|peperoni|piment|tabasco|scharf|hot sauce|chipotle|nduja|wasabi/i;
+    const hot = heat > 0 ? [...new Set((data.ingredients || []).filter((i)=> i && i.item && !i.section && HOT.test(i.item)).map((i)=> String(i.item).split(/[,(]/)[0].trim()))].slice(0, 4) : [];
+    const kids = hot.length ? `${hot.join(", ")} weglassen oder erst am Tisch nachwürzen – oder die Kinderportion vorher abnehmen.` : "";
+    if(!si && !al && !kids) return;
     const row = (k, v, note)=> v ? `<div class="storeRow"><dt>${k}</dt><dd>${escS(v)}${note ? `<span class="storeNote">${escS(note)}</span>` : ""}</dd></div>` : "";
     const alRow = al ? row("Allergene", al.length ? al.join(", ") : "keine der 14 Hauptallergene erkannt", "aus den Zutaten erkannt – bei Allergien die Packungen prüfen") : "";
-    if(!si){ dl.innerHTML = alRow; box.hidden = false; return; }
-    dl.innerHTML = alRow + row("Kühlschrank", si.days ? `${si.days} Tage, gut verschlossen${si.rice ? "; den Reis aber schnell abkühlen lassen und innerhalb eines Tages essen" : ""}` : "")
+    const kidRow = row("Für Kinder milder", kids);
+    if(!si){ dl.innerHTML = alRow + kidRow; box.hidden = false; return; }
+    dl.innerHTML = alRow + kidRow + row("Kühlschrank", si.days ? `${si.days} Tage, gut verschlossen${si.rice ? "; den Reis aber schnell abkühlen lassen und innerhalb eines Tages essen" : ""}` : "")
       + row("Kühltruhe", si.freezer ? si.freezer.replace(/^hält/, "Hält") : "") + row("Aufwärmen", si.reheat);
     box.hidden = false;
   })();

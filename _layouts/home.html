@@ -17,6 +17,8 @@ layout: default
     <div class="stdDay" id="stdDay" aria-live="polite" hidden></div>
     <a class="stdRow" id="stdToday" href="#"><span class="stdK">Heute</span><span class="stdV"><b></b><small></small></span></a>
     <a class="stdRow" id="stdTomorrow" href="{{ '/wochenplan/' | relative_url }}"><span class="stdK">Morgen</span><span class="stdV"><b></b><small></small></span></a>
+    <button class="stdAdd pressable" id="stdTmAdd" type="button" hidden>Für morgen einplanen</button>
+    <a class="stdRow" id="stdShop" href="{{ '/shopping/' | relative_url }}" hidden><span class="stdK">Liste</span><span class="stdV"><b></b><small></small></span></a>
   </div>
 </div>
 <script>
@@ -336,7 +338,45 @@ layout: default
         tm.querySelector('b').textContent = (next.leftover ? 'Reste: ' : '') + next.r.title;
         tm.querySelector('small').textContent = meta(next.r); tm.classList.remove('isFree');
       } else {
-        tm.querySelector('b').textContent = 'Noch nichts geplant'; tm.querySelector('small').textContent = 'Planen'; tm.classList.add('isFree');
+        // B8 (Dez. 2026): statt „Noch nichts geplant · Planen“ ein Vorschlag für morgen, mit einem Tipp eingeplant
+        const tmKey = new Date(Date.now() + 864e5).toDateString();
+        let j = hashStr(tmKey) % list.length, sug = list[j];
+        if(sug && today && sug.id === today.id && list.length > 1) sug = list[(j + 1) % list.length];
+        const add = el('stdTmAdd');
+        if(sug && add){
+          tm.href = sug.url; tm.querySelector('b').textContent = 'Wie wär’s mit ' + sug.title + '?';
+          tm.querySelector('small').textContent = meta(sug); tm.classList.add('isFree', 'isSug');
+          add.hidden = false;
+          add.onclick = ()=>{
+            const U = window.KOCHBUCH_UTILS; if(!U) return; U.plan.add(new Date(Date.now() + 864e5), sug.id, sug.servings);
+            tm.classList.remove('isFree', 'isSug'); tm.querySelector('b').textContent = sug.title; add.hidden = true;
+            window.KOCHBUCH_UI?.toast?.(`${sug.title} ist für morgen geplant`, { label: 'Rückgängig', run: ()=>{ U.plan.remove(U.plan.key(new Date(Date.now() + 864e5)), sug.id); location.reload(); } });
+          };
+        } else {
+          tm.querySelector('b').textContent = 'Noch nichts geplant'; tm.querySelector('small').textContent = 'Planen'; tm.classList.add('isFree');
+        }
+      }
+      // B10: offene Artikel der Einkaufsliste als eigene Zeile
+      try{
+        const shop = JSON.parse(localStorage.getItem('kochbuch.shopping') || '[]');
+        const open = Array.isArray(shop) ? shop.filter((x)=> x && x.item && !x.checked) : [];
+        const sh = el('stdShop');
+        if(sh && open.length){
+          sh.querySelector('b').textContent = open.length === 1 ? '1 Artikel offen' : open.length + ' Artikel offen';
+          sh.querySelector('small').textContent = open.slice(0, 3).map((x)=> x.item).join(', ') + (open.length > 3 ? ' …' : '');
+          sh.hidden = false;
+        }
+      }catch(e){}
+      // B7: Ist heute etwas geplant, bietet die Heute-Karte leise eine Alternative an (nur Standard-Look)
+      if(todayPlanned && !document.documentElement.matches('.skin, .retro')){
+        let k = hashStr(dayKey) % list.length, alt = list[k];
+        if(alt && planned.some((x)=> x.id === alt.id) && list.length > 1) alt = list[(k + 1) % list.length];
+        const box = document.querySelector('.homeToday');
+        if(alt && box && !box.querySelector('.homeAlt')){
+          const a = document.createElement('a'); a.className = 'homeAlt pressable'; a.href = alt.url;
+          a.innerHTML = `<span>Oder lieber</span> <b>${esc(alt.title)}</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          box.appendChild(a);
+        }
       }
       sp.hidden = false; document.body.classList.add('stdPlanOn');
     }

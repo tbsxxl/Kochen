@@ -58,6 +58,11 @@
         return `<li class="hmRow"><a class="hmLink pressable" href="/rezeptindex/?q=${encodeURIComponent(word)}"><span class="hmImg hmFresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="hmText"><span class="hmTitle">${esc(e.item)}</span><span class="hmSub">${esc(sub)}</span></span></a><button class="hmEat pressable" type="button" data-fresh="${esc(e.k)}">Verbraucht</button></li>`;
       }).join("") + `</ul>`;
     }
+    // Zuletzt angesehen (Dez. 2026, B11): die letzten drei geöffneten Rezepte (kochbuch.ui.recent, nur Gerät)
+    const recent = (read("kochbuch.ui.recent", []) || []).filter((id)=> byId.has(id)).slice(0, 3);
+    if(recent.length >= 2){
+      html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Zuletzt angesehen</h2></div><ul class="hmList">` + recent.map((id)=>{ const r = byId.get(id); return row(r, esc([r.category, r.time].filter(Boolean).join(" · "))); }).join("") + `</ul>`;
+    }
     // Neu für dich (Dez. 2026, E55): Rezepte der letzten 45 Tage (Front Matter `date`), noch nie gekocht – die neuesten drei
     const fresh45 = Date.now() - 45 * 864e5;
     const newer = recipes.filter((r)=> r.date && Date.parse(r.date) >= fresh45 && !Number(stats[r.id]?.cookedCount)).sort((a, b)=> String(b.date).localeCompare(String(a.date))).slice(0, 3);

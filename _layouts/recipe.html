@@ -453,6 +453,7 @@ layout: default
     <button class="navIconBtn pressable" id="cookClose" type="button" aria-label="Kochmodus schließen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cookTitle" id="cookTitle">Kochmodus</div>
     <button class="navIconBtn pressable cookVoice cookWave" id="cookWave" type="button" aria-pressed="false" aria-label="Weiter per Handbewegung vor der Kamera" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
+    <button class="navIconBtn pressable cookVoice cookSpeak" id="cookSpeak" type="button" aria-pressed="false" aria-label="Schritt vorlesen" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></button>
     <button class="navIconBtn pressable cookVoice" id="cookVoice" type="button" aria-pressed="false" aria-label="Sprachsteuerung: weiter, zurück, Timer, vorlesen" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <div class="cookPill" id="cookStepPill">1/1</div>
   </div>
@@ -469,6 +470,7 @@ layout: default
   <div class="cookBody" id="cookBody">
     <div class="cookPanel" id="cookPanelSteps" role="tabpanel">
       <!-- Vorbereiten (Mise en place): vor Schritt 1, Inhalt aus assets/prep.js bzw. `prep:` im Front Matter -->
+      <div class="cookNoteBox" id="cookNoteBox" hidden><span class="cookNoteK">Deine Notiz</span><span class="cookNoteT" id="cookNoteText"></span><button class="cookNoteX pressable" id="cookNoteX" type="button" aria-label="Notiz ausblenden"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div class="cookPrep" id="cookPrep" hidden></div>
       <!-- Standard-Look (assets/cook-scene.js): Schritt-Punkte und Überschrift, großer Timer, Draufsicht, Bon „Jetzt“ -->
       <div class="ckHead" id="ckHead" hidden></div>

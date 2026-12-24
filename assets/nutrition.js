@@ -72,6 +72,8 @@
     if(k < 40 || k > 3000) return null;   // eher eine Lücke in der Tabelle
     return { kcal: Math.round(k / 10) * 10, protein: Math.round(prot / servings) };
   };
+  // Stückgewicht einer Zutat in g (für „≈ 150 g“ in der Zutatenliste, Dez. 2026), sonst 0
+  window.KOCHBUCH_NUTRI.pieceGrams = (item)=>{ const name = String(item || "").toLowerCase().split(/\s(?:oder|zum|für)\s|\(/)[0]; const hit = T.find(([re])=> re.test(name)); return hit && hit[1] > 0 ? hit[3] || 0 : 0; };
   // Kurzform aus /assets/recipes-min.json: q = [[Menge, Einheit, Zutat], [null, null, null, "Abschnitt"], …]
   window.KOCHBUCH_NUTRI.fromQ = (q)=> (q || []).map((x)=> x && x[2] ? { qty: x[0], unit: x[1] || "", item: x[2] } : x && x[3] ? { section: x[3] } : null).filter(Boolean);
   // Je Portion: { kcal, protein, eur } (jeweils null, wenn unbekannt) – für Wochenplan, Budget und Rezeptliste

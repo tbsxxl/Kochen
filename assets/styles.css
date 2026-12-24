@@ -3733,6 +3733,24 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 .stdV small{display:block;font-size:var(--fs14);color:var(--onField2);margin-top:2px}
 .stdRow.isFree b{font-weight:500;color:var(--sA,#BFE8CB)}
 .stdRow.isFree small{color:var(--onField);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.gearLine{margin:0 0 14px;color:var(--sub);font-size:var(--fs14, .875rem);line-height:1.45}
+.gearLine .gearK{color:var(--text);font-weight:600;margin-right:4px}
+/* C16: eigene Notiz oben im Kochmodus (in allen Looks lesbar: Farbe aus dem Kochmodus, nur Rahmen) */
+.cookNoteBox{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:10px 6px 10px 14px;border:1px solid currentColor;border-radius:14px;opacity:.92}
+.cookNoteBox[hidden]{display:none}
+.cookNoteK{flex:none;font-weight:700;font-size:var(--fs14, .875rem);line-height:1.45}
+.cookNoteT{flex:1;min-width:0;font-size:var(--fs14, .875rem);line-height:1.45;overflow-wrap:break-word}
+.cookNoteX{flex:none;width:44px;height:44px;margin:-10px 0 -10px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
+.cookNoteX .ico{width:18px;height:18px}
+/* C22: abgedunkelter Kochmodus nach 2 Min ohne Berühren */
+.cookOverlay::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:50}
+.cookOverlay.ckDim::after{opacity:.5}
+/* B8/B10 (Dez. 2026): Vorschlag für morgen mit „Für morgen einplanen“, Zeile „Liste“ */
+.stdRow.isSug small{text-decoration:none;color:var(--onField2, rgba(255,255,255,.8))}
+.stdAdd{display:block;margin:-2px 0 6px calc(5.2rem + 10px);min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:var(--onField);font:600 var(--fs14, .875rem)/1 var(--fontUi, system-ui);cursor:pointer}
+.homeAlt{display:flex;align-items:center;gap:6px;min-height:44px;padding:10px 4px 0;color:var(--sub);text-decoration:none;font-size:var(--fs14, .875rem)}
+.homeAlt b{color:var(--leaf);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homeAlt .ico{width:16px;height:16px;flex:none;color:var(--leaf)}
 @media (hover:hover) and (pointer:fine){ .stdRow:hover b{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px} }
 .stdCatList{display:flex;flex-direction:column}
 .stdCat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.125rem;font-weight:500;color:var(--brand);text-decoration:none}
@@ -3804,6 +3822,7 @@ html:not(.skin):not(.retro) .cookOverlay.ckNew .cookDone{background:var(--cBg)}
 /* Sprachsteuerung im Kochmodus: eingeschaltet = gefüllt in der Kochmodus-Farbe */
 .cookTop .cookVoice{margin-left:auto}
 .cookTop .cookWave:not([hidden]) + .cookVoice{margin-left:4px}
+.cookTop .cookVoice:not([hidden]) ~ .cookVoice{margin-left:4px}   /* Handbewegung · Vorlesen · Sprachsteuerung nebeneinander */
 .cookTop .cookVoice[aria-pressed="true"]{background:var(--cLeaf, var(--leaf)) !important;color:var(--cOnLeaf, var(--onLeaf, #fff)) !important}
 html:not(.skin):not(.retro) .cookOverlay.ckNew .cookTop .cookVoice[aria-pressed="true"]{background:#FFFFFF !important;color:var(--sF,#1D4A33) !important}
 /* Wochenplan ziehen: Gericht hebt sich ab, Ziel-Tag leuchtet; Original bleibt als blasser Platzhalter */
@@ -4896,8 +4915,14 @@ html:not(.skin):not(.retro) body.layout-recipe .navShade{height:calc(env(safe-ar
   background:linear-gradient(to bottom, var(--pageBg, var(--bg)) 0, color-mix(in srgb, var(--pageBg, var(--bg)) 86%, transparent) 45%, color-mix(in srgb, var(--pageBg, var(--bg)) 40%, transparent) 75%, transparent 100%)}
 html:not(.skin):not(.retro) .recipeInnerCard{background:var(--bg)}
 html[data-theme="dark"]:not(.skin):not(.retro) .recipeInnerCard{background:color-mix(in srgb, var(--text) 7%, var(--pageBg, var(--bg)))}
+/* Graue Flächen (--fill: Knöpfe, Suchfeld, Kapseln, „Reste“, runde Symbolknöpfe) in der Farbe der Farbwelt statt neutralem Grau (Besitzer, Dez. 2026).
+   sRGB-Grau davor bleibt als Rückfall für Browser ohne color-mix. */
+html:not(.skin):not(.retro){--fill:rgba(118,118,128,.12);--fill:color-mix(in oklch, var(--leaf) 11%, transparent)}
+html[data-theme="dark"]:not(.skin):not(.retro){--fill:rgba(118,118,128,.24);--fill:color-mix(in oklch, var(--leaf) 20%, transparent)}
+html.highContrast:not(.skin):not(.retro),body.highContrast{--fill:rgba(118,118,128,.18)}
 /* Wochenplan: Portionen wie „Heute“/„Für Sa“ in der Farbe der Farbwelt statt grau (Besitzer, Dez. 2026) */
 html:not(.skin):not(.retro) .planServ{background:var(--leafSoft, var(--fill))}
+html[data-theme="dark"]:not(.skin):not(.retro) .planServ{background:var(--fill)}
 html:not(.skin):not(.retro) .planServ .planServBtn,html:not(.skin):not(.retro) .planServ .planServVal{color:var(--leaf)}
 html:not(.skin):not(.retro) #ingPane #ingredientsGroup,
 html:not(.skin):not(.retro) #ingPane .ingSectionGroup{background:transparent;box-shadow:none;border-radius:0}   /* auch Zutaten mit Abschnitten ohne graue Fläche (Besitzer, Dez. 2026) */

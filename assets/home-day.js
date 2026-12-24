@@ -51,6 +51,19 @@
         else if(now < t.eat) html = `<span class="sdText">Jetzt anfangen – Essen um ${hm(t.eat)}.</span><a class="sdGo" href="${esc(today.url)}?kochen=1">Kochen</a>`;
       }
     }
+    // B9 (Dez. 2026): Gericht aus der Kühltruhe heute → tagsüber an das Auftauen erinnern
+    const pl = U.plan.get(), entries = (d)=> (pl[U.plan.key(d)] || []).filter((x)=> x && byId.has(x.id));
+    const [eh, em] = String(read("kochbuch.ui.eatTime", "19:00")).split(":").map(Number);
+    const eatToday = new Date(now); eatToday.setHours(eh || 19, em || 0, 0, 0);
+    if(!html){
+      const fz = entries(now).find((x)=> x.freezer);
+      if(fz && now < new Date(eatToday - 30 * 60000)) html = `<span class="sdText">Heute aus der Kühltruhe: <b>${esc(byId.get(fz.id).title)}</b> – rechtzeitig auftauen.</span>`;
+    }
+    // B12: abends, wenn morgen Reste geplant sind – „Morgen gibt’s Reste von …“
+    if(!html && now > eatToday){
+      const lo = entries(tomorrow).find((x)=> x.leftover && !x.freezer);
+      if(lo) html = `<span class="sdText">Morgen gibt’s Reste von <b>${esc(byId.get(lo.id).title)}</b>.</span>`;
+    }
     if(!html && next){
       const t = times(next, tomorrow);
       if(t && t.wait && sameDay(t.wait.at, now) && now < t.wait.at) html = `<span class="sdText">Für morgen: heute ab <b>${hm(t.wait.at)}</b> ${esc(t.wait.what)}.</span>`;
