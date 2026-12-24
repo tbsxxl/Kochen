@@ -8,6 +8,7 @@ category: "Pasta"
 categories: ["Hackfleisch", "Italienisch", "Meal Prep", "Wochenendprojekt"]
 tags: ["ofen", "klassiker", "familientauglich"]
 time: "ca. 4 Std 30 Min"
+image: /recipes/images/lasagne-della-nonna-my1qyfh6.jpg
 servings: 8
 form: "20x30 cm"
 ingredients:
