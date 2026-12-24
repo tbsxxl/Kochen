@@ -1190,8 +1190,14 @@ html.vtSnap:not(.skin):not(.retro) .bottomRail,html.vtSnap:not(.skin):not(.retro
 html[data-theme="dark"].vtSnap:not(.skin):not(.retro) .bottomRail,html[data-theme="dark"].vtSnap:not(.skin):not(.retro) .nowCooking{background:#18181A !important}
 /* Untere Leiste: kein eigener Schnappschuss (iOS malte ihr Glas darin als getönten Kasten); sie ist auf beiden Seiten gleich
    und steht darum trotzdem still */
+/* Tab-Wechsel: neuer Inhalt gleitet 14 px herauf (html.tabIn, gesetzt bei pagereveal). Eigenschaft translate statt transform (verträgt sich mit
+   dem Zurückrücken bei offenem Blatt), Füllung nur „backwards“ – danach bleibt kein translate stehen, sonst wäre .appMain dauerhaft Bezugsrahmen
+   für fest stehende Elemente */
+html.tabIn:not(.skin):not(.retro) .appMain{animation:tabRise .34s var(--easeSheet) backwards}
+@keyframes tabRise{from{translate:0 14px}}
 @media (prefers-reduced-motion: reduce){
   @view-transition{navigation:none}
+  html.tabIn .appMain{animation:none}
 }
 
 /* Druck-Effekt: Klasse .isPressed setzt utils.js erst nach kurzer Verzögerung und nimmt sie beim Scrollen
