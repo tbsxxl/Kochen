@@ -194,7 +194,7 @@
         try { n = JSON.parse(sessionStorage.getItem('kochbuch.tabNav') || 'null'); sessionStorage.removeItem('kochbuch.tabNav'); } catch(x){}
         if (!n || Date.now() - n.t > 4000 || n.to !== location.pathname || n.from === n.to || !std() ||
             matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        R.classList.add('tabIn');
+        R.classList.add('tabIn'); window.KOCHBUCH_TABRISE = n.to;   // für tools/flows.js (auch im WebKit-Lauf)
         setTimeout(function(){ R.classList.remove('tabIn'); }, 420);
       }
       if (!('onpagereveal' in window)) tabRise();   // ältere Browser ohne pagereveal: Klasse sofort, vor dem ersten Bild
