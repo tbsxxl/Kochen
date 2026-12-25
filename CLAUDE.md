@@ -753,6 +753,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Akte = Shutter-Island-Welt (nicht Akte X!), fünfte Fassung (Dez. 2026, Richtung D „Lichtkegel“, `docs/skins/akte-d.md`, letzter Block in `akte.css`):**
     Sturmnacht `#0F151B`, Graublau `#7E8C99` + Leuchtgelb `#F3E9C6`, Jost; Startseite `.akBeam` mit treppenartig eingerückten Zeilen wie ein
     streichender Leuchtturmstrahl; 3D-Insel im Sturm unter dunklem Schleier; keine Mappen/Sofortbilder/Stempel mehr; Kochmodus Weiter hell.
+    **Brigade, sechste Fassung (Dez. 2026, Blender):** der Pass hat oben eine eigene Bühne ohne Schleier (`.bgToday` rückt um `min(46svh, 400px)` nach unten,
+    `brigade-3d.js` legt die Bühne per `camera.setViewOffset` in den oberen Teil der hohen Leinwand). Physikalisch gerendert statt Cel-Shading: gebürsteter
+    Edelstahl (Rauheitskarte), glasierte Metro-Fliesen, Wärmelampen mit glühender Birne, Bons mit echten Fotos und Malerband, Deli-Becher mit beschrifteten
+    Malerband-Etiketten auf der Ablage, Teller, Suppentopf mit Dampf, Kupferpfanne, Kochmesser, Quetschflaschen (`tools/blender/brigade.py` → 224 KB).
+    **Quantisierte Modelle:** Größe/Versatz stecken in der Transformation des Teils – Klone immer in eine eigene Gruppe legen und nur die Gruppe bewegen
+    (`skin()` in den `*-3d.js`), sonst stimmen Größe und Lage nicht.
     **Brigade (The-Bear-Welt), fünfte Fassung (Dez. 2026, Mischung M3 aus I/H/D/E, `docs/skins/brigade-m3.md`, letzter Block in `brigade.css`):**
     hell `#ECEEEF`, Tinte, Schürzenblau `#2E62A8` gesperrt, Rot `#B3261E` in Courier; Startseite `.bgMenu` als ruhige Karte mit Tafelzeilen;
     3D-Pass unter hellem Schleier; keine Bons/Perforation/Malerband mehr; Kochmodus hell, Weiter blau. Damit sind alle sieben Serien-Skins neu.
