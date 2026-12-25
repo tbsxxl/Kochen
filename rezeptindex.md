@@ -420,28 +420,76 @@ field_include: recipe-search.html
   }
 
   // 50er-Liste 3 Nr. 42: A–Z-Sprungleiste rechts (nur bei Sortierung A–Z und ab 30 sichtbaren Rezepten)
+  // Überarbeitet (Dez. 2026, Besitzer: „Usability vom Alphabet verbessern“): springt schon beim Aufsetzen, Buchstabe nach der Höhe des
+  // Fingers (auch wenn er seitlich von der Leiste rutscht), große Blase mit dem Buchstaben, aktueller Buchstabe markiert (auch beim
+  // normalen Scrollen), Leiste bleibt unter Suchfeld/Filtern und über der Tab-Leiste, Ziel landet unter der Titelkapsel.
   const azBar = document.createElement('nav'); azBar.className = 'azBar'; azBar.setAttribute('aria-label', 'Zu Buchstabe springen'); azBar.hidden = true;
-  document.body.appendChild(azBar);
+  const azBubble = document.createElement('div'); azBubble.className = 'azBubble'; azBubble.setAttribute('aria-hidden', 'true');
+  document.body.append(azBar, azBubble);
   const firstLetter = (c)=>{ const t = (c.getAttribute('data-title') || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const ch = t.charAt(0); return /[A-Z]/.test(ch) ? ch : '#'; };
+  let azBtns = [], azCur = '', azDrag = false, azLast = '', azHide = 0, azRaf = 0;
   function paintAz(){
     const mode = (sortMenuItems.find((x)=> x.classList.contains('active')) || {}).dataset?.sort || 'title';
     const vis = cards.filter((c)=> c.style.display !== 'none');
-    if(mode !== 'title' || vis.length < 30){ azBar.hidden = true; return; }
+    if(mode !== 'title' || vis.length < 30){ azBar.hidden = true; azBtns = []; return; }
     const letters = [...new Set(vis.map(firstLetter))];
     azBar.innerHTML = letters.map((l)=> `<button type="button" data-az="${l}" aria-label="${l === '#' ? 'Ziffern' : l}">${l}</button>`).join('');
+    azBtns = [...azBar.querySelectorAll('[data-az]')]; azCur = '';
     azBar.hidden = false;
+    azPlace();
   }
-  let azLast = '';
+  // Lage: unter der Trefferzahl (am Anfang) bzw. unter der Titelkapsel, oberhalb der Tab-Leiste; wird es eng, rücken die Buchstaben zusammen
+  const azTopMin = ()=> 72;
+  function azPlace(){
+    if(azBar.hidden || !azBtns.length || azDrag) return;
+    const rc = document.getElementById('resultCount'), tb = document.getElementById('tabbar');
+    // feste Lage (springt nicht beim Scrollen weg, sonst läge nach dem ersten Sprung ein anderer Buchstabe unter dem Finger):
+    // so weit unten, wie die Trefferzahl ganz oben auf der Seite steht
+    const top = Math.max(azTopMin(), rc ? rc.getBoundingClientRect().bottom + scrollY + 4 : 0);
+    const bottom = (tb ? tb.getBoundingClientRect().top : innerHeight) - 8;
+    const each = Math.max(12, Math.min(22, (bottom - top - 8) / azBtns.length));
+    azBar.style.setProperty('--azH', each + 'px');
+    const h = each * azBtns.length + 8;
+    azBar.style.setProperty('--azY', Math.round(Math.max(azTopMin(), Math.min(top, bottom - h))) + 'px');
+    azBar.classList.toggle('isTight', each < 18);
+    if(!azDrag) azMark(azVisible());
+  }
+  // Buchstabe der obersten sichtbaren Karte
+  const azVisible = ()=>{ const y = azTopMin(); let l = ''; for(const c of cards){ if(c.style.display === 'none') continue; const r = c.getBoundingClientRect(); if(r.bottom > y + 20){ l = firstLetter(c); break; } } return l; };
+  const azMark = (l)=>{ if(l === azCur) return; azCur = l; azBtns.forEach((b)=> b.classList.toggle('cur', b.dataset.az === l)); };
   const azJump = (l)=>{
-    if(!l || l === azLast) return; azLast = l;
+    if(!l) return;
     const c = cards.find((x)=> x.style.display !== 'none' && firstLetter(x) === l); if(!c) return;
-    window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120 });
-    window.KOCHBUCH_UI?.haptic?.('light');
+    window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - azTopMin() - 4) });
+    azMark(l);
   };
-  azBar.addEventListener('click', (e)=>{ const b = e.target.closest('[data-az]'); if(b){ azLast = ''; azJump(b.dataset.az); } });
-  // über die Leiste wischen = durch die Buchstaben fahren (wie im iPhone-Adressbuch)
-  azBar.addEventListener('pointerdown', (e)=>{ azLast = ''; azBar.setPointerCapture?.(e.pointerId); });
-  azBar.addEventListener('pointermove', (e)=>{ if(!e.buttons && e.pointerType === 'mouse') return; const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest && el.closest('[data-az]'); if(b) azJump(b.dataset.az); });
+  // Buchstabe nach der Höhe – der Finger darf seitlich von der Leiste rutschen
+  const azAt = (y)=>{ let best = null, d = Infinity; azBtns.forEach((b)=>{ const r = b.getBoundingClientRect(), m = Math.abs(r.top + r.height / 2 - y); if(m < d){ d = m; best = b; } }); return best; };
+  azLast = ''; azHide = 0;
+  const azShow = (b)=>{
+    const l = b.dataset.az; if(l === azLast) return; azLast = l;
+    azBubble.textContent = l === '#' ? '#' : l;
+    const r = b.getBoundingClientRect(); azBubble.style.setProperty('--bY', Math.round(r.top + r.height / 2) + 'px');
+    azBubble.classList.add('on'); clearTimeout(azHide);
+    azJump(l); window.KOCHBUCH_UI?.haptic?.('light');
+  };
+  azBar.addEventListener('pointerdown', (e)=>{
+    const b = azAt(e.clientY); if(!b) return;
+    e.preventDefault(); azDrag = true; azLast = ''; azBar.classList.add('isDrag');
+    try{ azBar.setPointerCapture(e.pointerId); }catch{}
+    azShow(b);
+  });
+  azBar.addEventListener('pointermove', (e)=>{ if(!azDrag) return; const b = azAt(e.clientY); if(b) azShow(b); });
+  const azEnd = ()=>{ if(!azDrag) return; azDrag = false; azBar.classList.remove('isDrag'); azHide = setTimeout(()=> azBubble.classList.remove('on'), 450); };
+  azBar.addEventListener('pointerup', azEnd); azBar.addEventListener('pointercancel', azEnd); azBar.addEventListener('lostpointercapture', azEnd);
+  // Tastatur (Enter/Leertaste auf einem Buchstaben) – Klicks mit Finger/Maus erledigt schon pointerdown
+  azBar.addEventListener('click', (e)=>{ const b = e.target.closest('[data-az]'); if(b && e.detail === 0) azJump(b.dataset.az); });
+
+  addEventListener('scroll', ()=>{ if(azRaf || azBar.hidden || azDrag) return; azRaf = requestAnimationFrame(()=>{ azRaf = 0; azMark(azVisible()); }); }, { passive: true });
+  addEventListener('resize', ()=>{ requestAnimationFrame(azPlace); });
+  // Tastatur offen (Suche) → Leiste weg, sonst liegt sie über dem Feld
+  document.addEventListener('focusin', (e)=>{ if(e.target.matches?.('input, textarea')) azBar.classList.add('isOff'); });
+  document.addEventListener('focusout', ()=> azBar.classList.remove('isOff'));
   // Nr. 39: „3×“ (gekocht) an den Karten
   function paintCooked(){
     const st = getStats();
