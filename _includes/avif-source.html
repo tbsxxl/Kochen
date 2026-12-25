@@ -6,4 +6,5 @@
 {%- assign _stem = include.src | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.png', '' -%}
 {%- assign _small = _stem | append: '-480.avif' -%}
 {%- assign _hit = site.static_files | where: 'path', _small | first -%}
-{%- if _hit -%}{%- assign _url = _stem | relative_url -%}<source type="image/avif" srcset="{{ _url }}-480.avif?v={{ site.image_version }} 480w, {{ _url }}-960.avif?v={{ site.image_version }} 860w" sizes="{{ include.sizes }}">{%- endif -%}
+{%- assign _big = _stem | append: '-1400.avif' -%}{%- assign _bigHit = site.static_files | where: 'path', _big | first -%}
+{%- if _hit -%}{%- assign _url = _stem | relative_url -%}<source type="image/avif" srcset="{{ _url }}-480.avif?v={{ site.image_version }} 480w, {{ _url }}-960.avif?v={{ site.image_version }} 860w{% if _bigHit %}, {{ _url }}-1400.avif?v={{ site.image_version }} 1376w{% endif %}" sizes="{{ include.sizes }}">{%- endif -%}

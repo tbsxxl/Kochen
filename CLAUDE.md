@@ -357,6 +357,18 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Filter, erkannte Teile als Kapseln `#parseHint` (✕ nimmt sie aus dem Text); ein einzelnes Wort bleibt normale Suche. „Neu“ an Karten der letzten 14 Tage
   (`data-date` an der Karte, Flag `neu`); keine Treffer → `#emptyFix` „… weglassen · n Rezepte“ (zählt Karten, die nur an einem Filter scheitern);
   „Überrasch mich“ beachtet „Ohne …“ und merkt die Filter (`kochbuch.ui.randomFilters`); Kategorie-Kacheln „· vor 5 Tagen“ (`data-ids`, aus `kochbuch.stats`).
+- **Bedienung** (F38–F44): Rezeptliste untereinander mit 3:2-Fotos (Standard-Look, Handy); auf der Rezeptseite waagrecht wischen = Zutaten ↔ Zubereitung
+  (`_layouts/recipe.html`, nicht vom linken Rand, nicht in scrollbaren Reihen/Feldern); „Kochen läuft“-Kapsel nach oben wischen öffnet den Kochmodus
+  (`touch-action:pan-x`); im Kochmodus mit zwei Fingern die Schrift ziehen (`--ckZoom` 0,85–1,6, `zoom` auf `#ckHead`/`#cookStepText`, `kochbuch.ui.ckZoom`;
+  danach kein Schritt-Wischen); abends 19–7 Uhr dunkles Feld-Grün (`.ckEvening`); `renderToggleList()` gibt beim Abhaken `haptic("light")`; Wochensumme
+  ist ein Knopf → `#weekSumDetail` je Tag und Gericht (Preis/Reste, kcal).
+- **Technik** (G46–G50): neue Meldung im Fehlerprotokoll → Mitteilung an den Besitzer, höchstens einmal am Tag (`logpush:<tag>` in `logAdd()`);
+  Fotos ab 1300 px Breite haben `name-1400.avif` (`tools/make-avif.sh` erzeugt sie, ohne Argumente nur Fehlendes), `srcset.html`/`avif-source.html` und das
+  Preload im Kopf nehmen es als `1376w` (WebP-Fassung: das JPG); **Größenbudget** `node tools/size-check.js` (gzip je CSS/JS gegen `tools/size-budget.json`,
+  Warnung ab +10 % und 1 KB, im Check, blockiert nicht; nach bewusstem Wachstum `--update`); Service Worker lädt `cook.css` (mit „Koch Inter“), cook-scene/prep/
+  subs/nutrition vorab (VERSION v206); **ganzes Kochbuch als PDF**: `/kochbuch-druck/` (kochbuch-druck.html, Druck-Layout, nicht verlinkt) →
+  `node tools/cookbook-pdf.js` → `assets/pdf/kochbuch.pdf` (Fotos als kleine JPEGs, ~3 MB, Seitenzahlen, Lesezeichen), pdfs.yml erneuert es nach
+  Rezeptänderungen, Datensicherung „Ganzes Kochbuch“ verlinkt es.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload

@@ -1,0 +1,93 @@
+---
+layout: null
+permalink: /kochbuch-druck/
+sitemap: false
+---
+{%- comment -%}
+  Ganzes Kochbuch als ein PDF (Dez. 2026, 50er-Liste 2, G50): diese Seite setzt alle Rezepte für den Druck,
+  tools/cookbook-pdf.js macht daraus assets/pdf/kochbuch.pdf (läuft in .github/workflows/pdfs.yml nach Rezeptänderungen).
+  Nicht verlinkt und nicht für Suchmaschinen; Datensicherung verlinkt das fertige PDF.
+{%- endcomment -%}
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ site.title | default: "Kochbuch" }} – alle Rezepte</title>
+<style>
+  @font-face{font-family:"Druck Fraunces";src:url("/assets/fonts/fraunces.woff2") format("woff2");font-weight:300 900}
+  @font-face{font-family:"Druck Inter";src:url("/assets/fonts/inter.woff2") format("woff2");font-weight:100 900}
+  @page{size:A4;margin:16mm 16mm 18mm}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;font:10.5pt/1.45 "Druck Inter",system-ui,sans-serif;color:#141714;background:#fff}
+  h1,h2{font-family:"Druck Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+  .cover{height:250mm;display:flex;flex-direction:column;justify-content:flex-end;break-after:page}
+  .cover h1{font-size:44pt;line-height:1.02;color:#1D4A33}
+  .cover p{margin:10pt 0 0;font-size:12pt;color:#4A524B}
+  .toc{break-after:page}
+  .toc h2{font-size:20pt;margin-bottom:10pt}
+  .toc ol{columns:2;column-gap:10mm;margin:0;padding:0;list-style:none;font-size:9.5pt}
+  .toc li{break-inside:avoid;padding:2pt 0;border-bottom:.4pt solid #DDE2DD}
+  .toc a{color:inherit;text-decoration:none}
+  .toc small{color:#5E665F}
+  article{break-before:page}
+  article header{display:grid;grid-template-columns:1fr 62mm;gap:8mm;align-items:end;margin-bottom:6mm}
+  article header img{width:62mm;height:40mm;object-fit:cover;border-radius:3mm}
+  article h2{font-size:22pt;line-height:1.08}
+  .sub{margin:3pt 0 0;color:#4A524B;font-size:11pt}
+  .meta{margin:5pt 0 0;color:#5E665F;font-size:9pt}
+  .cols{display:grid;grid-template-columns:58mm 1fr;gap:8mm}
+  .ings h3,.steps h2,.steps h3{font:600 10.5pt "Druck Inter",system-ui,sans-serif;margin:0 0 4pt;color:#1D4A33;letter-spacing:0}
+  .ings ul{list-style:none;margin:0 0 8pt;padding:0}
+  .ings li{padding:2.5pt 0;border-bottom:.4pt solid #E4E8E4;break-inside:avoid}
+  .ings b{font-weight:600}
+  .ings .sec{margin-top:8pt;font-weight:600;color:#1D4A33;border:0}
+  .steps ol{margin:0 0 8pt;padding-left:14pt}
+  .steps li{margin:0 0 5pt;break-inside:avoid}
+  .steps p{margin:0 0 6pt}
+  .steps h2{margin-top:8pt}
+  a{color:inherit}
+</style>
+</head>
+<body>
+{%- assign list = site.recipes | sort: "title" -%}
+<section class="cover">
+  <h1>{{ site.title | default: "Tobis Kochbuch" }}</h1>
+  <p>{{ list | size }} Rezepte · Stand {{ site.time | date: "%d.%m.%Y" }}</p>
+</section>
+<nav class="toc">
+  <h2>Inhalt</h2>
+  <ol>
+  {%- for r in list %}
+    <li><a href="#{{ r.slug }}">{{ r.title }}</a>{% if r.category %} <small>· {{ r.category }}</small>{% endif %}</li>
+  {%- endfor %}
+  </ol>
+</nav>
+{%- for r in list %}
+<article id="{{ r.slug }}">
+  <header>
+    <div>
+      <h2>{{ r.title }}</h2>
+      {%- if r.subtitle %}<p class="sub">{{ r.subtitle }}</p>{% endif %}
+      <p class="meta">{% if r.time %}{{ r.time }}{% endif %}{% if r.servings %} · {{ r.servings }} Portionen{% endif %}{% if r.category %} · {{ r.category }}{% endif %}{% if r.source %} · nach {{ r.source }}{% endif %}</p>
+    </div>
+    {%- if r.image %}<img src="{{ r.image | replace: '.jpg', '-480.webp' | relative_url }}" alt="">{% endif %}
+  </header>
+  <div class="cols">
+    <div class="ings">
+      <h3>Zutaten</h3>
+      <ul>
+      {%- for i in r.ingredients %}
+        {%- if i.section %}<li class="sec">{{ i.section }}</li>
+        {%- else %}<li>{% if i.qty %}<b>{{ i.qty }}{% if i.unit and i.unit != "" %} {{ i.unit }}{% endif %}</b> {% endif %}{{ i.item }}</li>{% endif %}
+      {%- endfor %}
+      </ul>
+    </div>
+    <div class="steps">{{ r.content }}</div>
+  </div>
+</article>
+{%- endfor %}
+</body>
+</html>

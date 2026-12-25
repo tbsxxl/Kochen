@@ -48,6 +48,9 @@ jobs:
       - name: Nährwerte plausibel
         run: node tools/nutri-check.js
 
+      - name: Größenbudget CSS/JS (warnt bei mehr als 10 % Wachstum)
+        run: node tools/size-check.js
+
       - name: Seiten testen
         run: |
           python3 -m http.server 8411 --directory _site >/dev/null 2>&1 &

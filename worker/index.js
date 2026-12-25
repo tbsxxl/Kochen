@@ -91,13 +91,25 @@ async function logAdd(request, env){
   if(!items.length) return json({ ok: true });
   const list = (await env.KV.get(LOG_KEY, "json")) || [];
   // Gleiche Meldung von derselben Stelle nur zählen, nicht doppelt speichern
+  const fresh = [];
   for(const e of items){
     const same = list.find((x)=> x.msg === e.msg && x.src === e.src && x.line === e.line);
     if(same){ same.n = (same.n || 1) + 1; same.t = e.t; same.ua = e.ua; same.page = e.page; }
-    else list.unshift(e);
+    else{ list.unshift(e); fresh.push(e); }
   }
   list.sort((a, b)=> b.t - a.t);
   await env.KV.put(LOG_KEY, JSON.stringify(list.slice(0, LOG_MAX)));
+  // G46 (Dez. 2026): neue Meldung → Mitteilung an den Besitzer, höchstens einmal am Tag (`logpush:<tag>`)
+  if(fresh.length){
+    try{
+      const day = dayKey(Date.now()), owner = await env.KV.get("auth:owner");
+      if(owner && !(await env.KV.get(`logpush:${day}`))){
+        await env.KV.put(`logpush:${day}`, "1", { expirationTtl: 2 * 86400 });
+        await notifyUser(env, owner, { title: "Neuer Fehler im Kochbuch", body: `${fresh[0].msg.slice(0, 110)}${fresh[0].page ? ` (${fresh[0].page})` : ""}`, url: "/konto/", tag: "log-error" },
+          env.SITE_ORIGIN || new URL(request.url).origin);
+      }
+    }catch{}
+  }
   return json({ ok: true });
 }
 async function logList(request, env){

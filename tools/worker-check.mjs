@@ -41,6 +41,7 @@ let list = JSON.parse(store.get("log:errors"));
 assert.equal(list.length, 1, "gleiche Meldung nur einmal gespeichert");
 assert.equal(list[0].n, 2, "gleiche Meldung gezählt");
 assert.equal(list[0].src, "/assets/recipe.js", "Adresse ohne Server");
+assert.equal([...store.keys()].filter((k) => k.startsWith("logpush:")).length, 1, "neue Meldung: Tag für die Mitteilung an den Besitzer gemerkt (G46)");
 assert.equal(list[0].page, "/rezepte/dal/", "Seite ohne Suchparameter");
 assert.equal((await call("GET", "/api/log")).status, 401, "ohne Anmeldung nicht lesbar");
 assert.equal((await call("GET", "/api/log", { uid: "gast" })).status, 403, "Mitglieder sehen das Protokoll nicht");

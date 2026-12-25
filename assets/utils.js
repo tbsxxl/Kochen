@@ -181,6 +181,7 @@
 
       const toggle = ()=>{
         const now = !isChecked(item);
+        if(now) try{ window.KOCHBUCH_UI?.haptic?.("light"); }catch{}   // F43: kurzes Antippen spürbar (Android vibriert, iOS tickt)
         onToggle(item, idx, now);
       };
 

@@ -1783,6 +1783,8 @@ const cookOverlay = $("#cookOverlay");
   function openCook(){
     if(!cookOverlay) return;
     try{ localStorage.setItem(OPEN_KEY, JSON.stringify({ id: data.id, t: Date.now() })); }catch{}
+    // F42 (Dez. 2026): abends (19–7 Uhr) im hellen Modus das dunkle Feld-Grün – blendet in der dunklen Küche weniger
+    { const h = new Date().getHours(); cookOverlay.classList.toggle('ckEvening', h >= 19 || h < 7); }
     hideDone();
     // close recipe sheet if open
     document.getElementById('recipeSheetOverlay')?.classList.remove('open');
@@ -1972,10 +1974,22 @@ const cookOverlay = $("#cookOverlay");
     if(tb){ T?.start(Number(tb.dataset.secs), stepTimerLabel(tb.dataset.label), { title: data.title, url: location.pathname + '?kochen=1', image: data.image }); successTap(); pop(tb); return; }
     if(stepIdx < steps.length-1){ stepIdx++; renderCookStep(); lightTap(); } });
   // 2) Wischen: nach links = weiter, nach rechts = zurück
-  let swipeX = null, swipeY = null;
-  cookPanelSteps?.addEventListener('touchstart', (e)=>{ const t = e.touches[0]; swipeX = t.clientX; swipeY = t.clientY; }, { passive: true });
+  let swipeX = null, swipeY = null, pinched = 0;
+  cookPanelSteps?.addEventListener('touchstart', (e)=>{ if(e.touches.length > 1){ swipeX = null; return; } const t = e.touches[0]; swipeX = t.clientX; swipeY = t.clientY; }, { passive: true });
+  // F41 (Dez. 2026): mit zwei Fingern die Schrift des Schritts größer/kleiner ziehen (85–160 %, gemerkt in `kochbuch.ui.ckZoom`)
+  (function(){
+    const KEY = 'kochbuch.ui.ckZoom';
+    let z = 1; try{ z = Math.min(1.6, Math.max(.85, Number(localStorage.getItem(KEY)) || 1)); }catch{}
+    const set = (v)=>{ z = Math.round(Math.min(1.6, Math.max(.85, v)) * 100) / 100; cookOverlay?.style.setProperty('--ckZoom', String(z)); };
+    set(z);
+    let d0 = 0, z0 = 1;
+    const dist = (e)=> Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    cookPanelSteps?.addEventListener('touchstart', (e)=>{ if(e.touches.length === 2){ d0 = dist(e); z0 = z; } }, { passive: true });
+    cookPanelSteps?.addEventListener('touchmove', (e)=>{ if(e.touches.length === 2 && d0){ e.preventDefault(); set(z0 * dist(e) / d0); pinched = Date.now(); } }, { passive: false });
+    cookPanelSteps?.addEventListener('touchend', (e)=>{ if(d0 && e.touches.length < 2){ d0 = 0; try{ localStorage.setItem(KEY, String(z)); }catch{} } }, { passive: true });
+  })();
   cookPanelSteps?.addEventListener('touchend', (e)=>{
-    if(swipeX === null) return;
+    if(swipeX === null || Date.now() - pinched < 400) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
     swipeX = null;

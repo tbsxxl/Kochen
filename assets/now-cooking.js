@@ -111,6 +111,19 @@
     bar.addEventListener("click", (e)=>{ if(fired){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
     bar.addEventListener("contextmenu", (e)=>{ if(fired || hold) e.preventDefault(); });
   })();
+  // F40 (Dez. 2026): Kapsel nach oben wischen = Kochmodus öffnen (wie der Mini-Player in Apple Music)
+  (function(){
+    let sy = 0, sx = 0, on = false;
+    bar.addEventListener("touchstart", (e)=>{ if(e.target.closest(".nowCookingClose") || e.touches.length !== 1) return; on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    bar.addEventListener("touchend", (e)=>{
+      if(!on) return; on = false;
+      const t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;
+      if(dy > -36 || Math.abs(dx) > Math.abs(dy)) return;
+      const a = bar.querySelector("a[href]"); if(!a || !target) return;
+      window.KOCHBUCH_UI?.haptic?.("light");
+      const ev = new MouseEvent("click", { bubbles: true, cancelable: true }); if(a.dispatchEvent(ev)) location.href = a.href;
+    }, { passive: true });
+  })();
   $(".nowCookingClose").addEventListener("click", ()=>{
     try{ const c = JSON.parse(localStorage.getItem(COOK_KEY) || "null"); if(c && c.until) fetch("/api/reminders", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cook: null }) }).catch(()=>{}); }catch{}
     try{ localStorage.removeItem(COOK_KEY); }catch{}
