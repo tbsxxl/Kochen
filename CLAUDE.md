@@ -380,6 +380,17 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Getönte Flächen jetzt `color-mix(in oklch, var(--leaf) 7 %, rgba(118,118,128,.09))` (dunkel 12 %/.2) – sonst wurde Bordeaux rosa.
 - **Tab-Leiste steht im Dokument vor `<main>`** (`#tabbar`, + `<link rel="expect" href="#tabbar" blocking="render">`, aktiver Tab per Inline-Skript direkt
   dahinter): auf langen Seiten (Rezeptliste) war sie beim ersten Bild noch nicht gelesen, die Kapsel „tabpill“ fehlte und glitt nicht zu „Rezepte“.
+- **50er-Liste 3 (Dez. 2026, Besitzer: „Mache noch mal 50 Vorschläge und setz sie um“; Abschnitt 70 in `styles.css`)**, A+B Rezeptseite/Kochmodus:
+  „Letztes Mal ★★★★ · Notiz“ unter der Infozeile (`#lastTime`, `paintLast()`, nur wenn schon gekocht); ½× · 1× · 2× über den Zutaten (`#servQuick`);
+  Mehr → „Zutaten kopieren“ (`#sheetCopyIngs`, passend zu Portionen); „Ofen 220 °C Umluft“ in der Infozeile (`#ovenPill`, aus den Schritten, nicht Fritteuse/
+  Kerntemperatur); „Nach Laden sortieren“ (`#ingSort`, `kochbuch.ui.ingByShop`, lädt shopping.js nach – das exportiert dafür `KOCHBUCH_SHOP.SECTIONS`);
+  „≈ 35 Min“ am Ende jedes Schritts (`.stepDur`, `paintDur()`, auch nach Varianten – **in alle Ausschluss-Listen neben `.stepHead` aufnehmen**, PDF/Video/
+  collectSteps lassen es weg); „teilt 3 Zutaten“ an ähnlichen Rezepten (`.simShare`, ohne Grundzutaten); „2 von 5 Schritten erledigt“ (`.stepProg`).
+  Kochmodus: Leertaste = Weiter, Umschalt+Leertaste = Zurück (auch auf Knöpfen – der Kochmodus fokussiert beim Öffnen „Schließen“; nur Abhak-Zeilen behalten
+  sie); „Weiter“ ohne gestarteten Timer (≥ 3 Min) → Hinweis mit „Starten“ (`timerForgotten()`, je Schritt einmal); Abschluss „Fürs nächste Mal“ (`#cdNext`,
+  hängt „Fürs nächste Mal (25.12.): …“ an die eigene Notiz); `#cookEta` beginnt mit „Noch 3 Schritte“/„Letzter Schritt“; ohne Wake Lock einmal je Sitzung
+  ein Hinweis; Zutaten-Reiter „· 3 von 12 verwendet“ (`#cookUsedN`); zweimal auf die laufende Timer-Zahl tippen = +1 Min; Schließen mitten im Kochen
+  springt auf der Rezeptseite zum aktuellen Schritt (`.stepHere`).
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload

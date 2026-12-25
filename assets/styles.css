@@ -5065,3 +5065,24 @@ html:not(.skin):not(.retro) #pickSheet .sheetBody{-webkit-mask-image:linear-grad
 .pickAllBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:12px 0 4px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 .pickAllN{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body{background-color:var(--field)}
+
+/* ---------- 70. 50er-Liste 3, Rezeptseite und Kochmodus (Dez. 2026, Besitzer: „Mache noch mal 50 Vorschläge und setz sie um“) ----------
+   Grundform für alle Looks, Feinschliff für den Standard-Look unten. */
+.lastTime{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;font-size:var(--fs14);color:var(--sub)}
+.lastTime .ltK{font-weight:600;color:var(--text)}
+.lastTime .ltStars{color:var(--leaf);letter-spacing:1px}
+.lastTime .ltOff{opacity:.28}
+.lastTime .ltNote{min-width:0;overflow-wrap:anywhere}
+.servQuick{display:flex;gap:6px;justify-content:flex-end;margin:-2px 0 10px}
+.servQ{position:relative;min-width:44px;min-height:32px;padding:0 10px;border:0;border-radius:var(--rPill);background:var(--fill);color:var(--text);font:inherit;font-size:var(--fs14);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.servQ::after{content:"";position:absolute;inset:-6px -2px}
+.servQ.on{background:var(--leaf);color:var(--onLeaf,#fff)}
+.ingSortBtn{display:block;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
+.stepProg{margin:0 0 12px;font-size:var(--fs14);color:var(--sub);font-variant-numeric:tabular-nums}
+.stepProg::after{content:"";display:block;height:3px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--leaf) calc(var(--p,0)*100%),var(--line) 0)}
+.recipeBody ol li .stepDur{display:block;margin-top:4px;font-size:var(--fs12);color:var(--sub2);font-variant-numeric:tabular-nums}
+.recipeBody ol li.stepHere{outline:2px solid var(--leaf);outline-offset:6px;border-radius:6px}
+.simShare{margin:2px 0 0;font-size:var(--fs12);color:var(--sub2)}
+.cdNext{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin:4px auto 0;text-align:left}
+.cdNext .cdNextIn{width:100%;min-height:64px;font-size:16px;resize:vertical}
+.cookUsedN{font-weight:400;color:var(--sub2);font-size:var(--fs14)}

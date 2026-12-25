@@ -112,7 +112,7 @@
   }
 
   // Auch auf anderen Seiten nutzbar (Gewürzschrank): Abteilung ermitteln, den Rest nur auf der Einkaufsliste
-  window.KOCHBUCH_SHOP = { sectionOf, autoSection };
+  window.KOCHBUCH_SHOP = { sectionOf, autoSection, SECTIONS };
   if(!listEl) return;
 
   // ---------- Einkaufsmodus (Dez. 2026) ----------

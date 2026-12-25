@@ -18,7 +18,7 @@
   }
   function stepHeads(){
     const CS = window.KOCHBUCH_COOKSCENE;
-    const lis = [...document.querySelectorAll(".recipeBody > ol > li")].map((li)=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead, .coreHint, .partQty").forEach((n)=> n.remove()); return c.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    const lis = [...document.querySelectorAll(".recipeBody > ol > li")].map((li)=>{ const c = li.cloneNode(true); c.querySelectorAll(".twNote, .afHint, .stepHead, .coreHint, .partQty, .stepDur").forEach((n)=> n.remove()); return c.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean);
     const heads = lis.map((t)=>{ const strong = t.match(/^([^:]{3,40}):/); const a = CS ? CS.analyze(t).title : ""; return (strong && strong[1]) || a || t.split(/[.!?]/)[0]; }).filter(Boolean);
     // höchstens 5: gleichmäßig verteilt, letzter Schritt immer dabei
     if(heads.length <= 5) return heads;
