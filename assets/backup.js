@@ -101,7 +101,7 @@
   (async ()=>{
     const el = $("#storeSize"); if(!el) return;
     let n = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith("kochbuch.")) n += k.length + (localStorage.getItem(k) || "").length; } }catch{}
-    let kept = ""; try{ if(navigator.storage?.persisted) kept = (await navigator.storage.persisted()) ? " · vom Browser dauerhaft behalten" : " · kann der Browser bei Platzmangel löschen – darum sichern"; }catch{}
+    let kept = ""; try{ if(navigator.storage?.persisted) kept = (await navigator.storage.persisted()) ? " · bleibt dauerhaft gespeichert" : " · der Browser darf sie bei Platzmangel löschen"; }catch{}
     el.textContent = `Auf diesem Gerät: ca. ${Math.max(1, Math.round(n * 2 / 1024))} KB Daten${kept}`; el.hidden = false;
   })();
   $("#saveFile")?.addEventListener("click", ()=>{

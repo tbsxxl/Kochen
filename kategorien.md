@@ -17,6 +17,7 @@ permalink: /kategorien/
   <input class="fieldInput catFilter" id="catFilter" type="search" placeholder="Kategorie suchen" aria-label="Kategorie suchen" autocomplete="off">
   <p class="sub catNoHit" id="catNoHit" hidden>Keine Kategorie passt – <a href="/rezeptindex/">in allen Rezepten suchen</a></p>
   <div class="catTiles">
+  {%- assign tileN = 0 -%}
   {%- for c in cat_names -%}
     {%- assign hits = site.recipes | where_exp: "r", "r.category == c or r.categories contains c" -%}
     {%- if hits.size > 0 -%}
@@ -30,7 +31,7 @@ permalink: /kategorien/
     {%- assign grp = site.data.category_groups[c] -%}{%- if grp %}
     <div class="catGroupTitle">{{ grp }}</div>{% endif -%}
     <a class="catTile pressable" style="--cat:{{ site.data.category_colors[c] | default: '#526B57' }}" href="{{ '/rezeptindex/' | relative_url }}?kategorie={{ c | url_encode }}" data-ids="{% for h in hits %}{{ h.url | relative_url }} {% endfor %}">
-      {%- if main %}<img src="{{ main.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=main.image %}" sizes="(min-width:900px) 300px, 46vw" alt="" loading="lazy" decoding="async">{% endif %}
+      {%- if main %}<img src="{{ main.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=main.image %}" sizes="(min-width:900px) 300px, 46vw" alt="" loading="{% if tileN < 4 %}eager{% else %}lazy{% endif %}" decoding="async">{%- assign tileN = tileN | plus: 1 -%}{% endif %}
       <span class="catTileText"><span class="catTileName">{{ c }}</span><span class="catTileCount">{{ hits.size }} {% if hits.size == 1 %}Rezept{% else %}Rezepte{% endif %}</span></span>
     </a>
     {%- endif -%}
@@ -64,7 +65,8 @@ permalink: /kategorien/
   (function(){
     var box = document.querySelector('.catTiles'); if (!box) return;
     var run = [];
-    function close(){ if (run.length % 2) run[run.length - 1].classList.add('catWide'); run = []; }
+    // Opt-50 Nr. 8: breite Kachel lädt die passende Bildgröße (sonst 46vw-Bild auf voller Breite = unscharf)
+    function close(){ if (run.length % 2){ const t = run[run.length - 1]; t.classList.add('catWide'); const im = t.querySelector('img'); if (im) im.sizes = '(min-width:900px) 600px, 100vw'; } run = []; }
     [].forEach.call(box.children, function(el){ if (el.classList.contains('catGroupTitle')) close(); else if (el.classList.contains('catTile')) run.push(el); });
     close();
   })();
@@ -76,7 +78,7 @@ permalink: /kategorien/
       if(!last) return;
       var days = Math.floor((Date.now() - last) / 864e5), txt = days <= 0 ? 'heute gekocht' : days === 1 ? 'gestern gekocht' : days < 14 ? 'vor ' + days + ' Tagen' : days < 60 ? 'vor ' + Math.round(days / 7) + ' Wochen' : 'vor ' + Math.round(days / 30) + ' Monaten';
       var c = t.querySelector('.catTileCount'); if(!c) return;
-      var s = document.createElement('span'); s.className = 'catTileLast'; s.textContent = ' · ' + txt; c.appendChild(s);
+      var s = document.createElement('span'); s.className = 'catTileLast'; s.textContent = txt; c.appendChild(s);   /* Opt-50 Nr. 40: Trenner per CSS, im Standard-Look eigene Zeile */
     });
   })();
 </script>

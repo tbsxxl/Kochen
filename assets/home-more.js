@@ -6,7 +6,7 @@
   "use strict";
   const U = window.KOCHBUCH_UTILS, host = document.getElementById("homeMore"), dataEl = document.getElementById("allRecipesJson");
   if(!U || !host || !dataEl) return;
-  let recipes = []; try{ recipes = JSON.parse(dataEl.textContent || "[]"); }catch{ return; }
+  let recipes = []; try{ recipes = (window.KOCHBUCH_RD || (window.KOCHBUCH_RD = JSON.parse(dataEl.textContent || "[]"))).slice(); /* Opt-50 Nr. 9: einmal lesen, Startseiten-Skripte teilen */ }catch{ return; }
   const byId = new Map(recipes.map((r)=> [r.id, r]));
   const read = (k, d)=>{ try{ return JSON.parse(localStorage.getItem(k) || "null") ?? d; }catch{ return d; } };
   const esc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -16,7 +16,7 @@
   const STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/></svg>';
 
   function row(r, sub, extra){
-    const img = r && r.image ? `<img decoding="async" class="hmImg" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`;
+    const img = r && r.image ? `<img decoding="async" class="hmImg" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="52px" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`;
     return `<li class="hmRow"><a class="hmLink pressable" href="${esc(r.id)}">${img}<span class="hmText"><span class="hmTitle">${esc(r.title)}</span><span class="hmSub">${sub}</span></span>${extra ? "" : CHEV}</a>${extra || ""}</li>`;
   }
   function render(){
@@ -90,7 +90,8 @@
     if(favs.length && !(monthTop && favs[0].id === monthTop[0])) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Aus deinen Favoriten</h2></div><ul class="hmList">${row(favs[0], esc([favs[0].time, stats[favs[0].id].lastCooked ? "zuletzt " + ago(stats[favs[0].id].lastCooked) : ""].filter(Boolean).join(" · ")))}</ul>`;
     // Nr. 20/21: Kühltruhe und offene Wünsche als ruhige Zeilen
     const frz = read("kochbuch.freezer", {}) || {}, frzN = Object.values(frz).reduce((a, e)=> a + (Number(e && e.portions) || 0), 0);
-    if(frzN) html += `<a class="seasonLine pressable" href="/kuehltruhe/"><span class="slK">In der Kühltruhe</span><span class="slV">${frzN} ${frzN === 1 ? "Portion" : "Portionen"}</span>${CHEV}</a>`;
+    const frzShown = document.getElementById("freezerSection")?.hidden === false;   // Opt-50 Nr. 37: steht schon als Abschnitt „Aus der Kühltruhe“
+    if(frzN && !frzShown) html += `<a class="seasonLine pressable" href="/kuehltruhe/"><span class="slK">In der Kühltruhe</span><span class="slV">${frzN} ${frzN === 1 ? "Portion" : "Portionen"}</span>${CHEV}</a>`;
     const wishes = read("kochbuch.wishes", {}) || {}, wishOpen = Object.keys(wishes).filter((id)=> byId.has(id)).length;
     if(wishOpen) html += `<a class="seasonLine pressable" href="/wochenplan/"><span class="slK">Gewünscht</span><span class="slV">${wishOpen} ${wishOpen === 1 ? "Gericht wartet" : "Gerichte warten"} auf einen Tag</span>${CHEV}</a>`;
     // Nr. 20: Saison-Zeile mit Link

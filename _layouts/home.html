@@ -15,6 +15,10 @@ layout: default
   <div class="stdPlan" id="stdPlan" hidden>
     <p class="stdSay" id="stdSay"></p>
     <div class="stdDay" id="stdDay" aria-live="polite" hidden></div>
+    <script>/* Opt-50 Nr. 1: Tageszeile aus dem letzten Aufruf sofort zeigen (≤ 20 Min alt, gleicher Tag) – home-day.js rechnet danach neu, ohne dass etwas springt */
+    (function(){ try{ var d = JSON.parse(localStorage.getItem("kochbuch.ui.dayLine") || "null"), el = document.getElementById("stdDay");
+      if(!d || !el || Date.now() - d.t > 1200000 || new Date(d.t).toDateString() !== new Date().toDateString()) return;
+      el.dataset.html = d.h || ""; el.innerHTML = d.h || ""; el.hidden = !d.h; }catch(e){} })();</script>
     <a class="stdRow" id="stdToday" href="#"><span class="stdK">Heute</span><span class="stdV"><b></b><small></small></span></a>
     <a class="stdRow" id="stdTomorrow" href="{{ '/wochenplan/' | relative_url }}"><span class="stdK">Morgen</span><span class="stdV"><b></b><small></small></span></a>
     <button class="stdAdd pressable" id="stdTmAdd" type="button" hidden>Für morgen einplanen</button>
@@ -277,7 +281,7 @@ layout: default
   // Preis je Portion (Dez. 2026, 50er-Liste Nr. 8): aus recipes-min.json (q = Zutaten, n = Portionen), wie die Nährwert-Zeile der Rezeptseite
   addEventListener('load', function(){
     const U = window.KOCHBUCH_UTILS, pe = el('todayPrice'), pt = el('todayPriceText'); if(!U || !U.price || !pe) return;
-    fetch("{{ '/assets/recipes-min.json' | relative_url }}").then((x)=> x.json()).then((all)=>{
+    (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch("{{ '/assets/recipes-min.json' | relative_url }}").then((x)=> x.ok ? x.json() : Promise.reject(x.status)))).then((all)=>{   // Opt-50 Nr. 49: mit dem Schnellmenü geteilt
       const m = all && all[r.id || r.url]; if(!m || !Array.isArray(m.q)) return;
       const items = m.q.filter((q)=> q && q[2]).map((q)=> ({ qty: q[0], unit: q[1] || '', item: q[2] }));
       const sum = U.price.total(items), n = Number(m.n) || Number(r.servings) || 0; if(!sum || !n) return;

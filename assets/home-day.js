@@ -8,7 +8,7 @@
   "use strict";
   const U = window.KOCHBUCH_UTILS, host = document.getElementById("stdDay"), dataEl = document.getElementById("allRecipesJson");
   if(!U || !host || !dataEl) return;
-  let recipes = []; try{ recipes = JSON.parse(dataEl.textContent || "[]"); }catch{ return; }
+  let recipes = []; try{ recipes = (window.KOCHBUCH_RD || (window.KOCHBUCH_RD = JSON.parse(dataEl.textContent || "[]"))).slice(); /* Opt-50 Nr. 9: einmal lesen, Startseiten-Skripte teilen */ }catch{ return; }
   const byId = new Map(recipes.map((r)=> [r.id, r]));
   const read = (k, d)=>{ try{ return JSON.parse(localStorage.getItem(k) || "null") ?? d; }catch{ return d; } };
   const pad = (n)=> String(n).padStart(2, "0"), hm = (d)=> `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -70,6 +70,8 @@
     }
     if(host.dataset.html !== html){ host.dataset.html = html; host.innerHTML = html; }   // Live-Region: nur bei echter Änderung neu (I85)
     host.hidden = !html;
+    // Opt-50 Nr. 1: für den nächsten Aufruf merken – das Inline-Skript in home.html zeigt die Zeile dann sofort (sonst sprangen die Plan-Zeilen nach unten)
+    try{ localStorage.setItem("kochbuch.ui.dayLine", JSON.stringify({ t: Date.now(), h: html })); }catch{}
   }
   function sameDay(a, b){ return a.toDateString() === b.toDateString(); }
 

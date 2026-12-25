@@ -704,7 +704,7 @@ body.compact{--ingRowH:49px}
 .homeAllLink:hover{text-decoration:underline}}
 
 /* „Heute für dich“: große Karte im Seitenraster */
-.homeFeatured{box-shadow:var(--sh2)}
+
 .homeFeatured .rcImg{aspect-ratio:auto;height:clamp(220px, 58vw, 380px)}
 .homeFeatured .rcBody{padding:16px 16px 20px}
 .homeFeaturedTitle{font-family:var(--fontDisplay);font-size:var(--fs28);font-weight:600;line-height:1.15;letter-spacing:-.02em;-webkit-line-clamp:3}
@@ -876,7 +876,7 @@ select.fieldInput{appearance:none;-webkit-appearance:none;background-image:linea
 .recipeBody .notesTitle{margin:0;font-family:var(--fontUi);font-size:var(--fs18);font-weight:600}
 .stars{display:flex;gap:2px}
 .star{width:36px;height:36px;border:0;border-radius:var(--rPill);background:transparent;color:var(--lineStrong);font-size:22px;line-height:1}
-.star.on{color:var(--gold)}
+
 .notesArea{
   display:block;width:100%;min-height:56px;padding:12px;resize:none;overflow:hidden;
   border:1px solid var(--line);border-radius:var(--rInner);background:var(--bg);color:var(--text);
@@ -1560,7 +1560,7 @@ body.hasNowCooking .uiToast{bottom:calc(var(--tabbarH) + env(safe-area-inset-bot
 .nowCookingClose[hidden]{display:none}
 .nowCookingBar{position:absolute;left:22px;right:22px;bottom:0;height:2px;border-radius:2px;background:transparent}
 .nowCookingBar span{display:block;height:100%;width:0;border-radius:2px;background:var(--leaf)}
-.nowCooking.isDone{background:var(--accent);color:var(--onAccent)}
+
 .nowCooking.isDone .nowCookingSub,.nowCooking.isDone .nowCookingPlay svg{color:var(--onAccent)}
 body.hasNowCooking .appMain{padding-bottom:calc(var(--tabbarH) + env(safe-area-inset-bottom) + 92px)}
 
@@ -1838,9 +1838,9 @@ html.tabbarMin .nowCooking{transform:none}
 .cookTimerBtn{background:var(--cFill);color:var(--cText)}
 .cookTimer{background:var(--cCard)}
 .cookChk{border-color:rgba(255,235,210,.35)}
-.cookChk:checked{background:var(--cLeaf);border-color:var(--cLeaf)}
+
 .cookChk::after{background:var(--cBg)}
-.cookIngRow.isStep{background:rgba(157,187,163,.14)}
+
 .cookIngRow.isStep .cookIngQty{color:var(--cLeaf)}
 @media (min-width:768px){
 .cookIngsHead{background:var(--cBg)} }
@@ -2163,8 +2163,8 @@ body.highContrast{--line:#CFC7BA;--lineStrong:#8C877E;--text:#000000;--sub:#3A37
 :root[data-theme="dark"]{
   --brand:var(--sLD,#7EC48A); --leaf:var(--sLD,#7EC48A); --brandSoft:var(--sSoftD,#1D3524); --leafSoft:var(--sSoftD,#1D3524);
 }
-.cookOverlay{--cLeaf:var(--sLD,#7EC48A)}
-.cookIngRow.isStep{background:color-mix(in srgb, var(--sLD,#7EC48A) 16%, transparent)}
+
+
 
 /* ---------- 23. Rezeptseite nach Apples Regeln (Design-Prüfung Okt. 2026) ----------
    Die Tab-Leiste bleibt auch auf der Rezeptseite stehen (Navigation, keine Aktionen). Die Aktionen stehen wie
@@ -2881,12 +2881,11 @@ html.skin:not(._a):not(._b):not(._c):not(._d) body.grouped .searchRow{background
    im Kopfbereich (.skinScene aus assets/skins.js, erstes Kind von body, z-index -1 über dem Feld) und Verhalten je Skin.
    Bewegung nur im Kopf; bei „Bewegung reduzieren“ steht alles still. ==== */
 html.skin:not(._a):not(._b):not(._c):not(._d) body.fieldPage .pageTitleBlock{box-shadow:none}
-.skinScene{position:absolute;z-index:-1;top:0;left:0;right:0;pointer-events:none;overflow:hidden}
-.skinScene svg{position:absolute;display:block}
+
+
 @media (prefers-reduced-motion: reduce){
 .skinScene *,.skinScene{animation:none !important} }
-.tubePod{position:fixed;z-index:9000;width:18px;height:18px;border-radius:9px;pointer-events:none;
-  background:radial-gradient(circle at 35% 35%, #FFFFFF 0 18%, #FF8A3D 40%, #D9480F 100%);box-shadow:0 0 0 3px rgba(127,224,192,.6)}
+
 
 /* Nordwall: Karte und Kompass; Wappenbanner je Hauptzutat auf den Karten; Rabe bringt den Timer-Brief */
 @keyframes ravenIn{from{transform:translate(-160px,-120px) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -5216,3 +5215,95 @@ html:not(.skin):not(.retro) button.weekSum::after{display:inline-block;margin:0 
 html:not(.skin):not(.retro) button.weekSum[aria-expanded="true"]::after{margin:4px 0 0 8px}
 /* „Vergangene Tage zeigen“ als leiser Textknopf wie „+ Gericht“ und „Nach Laden sortieren“ (kein zweiter gefüllter Balken über dem Plan) – in allen Skins */
 html .planPastBtn,html[data-theme="dark"] .planPastBtn{background:none;border-radius:0;margin:0;border-bottom:1px solid var(--line);color:var(--leaf)}
+
+/* 74. Optimierungsrunde (Dez. 2026, Besitzer: „50 Optimierungen, keine neuen Sachen“) – Abschnitt für alle 50 Punkte */
+/* Nr. 2–4: Platzhalter gegen Springen beim Laden */
+.weekSum.isPending{min-height:calc(2 * 1.45em + 20px);color:transparent}
+.storeSize{min-height:calc(2 * 1.45em)}
+.siriBox[hidden],#shopActions[hidden]{display:none !important}
+/* Nr. 11–17: Schrift auf der Skala (12/14/16/18/22/28/36), Gewichte 400/600 */
+html:not(.skin):not(.retro) .homeFeatured .homeFeaturedTitle{font-size:var(--fs28)}
+html:not(.skin):not(.retro) .storeTitle{font-size:var(--fs18)}
+html:not(.skin):not(.retro) .notesTitle{font-size:var(--fs22)}
+html:not(.skin):not(.retro) .yrBtn{font-weight:600}
+html:not(.skin):not(.retro) .startPlan .spCal{font-size:var(--fs14);font-weight:600}
+html:not(.skin):not(.retro) body.layout-home .homeQuickBtn{font-weight:600}
+/* Nr. 18–20: große Knöpfe 50 px, Feld „Ich habe noch …“ wie alle Felder */
+html:not(.skin):not(.retro) :is(.onboardOk,.newsOk,.siriCopy,.mnTop .btn.action){min-height:50px}
+html:not(.skin):not(.retro) .yrBtn{min-height:50px}
+html:not(.skin):not(.retro) .haveSel{min-height:48px;border:0;border-radius:var(--rBtn);background-color:var(--fill)}
+/* Nr. 21: „Per Siri …“ klappt auf wie „Ich habe noch …“ */
+.siriSum{list-style:none;gap:8px}
+.siriSum::-webkit-details-marker{display:none}
+html:not(.skin):not(.retro) .siriSum{color:var(--leaf)}
+html:not(.skin):not(.retro) .siriSum::after{content:"";width:.5rem;height:.5rem;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease, ease)}
+html:not(.skin):not(.retro) .siriBox[open] .siriSum::after{transform:rotate(-135deg)}
+@media (prefers-reduced-motion:reduce){ html:not(.skin):not(.retro) .siriSum::after{transition:none} }
+/* Nr. 22–23: Mengen-Zähler überall als Kapsel in der Akzentfarbe (wie Portionen im Wochenplan) */
+html:not(.skin):not(.retro) .freezerControls .qtyStepper{gap:0;padding:0 4px 0 0;border-radius:var(--rPill);background:var(--leafSoft, var(--fill))}
+html:not(.skin):not(.retro) .freezerControls .stepBtn{width:44px;height:44px;min-height:44px;background:transparent;color:var(--leaf)}
+html:not(.skin):not(.retro) .freezerControls .stepVal{min-width:24px;color:var(--leaf)}
+html:not(.skin):not(.retro) .freezerControls .freezerUnit{padding:0 10px 0 2px;color:var(--leaf)}
+html:not(.skin):not(.retro) .portionStepper{background:var(--leafSoft, var(--fill))}
+html:not(.skin):not(.retro) .recipePortionStep{background:transparent;box-shadow:none;color:var(--leaf)}
+html:not(.skin):not(.retro) .portionStepper :is(.recipePortionInput,.portionValue span){color:var(--leaf)}
+html[data-theme="dark"]:not(.skin):not(.retro) :is(.portionStepper,.freezerControls .qtyStepper){background:var(--fill)}
+/* Nr. 25: Entfernen in der Kühltruhe leise wie das ✕ im Wochenplan (Rückgängig gibt es ja) */
+html:not(.skin):not(.retro) .freezerRemoveBtn{background:transparent;color:var(--sub)}
+/* Nr. 26–27: Radien – Vorschaubild 12 wie alle kleinen Fotos, Kochjahr-Karten 22 wie die übrigen großen Karten */
+html:not(.skin):not(.retro) .planThumb{border-radius:12px}
+html:not(.skin):not(.retro) .yrCard{border-radius:22px;padding:24px 20px}
+/* Nr. 28 + 30: Blatt-Köpfe – Überschrift als h2 ohne Außenabstand, Schließen überall als leises Symbol (wie „Gericht hinzufügen“) */
+.sheetHead .sheetTitle{margin:0}
+html:not(.skin):not(.retro) .sheetHead .navIconBtn[aria-label="Schließen"]{background:transparent;color:var(--sub);box-shadow:none}
+/* Nr. 31: „Einmal kochen, Reste essen“ bleibt lesbar, solange erst ein Tag gewählt ist – nur der Schalter ist ausgegraut */
+html:not(.skin):not(.retro) .planLeftoverRow:disabled{opacity:1}
+html:not(.skin):not(.retro) .planLeftoverRow:disabled .sheetSwitch{opacity:.4}
+/* Nr. 48: Kochjahr – Zweitknopf getönt statt Umriss (wie alle Zweitknöpfe) */
+html:not(.skin):not(.retro) .yrBtnGhost{background:rgba(255,255,255,.16);box-shadow:none}
+/* Nr. 33–34: Wochenplan – Hinweis direkt unter „Zutaten auf die Einkaufsliste“, Teilen als eine Reihe (wie die Leiste der Einkaufsliste) */
+.weekShareRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.weekShareRow:not(:has(.weekShareBtn:not([hidden]))){display:none}
+.weekShareRow .weekShareBtn{flex:1 1 0;width:auto;min-width:0;margin:0;padding:0 12px;gap:6px;font-size:var(--fs14)}
+.weekShareRow .weekShareBtn[hidden]{display:none}
+.weekShareRow .weekShareBtn .ico{flex:none;width:18px;height:18px}
+.weekHint:empty{display:none}
+/* Nr. 35–36: Startseite unten – ein Abstand für alle Abschnitte (28 über, 12 unter dem Kopf), Karten und Zeilen nie direkt aneinander */
+html:not(.skin):not(.retro) .homeMore .homeSectionHead{margin:28px 0 12px}
+html:not(.skin):not(.retro) .homeMore > .homeSectionHead:first-child{margin-top:8px}
+html:not(.skin):not(.retro) .homeMore :is(.newsCard,.backupAsk,.onboard){margin:28px 0 0}
+html:not(.skin):not(.retro) .homeMore > :is(.newsCard,.backupAsk,.onboard,.wkStrip):first-child{margin-top:8px}
+html:not(.skin):not(.retro) .homeMore .seasonLine + .seasonLine{margin-top:8px}
+html:not(.skin):not(.retro) .homeMore .seasonLine + :is(.newsCard,.backupAsk){margin-top:16px}
+/* Nr. 38 + 42: Zeilen – Name bis zwei Zeilen (Saison-Namen wurden abgeschnitten), Unterzeile höchstens zwei Zeilen */
+html:not(.skin):not(.retro) .hmTitle{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+html:not(.skin):not(.retro) .hmSub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+html:not(.skin):not(.retro) .hmSub .ico{vertical-align:-.1em;margin-right:2px}
+/* Nr. 40: Kategorien – „vor 3 Tagen“ als eigene Zeile in der Kapsel statt Umbruch mitten im Satz */
+.catTileLast::before{content:" · "}
+html:not(.skin):not(.retro) .catTileCount:has(.catTileLast){text-align:right;border-radius:12px}
+html:not(.skin):not(.retro) .catTileLast{display:block;font-weight:500;opacity:.9}
+html:not(.skin):not(.retro) .catTileLast::before{content:none}
+/* Nr. 41: Einkaufsliste – offene Artikel und Preis in einer Zeile */
+html:not(.skin):not(.retro) .shopToolbarInfo{flex-direction:row;flex-wrap:wrap;column-gap:4px}
+html:not(.skin):not(.retro) .shopToolbarInfo .shopPrice{order:1}
+html:not(.skin):not(.retro) .shopToolbarInfo .shopPrice::before{content:"· "}
+html:not(.skin):not(.retro) .shopToolbarInfo .shopFor{order:2;flex-basis:100%}
+/* Nr. 50: Einkaufsliste – „+“ für eine Menge nur an offenen Artikeln, dort in der Akzentfarbe (an erledigten tut es nichts Sinnvolles) */
+.uRow.checked .shopQtyBtn:empty::before{content:none}
+html:not(.skin):not(.retro) .shopQtyBtn:empty::before{color:var(--leaf);opacity:1}
+/* Nr. 45: Kochjahr – Foto der Nummer eins bündig (Rand passt zum neuen Innenabstand, ohne Liste darunter bis an die Unterkante) */
+html:not(.skin):not(.retro) .yrHero{margin:12px -20px 0}
+html:not(.skin):not(.retro) .yrHeroText{padding:48px 20px 18px}
+html:not(.skin):not(.retro) .yrTop:not(:has(.yrList)) .yrHero{margin-bottom:-24px}
+/* Nr. 46: Platzhalterhöhe der noch nicht gezeichneten Karten = echte Kartenhöhe (327 px bei 390 px Breite), damit die Bildlaufleiste nicht springt */
+html:not(.skin):not(.retro) #recipeGrid > .linkCard:nth-child(n+7) > .recipeCard{contain-intrinsic-size:auto 328px}
+/* Nr. 43: Gewürzschrank – „Alle n zeigen“ als leiser Textknopf (wie „Vergangene Tage zeigen“) */
+.spiceMore{display:flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0 4px;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
+/* Nr. 29: Artikel-Blatt – der Haken „Fertig“ ist eine Bestätigung, kein Schließen: in der Akzentfarbe (die Schließen-✕ bleiben leise) */
+html:not(.skin):not(.retro) #shopItemDone{background:var(--leafSoft, var(--fill));color:var(--leaf)}
+html[data-theme="dark"]:not(.skin):not(.retro) #shopItemDone{background:var(--fill)}
+/* Nr. 24: Wochenplan – „Optionen“ im selben Gewicht wie „Woche füllen“ daneben */
+html:not(.skin):not(.retro) .weekFillRow .weekOptsBtn{font-weight:600}
+/* Nr. 32: Teilen-Reihe des Wochenplans 44 px hoch wie die Knopfleiste der Einkaufsliste (Hauptknopf darüber bleibt 50) */
+html:not(.skin):not(.retro) .weekShareRow .weekShareBtn{min-height:44px}

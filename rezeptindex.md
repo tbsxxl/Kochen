@@ -70,7 +70,7 @@ field_include: recipe-search.html
 <section class="sheet" id="catSheet" aria-label="Kategorie wählen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Kategorie</div>
+    <h2 class="sheetTitle">Kategorie</h2>
     <button class="navIconBtn pressable" id="catSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
@@ -114,7 +114,7 @@ field_include: recipe-search.html
 <section class="sheet" id="personSheet" aria-label="Person wählen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Rezepte von …</div>
+    <h2 class="sheetTitle">Rezepte von …</h2>
     <button class="navIconBtn pressable" id="personSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
@@ -219,7 +219,7 @@ field_include: recipe-search.html
   const BASIC_ING = /^(salz|pfeffer|öl|wasser|olivenöl|pflanzenöl|rapsöl|sonnenblumenöl|zucker)$/;
   function loadVorrat(){
     const U2 = window.KOCHBUCH_UTILS; if(!U2 || !U2.pantry) return Promise.resolve();
-    return fetch('/assets/recipes-min.json').then((r)=> r.json()).then((all)=>{
+    return (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch('/assets/recipes-min.json').then((r)=> r.ok ? r.json() : Promise.reject(r.status)))).then((all)=>{ /* Opt-50 Nr. 10: einmal je Seite laden */
       const pan = U2.pantry.get(), key = (n)=> U2.nameKey(U2.shopName(n));
       fewSet = new Set(Object.entries(all).filter(([, r])=> (r.i || []).filter(Boolean).filter((n)=> !BASIC_ING.test(key(n))).length <= 8).map(([id])=> id));
       vorratSet = new Set(Object.entries(all).filter(([, r])=>{
@@ -372,7 +372,7 @@ field_include: recipe-search.html
   const PROTEIN_MIN = 50;   // g Eiweiß je Portion
   let priceMap = null, factMap = null;
   function loadPrices(){
-    return fetch('/assets/recipes-min.json').then((r)=> r.json()).then((all)=>{
+    return (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch('/assets/recipes-min.json').then((r)=> r.ok ? r.json() : Promise.reject(r.status)))).then((all)=>{
       const N = window.KOCHBUCH_NUTRI;
       priceMap = {}; factMap = {};
       if(!N || !N.facts) return;

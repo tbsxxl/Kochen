@@ -37,6 +37,7 @@
     });
   });
 
+  const openGroups = new Set();
   function render(){
     const mine = U.spices.get(), q = U.spices.key(input?.value || "");
     // eigene Einträge, die in keinem Rezept vorkommen
@@ -54,7 +55,16 @@
       const have = items.filter((i)=> mine[i.k]).length;
       wrap.innerHTML = `<div class="shopSectionHead"><span>${esc(title)}</span><span class="shopSectionCount">${have} von ${items.length}</span></div><div class="listGroup compactList"></div>`;
       host.appendChild(wrap);
-      U.renderToggleList(wrap.querySelector(".listGroup"), items, {
+      // Opt-50 Nr. 43: lange Gruppen zuerst kurz (die 12 häufigsten + alles Abgehakte), „Alle n zeigen“ klappt auf; beim Suchen immer alles
+      const SHORT = 12, longGroup = !q && items.length > SHORT + 2 && !openGroups.has(sec);
+      const list = longGroup ? items.filter((i, idx)=> idx < SHORT || mine[i.k]) : items;
+      if(longGroup && list.length < items.length){
+        const more = document.createElement("button"); more.type = "button"; more.className = "spiceMore pressable";
+        more.textContent = `Alle ${items.length} zeigen`;
+        more.addEventListener("click", ()=>{ openGroups.add(sec); render(); });
+        wrap.appendChild(more);
+      }
+      U.renderToggleList(wrap.querySelector(".listGroup"), list, {
         getId: (i)=> i.k, getLabel: (i)=> i.label,
         getSub: (i)=> i.own ? "eigener Eintrag" : `in ${i.n} ${i.n === 1 ? "Rezept" : "Rezepten"}`,
         getRightText: ()=> "", isChecked: (i)=> !!mine[i.k],

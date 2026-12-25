@@ -19,7 +19,7 @@ permalink: /menues/
 <section class="sheet" id="mnPickSheet" aria-label="Gericht dazunehmen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Gericht dazu</div>
+    <h2 class="sheetTitle">Gericht dazu</h2>
     <button class="navIconBtn pressable" id="mnPickClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
@@ -33,7 +33,7 @@ permalink: /menues/
 <section class="sheet" id="mnAddSheet" aria-label="Zu welchem Menü?" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Zu welchem Menü?</div>
+    <h2 class="sheetTitle">Zu welchem Menü?</h2>
     <button class="navIconBtn pressable" id="mnAddClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody"><div id="mnAddList"></div></div>

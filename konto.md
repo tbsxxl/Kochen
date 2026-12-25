@@ -527,7 +527,7 @@ permalink: /konto/
           who = `<div class="uEmptyText kontoWho">Angemeldet als <b>${esc(p.name)}</b>${when ? ` · zuletzt abgeglichen am ${esc(when)}` : ''}. Änderungen auf diesem Gerät werden abgeglichen, sobald die Verbindung wieder steht.</div>`;
         }
       }catch(e){}
-      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">${offline ? 'Offline' : 'Gerade keine Verbindung'}</div>${who || `<div class="uEmptyText">${esc(msg)}</div>`}<button class="btn accountBtn" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
+      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">${offline ? 'Offline' : 'Gerade keine Verbindung'}</div>${who || `<div class="uEmptyText">${esc(msg)}</div>`}<button class="btn action" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
       host.querySelector('#retryBtn').addEventListener('click', load);
     }
   }

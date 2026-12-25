@@ -8,7 +8,7 @@
   if(!forYouHost || !dataEl) return;
 
   let recipes = [];
-  try{ recipes = JSON.parse(dataEl.textContent || "[]"); }catch{}
+  try{ recipes = (window.KOCHBUCH_RD || (window.KOCHBUCH_RD = JSON.parse(dataEl.textContent || "[]"))).slice(); /* Opt-50 Nr. 9: einmal lesen, Startseiten-Skripte teilen */ }catch{}
   if(!Array.isArray(recipes) || !recipes.length){
     forYouHost.innerHTML = '<div class="card cardPad sub">Keine Rezepte gefunden.</div>';
     return;
