@@ -723,6 +723,13 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Vertrag `create(canvas)` → `{resize, render(t, dt, still, {scroll, px, py, near}), dispose}`; ohne Grafikkarte dunkler Verlauf
     `.cxPoster` mit den 2D-Teilchen). **Nordwall:** Pergament-Landkarte, darüber eine Messing-Armillarsphäre mit glühendem Kern,
     Türme aus Zahnrädern wachsen aus der Karte und versinken wieder, 3D-Schnee; Scrollen senkt die Kamera.
+    **Nordwall, sechste Fassung (Dez. 2026, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“):** Ursache war der Schleier – die dunkle
+    3D-Szene lag unter 90 % Pergament und wurde zum Fleck. Jetzt ist die Szene selbst Pergament (`scene.background`/Nebel `#E2D3B2`, Karte in den vier Tinten),
+    der Schleier liegt nur noch weich hinter Kopfzeile, Hauptstadt und unteren Links. Modelle aus Blender (`tools/blender/nordwall.py` → Bergfried, Rundturm,
+    Torhaus, Zahnräder mit Speichen, Armillarsphäre mit Teilstrichen, Eismauer), danach `gltf-transform weld` + `quantize` (KHR_mesh_quantization, ohne
+    Decoder; 416 KB; meshopt bräuchte `wasm-unsafe-eval` in der CSP). Burgen wachsen nacheinander auf drehenden Zahnrädern aus der Karte; Orte je Format
+    (`SITES.port/land/head` in nordwall-3d.js, die Mitte bleibt für das Gericht frei). Prüfen mit Playwright + SwiftShader und `kochbuch.ui.cineForce = "1"`
+    (der Wert ist der rohe String `1`, nicht JSON).
     **Nordwall, fünfte Fassung (Dez. 2026, Richtung D2 „Karte des Reichs“ aus `bencium-innovative-ux-designer`, vom Besitzer festgelegt;
     `docs/skins/nordwall-d2.md`, letzter Block in `nordwall.css`):** Pergament `#E2D3B2` statt Schiefer, vier Tinten (Text, Rot = Gerichte/Aktives,
     Waldgrün = Kategorien, Meerblau = Zahlen/Daten), Cinzel weit gesperrt + Garamond kursiv. Startseite = Landkarte aus Schrift (`.nwMap` in

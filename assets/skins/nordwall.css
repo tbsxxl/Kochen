@@ -336,3 +336,9 @@ html.skin-nordwall:not(#_x#_y#_z#_w#_v) .reweChip:not([aria-pressed="true"]){col
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-nordwall{--fontHead:"Skin Nordwall", Georgia, serif;--headWeight:700;--headCase:uppercase}
+/* Sechste Fassung (Dez. 2026, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“): die 3D-Karte ist selbst Pergament
+   (nordwall-3d.js), darum kein Schleier mehr über alles – nur weich hinter Kopfzeile, Hauptstadt und den unteren Links, damit die Schrift trägt. */
+html.skin-nordwall .nwHero .cxShade{background:
+  radial-gradient(ellipse 70% 15% at 50% 52%, rgba(226,211,178,.9) 0%, rgba(226,211,178,.72) 50%, rgba(226,211,178,0) 100%),
+  linear-gradient(rgba(226,211,178,.88) 0, rgba(226,211,178,.55) calc(env(safe-area-inset-top) + 110px), rgba(226,211,178,0) 24%, rgba(226,211,178,0) 70%, rgba(226,211,178,.7) 86%, #E2D3B2 100%) !important}
+html.skin-nordwall:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(226,211,178,.5), rgba(226,211,178,.62) 60%, #E2D3B2 100%) !important}

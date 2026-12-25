@@ -1,136 +1,160 @@
-// Nordwall – 3D-Kopf (Dez. 2026, vierte Fassung, Besitzer: „soll erkennbar sein, aus welchem Universum es kommt“): eine
-// Pergament-Landkarte auf einem Tisch, darüber dreht sich eine Armillarsphäre aus Messing mit glühendem Kern, aus der Karte wachsen
-// Türme aus Zahnrädern, die sich drehen (wie ein Uhrwerk, das ein Reich zusammensetzt). Kalter Schnee fällt durchs Bild.
-// Alles selbst gebaut (Three.js r170), keine fremden Grafiken. Als ES-Modul von cx-hero.js geladen.
+// Nordwall – 3D-Kopf (Dez. 2026, sechste Fassung, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“).
+// Die Szene IST das Pergament der Startseite (D2 „Karte des Reichs“): eine gezeichnete Landkarte in den vier Tinten des Skins
+// (Tinte, Waldgrün, Meerblau, Rot), im Norden die Eismauer, darüber schwebt eine Armillarsphäre aus Messing mit glühendem Kern.
+// Burgen aus Messing und Bronze wachsen auf drehenden Zahnrädern aus der Karte – nacheinander, wie ein Uhrwerk, das ein Reich
+// aufbaut. Vorher lag eine dunkle Szene unter einem 90-%-Pergament-Schleier und wirkte wie ein Fleck. Modelle aus Blender
+// (tools/blender/nordwall.py → models/nordwall.glb, quantisiert), bis zum Laden einfache Formen. Als ES-Modul von cx-hero.js geladen.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
+import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
 
 const TAU = Math.PI * 2;
+const PARCH = 0xE2D3B2;
 const rng = (seed)=>{ let s = seed; return ()=>{ s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
 
-// Pergament-Karte: Küstenlinie, Gebirge, Wälder, Flüsse, Kompassrose, Gitternetz – auf eine Leinwand gemalt
+// Landkarte in den Tinten der Startseite: Küsten mit Schraffur, Gebirge, Wälder, Flüsse, Straßen, Mauer im Norden, Kompassrose
 function mapTexture(){
-  const W = 2048, H = 1280, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const W = 2048, H = 1536, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d"), r = rng(7);
-  let gr = g.createRadialGradient(W / 2, H / 2, H * .2, W / 2, H / 2, W * .7); gr.addColorStop(0, "#E2CFA2"); gr.addColorStop(1, "#9C7F52");
+  const INK = "#2B241B", GREEN = "#3B5536", BLUE = "#2E5468", RED = "#8E2219";
+  let gr = g.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, W * .72); gr.addColorStop(0, "#E8DBBD"); gr.addColorStop(1, "#D3C095");
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for(let i = 0; i < 14000; i++){ g.fillStyle = `rgba(${r() < .5 ? "90,60,30" : "255,240,210"},${r() * .06})`; g.fillRect(r() * W, r() * H, 2 + r() * 6, 1 + r() * 3); }
-  // Land: zwei große Massen mit zerklüfteter Küste
+  for(let i = 0; i < 16000; i++){ g.fillStyle = `rgba(${r() < .5 ? "110,80,40" : "255,248,230"},${r() * .05})`; g.fillRect(r() * W, r() * H, 2 + r() * 7, 1 + r() * 3); }
+  // Meer: feine Wellenlinien in Meerblau
+  g.strokeStyle = "rgba(46,84,104,.16)"; g.lineWidth = 1.4;
+  for(let y = 30; y < H; y += 26){ g.beginPath(); for(let x = 0; x <= W; x += 16){ const yy = y + Math.sin(x * .02 + y) * 3; x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); }
   const land = (cx, cy, rx, ry, seed)=>{
     const q = rng(seed), pts = [];
-    for(let i = 0; i < 140; i++){ const a = i / 140 * TAU, k = 1 + (q() - .5) * .18 + Math.sin(a * 5 + seed) * .12 + Math.sin(a * 13) * .05; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
-    g.beginPath(); pts.forEach(([x, y], i)=> i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
-    g.fillStyle = "rgba(196,170,120,.55)"; g.fill();
-    g.strokeStyle = "#4A3420"; g.lineWidth = 3.5; g.stroke();
-    g.strokeStyle = "rgba(74,52,32,.35)"; g.lineWidth = 1.2; for(let j = 1; j < 4; j++){ g.beginPath(); pts.forEach(([x, y], i)=>{ const dx = x - cx, dy = y - cy, f = 1 + j * .025; i ? g.lineTo(cx + dx * f, cy + dy * f) : g.moveTo(cx + dx * f, cy + dy * f); }); g.closePath(); g.stroke(); }
+    for(let i = 0; i < 180; i++){ const a = i / 180 * TAU, k = 1 + (q() - .5) * .16 + Math.sin(a * 5 + seed) * .12 + Math.sin(a * 13 + seed) * .05; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+    const path = ()=>{ g.beginPath(); pts.forEach(([x, y], i)=> i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+    // Küstenschraffur nach außen (wie auf alten Karten)
+    for(let j = 1; j < 6; j++){ g.strokeStyle = `rgba(46,84,104,${.26 - j * .04})`; g.lineWidth = 1.3; g.beginPath(); pts.forEach(([x, y], i)=>{ const f = 1 + j * .018, X = cx + (x - cx) * f, Y = cy + (y - cy) * f; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.stroke(); }
+    path(); g.fillStyle = "#E6D6B2"; g.fill(); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
     return pts;
   };
-  land(W * .33, H * .55, W * .22, H * .36, 3); land(W * .76, H * .45, W * .14, H * .3, 11);
-  // Gebirge, Wälder
-  g.strokeStyle = "#4A3420"; g.lineWidth = 1.6;
-  for(let i = 0; i < 110; i++){ const x = W * (.17 + r() * .3), y = H * (.3 + r() * .5), s = 6 + r() * 7; g.fillStyle = "rgba(74,52,32,.35)"; g.beginPath(); g.moveTo(x, y - s * 1.3); g.lineTo(x + s, y); g.lineTo(x + s * .1, y); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x - s, y); g.lineTo(x, y - s * 1.3); g.lineTo(x + s, y); g.stroke(); }
-  g.fillStyle = "#4A3420"; for(let i = 0; i < 260; i++){ const x = W * (.66 + r() * .2), y = H * (.25 + r() * .4); g.beginPath(); g.arc(x, y, 4 + r() * 3, 0, TAU); g.fill(); g.fillRect(x - 1, y + 3, 2, 6); }
-  // Flüsse
-  g.strokeStyle = "rgba(60,80,100,.6)"; g.lineWidth = 2.5; for(let k = 0; k < 4; k++){ let x = W * (.25 + r() * .2), y = H * (.3 + r() * .2); g.beginPath(); g.moveTo(x, y); for(let i = 0; i < 20; i++){ x += (r() - .45) * 40; y += 18 + r() * 10; g.lineTo(x, y); } g.stroke(); }
-  // eine lange Mauer quer über den Norden
-  g.strokeStyle = "#F4F0E6"; g.lineWidth = 10; g.beginPath(); g.moveTo(W * .14, H * .22); g.lineTo(W * .52, H * .2); g.stroke(); g.strokeStyle = "#4A3420"; g.lineWidth = 2; g.stroke();
-  // Gitter und Kompassrose
-  g.strokeStyle = "rgba(74,52,32,.18)"; g.lineWidth = 1.2; for(let x = 0; x < W; x += 128){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for(let y = 0; y < H; y += 128){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  const cx = W * .88, cy = H * .82, R = 110; g.strokeStyle = "#4A3420"; g.fillStyle = "#4A3420"; g.lineWidth = 2;
-  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke(); g.beginPath(); g.arc(cx, cy, R * .8, 0, TAU); g.stroke();
-  for(let i = 0; i < 8; i++){ const a = i / 8 * TAU, L = i % 2 ? R * .55 : R * 1.05; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + .12) * L * .25, cy + Math.sin(a + .12) * L * .25); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.lineTo(cx + Math.cos(a - .12) * L * .25, cy + Math.sin(a - .12) * L * .25); g.closePath(); i % 2 ? g.stroke() : g.fill(); }
-  // Rand dunkler (gealtert)
-  gr = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .62); gr.addColorStop(0, "rgba(60,35,15,0)"); gr.addColorStop(1, "rgba(60,35,15,.55)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  land(W * .36, H * .58, W * .3, H * .36, 3); land(W * .82, H * .44, W * .13, H * .3, 11);
+  // Gebirge (Tinte), Wälder (Waldgrün)
+  for(let i = 0; i < 150; i++){ const x = W * (.16 + r() * .22), y = H * (.38 + r() * .42), s = 7 + r() * 9;
+    g.fillStyle = "rgba(43,36,27,.22)"; g.beginPath(); g.moveTo(x, y - s * 1.4); g.lineTo(x + s, y); g.lineTo(x + s * .15, y); g.closePath(); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - s, y); g.lineTo(x, y - s * 1.4); g.lineTo(x + s, y); g.stroke(); }
+  g.fillStyle = GREEN; for(let i = 0; i < 360; i++){ const x = W * (.42 + r() * .22), y = H * (.4 + r() * .36); g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 5, y + 3); g.lineTo(x - 5, y + 3); g.closePath(); g.fill(); g.fillRect(x - 1, y + 3, 2, 4); }
+  // Flüsse (Meerblau), Straßen (Rot, gestrichelt) zwischen Burgorten
+  g.strokeStyle = "rgba(46,84,104,.75)"; g.lineWidth = 2.6; for(let k = 0; k < 5; k++){ let x = W * (.2 + r() * .3), y = H * (.36 + r() * .1); g.beginPath(); g.moveTo(x, y); for(let i = 0; i < 22; i++){ x += (r() - .45) * 38; y += 16 + r() * 10; g.lineTo(x, y); } g.stroke(); }
+  g.strokeStyle = RED; g.lineWidth = 2.2; g.setLineDash([10, 9]);
+  [[.2, .5, .38, .72], [.38, .72, .58, .55], [.58, .55, .3, .4], [.3, .4, .2, .5]].forEach(([a, b, c2, d])=>{ g.beginPath(); g.moveTo(W * a, H * b); g.quadraticCurveTo(W * ((a + c2) / 2 + .03), H * ((b + d) / 2 - .04), W * c2, H * d); g.stroke(); });
+  g.setLineDash([]);
+  // Mauer quer über den Norden (weiß mit Tintenkontur), Beschriftungsbalken als leise Linien
+  g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 14; g.beginPath(); g.moveTo(W * .1, H * .21); g.lineTo(W * .64, H * .19); g.stroke();
+  g.strokeStyle = "#F7F3EA"; g.lineWidth = 9; g.stroke(); g.lineCap = "butt";
+  // Gitter
+  g.strokeStyle = "rgba(43,36,27,.1)"; g.lineWidth = 1.2; for(let x = 0; x < W; x += 128){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for(let y = 0; y < H; y += 128){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  // Kompassrose (Tinte + Rot), unten rechts
+  const cx = W * .86, cy = H * .84, R = 120; g.strokeStyle = INK; g.lineWidth = 2;
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke(); g.beginPath(); g.arc(cx, cy, R * .82, 0, TAU); g.stroke();
+  for(let i = 0; i < 16; i++){ const a = i / 16 * TAU - Math.PI / 2, L = i % 4 === 0 ? R * 1.08 : i % 2 ? R * .45 : R * .7;
+    g.fillStyle = i === 0 ? RED : INK; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + .14) * L * .22, cy + Math.sin(a + .14) * L * .22); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.lineTo(cx + Math.cos(a - .14) * L * .22, cy + Math.sin(a - .14) * L * .22); g.closePath(); i % 2 ? g.stroke() : g.fill(); }
+  // gealterter, aber heller Rand – die Karte läuft ins Pergament der Seite aus
+  gr = g.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, W * .66); gr.addColorStop(0, "rgba(226,211,178,0)"); gr.addColorStop(1, "rgba(226,211,178,.9)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-function gearGeo(R, teeth, depth, hole){
-  const s = new THREE.Shape(), n = teeth * 2;
-  for(let i = 0; i <= n * 2; i++){ const a = i / (n * 2) * TAU, rr = (Math.floor(i / 2) % 2) ? R : R * .82; i ? s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  if(hole){ const h = new THREE.Path(); h.absarc(0, 0, R * hole, 0, TAU, true); s.holes.push(h); }
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: depth * .15, bevelSize: R * .02, bevelSegments: 2, curveSegments: 6 });
-  g.rotateX(-Math.PI / 2); return g;
-}
-
-export function create(canvas){
+export function create(canvas, opts){
+  const compact = !!(opts && opts.compact);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07090C); scene.fog = new THREE.Fog(0x07090C, 9, 22);
-  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(PARCH); scene.fog = new THREE.Fog(PARCH, 12, 26);
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .9;
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 60);
-  scene.add(new THREE.HemisphereLight(0x8aa0b8, 0x20140a, .5));
-  const key = new THREE.SpotLight(0xffd29a, 60, 30, .55, .6, 1.2); key.position.set(-3, 9, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0x9ab8ff, .8); rim.position.set(5, 3, -6); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xfff4dc, 0x8a7350, 1.1));
+  const key = new THREE.DirectionalLight(0xffe2b0, 2.4); key.position.set(-6, 10, 5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 }); key.shadow.bias = -.0004; key.shadow.radius = 4;
+  scene.add(key, key.target);
 
-  // Tisch + Karte
-  const map = new THREE.Mesh(new THREE.PlaneGeometry(25.6, 16, 1, 1), new THREE.MeshStandardMaterial({ map: mapTexture(), color: 0x9a8a72, roughness: .85, metalness: 0 }));
+  const map = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ map: mapTexture(), roughness: .92, metalness: 0 }));
   map.rotation.x = -Math.PI / 2; map.receiveShadow = true; scene.add(map);
-  const brass = new THREE.MeshStandardMaterial({ color: 0xC59A52, metalness: 1, roughness: .32 });
-  const bronze = new THREE.MeshStandardMaterial({ color: 0x8A6234, metalness: 1, roughness: .42 });
-  const iron = new THREE.MeshStandardMaterial({ color: 0x3A3D42, metalness: .9, roughness: .5 });
+  const M = {
+    brass: new THREE.MeshStandardMaterial({ color: 0xC79A4E, metalness: 1, roughness: .28, envMapIntensity: 1.2 }),
+    bronze: new THREE.MeshStandardMaterial({ color: 0x8C5F31, metalness: 1, roughness: .38, envMapIntensity: 1.1 }),
+    iron: new THREE.MeshStandardMaterial({ color: 0x34363A, metalness: .85, roughness: .45 }),
+    banner: new THREE.MeshStandardMaterial({ color: 0x8E2219, roughness: .8, side: THREE.DoubleSide }),
+    ice: new THREE.MeshStandardMaterial({ color: 0xF2F6F8, roughness: .3, metalness: 0, envMapIntensity: .8 }),
+    core: new THREE.MeshStandardMaterial({ color: 0xffb54a, emissive: 0xff8a20, emissiveIntensity: 2.4, roughness: .4 }),
+  };
 
-  // Armillarsphäre
-  const armil = new THREE.Group(); armil.position.set(0, 2.5, 0); scene.add(armil);
+  // Armillarsphäre im Norden über der Karte (einfache Ringe, bis das Modell geladen ist)
+  const armil = new THREE.Group(); armil.position.set(0, 3.1, -2.2); scene.add(armil);
   const rings = [];
-  [[1.15, .045, 0, 0], [1.02, .04, Math.PI / 2, 0], [.9, .035, Math.PI / 2, Math.PI / 2], [.78, .03, .4, .3]].forEach(([R, tube, rx, rz], i)=>{
-    const m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 16, 128), i % 2 ? bronze : brass); m.rotation.set(rx, 0, rz); m.castShadow = true;
-    const holder = new THREE.Group(); holder.add(m); armil.add(holder); rings.push(holder);
-    // Gravur-Markierungen auf dem äußeren Ring
-    if(i === 0) for(let k = 0; k < 48; k++){ const a = k / 48 * TAU, tick = new THREE.Mesh(new THREE.BoxGeometry(.012, .1, .02), bronze); tick.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); tick.rotation.z = a; m.add(tick); }
-  });
-  const band = new THREE.Mesh(new THREE.TorusGeometry(1.08, .09, 8, 128), bronze); band.rotation.x = Math.PI / 2 - .4; band.scale.z = .3; armil.add(band);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.26, 48, 32), new THREE.MeshStandardMaterial({ color: 0xffb54a, emissive: 0xff8a20, emissiveIntensity: 2.2, roughness: .4 }));
-  armil.add(core); const coreLight = new THREE.PointLight(0xffa040, 8, 6, 1.6); armil.add(coreLight);
-  const axis = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 2.9), brass); armil.add(axis);
-  const stand = new THREE.Mesh(new THREE.CylinderGeometry(.03, .18, 1.25, 24), brass); stand.position.y = -1.95 + .6; armil.add(stand); stand.castShadow = true;
+  [[1.15, .045], [1.02, .04], [.9, .035], [.78, .03]].forEach(([R, tube], i)=>{ const h = new THREE.Group(); const m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 8, 72), i % 2 ? M.bronze : M.brass); m.castShadow = true; h.add(m); armil.add(h); rings.push(h); });
+  rings[1].children[0].rotation.y = Math.PI / 2; rings[2].children[0].rotation.x = Math.PI / 2;
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.26, 2), M.core); armil.add(core);
+  const coreLight = new THREE.PointLight(0xffa040, 6, 7, 1.6); armil.add(coreLight);
 
-  // Uhrwerk-Türme, die aus der Karte wachsen
-  const towers = [];
-  [[-3.6, -1.1, 1.5], [-2.0, 1.6, 1.1], [3.1, -.6, 1.3], [4.6, 1.5, .9], [-4.9, 2.4, .8], [1.4, 2.6, .9]].forEach(([x, z, hgt], i)=>{
-    const t = new THREE.Group(); t.position.set(x, 0, z); scene.add(t);
+  // Burgorte rund um die Mitte (die Mitte bleibt für das Gericht des Tages frei), je ein Zahnrad darunter
+  // Orte je Format: im Hochformat sieht die Kamera nur einen schmalen Streifen – Burgen oben neben der Sphäre und unten
+  // zwischen Hauptstadt und Kategorien, nie hinter den seitlichen Beschriftungen
+  const KINDS = ["keep", "round", "gate", "keep", "round", "gate", "round", "keep"];
+  const SITES = {
+    land: [[-5.2, 1.6, 1.15], [5.0, 1.2, 1.1], [-3.4, 4.4, 1.0], [3.6, 4.6, .9], [-6.3, -2.2, .85], [6.4, -2.6, .85], [-1.9, -3.6, .7], [2.2, -3.8, .7]],
+    port: [[-2.1, 2.4, .5], [2.2, 2.6, .5], [-2.6, 3.8, .42], [2.7, 4.0, .42], [-2.6, -4.8, .78], [2.7, -5.0, .78], [-2.4, -2.7, .55], [2.5, -2.9, .55]],
+    head: [[-3.6, -2.8, 1.0], [3.4, -3.2, 1.0], [-6.0, -1.0, .9], [6.0, -1.4, .9], [-1.9, -4.8, .7], [2.0, -5.2, .7], [-8, 1, .8], [8, 1, .8]],
+  };
+  let siteMode = "";
+  const place = (mode)=>{ if(mode === siteMode) return; siteMode = mode; SITES[mode].forEach(([x, z, sc], i)=>{ const o = towers[i]; o.t.position.set(x, 0, z); o.t.scale.setScalar(sc); }); armil.position.set(0, mode === "port" ? 1.35 : mode === "land" ? 1.05 : 3.1, mode === "port" ? -3.0 : mode === "land" ? -1.5 : -2.2); armil.scale.setScalar(mode === "port" ? .56 : mode === "land" ? .42 : 1); scene.fog.near = mode === "land" ? 12 : 19; scene.fog.far = mode === "land" ? 26 : 36; };
+  const towers = KINDS.map((kind, i)=>{
+    const t = new THREE.Group(); t.rotation.y = (i * 1.7) % TAU; scene.add(t);
     const body = new THREE.Group(); t.add(body);
-    const lv = 4 + Math.round(hgt * 2);
-    for(let k = 0; k < lv; k++){ const R = .42 - k * .035; const ge = new THREE.Mesh(gearGeo(R, 10 + (k % 3) * 2, .12, .25), k % 2 ? brass : bronze); ge.position.y = k * .16; ge.scale.y = .7; ge.castShadow = true; ge.userData.sp = (k % 2 ? 1 : -1) * (.6 + k * .1); body.add(ge); }
-    const axle = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, lv * .16 + .1, 12), iron); axle.position.y = lv * .08; body.add(axle);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(.22, .5, 8), iron); roof.position.y = lv * .16 + .2; roof.castShadow = true; body.add(roof);
-    const flag = new THREE.Mesh(new THREE.PlaneGeometry(.22, .12), new THREE.MeshStandardMaterial({ color: 0x8E1E1E, side: THREE.DoubleSide, roughness: .8 })); flag.position.set(.12, lv * .16 + .55, 0); body.add(flag);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .4), iron); pole.position.y = lv * .16 + .5; body.add(pole);
-    towers.push({ t, body, phase: i * .9, flag });
+    const gearRing = new THREE.Group(); t.add(gearRing);
+    const stub = new THREE.Mesh(new THREE.CylinderGeometry(.3, .34, 1.2, 12), M.bronze); stub.position.y = .6; stub.castShadow = true; body.add(stub);
+    return { t, body, gearRing, kind, phase: i * .125 };
   });
+  place("land");
 
-  // Schnee
-  const N = 900, sp = new Float32Array(N * 3), r = rng(3);
-  for(let i = 0; i < N; i++){ sp[i * 3] = (r() - .5) * 16; sp[i * 3 + 1] = r() * 9; sp[i * 3 + 2] = (r() - .5) * 12; }
-  const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-  const dot = document.createElement("canvas"); dot.width = dot.height = 32; const dg = dot.getContext("2d"), rg = dg.createRadialGradient(16, 16, 0, 16, 16, 16); rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(1, "rgba(255,255,255,0)"); dg.fillStyle = rg; dg.fillRect(0, 0, 32, 32);
-  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: .07, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, color: 0xdfe8f5 }));
-  scene.add(snow);
+  // Eismauer an der Nordkante der Karte
+  const wallG = new THREE.Group(); wallG.position.set(0, 0, -6.6); scene.add(wallG);
+
+  let disposed = false;
+  new GLTFLoader().load(new URL("./models/nordwall.glb", import.meta.url).href, (g)=>{
+    if(disposed) return;
+    const byName = (n)=> g.scene.getObjectByName(n);
+    const skin = (o)=>{ o.traverse((c)=>{ if(c.isMesh){ c.castShadow = true; c.receiveShadow = true; const n = c.material && c.material.name; if(M[n]) c.material = M[n]; } }); return o; };
+    towers.forEach((o, i)=>{
+      const src = byName(o.kind); if(!src) return;
+      o.body.clear(); o.body.add(skin(src.clone(true)));
+      const ga = byName(i % 2 ? "gearB" : "gearA"); if(ga){ const gm = skin(ga.clone(true)); gm.position.y = .02; o.gearRing.add(gm); const g2 = skin(byName(i % 2 ? "gearA" : "gearB").clone(true)); g2.position.set(.62, .015, .2); g2.scale.setScalar(.8); g2.userData.rev = true; o.gearRing.add(g2); }
+    });
+    rings.forEach((h, i)=>{ const src = byName("armRing" + i); if(src){ h.clear(); h.add(skin(src.clone(true))); } });
+    rings[1].rotation.y = Math.PI / 2; rings[2].rotation.x = Math.PI / 2;
+    const band = byName("armBand"); if(band){ const b = skin(band.clone(true)); b.rotation.x = -.42; armil.add(b); }
+    const st = byName("armStand"); if(st){ const s = skin(st.clone(true)); armil.add(s); }
+    const cs = byName("armCore"); if(cs){ armil.remove(core); armil.add(skin(cs.clone(true))); }
+    const w = byName("wall"); if(w) for(let i = -8; i <= 8; i++){ const s = skin(w.clone(true)); s.position.x = i * 1.0; s.position.y = (Math.sin(i * 1.3) * .5 + .5) * .05; s.scale.set(1.01, 1, 1 + (i % 3) * .04); wallG.add(s); }
+  });
 
   let W = 1, H = 1, mx = 0, my = 0;
   return {
-    resize(w, h, dpr){ W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 52 : 38; camera.updateProjectionMatrix(); },
+    resize(w, h, dpr){ W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 54 : 36; camera.updateProjectionMatrix(); place(compact ? "head" : w < h ? "port" : "land"); },
     render(t, dt, still, s){
       const k = Math.min(3, dt / 16);
       if(s.near){ mx += (s.px - mx) * .04; my += (s.py - my) * .04; }
-      const port = W < H, dist = port ? 11.5 : 9.5, sc = s.scroll;
-      const ang = still ? .5 : t * .00004 + .5;
-      camera.position.set(Math.sin(ang) * dist * .45 + mx * .6, (port ? 8.8 : 6.4) - sc * 2.5 + my * .3, Math.cos(ang) * dist * .45 + dist * .55);
-      camera.lookAt(0, port ? 2.3 : 3.0, 0);
-      armil.rotation.y = still ? .6 : t * .00025;
-      rings[0].rotation.y = still ? 0 : t * .0004; rings[1].rotation.x = still ? .3 : t * .0003; rings[2].rotation.z = still ? .2 : -t * .00035; rings[3].rotation.y = still ? .4 : -t * .0005;
-      coreLight.intensity = 7 + (still ? 0 : Math.sin(t * .003) * 1.2);
+      const port = W < H, sc = s.scroll;
+      // Blick von Süden schräg auf die Karte; Scrollen senkt die Kamera Richtung Mauer
+      const sway = still ? 0 : Math.sin(t * .00006) * .5;
+      camera.position.set(sway + mx * .5, (compact ? 7.5 : port ? 12.5 : 9) - sc * 3 + my * .3, (compact ? 7.5 : port ? 9.5 : 9.5) - sc * 2);
+      camera.lookAt(0, compact ? 1.5 : .6, compact ? -2.5 : -.6);
+      armil.rotation.y = still ? .6 : t * .00022;
+      if(!still){ rings[0].rotation.z = t * .0003; rings[2].rotation.y = -t * .00035; rings[3].rotation.x = t * .0005; }
+      coreLight.intensity = 6 + (still ? 0 : Math.sin(t * .003) * 1);
       towers.forEach((o)=>{
-        // wachsen aus der Karte heraus, bleiben stehen, versinken wieder (wie im Uhrwerk)
-        const cyc = still ? .5 : ((t * .00008 + o.phase * .17) % 1);
-        const up = cyc < .2 ? cyc / .2 : cyc < .8 ? 1 : 1 - (cyc - .8) / .2, e = up * up * (3 - 2 * up);
-        o.body.scale.set(1, Math.max(.001, e), 1);
-        if(!still) o.body.children.forEach((c)=>{ if(c.userData.sp) c.rotation.y += c.userData.sp * .02 * k * (cyc < .2 || cyc > .8 ? 3 : 1); });
-        o.flag.rotation.y = Math.sin(t * .004 + o.phase) * .4;
+        // nacheinander aus der Karte wachsen, lange stehen, kurz versinken – Zahnräder drehen sich, solange sich etwas bewegt
+        const cyc = still ? .5 : ((t * .00005 + o.phase) % 1);
+        const up = cyc < .12 ? cyc / .12 : cyc < .9 ? 1 : 1 - (cyc - .9) / .1, e = up * up * (3 - 2 * up);
+        o.body.position.y = (e - 1) * 1.9; o.body.visible = e > .01;
+        const moving = cyc < .12 || cyc > .9;
+        if(!still) o.gearRing.children.forEach((c)=>{ c.rotation.y += (c.userData.rev ? -1 : 1) * .012 * k * (moving ? 4 : .4); });
       });
-      if(!still){ const a = snowGeo.attributes.position.array; for(let i = 0; i < N; i++){ a[i * 3 + 1] -= .006 * k; a[i * 3] += Math.sin(t * .0005 + i) * .002 * k; if(a[i * 3 + 1] < 0) a[i * 3 + 1] = 9; } snowGeo.attributes.position.needsUpdate = true; }
       renderer.render(scene, camera);
     },
-    dispose(){ renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
+    dispose(){ disposed = true; renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
   };
 }
