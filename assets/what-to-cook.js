@@ -64,7 +64,7 @@
     return `
       <a class="linkCard" href="${esc(r.id)}">
         <div class="card cardPad cardHover pantryRow">
-          ${r.image ? `<img class="pantryThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="72px" alt="" loading="lazy">` : ""}
+          ${r.image ? `<img decoding="async" class="pantryThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="72px" alt="" loading="lazy">` : ""}
           <div class="pantryInfo">
             <div class="pantryTitle">${esc(r.title)}</div>
             ${extra || ""}

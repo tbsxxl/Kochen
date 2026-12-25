@@ -351,7 +351,7 @@ permalink: /konto/
       try{
         const r = await A().api('/api/log');
         const list = r.errors || [];
-        errText = list.map(e=> `${new Date(e.t).toLocaleString('de-DE')} · ${e.page}${e.skin ? ' · Skin ' + e.skin : ''}${e.n > 1 ? ' · ' + e.n + '×' : ''}\n${e.msg}\n${e.src}:${e.line}:${e.col}\n${e.ua}${e.stack ? '\n' + e.stack : ''}`).join('\n\n');
+        errText = list.map(e=> `${new Date(e.t).toLocaleString('de-DE')} · ${e.page}${e.skin ? ' · Skin ' + e.skin : ''}${e.v && +e.v ? ' · Stand ' + new Date(+e.v * 1000).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}${e.n > 1 ? ' · ' + e.n + '×' : ''}\n${e.msg}\n${e.src}:${e.line}:${e.col}\n${e.ua}${e.stack ? '\n' + e.stack : ''}`).join('\n\n');
         errBox.innerHTML = list.length
           ? list.slice(0, 30).map(e=> `<div class="errRow"><div class="errMsg">${esc(e.msg)}</div><div class="sub">${esc(new Date(e.t).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${esc(e.page)}${e.n > 1 ? ' · ' + e.n + '×' : ''}</div></div>`).join('')
           : '<div class="sub">Keine Fehler gemeldet.</div>';

@@ -86,7 +86,7 @@ async function logAdd(request, env){
   const items = (Array.isArray(b.errors) ? b.errors : [b]).slice(0, 5).map((e)=>({
     t: Date.now(), msg: cut(e.msg, 300), src: cut(e.src, 160).replace(/^https?:\/\/[^/]+/, ""), line: Number(e.line) || 0,
     col: Number(e.col) || 0, page: cut(e.page, 120).replace(/[?#].*$/, ""), ua: cut(request.headers.get("User-Agent"), 160),
-    skin: cut(e.skin, 20), stack: cut(e.stack, 600)
+    skin: cut(e.skin, 20), stack: cut(e.stack, 600), v: cut(e.v, 20)   // v: Bauzeit der Seite (50er-Liste 3 Nr. 44)
   })).filter((e)=> e.msg);
   if(!items.length) return json({ ok: true });
   const list = (await env.KV.get(LOG_KEY, "json")) || [];

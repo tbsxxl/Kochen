@@ -246,19 +246,8 @@ field_include: recipe-search.html
   // E33 (Dez. 2026): Suche als Satz – „schnell vegetarisch ohne pilze unter 30 min“ wird auf dem Gerät in Filter zerlegt
   // (nichts geht an einen Server). Erkannt: schnell, vegetarisch/veggie, vegan, mild/nicht scharf, viel eiweiß, nie gekocht, neu,
   // favoriten, „unter/bis/max. N Min/Std“, „ohne X“. Der Rest bleibt Suchtext.
-  const PQ = [[/\s(schnelle?s?|fix)(?=\s)/, 'schnell', 'Schnell'], [/\s(vegetarisch(e|es)?|veggie|fleischlos)(?=\s)/, 'veg', 'Vegetarisch'], [/\svegan(e|es)?(?=\s)/, 'vegan', 'Vegan'],
-    [/\s(mild(e|es)?|nicht scharf)(?=\s)/, 'mild', 'Mild'], [/\s(viel eiwei(ß|ss)|proteinreich|high protein)(?=\s)/, 'protein', 'Viel Eiweiß'], [/\s(nie gekocht|noch nie)(?=\s)/, 'never', 'Nie gekocht'],
-    [/\s(neue?s?)(?=\s)/, 'new', 'Neu'], [/\s(favoriten|lieblings\S*)(?=\s)/, 'fav', 'Favoriten']];
-  function parseQuery(raw){
-    let t = ' ' + norm(raw) + ' ';
-    const out = { quick: [], maxMin: 0, without: [], parts: [] };
-    if(t.trim().split(/\s+/).length < 2) return { text: norm(raw), ...out };   // ein Wort: normale Suche
-    t = t.replace(/\s(unter|bis|max\.?|maximal|höchstens|in)\s+(\d+)\s*(min\.?|minuten|std\.?|stunden?|h)(?=\s)/, (m, a, n, u)=>{ out.maxMin = Number(n) * (/^(std|stunde|h)/.test(u) ? 60 : 1); out.parts.push({ label: `bis ${out.maxMin >= 60 && out.maxMin % 60 === 0 ? out.maxMin / 60 + ' Std' : out.maxMin + ' Min'}`, src: m.trim(), kind: 'max' }); return ' '; });
-    t = t.replace(/\sohne\s+([a-zäöüß-]{3,})(?=\s)/g, (m, w)=>{ out.without.push(w); out.parts.push({ label: `ohne ${w}`, src: m.trim(), kind: 'without', w }); return ' '; });
-    PQ.forEach(([re, k, label])=>{ const m = t.match(re); if(m){ out.quick.push(k); out.parts.push({ label, src: m[0].trim(), kind: 'quick', k }); t = t.replace(re, ' '); } });
-    t = t.replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ').replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ');
-    return { text: t.replace(/\s+/g, ' ').trim(), ...out };
-  }
+  // Satzsuche steht seit der 50er-Liste 3 (Nr. 47) in utils.js (`U.parseQuery`, Tests in tools/unit.js); vor dem Laden von utils.js normale Suche
+  const parseQuery = (raw)=> window.KOCHBUCH_UTILS?.parseQuery ? window.KOCHBUCH_UTILS.parseQuery(raw) : { text: norm(raw), quick: [], maxMin: 0, without: [], parts: [] };
   const NEW_DAYS = 14;
   const isNew = (c)=>{ const d = Date.parse(c.getAttribute('data-date') || ''); return isFinite(d) && Date.now() - d < NEW_DAYS * 864e5; };
   const minsOf = (c)=>{ if(c._min === undefined){ const U2 = window.KOCHBUCH_UTILS, tp = U2 && U2.timeParts ? U2.timeParts(c.getAttribute('data-time') || '') : null; c._min = tp ? { a: tp.active || 0, w: tp.wait || 0 } : null; } return c._min; };

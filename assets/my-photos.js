@@ -49,7 +49,7 @@
     if(!box) return;
     urls.forEach((u)=> URL.revokeObjectURL(u)); urls = [];
     const l = await API.list(D.id);
-    grid.innerHTML = l.map((p)=>{ const u = URL.createObjectURL(p.blob); urls.push(u); return `<button type="button" class="myPhoto pressable" data-key="${p.key}" aria-label="Dein Foto vom ${fmt(p.t)} ansehen"><img src="${u}" alt=""></button>`; }).join("");
+    grid.innerHTML = l.map((p)=>{ const u = URL.createObjectURL(p.blob); urls.push(u); return `<button type="button" class="myPhoto pressable" data-key="${p.key}" aria-label="Dein Foto vom ${fmt(p.t)} ansehen"><img decoding="async" src="${u}" alt=""></button>`; }).join("");
     box.classList.toggle("hasPhotos", l.length > 0);
     // Abschluss im Kochmodus: das eigene Foto ersetzt das Rezeptfoto, sobald es eins von heute gibt
     const today = l.find((p)=> new Date(p.t).toDateString() === new Date().toDateString());

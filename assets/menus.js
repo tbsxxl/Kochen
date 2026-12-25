@@ -55,7 +55,7 @@
       const items = (m.items || []).filter((i)=> byId.has(i.id));
       const pics = items.map((i)=> byId.get(i.id).image).filter(Boolean).slice(0, 4);
       return `<a class="mnCard pressable" href="?m=${encodeURIComponent(id)}">
-        <span class="mnPics" aria-hidden="true">${pics.map((p)=> `<img src="${esc(p)}" alt="" loading="lazy">`).join("") || `<span class="mnPicEmpty"></span>`}</span>
+        <span class="mnPics" aria-hidden="true">${pics.map((p)=> `<img decoding="async" src="${esc(p)}" alt="" loading="lazy">`).join("") || `<span class="mnPicEmpty"></span>`}</span>
         <span class="mnCardText"><span class="mnCardName">${esc(m.name || "Ohne Namen")}</span>
         <span class="mnCardMeta">${[fmtDate(m.date), persons(m.guests || 4), dishes(items.length)].filter(Boolean).join(" · ")}</span></span>${CHEV}</a>`;
     }).join("")}</div>` : `<div class="uEmpty"><div class="uEmptyTitle">Noch kein Menü</div><div class="uEmptyText">Stell Vorspeise, Hauptgang und Dessert für einen Anlass zusammen – Mengen für alle Gäste rechnen sich von selbst.</div></div>`;
@@ -75,7 +75,7 @@
     const row = (i)=>{
       const r = byId.get(i.id);
       return `<li class="mnItem" data-id="${esc(i.id)}">
-        <a class="mnItemLink" href="${esc(i.id)}?portionen=${g}">${r.image ? `<img class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+        <a class="mnItemLink" href="${esc(i.id)}?portionen=${g}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
           <span class="mnItemText"><span class="mnItemName">${esc(r.title)}</span><span class="mnItemMeta">${esc(r.time || "")}</span></span></a>
         <label class="mnCourse"><span class="srOnly">Gang für ${esc(r.title)}</span><select data-course>${COURSES.map((c)=> `<option${c === i.course ? " selected" : ""}>${c}</option>`).join("")}</select></label>
         <button class="navIconBtn mnRemove pressable" type="button" data-rm aria-label="${esc(r.title)} entfernen">${X}</button>
@@ -208,7 +208,7 @@
     const row = (i)=>{
       const r = byId.get(i.id), al = Array.isArray(r.allergens) ? r.allergens : [];
       const notes = [r.heat ? heatTxt[r.heat] : "", al.length ? `Enthält ${al.join(", ")}` : "Ohne die 14 Hauptallergene"].filter(Boolean).join(" · ");
-      return `<li class="mnGItem">${r.image ? `<img class="mnGImg" src="${esc(r.image)}" alt="" loading="lazy">` : ""}
+      return `<li class="mnGItem">${r.image ? `<img decoding="async" class="mnGImg" src="${esc(r.image)}" alt="" loading="lazy">` : ""}
         <div class="mnGText"><h4 class="mnGName">${esc(r.title)}</h4>${r.subtitle ? `<p class="mnGSub">${esc(r.subtitle)}</p>` : ""}<p class="mnGNote">${esc(notes)}</p></div></li>`;
     };
     box.innerHTML = `
@@ -286,7 +286,7 @@
     const have = new Set((get()[curId]?.items || []).map((i)=> i.id));
     const q = norm(search.value).trim();
     const hits = recipes.filter((r)=> !have.has(r.id) && (!q || q.split(/\s+/).every((w)=> norm(`${r.title} ${r.category}`).includes(w))));
-    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.image ? `<img class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span><span class="pickMeta">${esc([guessCourse(r), r.time].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span><span class="pickMeta">${esc([guessCourse(r), r.time].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
   }
   const show = (o, s, on)=>{ o.classList.toggle("open", on); s.classList.toggle("open", on); s.setAttribute("aria-hidden", on ? "false" : "true"); };
   function openPick(){ search.value = ""; renderPick(); show(ov, sh, true); }

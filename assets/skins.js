@@ -264,7 +264,7 @@
     if(!list.length) return;
     const day = Math.floor(Date.now() / 864e5), r = list[(day * 7 + 3) % list.length];
     const el = bit("tvAd section", "jahr3000", "section");
-    el.innerHTML = `<a class="tvSet" href="${esc2(r.url)}"><span class="tvScreen"><img src="${esc2(r.image)}" alt="" loading="lazy"><span class="tvCopy"><small>Werbung</small><b>Jetzt neu im Menü-o-mat</b><span>${esc2(r.title)}</span></span></span><span class="tvKnobs" aria-hidden="true"><i></i><i></i></span></a>`;
+    el.innerHTML = `<a class="tvSet" href="${esc2(r.url)}"><span class="tvScreen"><img decoding="async" src="${esc2(r.image)}" alt="" loading="lazy"><span class="tvCopy"><small>Werbung</small><b>Jetzt neu im Menü-o-mat</b><span>${esc2(r.title)}</span></span></span><span class="tvKnobs" aria-hidden="true"><i></i><i></i></span></a>`;
     after.after(el);
   }
 

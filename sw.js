@@ -1,7 +1,7 @@
 /* Tobis Kochbuch — Service Worker
    Offline: Seiten „netzwerk-zuerst“, aber nach 3 s Warten (schlechter Empfang im Supermarkt) aus dem Cache.
    CSS/JS/Bilder „Cache zuerst“, im Hintergrund aktualisieren. /api/ nie cachen. */
-const VERSION = 'kochbuch-v206';
+const VERSION = 'kochbuch-v207';
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
 const PAGE_CACHE = `${VERSION}-pages`;
@@ -136,6 +136,13 @@ self.addEventListener('message', (e) => {
       for (const u of want) {
         if (await c.match(u)) continue;
         try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch { return; }
+      }
+      // 50er-Liste 3 Nr. 48: die Rezeptseiten der geplanten Gerichte selbst frisch holen (alle Seiten liegen seit dem Aktivieren
+      // im Speicher, aber vielleicht in einem älteren Stand – geplante sollen in der Küche ohne Netz aktuell sein)
+      const pc = await caches.open(PAGE_CACHE);
+      for (const id of m.ids.slice(0, 14)) {
+        if (typeof id !== 'string' || !id.startsWith('/rezepte/')) continue;
+        try { const r = await fetch(id, { cache: 'no-cache' }); if (r.ok) await pc.put(id, r); } catch { return; }
       }
     }catch{}
   })());

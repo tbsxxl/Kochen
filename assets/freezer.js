@@ -42,7 +42,7 @@
     if(bs.length > 1) a.text = bs.map((b)=> `${b.n} ${age(b.added).text.replace(/^heute eingefroren$/, 'von heute')}`).join(' · ');
     if(old) a.text += ` – bald essen (${U?.freezer?.keepText ? U.freezer.keepText(r) : 'hält ca. 3 Monate'})`;
     const thumb = r?.image
-      ? `<img class="freezerThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="64px" alt="" loading="lazy">`
+      ? `<img decoding="async" class="freezerThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="64px" alt="" loading="lazy">`
       : `<span class="freezerThumb freezerThumbEmpty" aria-hidden="true">${SVG_ICE}</span>`;
 
     return `

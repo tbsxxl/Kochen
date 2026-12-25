@@ -240,7 +240,7 @@
     let hits = all.filter((r)=> !st.ids.includes(r.id) && (!qq || qq.split(/\s+/).every((w)=> norm(`${r.t} ${r.c}`).includes(w))));
     const mp = (r)=> r.c === "Meal Prep" || (r.cs || []).includes("Meal Prep");
     if(st.prep) hits = hits.filter(mp).concat(hits.filter((r)=> !mp(r)));   // Meal Prep: geeignete zuerst
-    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.i ? `<img class="planThumb" src="${esc(r.i)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.t)}</span>${r.z ? `<span class="pickMeta">${esc(r.z)}${st.prep && (r.c === "Meal Prep" || (r.cs || []).includes("Meal Prep")) ? " · gut vorzukochen" : ""}</span>` : ""}</span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.i ? `<img decoding="async" class="planThumb" src="${esc(r.i)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.t)}</span>${r.z ? `<span class="pickMeta">${esc(r.z)}${st.prep && (r.c === "Meal Prep" || (r.cs || []).includes("Meal Prep")) ? " · gut vorzukochen" : ""}</span>` : ""}</span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
   }
   const openPick = ()=>{ search.value = ""; renderPick(); ov.classList.add("open"); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false"); };
   const closePick = ()=>{ ov.classList.remove("open"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); };
