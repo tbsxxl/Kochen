@@ -127,6 +127,12 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await page.fill('#searchInput', 'zzzz-gibt-es-nicht'); await page.waitForTimeout(150);
   check(await page.evaluate(() => !document.querySelector('#emptyState').hidden), 'Suche: „Keine Rezepte gefunden“ fehlt');
   check(await page.evaluate(() => !document.querySelector('#clearSearch').hidden), 'Suche: ✕ zum Löschen fehlt');
+  // Satzsuche (E33): Filter aus dem Text, Hilfe bei null Treffern (E35)
+  await page.fill('#searchInput', 'schnell vegetarisch unter 30 min'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.querySelectorAll('#parseHint .parseChip').length === 3), 'Satzsuche: erkannte Filter fehlen');
+  await page.fill('#searchInput', 'vegan hähnchen'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.querySelectorAll('#emptyFix .emptyFixBtn').length > 0), 'Keine Treffer: Vorschlag, welchen Filter weglassen, fehlt');
+  await page.fill('#searchInput', ''); await page.waitForTimeout(100);
 
   // ---------- Einstellungen ----------
   await page.tap('#moreBtn'); await page.waitForTimeout(300);
