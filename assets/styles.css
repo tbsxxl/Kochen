@@ -2568,7 +2568,7 @@ html.retro .homeFeatured .homeFeaturedTitle,html.retro .homeFeatured .recipeMeta
 .authorAvatar{background:var(--fill);color:var(--text)}
 .catTile::after{background:linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.4) 30%, transparent 62%)}
 html.listCards .grid .recipeTitle{text-transform:none;font-weight:800;font-stretch:82%;line-height:1.05;letter-spacing:-.01em;font-size:clamp(1.5rem, 7vw, 1.85rem)}
-:root:not([data-theme="dark"]):not(.retro) body.grouped{--bg:#F2F4F2;--surface:#FFFFFF;background:#F2F4F2}
+:root:not([data-theme="dark"]):not(.retro) body.grouped{--bg:var(--gBg,#F2F4F2);--surface:#FFFFFF;background:var(--gBg,#F2F4F2)}
 :root:not([data-theme="dark"]):not(.retro) body.grouped .searchRow{background:#FFFFFF}
 /* Kochen nimmt den Platz neben den vier runden Knöpfen (4 × 44 + 4 × 8 = 208 px); wird die Schrift groß, rutscht es in
    eine eigene Zeile über die ganze Breite und die vier Knöpfe bleiben zusammen darunter */
@@ -2645,7 +2645,7 @@ html.listCards .grid .recipeTitle{text-transform:none;font-weight:800;font-stret
 :root:not(.retro) body.grouped.fieldPage,:root:not([data-theme="dark"]):not(.retro) body.grouped.fieldPage{background:transparent}
 /* Unter kurzen Seiten bleibt unten Blatt-Farbe statt Grün (oben überdeckt das Feld die obere Hälfte) */
 :root:not(.retro):has(body.fieldPage){background:linear-gradient(to bottom, var(--field) 0 50%, var(--bg) 50%) var(--field)}
-:root:not(.retro):not([data-theme="dark"]):has(body.grouped.fieldPage){background:linear-gradient(to bottom, var(--field) 0 50%, #F2F4F2 50%) var(--field)}
+:root:not(.retro):not([data-theme="dark"]):has(body.grouped.fieldPage){background:linear-gradient(to bottom, var(--field) 0 50%, var(--gBg,#F2F4F2) 50%) var(--field)}
 /* Statusleiste (Homescreen-App, black-translucent): die Seite reicht unter die Uhr, ein fester Streifen gibt ihr die Farbe.
    Feld-Seiten: Feld-Grün; Rezeptseite und sonstige: dunkler Verlauf, damit die weiße Uhr über Fotos und Text lesbar bleibt. */
 body::before{content:"";position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);pointer-events:none;
@@ -2681,7 +2681,7 @@ html.retro body::before{background:#000080}
    „Weiter“ und Haken im Feld-Grün mit Weiß. Retro-Modus unberührt.
    ========================================================================== */
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay{
-  --cBg:#F2F4F2;--cCard:#FFFFFF;--cFill:rgba(16,21,17,.06);--cLine:#E2E7E3;--cText:#101511;--cSub:#4A534D;--cLeaf:var(--sF,#1D4A33);
+  --cBg:var(--gBg,#F2F4F2);--cCard:#FFFFFF;--cFill:rgba(16,21,17,.06);--cLine:#E2E7E3;--cText:#101511;--cSub:#4A534D;--cLeaf:var(--sF,#1D4A33);
   background:var(--cBg);color:var(--cText)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTop{background:var(--field);color:#fff;margin-bottom:12px}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTop .cookTitle{color:#fff}
@@ -2691,7 +2691,7 @@ html.retro body::before{background:#000080}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTab{color:var(--cSub)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookTab.active{background:#FFFFFF;color:var(--cText);box-shadow:0 1px 3px rgba(16,21,17,.12)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookProgress{background:rgba(16,21,17,.08)}
-:root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookNav{background:linear-gradient(180deg, rgba(242,244,242,0) 0%, var(--cBg) 30%)}
+:root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookNav{background:linear-gradient(180deg, transparent 0%, var(--cBg) 30%)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookNavBtn.primary{background:var(--cLeaf);color:#FFFFFF}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookChk{border-color:rgba(16,21,17,.30)}
 :root:not([data-theme="dark"]):not(.retro) .cookOverlay .cookChk::after{background:#FFFFFF}
@@ -2774,7 +2774,7 @@ body.layout-recipe .container{max-width:1120px}
 }
 @media (hover:hover) and (pointer:fine){
 :root:not(.retro):has(body.fieldPage){background-color:var(--bg)}
-:root:not(.retro):not([data-theme="dark"]):has(body.grouped.fieldPage){background-color:#F2F4F2}
+:root:not(.retro):not([data-theme="dark"]):has(body.grouped.fieldPage){background-color:var(--gBg,#F2F4F2)}
 }
 
 /* ==========================================================================
@@ -4108,7 +4108,7 @@ body.compact .hCard{max-width:46%}
 html.shopMode #shopList .uRow{min-height:64px}
 html.shopMode #shopList .uName{font-size:1.25rem;font-weight:600}
 html.shopMode #shopList .uRight{font-size:1.0625rem}
-html.shopMode #shopShare,html.shopMode #shopShareImg,html.shopMode #reweStart,html.shopMode .shopSuggest{display:none !important}
+html.shopMode #shopShare,html.shopMode #shopShareImg,html.shopMode #shopShareLink,html.shopMode #reweStart,html.shopMode .shopSuggest{display:none !important}
 .shopModeBtn[aria-pressed="true"]{background:var(--leaf);color:var(--bg);border-color:var(--leaf)}
 .shopOrderBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .shopOrderList{list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;overflow:auto}
@@ -4490,8 +4490,8 @@ html:not(.skin):not(.retro) .stepHead{display:block;margin:0 0 3px;font-weight:6
 html:not(.skin):not(.retro) .recipeBody ol > li.stepDone .stepHead{color:inherit}
 
 html:not(.skin):not(.retro) .shopToolbarBtns #shopModeBtn{order:-1}
-html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #shopShareImg, #reweStart){width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
-html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #shopShareImg, #reweStart) svg{width:20px;height:20px}
+html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #shopShareImg, #shopShareLink, #reweStart){width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+html:not(.skin):not(.retro) .shopToolbarBtns :is(#shopShare, #shopShareImg, #shopShareLink, #reweStart) svg{width:20px;height:20px}
 
 /* ==========================================================================
    59. Edle Bewegung (Dez. 2026, Besitzer: „Jo“ zu allen vier), nur Standard-Look
@@ -5163,10 +5163,10 @@ html:not(.skin):not(.retro) .seasonLine .slK{color:var(--leaf)}
 @media (prefers-reduced-motion:reduce){ .photoBig{transition:none} }
 .prepAll{display:block;min-height:44px;margin:12px auto 0;padding:0 16px;border:0;background:none;color:inherit;opacity:.85;font:inherit;font-size:var(--fs14);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cookStepDur,.cookUnused{margin:10px 0 0;font-size:var(--fs14);opacity:.8}
-.planDone{position:relative;flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--line);border-radius:50%;background:none;color:transparent;cursor:pointer}
-.planDone::after{content:"";position:absolute;inset:-6px}
-.planDone .ico{width:16px;height:16px}
-.planDone.isOn{border-color:var(--leaf);background:var(--leaf);color:var(--onLeaf,#fff)}
+.planCooked{position:relative;flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--line);border-radius:50%;background:none;color:transparent;cursor:pointer}
+.planCooked::after{content:"";position:absolute;inset:-6px}
+.planCooked .ico{width:16px;height:16px}
+.planCooked.isOn{border-color:var(--leaf);background:var(--leaf);color:var(--onLeaf,#fff)}
 .planDup{flex:0 0 auto;font-size:var(--fs12);font-weight:600;color:var(--leaf)}
 .planPastBtn{display:block;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:var(--rCard);background:var(--leafSoft, var(--fill));color:var(--leaf);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
 html[data-theme="dark"] .planPastBtn{background:var(--fill)}
@@ -5178,3 +5178,27 @@ html[data-theme="dark"] .planPastBtn{background:var(--fill)}
 .shopProg{display:none;flex-basis:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--leaf) calc(var(--p,0)*100%),var(--line) 0)}
 html.shopMode .shopProg{display:block}
 .metaPlanned{font-weight:600;color:var(--leaf)}
+
+/* 73. Durchsicht Standard-Look (Dez. 2026, Besitzer: „ob der Standard Skin konsistent ist“) */
+/* Farbwelten: gruppierte Seiten (Plan, Liste, Kühltruhe, Konto …) im Grau der Farbwelt statt fest grünlich */
+html[data-std]:not([data-std="basilikum"]):not(.skin):not(.retro){--gBg:#F2F2F1;--gBg:color-mix(in oklch, var(--sF,#1D4A33) 4%, #F2F2F1)}
+/* Wochenplan: mit Portionen + „gekocht“ + ✕ blieb vom Namen nur „Biergulas“ – Bedienung in eine zweite Zeile unter den Namen */
+#weekDays .planEntry:has(.planCooked){flex-wrap:wrap;row-gap:4px}
+#weekDays .planEntry:has(.planCooked) .planEntryLink{flex:1 0 100%}
+#weekDays .planEntry:has(.planCooked) > :nth-child(2){margin-left:60px}
+#weekDays .planEntry:has(.planCooked) .planCooked{margin-left:auto}
+/* Wochensumme bricht nur zwischen ganzen Teilen um („1 Std 30 Min“ bleibt zusammen) */
+.weekSum .etaPart{white-space:nowrap}
+/* Schrift auf der Skala 12/14/16/18/22 und Gewichte 400/500/600 (Ausreißer aus älteren Abschnitten) */
+html:not(.skin):not(.retro) .stdV b{font-size:var(--fs18, 1.125rem)}
+html:not(.skin):not(.retro) .stdDay{font-size:var(--fs16, 1rem)}
+html:not(.skin):not(.retro) :is(.stdDay b, .spSent b, .tabBadge){font-weight:600}
+html:not(.skin):not(.retro) .startPlan .spCal{font-size:var(--fs16, 1rem)}
+html:not(.skin):not(.retro) :is(.freezerSuggest .fsPlan, .twNote, .yrKick){font-size:var(--fs14, .875rem)}
+html:not(.skin):not(.retro) .yrText{font-size:var(--fs16, 1rem)}
+html:not(.skin):not(.retro) :is(.nutriLine .ntTile b, .cardSwipeHint, .cmTitle){font-weight:600}
+html:not(.skin):not(.retro) button.weekSum{display:block;text-align:center;line-height:1.45;padding:10px 8px}
+html:not(.skin):not(.retro) button.weekSum::after{display:inline-block;margin:0 0 2px 8px;vertical-align:middle}
+html:not(.skin):not(.retro) button.weekSum[aria-expanded="true"]::after{margin:4px 0 0 8px}
+/* „Vergangene Tage zeigen“ als leiser Textknopf wie „+ Gericht“ und „Nach Laden sortieren“ (kein zweiter gefüllter Balken über dem Plan) */
+html:not(.skin):not(.retro) .planPastBtn,html[data-theme="dark"]:not(.skin):not(.retro) .planPastBtn{background:none;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
