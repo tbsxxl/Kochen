@@ -58,6 +58,8 @@
     const parts = [];
     if(eur >= 1) parts.push(`ca. ${Math.round(eur)} €`);
     if(nk) parts.push(`Ø ${Math.round(kc / nk / 10) * 10} kcal`, `Ø ${Math.round(pr / nk)} g Eiweiß`);
+    // 50er-Liste 4 Nr. 26: vegetarische Tage
+    { const vd = new Set(); weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r && kindOf(r) === "veg") vd.add(U.plan.key(d)); })); if(vd.size) parts.push(`${vd.size}× vegetarisch`); }
     if(stove >= 30){ const h = Math.floor(stove / 60), m = Math.round(stove % 60 / 15) * 15; parts.push(`≈ ${h ? `${h} Std${m ? ` ${m} Min` : ""}` : `${m} Min`} am Herd`); }
     el.hidden = !n || !parts.length;
     el.textContent = parts.join(" · ");
@@ -76,6 +78,18 @@
     return "";
   }
 
+  // 50er-Liste 4 Nr. 27/29: vergangene Tage (je Besuch), „gekocht“ direkt aus dem Plan (schreibt kochbuch.stats wie die Rezeptseite)
+  let showPast = false;
+  const statsGet = ()=>{ try{ return JSON.parse(localStorage.getItem("kochbuch.stats") || "{}") || {}; }catch{ return {}; } };
+  function cookedOn(id, k){ const e = statsGet()[id]; return !!(e && (e.history || []).some((h)=> U.plan.key(new Date(h)) === k)); }
+  function toggleCooked(id, k){
+    const all = statsGet(), e = all[id] || { cookedCount: 0, lastCooked: null, history: [], favorite: false };
+    e.history = Array.isArray(e.history) ? e.history : [];
+    if(cookedOn(id, k)){ const i = e.history.findIndex((h)=> U.plan.key(new Date(h)) === k); e.history.splice(i, 1); e.cookedCount = Math.max(0, (e.cookedCount || 0) - 1); }
+    else{ const t = k === todayKey ? new Date() : new Date(k + "T19:00:00"); e.history.unshift(t.toISOString()); e.history.sort((a, b)=> Date.parse(b) - Date.parse(a)); e.history = e.history.slice(0, 50); e.cookedCount = (e.cookedCount || 0) + 1; UI.toast?.("Als gekocht gemerkt"); }
+    e.lastCooked = e.history[0] || null;
+    all[id] = e; try{ localStorage.setItem("kochbuch.stats", JSON.stringify(all)); }catch{}
+  }
   let cooks = [];
   function householdNames(){
     try{ const p = JSON.parse(localStorage.getItem("kochbuch.profile") || "null"); const m = p && p.household && Array.isArray(p.household.members) ? p.household.members : []; return m.length > 1 ? m.filter(Boolean) : []; }catch{ return []; }
@@ -88,15 +102,20 @@
     const diff = Math.round((weekStart - monday(new Date())) / (7*DAY));
     $("#weekTitle").textContent = thisWeek ? "Diese Woche" : diff === 1 ? "Nächste Woche" : diff === -1 ? "Letzte Woche" : `KW ${kw(weekStart)}`;
     const a = dates[0], b = dates[6];
-    $("#weekRange").textContent = `${a.getDate()}. ${a.getMonth() === b.getMonth() ? "" : MON[a.getMonth()] + " "}– ${b.getDate()}. ${MON[b.getMonth()]}`;
+    $("#weekRange").textContent = `${a.getDate()}. ${a.getMonth() === b.getMonth() ? "" : MON[a.getMonth()] + " "}– ${b.getDate()}. ${MON[b.getMonth()]} · KW ${kw(weekStart)}`;   // 50er-Liste 4 Nr. 28
 
     // Wer kocht? (Dez. 2026, D42): im gemeinsamen Haushalt je Gericht ein Name (`cook` im Plan-Eintrag, wird mit dem Plan geteilt);
     // Antippen geht der Reihe nach durch die Mitglieder und zurück auf „offen“
     cooks = householdNames();
-    $("#weekDays").innerHTML = dates.map(d=>{
+    // 50er-Liste 4 Nr. 30: dasselbe Gericht zweimal frisch gekocht in einer Woche
+    const cnt = new Map(); dates.forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ if(byId.has(e.id) && !e.leftover) cnt.set(e.id, (cnt.get(e.id) || 0) + 1); }));
+    const dupIds = new Set([...cnt].filter(([, n])=> n > 1).map(([id])=> id));
+    const pastN = thisWeek ? dates.filter((d)=> U.plan.key(d) < todayKey).length : 0;
+    $("#weekDays").innerHTML = (pastN && !showPast ? `<button type="button" class="planPastBtn pressable" data-show-past>${pastN === 1 ? "Gestern" : `${pastN} vergangene Tage`} zeigen</button>` : "") + dates.map(d=>{
       const k = U.plan.key(d);
       const entries = (plan[k] || []).filter(e=>byId.has(e.id));
       const past = k < todayKey;
+      if(past && thisWeek && !showPast) return "";   // 50er-Liste 4 Nr. 27: vergangene Tage der laufenden Woche eingeklappt
       // 50er-Liste 3 Nr. 23: Tag ohne Rezept („Auswärts essen“), als Eintrag `{ id: "note", note }` im Plan (Worker/Widget überspringen unbekannte ids)
       const dayNote = (plan[k] || []).find((e)=> e && e.id === "note" && e.note);
       // Nr. 26/30: was am Vortag zu tun ist (Kühltruhe auftauen, über Nacht marinieren/Teig)
@@ -122,6 +141,8 @@
             <span class="planServVal">${s}</span>
             <button type="button" class="planServBtn" data-act="plus" aria-label="Mehr Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
           </div>`}
+          ${dupIds.has(e.id) && !e.leftover ? `<span class="planDup">2× diese Woche</span>` : ""}
+          ${k <= todayKey && !e.leftover ? `<button type="button" class="planDone pressable${cookedOn(e.id, k) ? " isOn" : ""}" data-act="cooked" aria-pressed="${cookedOn(e.id, k)}" aria-label="${esc(r.title)} als gekocht markieren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ""}
           <button type="button" class="planRemove" data-act="remove" aria-label="${esc(r.title)} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>`;
       }).join("");
@@ -172,6 +193,7 @@
   }
 
   $("#weekDays").addEventListener("click", (e)=>{
+    if(e.target.closest("[data-show-past]")){ showPast = true; render(); return; }
     const nd = e.target.closest("[data-note-del]");
     if(nd){ const k = nd.dataset.noteDel, plan = U.plan.get(), old = (plan[k] || []).find((x)=> x.id === "note"); plan[k] = (plan[k] || []).filter((x)=> x.id !== "note"); U.plan.set(plan); render();
       if(old) UI.toast?.("Notiz entfernt", { label: "Rückgängig", run: ()=>{ const p2 = U.plan.get(); p2[k] = [...(p2[k] || []).filter((x)=> x.id !== "note"), old]; U.plan.set(p2); render(); } }); return; }
@@ -186,6 +208,7 @@
     const plan = U.plan.get();
     const list = plan[k] || [];
     const entry = list.find(x=>x.id === id); if(!entry) return;
+    if(btn.dataset.act === "cooked"){ toggleCooked(id, k); render(); try{ UI.haptic?.("success"); }catch{} return; }
     if(btn.dataset.act === "cook"){
       const i = cooks.indexOf(entry.cook || ""), nx = cooks[i + 1];
       if(nx) entry.cook = nx; else delete entry.cook;
@@ -251,6 +274,20 @@
       const d = new Date(to + "T12:00:00");
       UI.toast?.(`Verschoben auf ${to === todayKey ? "heute" : WD[d.getDay()]}`, { label: "Rückgängig", run: ()=> moveEntry(to, from, id) });
     }
+    // 50er-Liste 4 Nr. 25: gleiche Hauptkategorie (sonst ähnliche Zeit), nicht schon in dieser Woche, nicht in den letzten 14 Tagen gekocht
+    function swapEntry(day, id){
+      const plan = U.plan.get(), list = plan[day] || [], e = list.find((x)=> x.id === id), r = byId.get(id); if(!e || !r) return;
+      const inWeek = new Set(weekDates().flatMap((d)=> (plan[U.plan.key(d)] || []).map((x)=> x.id))), st = statsGet();
+      const avoidL = U.avoid ? U.avoid.get() : [];
+      const ok = (x)=> x.id !== id && !inWeek.has(x.id) && !(st[x.id] && st[x.id].lastCooked && Date.now() - Date.parse(st[x.id].lastCooked) < 14 * DAY) && !/Süßes|Saucen/.test(x.category || "") && (!avoidL.length || !U.avoid.hits([x.title, ...(x.ingredients || []).map((i)=> i && i.item)].join(" "), avoidL).length);
+      let pool = recipes.filter((x)=> ok(x) && x.category === r.category);
+      if(pool.length < 2){ const t0 = U.timeParts(r.time || "").active; pool = recipes.filter((x)=> ok(x) && Math.abs(U.timeParts(x.time || "").active - t0) <= 15); }
+      if(!pool.length){ UI.toast?.("Kein passendes anderes Gericht gefunden"); return; }
+      const nx = pool[Math.floor(Math.random() * pool.length)], before = JSON.parse(JSON.stringify(plan));
+      plan[day] = list.map((x)=> x === e ? { ...x, id: nx.id, servings: x.servings || Number(nx.servings) || null } : x);
+      U.plan.set(plan); render(); try{ UI.haptic?.("success"); }catch{}
+      UI.toast?.(`Stattdessen: ${nx.title}`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); } });
+    }
     function moveMenu(row, from, id){
       document.querySelector(".planMoveMenu")?.remove();
       const m = document.createElement("div"); m.className = "planMoveMenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Verschieben oder kopieren");
@@ -258,7 +295,8 @@
       const days = []; for(let i = 0; i < 8; i++){ const d = new Date(base.getTime() + i * DAY), k = U.plan.key(d); if(k !== from) days.push([k, i === 0 ? "Heute" : i === 1 ? "Morgen" : `${WD[d.getDay()]} ${d.getDate()}.`]); }
       // 50er-Liste 3 Nr. 29: auch „Kopieren auf …“ (z. B. dasselbe Gericht am Mittwoch noch einmal frisch)
       m.innerHTML = `<p class="planMoveHead">Verschieben auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-to="${k}">${t}</button>`).join("")
-        + `<p class="planMoveHead">Kopieren auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-copy="${k}">${t}</button>`).join("");
+        + `<p class="planMoveHead">Kopieren auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-copy="${k}">${t}</button>`).join("")
+        + `<p class="planMoveHead">Oder</p><button type="button" role="menuitem" data-swap class="planSwap">Anderes Gericht vorschlagen</button>`;   // 50er-Liste 4 Nr. 25
       document.body.appendChild(m);
       const r = row.getBoundingClientRect(), h = m.offsetHeight;
       m.style.top = `${Math.max(12, Math.min(innerHeight - h - 100, r.bottom + 6))}px`;
@@ -267,6 +305,7 @@
       const esc2 = (e)=>{ if(e.key === "Escape"){ e.preventDefault(); close(); } };
       setTimeout(()=>{ document.addEventListener("pointerdown", out, true); document.addEventListener("keydown", esc2, true); }, 0);
       m.addEventListener("click", (e)=>{
+        if(e.target.closest("[data-swap]")){ close(); swapEntry(from, id); return; }
         const c = e.target.closest("[data-copy]");
         if(c){ close(); const plan = U.plan.get(), src = (plan[from] || []).find((x)=> x.id === id), to = c.dataset.copy; if(!src) return;
           plan[to] = Array.isArray(plan[to]) ? plan[to] : [];
@@ -903,6 +942,21 @@
   });
 
   $("#nextWeekGo")?.addEventListener("click", ()=> goWeek(1));
+  // 50er-Liste 4 Nr. 24: angezeigte Woche ab heute leeren (mit Rückgängig)
+  $("#weekClear")?.addEventListener("click", ()=>{
+    const plan = U.plan.get(), before = JSON.parse(JSON.stringify(plan)); let n = 0;
+    weekDates().forEach((d)=>{ const k = U.plan.key(d); if(k >= todayKey && (plan[k] || []).length){ n += plan[k].length; delete plan[k]; } });
+    if(!n){ UI.toast?.("Ab heute ist diese Woche schon leer"); return; }
+    U.plan.set(plan); lastFill = null; render(); document.getElementById("weekOptsDone")?.click();
+    UI.toast?.(`${n} ${n === 1 ? "Eintrag" : "Einträge"} entfernt`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); } });
+  });
+  // Nr. 23: /wochenplan/?tag=JJJJ-MM-TT (Wochenleiste der Startseite) → diese Woche, zum Tag scrollen, kurz hervorheben
+  { const tg = new URLSearchParams(location.search).get("tag");
+    if(tg && /^\d{4}-\d{2}-\d{2}$/.test(tg)){
+      history.replaceState(null, "", location.pathname);
+      weekStart = monday(new Date(tg + "T12:00:00")); if(tg < todayKey) showPast = true; render();
+      requestAnimationFrame(()=>{ const c = document.querySelector(`#weekDays [data-drop="${tg}"]`); if(!c) return; c.scrollIntoView({ block: "center" }); c.classList.add("planHere"); setTimeout(()=> c.classList.remove("planHere"), 2000); });
+    } }
   window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.plan") render(); });
   render(); renderFreezer(); renderWishes();
   // Ziehen zum Aktualisieren (Homescreen-App, Dez. 2026): gemeinsamen Wochenplan abgleichen

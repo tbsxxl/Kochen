@@ -280,6 +280,27 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   await go('/rezeptindex/'); await page.waitForTimeout(300);
   check(await page.evaluate(() => !document.querySelector('.azBar').hidden && document.querySelectorAll('.azBar [data-az]').length > 5), 'A–Z-Leiste fehlt');
 
+  // ---------- 50er-Liste 4 (Dez. 2026): Zutat einzeln auf die Liste, Kochmodus ab Schritt, Plan-Haken + ?tag=, Liste als Link, Wenige Zutaten ----------
+  { const r = '/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/';
+    await go(r); await page.evaluate(() => localStorage.removeItem('kochbuch.shopping')); await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('#ingredientsList .uRow').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+    check(await page.evaluate(() => JSON.parse(localStorage.getItem('kochbuch.shopping') || '[]').length === 1), 'Zutat lange drücken: landet nicht allein auf der Liste');
+    await page.evaluate(() => { localStorage.removeItem('kochbuch.ui.cooking'); window.KOCHBUCH_OPENCOOK_AT(2); }); await page.waitForTimeout(300);
+    check(await page.evaluate(() => /^3\//.test(document.getElementById('cookStepPill').textContent)), 'Kochmodus ab Schritt 3 öffnet nicht dort');
+    await page.evaluate(() => { document.getElementById('cookClose').click(); localStorage.removeItem('kochbuch.ui.cooking'); localStorage.removeItem('kochbuch.shopping'); }); }
+  { const k = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+    await page.evaluate((k) => localStorage.setItem('kochbuch.plan', JSON.stringify({ [k]: [{ id: '/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/', servings: 2 }] })), k);
+    await go('/wochenplan/?tag=' + k); await page.waitForTimeout(400);
+    check(await page.evaluate((k) => !!document.querySelector(`#weekDays [data-drop="${k}"]`), k), '?tag= zeigt den Tag nicht');
+    await page.evaluate(() => document.querySelector('.planDone')?.click()); await page.waitForTimeout(200);
+    check(await page.evaluate(() => { const e = JSON.parse(localStorage.getItem('kochbuch.stats') || '{}')['/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/']; return !!(e && e.cookedCount >= 1); }), 'Plan: Haken „gekocht“ zählt nicht');
+    await page.evaluate(() => { localStorage.removeItem('kochbuch.plan'); localStorage.removeItem('kochbuch.stats'); }); }
+  await go('/shopping/?add=' + encodeURIComponent('1 l Milch, 500 g Reis')); await page.waitForTimeout(500);
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('kochbuch.shopping') || '[]').length === 2), 'Liste als Link: ?add= legt nicht beide Artikel an');
+  await page.evaluate(() => localStorage.removeItem('kochbuch.shopping'));
+  await go('/rezeptindex/'); await page.evaluate(() => document.querySelector('[data-quick="wenig"]').click()); await page.waitForTimeout(800);
+  check(await page.evaluate(() => /^\d+ von \d+/.test(document.getElementById('resultCount').textContent)), 'Filter „Wenige Zutaten“ wirkt nicht');
+
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }

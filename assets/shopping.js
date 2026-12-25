@@ -287,7 +287,9 @@
   function subText(it){
     const from = hideFrom ? "" : (it.from || "");
     const pack = packText(it);
-    return [it.note || "", from, buyQty(it) !== null ? `${qtyText(it)} gebraucht` : "", pack].filter(Boolean).join(" · ");
+    // 50er-Liste 4 Nr. 33/36: „Wichtig“ und Vorrat („im Vorrat: 2 kg“)
+    let have = ""; try{ const pe = U.pantry && U.pantry.get()[U.nameKey(U.shopName(it.item))]; if(pe) have = `im Vorrat${pe.qty != null ? ": " + pe.qty + (pe.unit ? " " + pe.unit : "") : ""}`; }catch{}
+    return [it.star ? "Wichtig" : "", it.note || "", have, from, buyQty(it) !== null ? `${qtyText(it)} gebraucht` : "", pack].filter(Boolean).join(" · ");
   }
 
   // Ungefährer Preis: Tabelle und Rechnung in utils.js (`KOCHBUCH_UTILS.price`), hier mit aufgerundeten Mengen (man kauft ganze Packungen)
@@ -474,6 +476,7 @@
     if(nIn) nIn.value = it.item;
     if(noteIn) noteIn.value = it.note || "";
     if(wk){ const on = regGet().some((x)=> secKey(x.item) === secKey(it.item)); wk.checked = on; }
+    const stIn = document.querySelector("#shopItemStar"); if(stIn) stIn.checked = !!it.star;
     const rl = document.querySelector("#shopItemRewe");
     if(rl) rl.href = reweUrl(it.item);
     const cur = sectionOf(it.item);
@@ -557,6 +560,7 @@
         if(nv && nv !== e.item){ e.item = nv; ch = true; }
         const tv = (document.querySelector("#shopItemNote")?.value || "").trim().slice(0, 80);
         if(tv !== (e.note || "")){ if(tv) e.note = tv; else delete e.note; ch = true; }
+        const sv = !!document.querySelector("#shopItemStar")?.checked; if(sv !== !!e.star){ if(sv) e.star = true; else delete e.star; ch = true; }
         if(ch) setList(l);
       }
     }
@@ -740,7 +744,9 @@
     hideFrom = froms.size === 1 && !String([...froms][0]).includes(", ");
     if(rStartRow){
       rStartRow.hidden = !openN;
-      document.querySelector("#shopOpenCount").textContent = openN === 1 ? "1 Artikel offen" : `${openN} Artikel offen`;
+      const doneN = list.length - openN;   // 50er-Liste 4 Nr. 32
+      document.querySelector("#shopOpenCount").textContent = (openN === 1 ? "1 Artikel offen" : `${openN} Artikel offen`) + (doneN ? ` · ${doneN} erledigt` : "");
+      const pb = document.querySelector("#shopProg"); if(pb) pb.style.setProperty("--p", String(list.length ? doneN / list.length : 0));   // Nr. 34
       document.querySelector("#shopFor").textContent = hideFrom && [...froms][0] ? `für ${[...froms][0]}` : "";
       const pr = document.querySelector("#shopPrice");
       if(pr){ const t = priceText(list.filter((it)=> !it.checked)); pr.textContent = t; pr.hidden = !t; pr.title = t ? "Ungefährer Preis der offenen Artikel im Supermarkt" : ""; }
@@ -750,6 +756,13 @@
     if(actions) actions.hidden = !list.length;
     if(clearCheckedBtn) clearCheckedBtn.hidden = list.length === openN;
     if(!list.length){
+      // 50er-Liste 4 Nr. 31: oft Gekauftes als Kapseln zum Antippen
+      const oft = Object.entries(getFreq()).filter(([, v])=> v && v.n >= 2 && v.label).sort((a, b)=> b[1].n - a[1].n).slice(0, 8);
+      setTimeout(()=>{ const box = listEl.querySelector(".uEmpty"); if(!box || !oft.length || box.querySelector(".oftChips")) return;
+        const w = document.createElement("div"); w.className = "oftChips"; w.setAttribute("aria-label", "Oft gekauft");
+        w.innerHTML = `<p class="oftLabel">Oft gekauft</p>` + oft.map(([, v])=> `<button type="button" class="filterChip oftChip pressable" data-oft="${esc(v.label)}">${esc(v.label)}</button>`).join("");
+        w.addEventListener("click", (e)=>{ const b = e.target.closest("[data-oft]"); if(b){ addItem(b.dataset.oft, suggestQty ? suggestQty(getFreq()[secKey(b.dataset.oft)], b.dataset.oft) : null); UI.haptic?.("light"); } });
+        box.appendChild(w); }, 0);
       listEl.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Die Liste ist leer</div><div class="uEmptyText">Oben eintippen oder Zutaten aus dem Wochenplan holen.</div><div class="uEmptyActs"><a class="btn uEmptyBtn" href="/wochenplan/">Aus dem Wochenplan</a><a class="btn btnGhost uEmptyBtn" href="/rezeptindex/">Rezepte ansehen</a></div></div>`;
       renderGone();
       return;
@@ -786,7 +799,7 @@
     open.filter((it)=> !mk.has(secKey(it.item))).forEach(it=> bySection.get(sectionOf(it.item)).push(it));
     bySection.forEach((items, sec)=>{
       if(!items.length) return;
-      items.sort((a,b)=>String(a.item).localeCompare(String(b.item), "de"));
+      items.sort((a,b)=> (!!b.star - !!a.star) || String(a.item).localeCompare(String(b.item), "de"));   // Wichtiges zuerst (Nr. 33)
       renderGroup(sec, items);
     });
     if(market.length){ market.sort((a, b)=> String(a.item).localeCompare(String(b.item), "de")); renderGroup("Auf dem Markt", market, "shopSectionMarket"); }
@@ -1012,6 +1025,14 @@
     setTimeout(()=> UI.toast?.(`${add.length} ${add.length === 1 ? "Stammartikel" : "Stammartikel"} für diese Woche ergänzt`), 600);
   })();
   document.querySelector("#shopFilter")?.addEventListener("input", ()=> render());
+  // 50er-Liste 4 Nr. 35: Liste als Link – wer ihn öffnet, bekommt die offenen Artikel auf seine eigene Liste (über /shopping/?add=…)
+  document.querySelector("#shopShareLink")?.addEventListener("click", async ()=>{
+    const open = getList().filter((e)=> e && !e.checked).map((e)=>{ const q = qtyText(e); return `${q ? q + " " : ""}${U.shopName ? U.shopName(e.item) : e.item}`.replace(/,/g, " "); });
+    if(!open.length){ UI.toast?.("Keine offenen Artikel"); return; }
+    const url = `${location.origin}/shopping/?add=${encodeURIComponent(open.join(", "))}`;
+    try{ if(navigator.share){ await navigator.share({ title: "Einkaufsliste", url }); return; } }catch(err){ if(err && err.name === "AbortError") return; }
+    try{ await navigator.clipboard.writeText(url); UI.toast?.("Link kopiert"); }catch{ UI.toast?.("Teilen ging nicht"); }
+  });
   render();
   renderSuggest();
 

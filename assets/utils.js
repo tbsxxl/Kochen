@@ -1613,7 +1613,17 @@
   function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack(); bindUsage(); bindVitals();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); });
-    bindUpdateNotice(); bindOffline(); }
+    bindUpdateNotice(); bindOffline(); askPersist(); }
+  // 50er-Liste 4 Nr. 46: Daten dauerhaft behalten lassen (iOS/Safari löscht sonst nach Wochen ohne Besuch) – einmal, wenn es Daten gibt
+  function askPersist(){
+    try{
+      if(!navigator.storage?.persist || localStorage.getItem("kochbuch.ui.persistAsked")) return;
+      const has = ["kochbuch.stats", "kochbuch.plan", "kochbuch.notes"].some((k)=> (localStorage.getItem(k) || "{}").length > 2);
+      if(!has) return;
+      localStorage.setItem("kochbuch.ui.persistAsked", "1");
+      navigator.storage.persisted().then((p)=>{ if(!p) navigator.storage.persist().catch(()=>{}); }).catch(()=>{});
+    }catch{}
+  }
   // 50er-Liste 3 Nr. 43: ohne Netz eine leise Kapsel oben („Offline – gespeicherter Stand“); wieder online kurz „Wieder online“
   function bindOffline(){
     let bar = null;

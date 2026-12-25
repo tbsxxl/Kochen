@@ -13,6 +13,7 @@ permalink: /backup/
   <div class="card cardPad accountCard">
     <h2 class="h2 accountTitle">Sichern</h2>
     <button class="btn action accountBtn" id="saveFile" type="button">Als Datei sichern</button>
+    <p class="sub storeSize" id="storeSize" hidden></p>
     <button class="btn btnGhost accountBtn" id="doExport" type="button">Als Text anzeigen</button>
     <div id="exportBox" hidden>
       <textarea id="exportOut" class="codeArea" readonly></textarea>

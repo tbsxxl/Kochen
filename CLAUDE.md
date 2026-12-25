@@ -413,6 +413,28 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   steht jetzt in utils.js (`U.parseQuery`, Tests in unit.js; rezeptindex.md ruft sie, vor dem Laden normale Suche); Service Worker (v207) holt bei Planänderungen
   auch die Rezeptseiten der geplanten Gerichte frisch in den Seiten-Speicher; `decoding="async"` an allen Foto-`<img>` in Vorlagen/Skripten; flows.js prüft
   ½×/2×, Schrittfortschritt, Leertaste, Plan-Notiz, Umbenennen/Notiz, A–Z-Leiste.
+- **50er-Liste 4 (Dez. 2026, Besitzer: „Mache noch mal 50 Vorschläge und setz sie um“; Abschnitt 72 in `styles.css`):**
+  **Rezeptseite:** Zutat lange drücken/Rechtsklick = nur diese Zutat auf die Liste (nicht abhaken, Rückgängig/Liste öffnen); Mehr → „Display an lassen“
+  (`#sheetAwake`, Wake Lock bis zum Verlassen); Infozeile „12 Zutaten · 5 Schritte“ (`#countPill`, ohne gewählte Beilage); „Zurücksetzen“ an „n von m Schritten
+  erledigt“ (`.stepReset`) und an „Originalrezept: …“ (`.baseReset`); Schritt lange drücken = Kochmodus ab dort (`openCookAt()`/`KOCHBUCH_OPENCOOK_AT(i)`,
+  Rezept-Schritt → Kochmodus-Schritt über `stepOrig`); Rezeptfoto antippen = groß (`.photoBig`); Tasten F = Favorit, +/− = Portionen.
+  **Kochmodus:** +/− = Schrift (`--ckZoom`), Ziffern 1–9 = Schritt; Timer in der Leiste antippen springt zu seinem Schritt („Schritt n ·“ im Namen);
+  Vorbereiten „Alles schon erledigt“ (`[data-prep-all]`, ohne „Später“); im letzten Schritt „Noch nicht verwendet: …“ (`#cookUnused`, nur wenn Zutaten als
+  verwendet markiert wurden); „Dieser Schritt ≈ 8 Min“ (`#cookStepDur`); Abschluss „Fertig nach 52 Min“ (`kochbuch.ui.cookStart` in sessionStorage beim
+  Antippen von „Kochen“) und „Erzählen, was es gab“ (`#cdShare`).
+  **Startseite (home-more.js):** Kochserie „n Tage in Folge“ (ab 3) in der Wochenleiste, Tage der Leiste → `/wochenplan/?tag=JJJJ-MM-TT`; „Dein Gericht im
+  Dezember“ (≥ 2× im Monat), „Aus deinen Favoriten“ (täglich einer, > 14 Tage nicht gekocht), Zeilen „In der Kühltruhe: n Portionen“ und „Gewünscht“.
+  **Wochenplan:** `?tag=` springt zur Woche/zum Tag (`.planHere`); vergangene Tage der laufenden Woche eingeklappt (`[data-show-past]`, je Besuch); Haken
+  „gekocht“ an heutigen/vergangenen Einträgen (`.planDone`, schreibt `kochbuch.stats` wie die Rezeptseite, nochmal = zurück); „2× diese Woche“ (`.planDup`);
+  Langdruck-Menü „Anderes Gericht vorschlagen“ (`swapEntry()`: gleiche Hauptkategorie, sonst ähnliche Zeit; nicht in der Woche, nicht 14 Tage gekocht, „Ohne …“);
+  Optionen „Diese Woche ab heute leeren“ (`#weekClear`); Zeitraum mit „KW 52“; Wochensumme „2× vegetarisch“.
+  **Einkaufsliste:** leere Liste zeigt „Oft gekauft“ (`shopfreq` ab 2×); „3 erledigt“ neben den offenen; Fortschrittslinie im Einkaufsmodus (`#shopProg`);
+  „Wichtig“ im Artikel-Blatt (`star`, oben in der Abteilung); Unterzeile „im Vorrat: 2 kg“; „Als Link“ (`#shopShareLink` → `/shopping/?add=…`).
+  **Finden:** Filter „Wenige Zutaten“ (≤ 8 ohne Grundzutaten, aus `recipes-min.json`) und „★ 4+“, Sortierung „Zufällig“, „Geplant: Mi“ an Karten (nächste 7 Tage,
+  `.metaPlanned`); Kategorie-Kachel lange drücken = Zufallsrezept daraus (`data-ids`); globale Suche findet eigene Notizen.
+  **Technik:** Datensicherung zeigt Datenmenge und ob der Browser sie dauerhaft behält (`#storeSize`); `navigator.storage.persist()` einmal, sobald es Daten gibt
+  (`askPersist()`, `kochbuch.ui.persistAsked`); Rezeptliste-Fotos ab Karte 7 `fetchpriority="low"` (`lowprio` an recipe-card); `#resultCount` `role="status"`;
+  flows.js prüft die neuen Abläufe; `NEWS.id` = „2026-12-25b“.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt. Die gedämpfte Fassung aus Abschnitt 69 (Grau-Anteil) ist zurückgenommen
   (Besitzer: „Akzentfarbe nicht angepasst, z. B. Reste – überall anpassen“): **Abschnitt 71** – `--fill` wieder rein aus `--leaf`, Status-Etiketten und kleine
   Flächen („Reste“/„Kühltruhe“ `.planLeftoverTag`, Plan-Notiz, „Nächste Woche ist noch leer“, heutiger Tag der Wochenleiste, ½×/2×, Notiz-Kapseln,

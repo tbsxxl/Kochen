@@ -1367,9 +1367,17 @@ const cookOverlay = $("#cookOverlay");
     // Kopf: Titel und Zähler in einer Zeile, kein Erklärtext (die Gruppen sagen, was zu tun ist)
     const nDone = [...done].filter((k)=> k[0] !== "l").length;
     cookPrep.innerHTML = `<div class="prepHead"><h2 class="prepTitle">${document.documentElement.classList.contains("skin-brigade") ? "Mise en place" : "Vorbereiten"}</h2>${todo ? `<span class="prepCount" aria-live="polite">${nDone} von ${todo}</span>` : ""}</div>
-      ${group("Zuerst anstellen", g.start, "s")}${group("Schneiden und bereitstellen", g.tasks, "t")}${group("Später", g.later, "l")}`;
+      ${group("Zuerst anstellen", g.start, "s")}${group("Schneiden und bereitstellen", g.tasks, "t")}${group("Später", g.later, "l")}
+      ${todo && nDone < todo ? `<button type="button" class="prepAll pressable" data-prep-all>Alles schon erledigt</button>` : ""}`;
   }
   cookPrep?.addEventListener("click", (e)=>{
+    // 50er-Liste 4 Nr. 11: „Alles schon erledigt“ hakt Zuerst/Schneiden auf einmal ab (Später bleibt)
+    if(e.target.closest("[data-prep-all]")){
+      const g = prepGroups(), all = ls.get(PREP_KEY, {}) || {}, set = new Set(prepDone());
+      g.start.forEach((_, i)=> set.add("s" + i)); g.tasks.forEach((_, i)=> set.add("t" + i));
+      all[data.id] = { t: Date.now(), done: [...set] }; ls.set(PREP_KEY, all); saveCookProgress(true); successTap(); renderPrep();
+      cookNext?.focus({ preventScroll: true }); return;
+    }
     const r = e.target.closest(".prepRow"); if(!r) return;
     const all = ls.get(PREP_KEY, {}) || {}, set = new Set(prepDone());
     const on = !set.has(r.dataset.k);
@@ -1736,6 +1744,18 @@ const cookOverlay = $("#cookOverlay");
     let ckc = document.getElementById("cookCore");
     if(!ckc && ctw){ ckc = document.createElement("p"); ckc.id = "cookCore"; ckc.className = "cookCore"; ctw.after(ckc); }
     if(ckc){ const oi = stepOrig.length ? stepOrig[stepIdx] : stepIdx; const t = oi >= 0 ? coreAt[oi] : ""; ckc.hidden = !t; ckc.textContent = t ? `Kerntemperatur: ${t}` : ""; }
+    // 50er-Liste 4 Nr. 15: Dauer dieses Schritts („Dieser Schritt ≈ 8 Min“)
+    let cdur = document.getElementById("cookStepDur");
+    if(!cdur && ckc){ cdur = document.createElement("p"); cdur.id = "cookStepDur"; cdur.className = "cookStepDur"; ckc.after(cdur); }
+    if(cdur){ const m = U.stepMinutes ? U.stepMinutes(steps[stepIdx] || "") : 0; const h = Math.floor(m / 60), r = Math.round(m % 60); cdur.hidden = !(m >= 1); cdur.textContent = m >= 1 ? `Dieser Schritt ≈ ${h ? `${h} Std${r ? ` ${r} Min` : ""}` : `${r} Min`}` : ""; }
+    // Nr. 12: im letzten Schritt – wer Zutaten als verwendet markiert, sieht, was noch fehlt
+    let cun = document.getElementById("cookUnused");
+    if(!cun && cdur){ cun = document.createElement("p"); cun.id = "cookUnused"; cun.className = "cookUnused"; cdur.after(cun); }
+    if(cun){
+      const u = usedSet(), last = stepIdx >= steps.length - 1;
+      const rest = last && u.size ? scaledIngredients().filter((i)=> !i.section && i.item && !u.has(i.idx)).map((i)=> String(i.item).replace(/\s*\(.*\)\s*$/, "").split(",")[0]) : [];
+      cun.hidden = !rest.length; cun.textContent = rest.length ? `Noch nicht verwendet: ${rest.slice(0, 6).join(", ")}${rest.length > 6 ? " …" : ""}` : "";
+    }
     if(cookPrev) cookPrev.disabled = stepIdx===0 && !hasPrep();
     if(cookNext){
       const last = stepIdx>=total-1;
@@ -1968,6 +1988,8 @@ const cookOverlay = $("#cookOverlay");
   function showDone(){
     paintDoneStars();
     const cs = currentServings(); leftN = cs >= 4 ? Math.floor(cs / 2) : 1; renderLeft();
+    try{ const st = JSON.parse(sessionStorage.getItem("kochbuch.ui.cookStart") || "null"), k = cookDone.querySelector(".cdKick"); const m = st && st.id === data.id ? Math.round((Date.now() - st.t) / 60000) : 0;
+      if(k) k.textContent = m >= 5 && m <= 600 ? `Fertig nach ${m >= 60 ? `${Math.floor(m / 60)} Std${m % 60 ? ` ${m % 60} Min` : ""}` : `${m} Min`}` : "Fertig"; sessionStorage.removeItem("kochbuch.ui.cookStart"); }catch{}   // 50er-Liste 4 Nr. 14
     cookDone.hidden = false; cookOverlay.classList.add("isDone");
     cookDone.classList.add("starsIn"); setTimeout(()=> cookDone.classList.remove("starsIn"), 1200);   // Sterne nacheinander (Abschnitt 59), danach frei fürs Antippen
     requestAnimationFrame(()=> requestAnimationFrame(()=> cookDone.classList.add("in")));
@@ -2097,6 +2119,12 @@ const cookOverlay = $("#cookOverlay");
     cookPanelSteps?.addEventListener('touchstart', (e)=>{ if(e.touches.length === 2){ d0 = dist(e); z0 = z; } }, { passive: true });
     cookPanelSteps?.addEventListener('touchmove', (e)=>{ if(e.touches.length === 2 && d0){ e.preventDefault(); set(z0 * dist(e) / d0); pinched = Date.now(); } }, { passive: false });
     cookPanelSteps?.addEventListener('touchend', (e)=>{ if(d0 && e.touches.length < 2){ d0 = 0; try{ localStorage.setItem(KEY, String(z)); }catch{} } }, { passive: true });
+    // 50er-Liste 4 Nr. 9: am Rechner/iPad mit Tastatur „+“ / „−“ für die Schrift im Kochmodus
+    document.addEventListener('keydown', (e)=>{
+      if(!cookOverlay?.classList.contains('open') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if(e.key === '+' || e.key === '=' || e.key === '-' || e.key === '−'){ e.preventDefault(); set(z + (e.key === '-' || e.key === '−' ? -.1 : .1)); try{ localStorage.setItem(KEY, String(z)); }catch{} UI.say?.(`Schrift ${Math.round(z * 100)} Prozent`); }
+    });
   })();
   cookPanelSteps?.addEventListener('touchend', (e)=>{
     if(swipeX === null || Date.now() - pinched < 400) return;
@@ -2122,6 +2150,8 @@ const cookOverlay = $("#cookOverlay");
     // 50er-Liste 3 Nr. 9: Leertaste = Weiter, Umschalt + Leertaste = Zurück – auch wenn der Fokus auf einem Knopf liegt (der Kochmodus
     // fokussiert beim Öffnen „Schließen“; Knöpfe gehen mit Enter). Nur Abhaken (Vorbereiten, Zutaten, Sterne) behält die Leertaste.
     if(e.key === ' ' && !(t && t.closest && cookOverlay.contains(t) && t.closest('label, summary, [role="radio"], [role="checkbox"], .prepRow, .cookStepIng, .ckDot'))){ e.preventDefault(); if(!cookDone || cookDone.hidden) (e.shiftKey ? cookPrev : cookNext)?.click(); return; }
+    // 50er-Liste 4 Nr. 13: Ziffern 1–9 springen zum Schritt
+    if(/^[1-9]$/.test(e.key) && !prepMode && Number(e.key) <= steps.length){ stepIdx = Number(e.key) - 1; ckKeyNav = true; renderCookStep(); ckKeyNav = false; return; }
     if(e.key === 'ArrowRight') { stepIdx++; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
     if(e.key === 'ArrowLeft') { stepIdx--; ckKeyNav = true; renderCookStep(); ckKeyNav = false; }
     if(e.key === 't' || e.key === 'T'){ const b = document.querySelector('#ckTimer [data-ck="go"]') || document.querySelector('#ckTimer [data-ck="stop"]') || cookStepText?.querySelector(".cookTime"); if(b){ e.preventDefault(); b.click(); } }
@@ -2422,6 +2452,127 @@ const cookOverlay = $("#cookOverlay");
       }
     }).catch(()=>{});
   })();
+
+  // ---------- 50er-Liste 4 (Dez. 2026), Rezeptseite ----------
+  // Nr. 1: Zutat lange drücken (oder Rechtsklick) → nur diese Zutat auf die Einkaufsliste, mit Rückgängig
+  (function(){
+    if(!listEl) return;
+    let hold = null, sx = 0, sy = 0, fired = false;
+    const fire = (row)=>{
+      const it = scaledIngredients().find((x)=> !x.section && String(x.idx) === row.dataset.id); if(!it) return;
+      const before = localStorage.getItem("kochbuch.shopping");
+      U.mergeIntoShopping([it], data.title || "");
+      fired = true; successTap();
+      UI.toast?.(`${String(it.item).replace(/\s*\(.*\)\s*$/, "")} auf der Liste`, [{ label: "Rückgängig", run: ()=>{ try{ before === null ? localStorage.removeItem("kochbuch.shopping") : localStorage.setItem("kochbuch.shopping", before); }catch{} } }, { label: "Liste öffnen", run: ()=>{ location.href = "/shopping/"; } }]);
+    };
+    listEl.addEventListener("pointerdown", (e)=>{ const row = e.target.closest(".uRow"); if(!row || e.button > 0) return; fired = false; sx = e.clientX; sy = e.clientY; hold = setTimeout(()=>{ hold = null; fire(row); }, 550); });
+    listEl.addEventListener("pointermove", (e)=>{ if(hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){ clearTimeout(hold); hold = null; } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t)=> listEl.addEventListener(t, ()=>{ if(hold){ clearTimeout(hold); hold = null; } }));
+    listEl.addEventListener("click", (e)=>{ if(fired){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+    listEl.addEventListener("contextmenu", (e)=>{ const row = e.target.closest(".uRow"); if(!row) return; e.preventDefault(); if(!fired) fire(row); fired = false; });
+  })();
+
+  // Nr. 2: „Display an lassen“ (Mehr-Menü) – Wake Lock auch ohne Kochmodus, bis zum Verlassen der Seite
+  (function(){
+    const b = $("#sheetAwake"); if(!b) return;
+    if(!("wakeLock" in navigator)){ b.hidden = true; return; }
+    let lock = null, want = false;
+    const paint = ()=>{ b.setAttribute("aria-checked", String(want)); const l = b.querySelector("[data-label]"); if(l) l.textContent = want ? "Display bleibt an" : "Display an lassen"; };
+    const take = async ()=>{ try{ if(want && !lock && document.visibilityState === "visible"){ lock = await navigator.wakeLock.request("screen"); lock.addEventListener?.("release", ()=>{ lock = null; }); } }catch{ want = false; paint(); UI.toast?.("Das Display bleibt hier nicht von selbst an"); } };
+    b.addEventListener("click", async ()=>{ want = !want; paint(); if(want){ await take(); if(want) UI.toast?.("Display bleibt an, solange das Rezept offen ist"); } else { try{ await lock?.release(); }catch{} lock = null; } lightTap(); });
+    document.addEventListener("visibilitychange", ()=>{ if(want && document.visibilityState === "visible") take(); });
+    paint();
+  })();
+
+  // Nr. 3: „12 Zutaten · 5 Schritte“ in der Infozeile
+  (function(){
+    const el = $("#countPill"), out = $("#countText"); if(!el || !out) return;
+    let n = 0; for(const i of data.ingredients || []){ if(i && i.section && /^Dazu:|^Für die Heißluftfritteuse/.test(i.section)) break; if(i && !i.section) n++; }   // ohne gewählte Beilage
+    const k = stepEls.length; if(!n || !k) return;
+    out.textContent = `${n} Zutaten · ${k} ${k === 1 ? "Schritt" : "Schritte"}`; el.hidden = false;
+  })();
+
+  // Nr. 4: Haken der Schritte zurücksetzen (am Fortschritt „2 von 5 Schritten erledigt“)
+  if(stepProg){
+    stepProg.addEventListener("click", (e)=>{
+      if(!e.target.closest("[data-steps-reset]")) return;
+      const all = ls.get(STEPS_KEY, {}) || {}, old = all[data.id]; delete all[data.id]; ls.set(STEPS_KEY, all); renderSteps(); paintProgReset(); lightTap();
+      UI.toast?.("Haken entfernt", { label: "Rückgängig", run: ()=>{ const a2 = ls.get(STEPS_KEY, {}) || {}; a2[data.id] = old; ls.set(STEPS_KEY, a2); renderSteps(); paintProgReset(); } });
+    });
+  }
+  function paintProgReset(){
+    if(!stepProg || stepProg.hidden || stepProg.querySelector("[data-steps-reset]")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "stepReset pressable"; b.dataset.stepsReset = ""; b.textContent = "Zurücksetzen"; stepProg.appendChild(b);
+  }
+  paintProgReset();
+  stepEls.forEach((li)=> li.addEventListener("click", ()=> setTimeout(paintProgReset, 0)));
+
+  // Nr. 5: Schritt lange drücken → Kochmodus direkt bei diesem Schritt
+  stepEls.forEach((li, i)=>{
+    let hold = null, sx = 0, sy = 0, fired = false;
+    li.addEventListener("pointerdown", (e)=>{ if(e.button > 0 || e.target.closest("a, button")) return; fired = false; sx = e.clientX; sy = e.clientY; hold = setTimeout(()=>{ hold = null; fired = true; openCookAt(i); }, 600); });
+    li.addEventListener("pointermove", (e)=>{ if(hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){ clearTimeout(hold); hold = null; } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t)=> li.addEventListener(t, ()=>{ if(hold){ clearTimeout(hold); hold = null; } }));
+    li.addEventListener("click", (e)=>{ if(fired){ e.preventDefault(); e.stopImmediatePropagation(); fired = false; } }, true);
+  });
+  function openCookAt(i){
+    openCook();
+    const k = stepOrig.length ? stepOrig.indexOf(i) : i;
+    if(k < 0 || k >= steps.length) return;
+    if(prepMode) showPrep(false);
+    stepIdx = k; renderCookStep(); successTap();
+  }
+  window.KOCHBUCH_OPENCOOK_AT = openCookAt;
+
+  // Nr. 6: „Originalrezept: 4 Portionen · Zurücksetzen“
+  if(ingBase){
+    new MutationObserver(()=>{ if(!ingBase.hidden && currentServings() !== baseServings && !ingBase.querySelector(".baseReset")){ const b = document.createElement("button"); b.type = "button"; b.className = "baseReset pressable"; b.textContent = "Zurücksetzen"; b.addEventListener("click", ()=>{ setServings(baseServings); try{ paintServQ(); }catch{} }); ingBase.firstChild && ingBase.insertBefore(b, ingBase.querySelector(".scaleHint")); } }).observe(ingBase, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  // Nr. 7: Rezeptfoto antippen = groß ansehen (Escape/Antippen schließt)
+  (function(){
+    const img = document.querySelector(".recipeHeroImg"); if(!img) return;
+    img.style.cursor = "zoom-in";
+    img.addEventListener("click", ()=>{
+      const box = document.createElement("div"); box.className = "photoBig"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Foto groß"); box.tabIndex = -1;
+      box.innerHTML = `<img alt="${escHtml(data.title || "")}" src="${escHtml(img.currentSrc || img.src)}"><button type="button" class="photoBigX" aria-label="Schließen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
+      const close = ()=>{ box.remove(); document.removeEventListener("keydown", esc); img.focus?.(); };
+      const esc = (e)=>{ if(e.key === "Escape") close(); };
+      box.addEventListener("click", close); document.addEventListener("keydown", esc);
+      document.body.appendChild(box); requestAnimationFrame(()=> box.classList.add("in")); box.focus();
+    });
+  })();
+
+  // Nr. 8: Tastenkürzel auf der Rezeptseite: F = Favorit, + / − = Portionen
+  document.addEventListener("keydown", (e)=>{
+    if(cookOverlay?.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey || document.querySelector(".sheet.open")) return;
+    const t = e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if(e.key === "f" || e.key === "F"){ e.preventDefault(); favBtn?.click(); }
+    else if(e.key === "+" || e.key === "="){ e.preventDefault(); setServings(currentServings() + 1); try{ paintServQ(); }catch{} }
+    else if(e.key === "-"){ e.preventDefault(); setServings(currentServings() - 1); try{ paintServQ(); }catch{} }
+  });
+
+  // ---------- 50er-Liste 4, Kochmodus ----------
+  // Nr. 10: Timer in der Leiste antippen (nicht auf seine Knöpfe) → zum Schritt des Timers
+  $("#cookTimers")?.addEventListener("click", (e)=>{
+    if(e.target.closest("button")) return;
+    const el = e.target.closest("[data-id]"); if(!el || !T) return;
+    const tm = T.list().find((x)=> String(x.id) === el.dataset.id && x.title === (data.title || "")); if(!tm) return;
+    const m = String(tm.label || "").match(/^Schritt (\d+) ·/); if(!m) return;
+    const k = Number(m[1]) - 1; if(k < 0 || k >= steps.length || k === stepIdx) return;
+    if(prepMode) showPrep(false);
+    setTab("steps"); stepIdx = k; renderCookStep(); lightTap();
+  });
+  // Nr. 14: Kochdauer merken (ab „Los geht’s“/erstem Öffnen dieses Rezepts in dieser Sitzung)
+  const START_KEY = "kochbuch.ui.cookStart";
+  cookingQuick?.addEventListener("click", ()=>{ try{ const s = JSON.parse(sessionStorage.getItem(START_KEY) || "null"); if(!s || s.id !== data.id) sessionStorage.setItem(START_KEY, JSON.stringify({ id: data.id, t: Date.now() })); }catch{} });
+  // Nr. 16: Abschluss teilen („Heute gekocht: …“)
+  $("#cdShare")?.addEventListener("click", async ()=>{
+    const r = Number(noteEntry().rating) || 0;
+    const text = `Heute gekocht: ${data.title}${r ? " " + "★".repeat(r) : ""}`;
+    try{ if(navigator.share){ await navigator.share({ text, url: location.origin + location.pathname }); return; } }catch(err){ if(err && err.name === "AbortError") return; }
+    try{ await navigator.clipboard.writeText(text + " – " + location.origin + location.pathname); UI.toast?.("Kopiert"); }catch{}
+  });
 })();
 // Fotofarbe (Dez. 2026, Standard-Look): die kräftigste Farbe des Rezeptfotos färbt den Grund unter dem Foto ganz leicht
 // (wie Apple Music unter einem Album). Antippbares bleibt grün; Text unverändert. Nur Standard-Look, Ergebnis je Rezept gemerkt.
