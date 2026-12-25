@@ -413,7 +413,10 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   steht jetzt in utils.js (`U.parseQuery`, Tests in unit.js; rezeptindex.md ruft sie, vor dem Laden normale Suche); Service Worker (v207) holt bei Planänderungen
   auch die Rezeptseiten der geplanten Gerichte frisch in den Seiten-Speicher; `decoding="async"` an allen Foto-`<img>` in Vorlagen/Skripten; flows.js prüft
   ½×/2×, Schrittfortschritt, Leertaste, Plan-Notiz, Umbenennen/Notiz, A–Z-Leiste.
-- **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
+- **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt. Die gedämpfte Fassung aus Abschnitt 69 (Grau-Anteil) ist zurückgenommen
+  (Besitzer: „Akzentfarbe nicht angepasst, z. B. Reste – überall anpassen“): **Abschnitt 71** – `--fill` wieder rein aus `--leaf`, Status-Etiketten und kleine
+  Flächen („Reste“/„Kühltruhe“ `.planLeftoverTag`, Plan-Notiz, „Nächste Woche ist noch leer“, heutiger Tag der Wochenleiste, ½×/2×, Notiz-Kapseln,
+  Saison-Zeile, „Neu in der App“, Sicherungs-Erinnerung) wie die Portionen im Wochenplan: Grund `--leafSoft`, Schrift `--leaf`. Neue Etiketten so färben, nicht grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

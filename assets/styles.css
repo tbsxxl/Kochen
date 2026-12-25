@@ -5051,8 +5051,7 @@ html:not(.skin):not(.retro) :is(.h1,.homeGreetingTitle,.pageTitleBlock .h1,.h2,.
    Getönte Flächen wärmer und leiser (Farbwelt nur als Hauch über Grau, sonst wird Bordeaux zu Rosé), Blattgrund im selben Hauch,
    Umschalter flacher mit der Wahl in der Akzentfarbe, Schließen nur als Symbol, Suchfeld mit Haarlinie statt weißer Fläche,
    weicher Auslauf unten, hinter dem Blatt keine graue Kante mehr. */
-html:not(.skin):not(.retro){--fill:rgba(118,118,128,.12);--fill:color-mix(in oklch, var(--leaf) 7%, rgba(118,118,128,.09))}
-html[data-theme="dark"]:not(.skin):not(.retro){--fill:rgba(118,118,128,.24);--fill:color-mix(in oklch, var(--leaf) 12%, rgba(118,118,128,.2))}
+/* (Die gedämpfte Fassung mit Grau-Anteil ist zurückgenommen – Besitzer: „Akzentfarbe nicht angepasst, z. B. Reste, überall anpassen“; siehe Abschnitt 71) */
 html.highContrast:not(.skin):not(.retro),html:not(.skin):not(.retro) body.highContrast{--fill:rgba(118,118,128,.18)}
 html:not(.skin):not(.retro):not([data-theme="dark"]) #pickSheet{background:var(--surface);background:color-mix(in oklch, var(--leaf) 3%, var(--surface))}
 html:not(.skin):not(.retro) #pickSheet .pickMode .segBtn{min-height:36px;position:relative}
@@ -5139,3 +5138,14 @@ html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body
 .backupAsk .sub{margin:6px 0 12px}
 .backupAskBtns{display:flex;flex-wrap:wrap;gap:8px}
 .backupAskBtns .btn{min-height:44px}
+
+/* ---------- 71. Akzentfarbe überall (Dez. 2026, Besitzer: „die Akzentfarbe hast du nicht angepasst, z. B. Reste – überall anpassen“; nur Standard-Look) ----------
+   Graue Flächen wieder in der Farbe der Farbwelt (--fill aus Abschnitt 65, ohne Grau-Anteil). Status-Etiketten und kleine Flächen wie die
+   Portionen im Wochenplan: Grund --leafSoft, Schrift --leaf. */
+html:not(.skin):not(.retro) :is(.planLeftoverTag,.planNote,.nextWeekHint,.wkDay.isToday,.servQ:not(.on),.pickNote){background:var(--leafSoft, var(--fill))}
+html[data-theme="dark"]:not(.skin):not(.retro) :is(.planLeftoverTag,.planNote,.nextWeekHint,.wkDay.isToday,.servQ:not(.on),.pickNote){background:var(--fill)}
+html:not(.skin):not(.retro) :is(.planLeftoverTag,.planNoteT,.nextWeekHint span,.servQ:not(.on),.pickNote){color:var(--leaf)}
+html:not(.skin):not(.retro) .pickNote{border-color:transparent}
+html:not(.skin):not(.retro) :is(.seasonLine,.newsCard,.backupAsk){background:var(--leafSoft, var(--fill))}
+html[data-theme="dark"]:not(.skin):not(.retro) :is(.seasonLine,.newsCard,.backupAsk){background:var(--fill)}
+html:not(.skin):not(.retro) .seasonLine .slK{color:var(--leaf)}
