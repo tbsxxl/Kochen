@@ -25,9 +25,8 @@
   async function paint(){
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
-    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
-    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
-    const serif = document.fonts && document.fonts.check && document.fonts.check("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const LK = await window.KOCHBUCH_IMGLOOK();
+    const { bg, field, text, sub, leaf } = LK, serif = LK.serif, hw = LK.hw;
     const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
 
@@ -41,7 +40,7 @@
 
     let y = PH + 96;
     x.fillStyle = text; x.textBaseline = "alphabetic";
-    x.font = `700 84px ${serif}`;
+    x.font = `${hw} 84px ${serif}`;
     for(const l of wrap(x, D.title, W - PAD * 2, 2)){ x.fillText(l, PAD, y); y += 96; }
     if(D.subtitle){ x.fillStyle = sub; x.font = `500 40px ${sans}`; for(const l of wrap(x, D.subtitle, W - PAD * 2, 2)){ x.fillText(l, PAD, y - 20); y += 52; } y += 4; }
     // Zeit · Portionen
@@ -74,7 +73,7 @@
       const [R, G, B] = m.length ? [1, 2, 3].map((i)=> parseInt(m[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
     const light = lum(field) > 0.6;
     x.fillStyle = light ? text : field; x.fillRect(0, footerY - 40, W, H - footerY + 40);
-    x.fillStyle = light ? bg : "#fff"; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, footerY + 22);
+    x.fillStyle = light ? bg : "#fff"; x.font = `${hw} 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, footerY + 22);
     // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }

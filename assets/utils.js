@@ -1321,6 +1321,29 @@
       b.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.14)', offset: .55 }, { transform: 'scale(1)' }], { duration: 300, delay: (n - from - 1) * 45, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); } });
     return any;
   }
+  // Farben und Schrift für die geteilten Bilder (Woche, Liste, Menü, Kochjahr, Rezept): einheitlich aus dem aktiven Look (Dez. 2026 –
+  // vorher fiel „--field“ in Skins ohne eigenes Feld (Retro) auf Basilikum zurück, Grund und Tage kamen aber aus dem Skin; Schrift immer Fraunces).
+  window.KOCHBUCH_IMGLOOK = async function(){
+    const root = document.documentElement, st = getComputedStyle(root);
+    const css = (n, d)=> (st.getPropertyValue(n) || "").trim() || d;
+    const skin = root.classList.contains("skin") || root.classList.contains("retro");
+    const clear = (c)=> !c || /transparent|rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(c);
+    const leaf = css("--leaf", "#1D4A33");
+    let bg = css("--bg", "");
+    if(clear(bg)) bg = getComputedStyle(document.body).backgroundColor;
+    if(clear(bg)) bg = "#F3F4F2";
+    const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
+    let serif, hw;
+    if(!skin){
+      try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
+      serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif"; hw = "700";
+    } else {
+      serif = css("--fontHead", sans); hw = css("--headWeight", "700");
+      try{ await document.fonts?.load?.(`${hw} 80px ${serif}`); }catch{}
+    }
+    return { bg, field: css("--field", skin ? leaf : "#1D4A33"), text: css("--text", "#1A1C1A"), sub: css("--sub2", css("--sub", "#5C625E")),
+      leaf, fill: css("--fill", "rgba(0,0,0,.06)"), serif, sans, hw };
+  };
   window.KOCHBUCH_UI = {
     say,
     haptic,
