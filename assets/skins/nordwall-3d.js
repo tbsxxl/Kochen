@@ -114,7 +114,7 @@ export function create(canvas, opts){
   const wallG = new THREE.Group(); wallG.position.set(0, 0, -6.6); scene.add(wallG);
 
   let disposed = false;
-  new GLTFLoader().load(new URL("./models/nordwall.glb", import.meta.url).href, (g)=>{
+  new GLTFLoader().load(new URL("./models/nordwall.glb", import.meta.url).href, (g)=>{ setTimeout(()=> opts?.redraw?.(), 0);
     if(disposed) return;
     const byName = (n)=> g.scene.getObjectByName(n);
     // Klon in eine eigene Gruppe: die Quantisierung steckt Größe/Versatz in die Transformation des Teils – nur die Gruppe wird bewegt

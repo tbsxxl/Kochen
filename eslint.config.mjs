@@ -22,7 +22,7 @@ const RULES = {
 export default [
   { ignores: ["_site/**", "node_modules/**", "assets/vendor/**", ".agents/**", "**/*.min.js"] },
   { files: ["assets/**/*.js", "sw.js"], languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: { ...globals.browser, ...globals.serviceworker } }, rules: RULES },
-  { files: ["assets/skins/*-3d.js", "assets/skins/cx-post.js", "assets/skins/stained-glass.js", "assets/skins/*-glass.js"], languageOptions: { sourceType: "module" } },
+  { files: ["assets/skins/*-3d.js", "assets/skins/cx-post.js", "assets/skins/cx-pano.js", "assets/skins/stained-glass.js", "assets/skins/*-glass.js"], languageOptions: { sourceType: "module" } },
   { files: ["worker/**/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.worker, ...globals.serviceworker } }, rules: RULES },
   { files: ["tools/**/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: { ...globals.node, ...globals.browser } }, rules: { ...RULES, "no-undef": "off" } },
   { files: ["tools/**/*.mjs", "eslint.config.mjs"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.node }, rules: RULES }

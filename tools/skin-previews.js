@@ -15,7 +15,7 @@ const SKINS = process.argv[3] ? process.argv[3].split(",") : ALL;
     const c = await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: "reduce", colorScheme: "light" });
     await c.addInitScript((s)=>{ try{ if(s !== "standard") localStorage.setItem("kochbuch.ui.skin", JSON.stringify(s)); localStorage.setItem("kochbuch.ui.retroBoot", new Date().toDateString()); localStorage.setItem("kochbuch.ui.cineForce", "1"); localStorage.setItem("kochbuch.ui.introDay", s + "|" + new Date().toDateString()); sessionStorage.setItem("kochbuch.ui.intro", s); }catch(e){} }, s);
     const p = await c.newPage();
-    await p.goto(BASE + "/"); await p.waitForTimeout(6000);
+    await p.goto(BASE + "/"); await p.waitForTimeout(Number(process.env.WAIT) || 6000); // Fotopanoramen brauchen länger: WAIT=15000
     // Tab-Leiste und Kapsel gehören nicht ins Vorschaubild
     await p.addStyleTag({ content: ".tabbar,.nowCooking,.retroBoot{display:none !important}" });
     await p.screenshot({ path: path.join(__dirname, "..", "assets", "skins", s + ".jpg"), type: "jpeg", quality: 72, timeout: 60000, clip: { x: 0, y: 0, width: 390, height: 520 } });

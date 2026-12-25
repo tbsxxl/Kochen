@@ -741,12 +741,24 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Brandbrief (neuer Skin, Dez. 2026, Entwurf I der Zauberschule-Runde, `docs/skins/brandbrief.md`, `brandbrief.css/.js`):** Signalrot
     `#E2473A`, eine Schriftfarbe `#120606`, Archivo schmal 800 versal; Startseite `.bbrHero` mit riesigem Tagesgericht, das aus dem Bild läuft;
     schwarze Linien statt Karten, Aktives schwarz mit roter Schrift; in `PURE` und `FX_JS`, kein Logo.
+    **Jahr 3000, sechste Fassung (Dez. 2026, Blender):** statt Comic-Dämmerung unter 95-%-Schleier eine Googie-Stadt bei Tageslicht in den Tinten des
+    Skins auf eigener Bühne (wie Brigade: `.j3Today` rückt nach unten, View-Offset): Nadelturm mit Untertasse, Kuppelhalle mit Orbitring, Scheibenturm,
+    Diner mit Bumerang-Dach und Stern, Rakete, Röhrenbahn (TubeGeometry) mit Kapseln, Blasenautos mit Flossen, Ringplanet (`tools/blender/jahr3000.py`, 222 KB).
     **Jahr 3000, fünfte Fassung (Dez. 2026, Richtung D „Fünfziger-Zukunft“, `docs/skins/jahr3000-d.md`, letzter Block in `jahr3000.css`):**
     Creme `#FBEBD1`, vier Tinten (Tinte, Orange `#C04A28` = Beschriftungen/Aktives, Petrol `#1F7068` = Zahlen, Lila `#6B5CA5` = Kategorien),
     Jost 800 versal + Pacifico; Startseite `.j3Block` mit großen Kategorie-Zahlen; 3D-Stadt unter Creme-Schleier; keine Comic-Umrisse mehr.
     **Zwei Städte, fünfte Fassung (Dez. 2026, Richtung A „Oben und unten“, `docs/skins/zweistaedte-a.md`, letzter Block in `zweistaedte.css`):**
     `#14110E`, oben Gold Josefin gesperrt + Garamond kursiv, unten Permanent Marker Pink/Türkis; Startseite `.zwPage` (oben Gericht, unten
     Kategorien); 3D-Szene unter dunklem Schleier; keine Art-déco-Ecken/Sechsecke mehr; Kochmodus dunkel, Weiter Pink.
+    **Fotoechte Köpfe (Dez. 2026, siebte Fassung, Besitzer: „sehen alle noch so Fake aus – so realistisch wie möglich“):** Akte, Zauberschule, Insel
+    zeigen echte 360°-Fotos von Poly Haven (CC0, `assets/skins/pano/quellen.txt`), offline zugeschnitten und gefärbt mit `tools/pano.sh` (scharfer Ausschnitt
+    `<skin>.jpg` ~0,4–0,7 MB + ganze Kugel klein `<skin>-rund.jpg`). Gemeinsamer Baustein `assets/skins/cx-pano.js`: `pano()` (Ausschnitt als Kugelstück,
+    Richtung wie three.js-Equirect), `aim()` (Kamera steht im Ursprung und dreht nur – keine Parallaxe-Fehler), `stage()` (Bühne wie bisher), `ground()`/
+    `models()` für echte Modelle auf dem Fotoboden (`env: true` = Licht aus dem Foto). Echte Scans mit Foto-Texturen (`tools/ph-model.sh`: 512er-WebP,
+    quantisiert) als `models/ph-*.glb`. CSP: `connect-src 'self' blob:` (GLTFLoader holt eingebettete Texturen per fetch). Insel = Strand mit Dschungel-
+    Landzunge bei Sonnenaufgang + zwei Koffer, Militärkiste, Machete mit Schatten; Akte = Felsküste mit Leuchtturm, kalt gefärbt + kreisendes Leuchtfeuer
+    (zwei gekreuzte weiche Fächer), Regen, Wetterleuchten (Foto hellt auf); Zauberschule = gotischer Kreuzgang bei Nacht + 64 schwebende Kerzen.
+    Brigade, Nordwall, Zwei Städte, Jahr 3000 haben noch die Blender-Fassung. Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
     **Die Insel, fünfte Fassung (Dez. 2026, Richtung F2 „Funkspruch“ + Countdown aus C2, `docs/skins/insel-f2.md`, letzter Block in `insel.css`):**
     `#07100C`, Funk-Grau in Stufen, Share Tech Mono versal; Name des Tagesgerichts mit schwächer werdenden Echos (aria-hidden); alles mit Zeit in
     Bernstein `#FFB547` (Startseite `.isRadio`: Kochdauer als riesiger VT323-Countdown, `clock()` in `insel.js`); Kochmodus dunkel, Weiter Bernstein.

@@ -333,3 +333,8 @@ html.skin-zauberschule:not(#_x#_y#_z#_w#_v) .zsTitle{font-size:clamp(2rem,10vw,5
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-zauberschule{--fontHead:"Skin Sternschrift", Georgia, serif;--headWeight:300;--headCase:none}
+
+/* Fotoechter Kopf (Dez. 2026, siebte Fassung): der nächtliche Kreuzgang ist schon dunkel – Schleier nur oben/unten und weich hinter dem Gericht */
+html.skin-zauberschule:not(#_x#_y#_z#_w#_v#_u) .zsHero .cxShade{background:
+  radial-gradient(ellipse 62% 20% at 50% 49%, rgba(13,21,48,.72), rgba(13,21,48,.25) 70%, rgba(13,21,48,0) 100%),
+  linear-gradient(rgba(13,21,48,.55) 0%, rgba(13,21,48,.08) 26%, rgba(13,21,48,.05) 60%, rgba(13,21,48,.6) 82%, rgba(13,21,48,.85) 100%) !important}
