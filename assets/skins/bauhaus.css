@@ -87,3 +87,6 @@ html.skin-bauhaus:not(#_x#_y#_z) :is(.recipeTitle,.homeFeaturedTitle){hyphens:ma
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-bauhaus{--fontHead:"Skin Bauhaus", Futura, sans-serif;--headWeight:600;--headCase:none}
+
+/* Plan-Eintrag mit „gekocht“-Haken steht zweizeilig: Zeichen neben das Foto, nicht in die Mitte */
+html.skin-bauhaus:not(._a):not(._b):not(._c):not(._d) .planEntry[data-kind]:has(.planCooked)::before{top:32px}

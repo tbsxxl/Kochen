@@ -448,6 +448,9 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Planen-/Vorratsblatt – der Name war doppelt und machte ihn zum 32-px-Kreis). Mit Haken steht die Bedienung eines Plan-Eintrags in einer zweiten Zeile; Wochensumme
   bricht nur zwischen ganzen Teilen; „Als Link“ auf der Liste ist ein runder Symbolknopf (Leiste bleibt einzeilig); „Vergangene Tage zeigen“ leiser Textknopf;
   Schrift-Ausreißer (15/17/20 px, 650/700) auf die Skala gezogen. **Neue Klassen vorher per grep auf Doppelbelegung prüfen.**
+  **Durchsicht über alle Skins** (Kontaktbögen der neuen Bauteile in 23 Skins): „2× diese Woche“ steht als eigene Zeile unter dem Namen (sonst rutschte das ✕
+  in eine dritte Zeile), „Vergangene Tage zeigen“ ist in allen Skins ein leiser Textknopf, „Als Link“ hat wieder eine Beschriftung (in den Skins sichtbar,
+  im Standard-Look per `font-size:0` versteckt), die A–Z-Blase nimmt die Überschriften-Schrift des Skins (`--fontHead`), Bauhaus-Zeichen am Plan-Eintrag neben dem Foto.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
