@@ -161,10 +161,15 @@
   let lastPick = null;
 
   function stats(){ return ls.get("kochbuch.stats", {}); }
+  // E36 (Dez. 2026): gewählte Filter merkt sich das Gerät (`kochbuch.ui.randomFilters`); „Ohne …“ (kochbuch.avoid) gilt immer
+  const RF_KEY = "kochbuch.ui.randomFilters";
+  const saveRf = ()=>{ try{ localStorage.setItem(RF_KEY, JSON.stringify([...filters])); }catch{} };
   function pickRandom(){
     const st = stats();
     const now = Date.now();
+    const AV = window.KOCHBUCH_UTILS?.avoid, avoidList = AV ? AV.get() : [];
     let pool = prepared.filter(r=>{
+      if(avoidList.length && AV.hits([r.title, ...(r.ings || [])].join(" "), avoidList).length) return false;
       for(const f of filters){
         if(f === "fav"){ if(!st[r.id]?.favorite) return false; }
         else if(!(r.categories || []).includes(f) && r.category !== f) return false;
@@ -214,6 +219,7 @@
     b.addEventListener("click", ()=>{
       const f = b.dataset.filter;
       filters.has(f) ? filters.delete(f) : filters.add(f);
+      saveRf();
       const on = filters.has(f);
       b.setAttribute("aria-pressed", String(on));
       b.classList.toggle("pillToggleActive", on && f !== "fav");
@@ -221,6 +227,7 @@
       renderRandom();
     });
   });
+  try{ const saved = JSON.parse(localStorage.getItem(RF_KEY) || "[]"); document.querySelectorAll("#randomFilters [data-filter]").forEach((b)=>{ if(saved.includes(b.dataset.filter)) b.click(); }); }catch{}
   $("#randomAgain")?.addEventListener("click", ()=>{ renderRandom(); try{ window.KOCHBUCH_UI?.haptic?.("light"); }catch{} });
 
   // ---------- Modus ----------

@@ -3745,6 +3745,19 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 /* C22: abgedunkelter Kochmodus nach 2 Min ohne Berühren */
 .cookOverlay::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:50}
 .cookOverlay.ckDim::after{opacity:.5}
+/* E32–E35 (Dez. 2026): Rezeptliste – Zeitgruppen, erkannte Filter aus der Satzsuche, Hilfe bei null Treffern, „Neu“ */
+#recipeGrid > .timeHead{grid-column:1 / -1;margin:10px 0 -6px;font-size:var(--fs18, 1.125rem);font-weight:600;color:var(--text)}
+#recipeGrid > .timeHead:first-child{margin-top:0}
+.parseHint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;font-size:var(--fs14, .875rem);color:var(--sub)}
+.parseChip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 8px 0 12px;border:0;border-radius:999px;background:var(--fill);color:var(--text);font:inherit;font-weight:600;cursor:pointer;position:relative}
+.parseChip::after{content:"";position:absolute;inset:-6px -2px}
+.parseChip .ico{width:14px;height:14px}
+.emptyFix{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
+.emptyFixLead{margin:0;font-size:var(--fs14, .875rem);color:var(--sub)}
+.emptyFixBtn{min-height:44px}
+.metaNew{font-weight:600;color:var(--leaf)}
+html:not(.listCards) .grid .recipeMeta:has(.metaNew){flex-wrap:wrap;row-gap:2px;min-width:0}
+html:not(.listCards) .grid .recipeMeta .metaNew{flex:none}
 /* D31: Siri-Kurzbefehl unter der Einkaufsliste */
 .siriBox{margin-top:18px;color:var(--sub)}
 .siriSum{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--text);cursor:pointer}

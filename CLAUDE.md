@@ -352,6 +352,11 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   gut); Einkaufsliste: Vorschläge mit Menge (zuletzt eingetragene `shopfreq[k].q`, sonst eine Packung aus `PACKS`), beim Abhaken „Übrig bleiben ca. …“ →
   „In den Vorrat“ (`restOf()`, nicht im Einkaufsmodus), Laden „Supermarkt · Markt“ im Artikel-Blatt (`kochbuch.ui.shopMarket`, Gruppe „Auf dem Markt“,
   nicht bei REWE), Anleitung „Per Siri auf die Liste“ (`#siriBox`); Kochmodus: verwendete Zutat aus Vorrat/Gewürzschrank → „War die letzte“ (`lastOne()`).
+- **Finden** (E32–E37): Rezeptliste-Sortierung „Nach Zeit“ mit Überschriften (bis 20/30/45 Min, bis 1 Std, länger, mit Wartezeit; `timeGroup()`, `.timeHead`
+  im Raster, leere Gruppen versteckt); **Satzsuche** (`parseQuery()` in rezeptindex.md, nur auf dem Gerät): „schnell vegetarisch ohne pilze unter 30 min“ →
+  Filter, erkannte Teile als Kapseln `#parseHint` (✕ nimmt sie aus dem Text); ein einzelnes Wort bleibt normale Suche. „Neu“ an Karten der letzten 14 Tage
+  (`data-date` an der Karte, Flag `neu`); keine Treffer → `#emptyFix` „… weglassen · n Rezepte“ (zählt Karten, die nur an einem Filter scheitern);
+  „Überrasch mich“ beachtet „Ohne …“ und merkt die Filter (`kochbuch.ui.randomFilters`); Kategorie-Kacheln „· vor 5 Tagen“ (`data-ids`, aus `kochbuch.stats`).
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload

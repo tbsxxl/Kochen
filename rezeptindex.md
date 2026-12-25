@@ -55,6 +55,7 @@ field_include: recipe-search.html
         <button class="sortMenuItem" data-sort="rating" type="button" role="menuitemradio" aria-checked="false">Beste Bewertung</button>
         <button class="sortMenuItem" data-sort="cheap" type="button" role="menuitemradio" aria-checked="false">Günstig zuerst</button>
         <button class="sortMenuItem" data-sort="light" type="button" role="menuitemradio" aria-checked="false">Wenig Kalorien</button>
+        <button class="sortMenuItem" data-sort="time" type="button" role="menuitemradio" aria-checked="false">Nach Zeit</button>
       </div>
     </div>
   </div>
@@ -123,9 +124,11 @@ field_include: recipe-search.html
 
 <div class="section">
   <p class="resultCount" id="resultCount" aria-live="polite"></p>
+  <p class="parseHint" id="parseHint" hidden></p>
   <div id="emptyState" class="uEmpty" hidden>
     <div class="uEmptyTitle">Keine Rezepte gefunden</div>
     <div class="uEmptyText">Versuch einen anderen Suchbegriff oder setze die Filter zurück.</div>
+    <div class="emptyFix" id="emptyFix" hidden></div>
     <button id="resetFilters" class="btn btnGhost" type="button" style="margin-top:12px">Filter zurücksetzen</button>
   </div>
   <div class="grid" id="recipeGrid">
@@ -220,9 +223,38 @@ field_include: recipe-search.html
   window.addEventListener('kochbuch:collections', ()=>{ paintColChips(); apply(); });
   window.addEventListener('kochbuch:synced', ()=>{ paintColChips(); apply(); });
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>{ paintColChips(); apply(); }); else paintColChips();
+  // E33 (Dez. 2026): Suche als Satz – „schnell vegetarisch ohne pilze unter 30 min“ wird auf dem Gerät in Filter zerlegt
+  // (nichts geht an einen Server). Erkannt: schnell, vegetarisch/veggie, vegan, mild/nicht scharf, viel eiweiß, nie gekocht, neu,
+  // favoriten, „unter/bis/max. N Min/Std“, „ohne X“. Der Rest bleibt Suchtext.
+  const PQ = [[/\s(schnelle?s?|fix)(?=\s)/, 'schnell', 'Schnell'], [/\s(vegetarisch(e|es)?|veggie|fleischlos)(?=\s)/, 'veg', 'Vegetarisch'], [/\svegan(e|es)?(?=\s)/, 'vegan', 'Vegan'],
+    [/\s(mild(e|es)?|nicht scharf)(?=\s)/, 'mild', 'Mild'], [/\s(viel eiwei(ß|ss)|proteinreich|high protein)(?=\s)/, 'protein', 'Viel Eiweiß'], [/\s(nie gekocht|noch nie)(?=\s)/, 'never', 'Nie gekocht'],
+    [/\s(neue?s?)(?=\s)/, 'new', 'Neu'], [/\s(favoriten|lieblings\S*)(?=\s)/, 'fav', 'Favoriten']];
+  function parseQuery(raw){
+    let t = ' ' + norm(raw) + ' ';
+    const out = { quick: [], maxMin: 0, without: [], parts: [] };
+    if(t.trim().split(/\s+/).length < 2) return { text: norm(raw), ...out };   // ein Wort: normale Suche
+    t = t.replace(/\s(unter|bis|max\.?|maximal|höchstens|in)\s+(\d+)\s*(min\.?|minuten|std\.?|stunden?|h)(?=\s)/, (m, a, n, u)=>{ out.maxMin = Number(n) * (/^(std|stunde|h)/.test(u) ? 60 : 1); out.parts.push({ label: `bis ${out.maxMin >= 60 && out.maxMin % 60 === 0 ? out.maxMin / 60 + ' Std' : out.maxMin + ' Min'}`, src: m.trim(), kind: 'max' }); return ' '; });
+    t = t.replace(/\sohne\s+([a-zäöüß-]{3,})(?=\s)/g, (m, w)=>{ out.without.push(w); out.parts.push({ label: `ohne ${w}`, src: m.trim(), kind: 'without', w }); return ' '; });
+    PQ.forEach(([re, k, label])=>{ const m = t.match(re); if(m){ out.quick.push(k); out.parts.push({ label, src: m[0].trim(), kind: 'quick', k }); t = t.replace(re, ' '); } });
+    t = t.replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ').replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ');
+    return { text: t.replace(/\s+/g, ' ').trim(), ...out };
+  }
+  const NEW_DAYS = 14;
+  const isNew = (c)=>{ const d = Date.parse(c.getAttribute('data-date') || ''); return isFinite(d) && Date.now() - d < NEW_DAYS * 864e5; };
+  const minsOf = (c)=>{ if(c._min === undefined){ const U2 = window.KOCHBUCH_UTILS, tp = U2 && U2.timeParts ? U2.timeParts(c.getAttribute('data-time') || '') : null; c._min = tp ? { a: tp.active || 0, w: tp.wait || 0 } : null; } return c._min; };
+  // E34: „Neu“ an Karten der letzten 14 Tage
+  cards.forEach((c)=>{ if(!isNew(c)) return; c.setAttribute('data-flags', ((c.getAttribute('data-flags') || '') + ' neu').trim());
+    const meta = c.querySelector('.recipeMeta'); if(meta && !meta.querySelector('.metaNew')){ const b = document.createElement('span'); b.className = 'metaItem metaNew'; b.textContent = 'Neu'; meta.prepend(b); } });
+  let lastFail = null;
   function apply(){
     // Mehrere Wörter: alle müssen vorkommen (z. B. „feta tomate“)
-    const terms = norm(q?.value).split(/\s+/).filter(Boolean);
+    const P = parseQuery(q?.value);
+    const terms = P.text.split(/\s+/).filter(Boolean);
+    const pq = new Set(P.quick);
+    if(pq.has('protein') && !factMap){ loadPrices().then(apply); }
+    const hint = document.querySelector('#parseHint');
+    if(hint){ hint.hidden = !P.parts.length; hint.innerHTML = P.parts.length ? 'Erkannt: ' + P.parts.map((p, i)=> `<button type="button" class="parseChip" data-part="${i}" aria-label="${p.label} entfernen">${p.label}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`).join('') : ''; hint._parts = P.parts; }
+    const fails = new Map();   // E35: woran es je Karte scheitert
     const stats = getStats();
     const avoidList = window.KOCHBUCH_UTILS?.avoid?.get() || [];
     let visibleCount = 0;
@@ -240,20 +272,27 @@ field_include: recipe-search.html
         return FZ.match(t, c._fz.f, c._fz.w);
       });
       const flags = ' ' + (c.getAttribute('data-flags') || '') + ' ';
-      const matchesQuick = (!quick.has('schnell') || flags.includes(' schnell '))
-        && (!quick.has('veg') || flags.includes(' veg '))
-        && (!quick.has('vegan') || flags.includes(' vegan '))
-        && (!quick.has('saison') || flags.includes(' saison '))
-        && (!quick.has('heissluft') || flags.includes(' heissluft '))
-        && (!quick.has('mild') || flags.includes(' mild '))
-        && (!quick.has('protein') || ((factMap || {})[id] || {}).protein >= PROTEIN_MIN)
-        && (!quick.has('never') || !Number((stats[id] || {}).cookedCount || 0));
+      const qOk = (k)=> k === 'protein' ? ((factMap || {})[id] || {}).protein >= PROTEIN_MIN : k === 'never' ? !Number((stats[id] || {}).cookedCount || 0)
+        : k === 'new' ? flags.includes(' neu ') : k === 'fav' ? !!(stats[id] && stats[id].favorite) : flags.includes(' ' + k + ' ');
+      const failed = [];
+      quick.forEach((k)=>{ if(!qOk(k)) failed.push('q:' + k); });
+      pq.forEach((k)=>{ if(k === 'protein' && !factMap) return; if(!qOk(k)) failed.push('p:' + k); });
+      if(P.maxMin){ const m = minsOf(c); if(!m || m.w > 0 || m.a > P.maxMin) failed.push('p:max'); }
+      P.without.forEach((w)=>{ const AVU = window.KOCHBUCH_UTILS?.avoid; const hit = AVU ? AVU.hits(hay, [w]).length : hay.includes(w); if(hit) failed.push('p:w:' + w); });
+      const matchesQuick = !failed.length;
       const matchesCat = !activeCat || cats.includes('|' + activeCat + '|');
       const matchesFav = !favOnly || !!(stats[id] && stats[id].favorite);
       const matchesPerson = !activePerson || c.getAttribute('data-author') === activePerson;
       const matchesCol = !colSet || colSet.has(id);
       const alCard = c.getAttribute('data-allergens') || '', alAvoid = avoidList.filter((w)=> ALLERGENS.includes(w)), otherAvoid = avoidList.filter((w)=> !ALLERGENS.includes(w));
       const matchesAvoid = !avoidList.length || (!alAvoid.some((w)=> alCard.includes('|' + w + '|')) && !(otherAvoid.length && window.KOCHBUCH_UTILS?.avoid?.hits(hay, otherAvoid).length));
+      if(!matchesTerm) failed.push('term');
+      if(!matchesCat) failed.push('cat');
+      if(!matchesFav) failed.push('fav');
+      if(!matchesPerson) failed.push('person');
+      if(!matchesCol) failed.push('col');
+      if(!matchesAvoid) failed.push('avoid');
+      if(failed.length === 1) fails.set(failed[0], (fails.get(failed[0]) || 0) + 1);
       const visible = matchesTerm && matchesQuick && matchesCat && matchesFav && matchesPerson && matchesAvoid && matchesCol;
       if (visible && c.style.display === 'none') shownNow.push(c);
       c.style.display = visible ? '' : 'none';
@@ -267,6 +306,9 @@ field_include: recipe-search.html
         c.animate?.([{ opacity: 0, transform: 'translate3d(0,6px,0)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: Math.min(i++, 10) * 20, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); });
     }
     if (emptyState) emptyState.hidden = visibleCount > 0;
+    lastFail = fails; paintFix(visibleCount, P);
+    // E32: Zeit-Überschriften nur, wenn darunter etwas sichtbar ist
+    grid.querySelectorAll('[data-time-head]').forEach((h)=>{ let n = h.nextElementSibling, any = false; while(n && !n.hasAttribute('data-time-head')){ if(n.style.display !== 'none'){ any = true; break; } n = n.nextElementSibling; } h.hidden = !any; });
     const rc = document.querySelector('#resultCount');
     if (rc) {
       const was = Number(rc.dataset.n || visibleCount); rc.dataset.n = String(visibleCount);
@@ -276,6 +318,38 @@ field_include: recipe-search.html
     if (clearBtn) clearBtn.hidden = !(q && q.value);
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
+
+  // E35 (Dez. 2026): keine Treffer → je Filter, wie viele Rezepte es ohne ihn gäbe; Antippen nimmt ihn heraus
+  const QLABEL = { schnell: 'Schnell', veg: 'Vegetarisch', vegan: 'Vegan', saison: 'Saison', heissluft: 'Heißluftfritteuse', protein: 'Viel Eiweiß', mild: 'Mild', never: 'Nie gekocht', new: 'Neu', fav: 'Favoriten' };
+  function paintFix(n, P){
+    const box = document.querySelector('#emptyFix'); if(!box) return;
+    if(n > 0 || !lastFail || !lastFail.size){ box.hidden = true; box.innerHTML = ''; return; }
+    const name = (k)=> k === 'term' ? `Suche „${P.text}“` : k === 'cat' ? activeCat : k === 'fav' ? 'Favoriten' : k === 'person' ? `von ${activePerson}` : k === 'col' ? 'Sammlung'
+      : k === 'avoid' ? '„Ohne …“' : k.startsWith('q:') ? QLABEL[k.slice(2)] || k.slice(2) : k === 'p:max' ? (P.parts.find((p)=> p.kind === 'max') || {}).label
+      : k.startsWith('p:w:') ? `ohne ${k.slice(4)}` : QLABEL[k.slice(2)] || k;
+    const rows = [...lastFail.entries()].sort((a, b)=> b[1] - a[1]).slice(0, 3);
+    box.innerHTML = `<p class="emptyFixLead">Ohne einen Filter gäbe es Treffer:</p>` + rows.map(([k, c])=> `<button type="button" class="btn btnGhost emptyFixBtn" data-fix="${k.replace(/"/g, '')}">${String(name(k)).replace(/[&<>"]/g, '')} weglassen · ${c} ${c === 1 ? 'Rezept' : 'Rezepte'}</button>`).join('');
+    box.hidden = false;
+  }
+  function dropFilter(k){
+    if(k === 'term'){ const P = parseQuery(q.value); let v = q.value; P.text.split(/\s+/).filter(Boolean).forEach((w)=>{ v = v.replace(new RegExp('(^|\\s)' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)', 'i'), ' '); }); q.value = v.replace(/\s+/g, ' ').trim(); apply(); return; }
+    if(k === 'cat') return setCat('');
+    if(k === 'fav') return favToggle?.click();
+    if(k === 'person') return setPerson('');
+    if(k === 'col'){ activeColId = ''; paintColChips(); apply(); return; }
+    if(k === 'avoid'){ document.querySelector('#avoidBtn')?.click(); return; }
+    if(k.startsWith('q:')){ quickBtns.find((b)=> b.dataset.quick === k.slice(2))?.click(); return; }
+    const P = parseQuery(q.value), part = P.parts.find((p)=> (p.kind === 'max' && k === 'p:max') || (p.kind === 'without' && k === 'p:w:' + p.w) || (p.kind === 'quick' && k === 'p:' + p.k));
+    if(part){ q.value = (' ' + q.value + ' ').replace(new RegExp(part.src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ').replace(/\s+/g, ' ').trim(); apply(); }
+  }
+  document.querySelector('#emptyFix')?.addEventListener('click', (e)=>{ const b = e.target.closest('[data-fix]'); if(b) dropFilter(b.dataset.fix); });
+  document.querySelector('#parseHint')?.addEventListener('click', (e)=>{ const b = e.target.closest('[data-part]'); const h = e.currentTarget; if(!b || !h._parts) return; const p = h._parts[Number(b.dataset.part)]; if(!p) return;
+    q.value = (' ' + q.value + ' ').replace(new RegExp(p.src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ').replace(/\s+/g, ' ').trim(); apply(); q.focus(); });
+
+  // E32 (Dez. 2026): „Nach Zeit“ – Gruppen mit Überschrift (bis 20 / 30 / 45 Min, bis 1 Std, länger, mit Wartezeit)
+  const TIME_GROUPS = [[20, 'Bis 20 Min'], [30, 'Bis 30 Min'], [45, 'Bis 45 Min'], [60, 'Bis 1 Std'], [1e9, 'Länger']];
+  const timeGroup = (c)=>{ const m = minsOf(c); if(!m) return 6; if(m.w > 0) return 5; return TIME_GROUPS.findIndex(([x])=> m.a <= x); };
+  function clearTimeHeads(){ grid.querySelectorAll('[data-time-head]').forEach((h)=> h.remove()); }
 
   // „Günstig zuerst“, „Wenig Kalorien“, „Viel Eiweiß“ (Dez. 2026): je Portion aus /assets/recipes-min.json (`q`, `n`)
   // über KOCHBUCH_NUTRI.facts (nutrition.js: kcal/Eiweiß, utils.js: Preis)
@@ -306,6 +380,7 @@ field_include: recipe-search.html
       if(mode === 'fav'){ return e.favorite ? 0 : 1; }
       if(mode === 'rating'){ return -(Number((notes[id] || {}).rating) || 0); }
       if(mode === 'cheap'){ return priceMap && priceMap[id] != null ? priceMap[id] : 999; }
+      if(mode === 'time'){ const m = minsOf(c); return timeGroup(c) * 100000 + (m ? m.a + m.w : 99999); }
       if(mode === 'light'){   // Hauptgerichte: Soßen, Süßes und Brot stehen hinten
         const f = (factMap || {})[id], mc = c.getAttribute('data-category') || '';
         const side = /^(Saucen & Basics|Süßes & Backen)$/.test(mc) || (mc === 'Pizza & Brot' && !/pizza|flammkuchen/i.test(c.getAttribute('data-title') || ''));
@@ -317,7 +392,13 @@ field_include: recipe-search.html
       if(va !== vb) return va - vb;
       return (a.getAttribute('data-title')||'').localeCompare(b.getAttribute('data-title')||'','de');
     });
-    sorted.forEach(c => grid.appendChild(c));
+    clearTimeHeads();
+    let lastG = -1;
+    sorted.forEach(c => {
+      if(mode === 'time'){ const g = timeGroup(c); if(g !== lastG){ lastG = g; const h = document.createElement('h2'); h.className = 'timeHead'; h.setAttribute('data-time-head', ''); h.textContent = g < 5 ? TIME_GROUPS[g][1] : g === 5 ? 'Mit Wartezeit' : 'Ohne Zeitangabe'; grid.appendChild(h); } }
+      grid.appendChild(c);
+    });
+    if(mode === 'time') apply();
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
 
