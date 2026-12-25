@@ -295,3 +295,8 @@ html.skin-insel:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{background:#FFB
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-insel{--fontHead:"Skin Funk", monospace;--headWeight:400;--headCase:uppercase}
+/* Sechste Fassung (Dez. 2026, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“): der Strand mit Wrack, Palmen, Feuer und
+   Luke (insel-3d.js, Modelle aus Blender) steht oben auf einer eigenen Bühne ohne Schleier, der Funkspruch beginnt darunter. */
+html.skin-insel .isToday{margin-top:calc(min(46svh, 400px) + .8rem)}
+html.skin-insel .inHero .cxShade{background:linear-gradient(rgba(7,16,12,.88) 0, rgba(7,16,12,.75) 200px, rgba(7,16,12,.25) 250px, rgba(7,16,12,0) 285px, rgba(7,16,12,0) calc(240px + min(46svh, 400px) - 50px), #07100C calc(240px + min(46svh, 400px) + 10px), #07100C 100%) !important}
+html.skin-insel:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(7,16,12,.35), rgba(7,16,12,.6) 60%, #07100C 100%) !important}

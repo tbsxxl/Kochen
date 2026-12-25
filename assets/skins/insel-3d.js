@@ -6,6 +6,7 @@
 // computeVertexNormals() je Bild mehr), Dschungel aus Ikosaedern ohne Unterteilung, Trümmer mit leicht gestreuter Helligkeit.
 import * as THREE from "../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
+import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
 
 const TAU = Math.PI * 2;
 const rng = (seed)=>{ let s = seed; return ()=>{ s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
@@ -27,7 +28,8 @@ function sandTexture(){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(20, 20); return t;
 }
 
-export function create(canvas){
+export function create(canvas, opts){
+  const compact = !!(opts && opts.compact);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -79,13 +81,13 @@ export function create(canvas){
   const frondGeo = (()=>{ const L = 4.2, g = new THREE.PlaneGeometry(L, 1.1, 16, 4); const p = g.attributes.position; for(let i = 0; i < p.count; i++){ const x = p.getX(i) + L / 2, y = p.getY(i), w = Math.sin(x / L * Math.PI) * (1 - x / L * .3); p.setXYZ(i, x, -Math.pow(x / L, 2) * 1.8, y * w + Math.sign(y) * Math.abs(Math.sin(x * 6)) * .05); } g.computeVertexNormals(); return g; })();
   const palms = [];
   [[-9, -3, 9, .3], [-12, 2, 7, -.2], [-5, -10, 11, .25], [14, -12, 10, -.3], [18, -2, 8, .2], [-17, -8, 12, .15], [10, 4, 6, -.15]].forEach(([x, z, h, lean])=>{
-    const g = new THREE.Group(); g.position.set(x, -.5, z); scene.add(g);
+    const g = new THREE.Group(); g.position.set(x, -.5, z); g.userData = { h, lean }; scene.add(g);
     const pts = []; for(let k = 0; k <= 10; k++){ const u = k / 10; pts.push(new THREE.Vector3(Math.sin(u * 1.4) * lean * h * .4, u * h, 0)); }
     const curve = new THREE.CatmullRomCurve3(pts);
     const tr = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, .22, 6), trunkM); tr.castShadow = true; g.add(tr);
     const top = new THREE.Group(); top.position.copy(pts[10]); g.add(top);
     for(let k = 0; k < 11; k++){ const f = new THREE.Mesh(frondGeo, leafM); f.rotation.y = k / 11 * TAU + r() * .3; f.rotation.z = .25 + r() * .3; f.castShadow = true; top.add(f); }
-    palms.push({ top, ph: r() * TAU });
+    palms.push({ g, top, ph: r() * TAU });
   });
   // Dschungel dahinter: dunkle, unregelmäßige Hügel
   const jung = new THREE.MeshStandardMaterial({ color: 0x0E1E12, roughness: 1 });
@@ -103,24 +105,54 @@ export function create(canvas){
   // Facetten-Look für alles Feste (Himmel, Funken, Flamme sind keine Standard-Materialien und bleiben weich)
   scene.traverse((o)=>{ const m = o.material; if(m && m.isMeshStandardMaterial && !m.flatShading){ m.flatShading = true; m.needsUpdate = true; } });
 
+  // Luke im Sand (die mit dem Handrad)
+  const hatchG = new THREE.Group(); hatchG.position.set(-1.2, -.42, 7.5); hatchG.rotation.set(.06, .4, 0); scene.add(hatchG);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.55, .75, 7, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE7B0, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  beam.position.set(1.6, 3.1, 4.2); beam.visible = false; scene.add(beam);
+
+  // ---------- Modelle aus Blender (tools/blender/insel.py → models/insel.glb, quantisiert) ----------
+  let disposed = false;
+  new GLTFLoader().load(new URL("./models/insel.glb", import.meta.url).href, (gl)=>{
+    if(disposed) return;
+    const MM = { hull, stripe, dark: darkM, glass: new THREE.MeshStandardMaterial({ color: 0x15191d, metalness: .2, roughness: .12 }), trunk: trunkM, leaf: leafM,
+      case: new THREE.MeshStandardMaterial({ color: 0x6a2a1a, roughness: .6 }), rust: new THREE.MeshStandardMaterial({ color: 0x5a3a24, metalness: .5, roughness: .7 }), metal: new THREE.MeshStandardMaterial({ color: 0x8a8c90, metalness: .9, roughness: .4 }) };
+    // Klon in eine eigene Gruppe (Quantisierung steckt Größe/Versatz in die Transformation des Teils)
+    const inst = (n)=>{ const s0 = gl.scene.getObjectByName(n); if(!s0) return null; const o = s0.clone(true); o.traverse((c)=>{ if(c.isMesh){ c.castShadow = true; c.receiveShadow = true; const k = c.material && c.material.name; if(MM[k]) c.material = MM[k]; } }); const w = new THREE.Group(); w.add(o); return w; };
+    const fus = inst("fuselage"); if(fus){
+      plane.clear(); plane.add(fus);
+      const wg = inst("wing"); if(wg){ wg.position.set(-1.2, -1.25, -1.6); wg.rotation.set(.1, .2, -.08); plane.add(wg); }
+      const en = inst("engine"); if(en){ en.position.set(-2.4, -2.05, -5.5); en.rotation.set(0, .35, .05); plane.add(en); }
+    }
+    palms.forEach((pl)=>{ const m = inst("palm"); if(!m) return; const { h, lean } = pl.g.userData; pl.g.clear(); m.scale.setScalar(h / 9); m.rotation.y = lean > 0 ? Math.PI : 0; pl.g.add(m); pl.top = m; });
+    [[2.8, 3.2, .4], [-.5, 3.8, -.6], [8.4, 2.4, 1.1]].forEach(([x, z, ry])=>{ const c = inst("suitcase"); if(c){ c.position.set(x, -.48, z); c.rotation.set(0, ry, ry * .3); scene.add(c); } });
+    const ht = inst("hatch"); if(ht) hatchG.add(ht);
+  });
+
   let W = 1, H = 1, mx = 0, my = 0;
   return {
-    resize(w, h, dpr){ W = w; H = h; renderer.setPixelRatio(Math.min(dpr, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); },
+    resize(w, h, dpr){
+      W = w; H = h; renderer.setPixelRatio(Math.min(dpr, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h;
+      // eigene Bühne oben auf der Startseite (insel.css rückt den Funkspruch darunter), Seitenköpfe = ganze Leinwand
+      const stageTop = compact ? 0 : 240, stageH = compact ? h : Math.min(innerHeight * .46, 400), fov0 = w < h ? 46 : 38;
+      camera.fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * h / stageH) * 180 / Math.PI;
+      camera.setViewOffset(w, h, 0, h / 2 - (stageTop + stageH / 2), w, h); camera.updateProjectionMatrix();
+    },
     render(t, dt, still, s){
       if(s.near){ mx += (s.px - mx) * .04; my += (s.py - my) * .04; }
       const T = still ? 0 : t, sc = s.scroll, port = W < H;
       const a = Math.sin(T * .00006);
-      camera.position.set(-3 + a * 5 + mx * 1.5, 2.4 + sc * 3 - my * .5, port ? 17 : 21);
-      camera.lookAt(-1 + a * 2, port ? 3.4 : 2.2, -10);
+      camera.position.set(-1 + a * 4 + mx * 1.5, 3.2 + sc * 2 - my * .5, port ? 19 : 21);
+      camera.lookAt(1 + a * 2, 1.2, -6);
       const p = seaGeo.attributes.position.array;
       for(let i = 0; i < p.length; i += 3){ const x = seaBase[i], z = seaBase[i + 2]; p[i + 1] = Math.sin(x * .12 + T * .0011) * .25 + Math.sin(z * .2 - T * .0016) * .35 + Math.sin((x + z) * .4 + T * .002) * .08; }
       seaGeo.attributes.position.needsUpdate = true;   // flatShading: Normalen kommen aus dem Shader
       foam.material.opacity = .35 + Math.sin(T * .0016) * .2; foam.position.z = -23.5 + Math.sin(T * .0016) * .5;
-      palms.forEach((pl)=>{ pl.top.rotation.z = Math.sin(T * .0012 + pl.ph) * .06; pl.top.rotation.x = Math.sin(T * .0009 + pl.ph) * .04; });
+      palms.forEach((pl)=>{ pl.top.rotation.z = Math.sin(T * .0012 + pl.ph) * .03; pl.top.rotation.x = Math.sin(T * .0009 + pl.ph) * .02; });
+      beam.material.opacity = .08 + Math.sin(T * .0015) * .03;
       flame.scale.set(1.5 + Math.sin(T * .02) * .15, 2.1 + Math.sin(T * .017) * .25, 1); fl.intensity = 13 + Math.sin(T * .023) * 3;
       S.forEach((q, i)=>{ const y = (q.y + T * .0012 * q.v) % 2.5; spos[i * 3] = q.x + Math.sin(y * 2 + i) * .3; spos[i * 3 + 1] = .6 + y; spos[i * 3 + 2] = q.z; }); sg.attributes.position.needsUpdate = true;
       renderer.render(scene, camera);
     },
-    dispose(){ renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
+    dispose(){ disposed = true; renderer.dispose(); pmrem.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
   };
 }

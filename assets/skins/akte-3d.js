@@ -5,6 +5,7 @@
 // der Leuchtturm ist der Abtaster – was sein Strahl gerade überstrichen hat, leuchtet kalt auf und klingt als Höhenlinien-Echo aus
 // (`scan()`), Flächen behalten einen kalten Saum; warm bleiben nur Lampe und Fenster (ein warmer Akzent).
 import * as THREE from "../vendor/three/three.module.min.js";
+import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
 
 const TAU = Math.PI * 2;
 const rng = (seed)=>{ let s = seed; return ()=>{ s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
@@ -44,15 +45,16 @@ function scan(mat, gain = 1){
   return mat;
 }
 
-export function create(canvas){
+export function create(canvas, opts){
+  const compact = !!(opts && opts.compact);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene(); const fogC = new THREE.Color(0x1A222A); scene.fog = new THREE.FogExp2(fogC, .009);
   const clouds = cloudTexture();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(220, 32, 16, 0, TAU, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: clouds, side: THREE.BackSide, fog: false, color: 0xffffff })); scene.add(sky);
   const camera = new THREE.PerspectiveCamera(45, 1, .1, 500);
-  const amb = new THREE.HemisphereLight(0x5a6a80, 0x0a0c10, .55); scene.add(amb);
-  const moon = new THREE.DirectionalLight(0x8aa0c0, .6); moon.position.set(30, 40, -40); scene.add(moon);
+  const amb = new THREE.HemisphereLight(0x6a7a90, 0x0a0c10, 1.0); scene.add(amb);
+  const moon = new THREE.DirectionalLight(0x9ab0d0, 1.5); moon.position.set(30, 40, -40); scene.add(moon);
   const flash = new THREE.DirectionalLight(0xdfe8ff, 0); flash.position.set(-40, 60, -80); scene.add(flash);
   const r = rng(31);
 
@@ -105,15 +107,36 @@ export function create(canvas){
   const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rpos, 3));
   const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x9AB0C4, transparent: true, opacity: .35, fog: false })); scene.add(rain);
 
+  // ---------- Modelle aus Blender (tools/blender/akte.py → models/akte.glb, quantisiert): Leuchtturm, Anstalt, Zaun ----------
+  let disposed = false;
+  const fenceOld = isl.children.filter((c)=> c.isMesh && c.geometry && c.geometry.type === "BoxGeometry" && Math.abs(c.position.y - 8.6) < .01);
+  new GLTFLoader().load(new URL("./models/akte.glb", import.meta.url).href, (gl)=>{
+    if(disposed) return;
+    const MM = { stone, darkstone: scan(new THREE.MeshStandardMaterial({ color: 0x5E5E58, roughness: .9 }), .5), iron: new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: .7, roughness: .5 }),
+      glass: new THREE.MeshStandardMaterial({ color: 0xE8DDBA, emissive: 0x8a7a50, emissiveIntensity: .6, roughness: .1 }), lamp: new THREE.MeshBasicMaterial({ color: 0xFFF1C8 }),
+      brick: scan(new THREE.MeshStandardMaterial({ color: 0x5A3426, roughness: .9 }), .7), roof: new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .8 }), window: dark, litwindow: lit };
+    // Klon in eine eigene Gruppe (Quantisierung steckt Größe/Versatz in die Transformation des Teils)
+    const inst = (n)=>{ const s0 = gl.scene.getObjectByName(n); if(!s0) return null; const o = s0.clone(true); o.traverse((c)=>{ if(c.isMesh){ const k = c.material && c.material.name; if(MM[k]) c.material = MM[k]; } }); const w = new THREE.Group(); w.add(o); return w; };
+    const L = inst("lighthouse"); if(L){ [shaft, gal, lamp, lroof].forEach((m)=> lh.remove(m)); L.scale.setScalar(1.05); lh.add(L); }
+    const A = inst("asylum"); if(A){ building.clear(); building.add(A); }
+    const F = gl.scene.getObjectByName("fence"); if(F){ fenceOld.forEach((m)=> isl.remove(m)); for(let i = 0; i < 10; i++){ const f = inst("fence"); f.position.set(-18 + i * 4, 7.8, 9); isl.add(f); } }
+  });
+
   let W = 1, H = 1, mx = 0, my = 0, nextFlash = 2500, fl = 0;
   return {
-    resize(w, h, dpr){ W = w; H = h; renderer.setPixelRatio(Math.min(dpr, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 58 : 40; camera.updateProjectionMatrix(); },
+    resize(w, h, dpr){
+      W = w; H = h; renderer.setPixelRatio(Math.min(dpr, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h;
+      // eigene Bühne oben auf der Startseite (akte.css rückt den Text darunter), Seitenköpfe = ganze Leinwand
+      const stageTop = compact ? 0 : 240, stageH = compact ? h : Math.min(innerHeight * .46, 400), fov0 = w < h ? 30 : 26;
+      camera.fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * h / stageH) * 180 / Math.PI;
+      camera.setViewOffset(w, h, 0, h / 2 - (stageTop + stageH / 2), w, h); camera.updateProjectionMatrix();
+    },
     render(t, dt, still, s){
       if(s.near){ mx += (s.px - mx) * .04; my += (s.py - my) * .04; }
       const T = still ? 0 : t, k = Math.min(3, (dt || 16) / 16), sc = s.scroll, port = W < H;
       const sway = Math.sin(T * .0007) * .5, approach = still ? 0 : (T * .0004) % 14;
       camera.position.set((port ? 2 : -6) + mx * 2, 4 + sway + sc * 6 - my, (port ? 34 : 26) - approach);
-      camera.lookAt(port ? 13 : 4, (port ? 13 : 10) + sway * .3, -70);
+      camera.lookAt(port ? 11 : 8, (port ? 11 : 10) + sway * .3, -70);
       camera.rotateZ(Math.sin(T * .0005) * .015);
       const p = seaGeo.attributes.position.array;
       for(let i = 0; i < p.length; i += 3){ const x = base[i], z = base[i + 2]; p[i + 1] = Math.sin(x * .05 + T * .0009) * .9 + Math.sin(z * .08 - T * .0013) * 1.1 + Math.sin((x - z) * .2 + T * .002) * .3; }
@@ -131,6 +154,6 @@ export function create(canvas){
       rg.attributes.position.needsUpdate = true;
       renderer.render(scene, camera);
     },
-    dispose(){ renderer.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
+    dispose(){ disposed = true; renderer.dispose(); scene.traverse((o)=>{ o.geometry?.dispose?.(); }); },
   };
 }

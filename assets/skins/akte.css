@@ -304,3 +304,8 @@ html.skin-akte:not(#_x#_y#_z#_w#_v) .tgWho{color:#93A0AC !important}
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-akte{--fontHead:"Skin Strahl", sans-serif;--headWeight:700;--headCase:none}
+/* Sechste Fassung (Dez. 2026, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“): die Insel im Sturm mit Leuchtturm und Anstalt
+   (akte-3d.js, Modelle aus Blender) steht oben auf einer eigenen Bühne ohne Schleier, der Lichtkegel-Text beginnt darunter. */
+html.skin-akte .akToday{margin-top:calc(min(46svh, 400px) + .8rem)}
+html.skin-akte .akHero .cxShade{background:linear-gradient(rgba(15,21,27,.88) 0, rgba(15,21,27,.72) 200px, rgba(15,21,27,.2) 250px, rgba(15,21,27,0) 285px, rgba(15,21,27,0) calc(240px + min(46svh, 400px) - 50px), #0F151B calc(240px + min(46svh, 400px) + 10px), #0F151B 100%) !important}
+html.skin-akte:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(15,21,27,.35), rgba(15,21,27,.6) 60%, #0F151B 100%) !important}
