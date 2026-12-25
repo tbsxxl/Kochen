@@ -525,7 +525,7 @@ layout: default
   <div class="cookDone" id="cookDone" hidden>
     <div class="cdPhoto">{% if page.image %}<img alt="" decoding="async" src="{{ page.image | replace: '.jpg', '-960.webp' | relative_url }}" data-fallback="{{ page.image | relative_url }}">{% endif %}</div>
     <p class="cdKick">Fertig</p>
-    <h2 class="cdTitle" tabindex="-1">Guten Appetit!</h2>
+    <h2 class="cdTitle" tabindex="-1">Guten Appetit</h2>
     <p class="cdName"{% if page.title_lang %} lang="{{ page.title_lang }}"{% endif %}>{{ page.title }}</p>
     <div class="cdStars" role="radiogroup" aria-label="Wie war’s?">
       <span class="cdAsk">Wie war’s?</span>

@@ -314,7 +314,7 @@ layout: default
       }
       el('stdSay').innerHTML = todayPlanned
         ? `${esc(wd)}. Heute gibt es <em>${esc(today.title)}</em>.`
-        : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <em>${esc(today.title)}</em>?`;
+        : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <a class="stdSayLink" href="${esc(today.url)}"><em>${esc(today.title)}</em></a>?`;
       // beim ersten Öffnen am Tag baut sich der Satz Wort für Wort auf (Abschnitt 60 in styles.css); danach steht er sofort da
       try{
         const dayKey = new Date().toDateString(), say = el('stdSay');
@@ -332,6 +332,8 @@ layout: default
       const td = el('stdToday');
       td.href = today.url; td.querySelector('b').textContent = today.title; td.querySelector('small').textContent = meta(today);
       td.querySelector('.stdK').textContent = todayPlanned ? 'Heute' : 'Vorschlag';
+      // unslop (Dez. 2026): ohne Plan nennt der Satz den Vorschlag schon (und verlinkt ihn) – keine zweite Zeile mit demselben Gericht
+      td.hidden = !todayPlanned;
       const tm = el('stdTomorrow');
       if(next){
         tm.href = next.r.url; tm.querySelector('.stdK').textContent = next.k;

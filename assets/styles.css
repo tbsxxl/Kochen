@@ -5030,3 +5030,19 @@ html:not(.skin):not(.retro) :is(.kvIcon svg, .kvIcon svg *, .startPlan .spIco, .
    auf. In den anderen Farbwelten neutral mit einem Hauch der eigenen Farbe (hell; dunkel sind sie schon neutral). */
 html[data-std]:not([data-std="basilikum"]):not([data-theme="dark"]):not(.skin):not(.retro){
   --surface:color-mix(in oklch, var(--sF) 4%, #F6F6F5);--surface2:color-mix(in oklch, var(--sF) 7%, #ECECEA)}
+
+/* ---------- 68. unslop-Durchsicht (Dez. 2026, Besitzer: „alle 7“; nur Standard-Look) ----------
+   Gerichtsname im Tagessatz nie trennen („La-sagne“), Vorschlag als Link im Satz; heutiger Tag im Wochenplan ohne Seitenbalken
+   (nur das Wort „Heute“ grün); Wochensumme ohne gepunktete Unterstreichung, dafür ein leiser Pfeil; Fließtext ohne negative
+   Laufweite (eng nur bei großen Titeln); Überschriften 600 statt 700. */
+html:not(.skin):not(.retro) .stdSay em{hyphens:manual;-webkit-hyphens:manual}
+html:not(.skin):not(.retro) .stdSayLink{color:inherit;text-decoration:none}
+html:not(.skin):not(.retro) .stdSayLink:focus-visible{outline:2px solid var(--onField);outline-offset:2px;border-radius:4px}
+@media (hover:hover) and (pointer:fine){ html:not(.skin):not(.retro) .stdSayLink:hover em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em} }
+html:not(.skin):not(.retro) #weekDays .planDayCard.isToday{box-shadow:none}
+html:not(.skin):not(.retro) #weekDays .planDayCard.isToday .planDayWd{color:var(--leaf);font-weight:600}
+html:not(.skin):not(.retro) button.weekSum{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
+html:not(.skin):not(.retro) button.weekSum::after{content:"";width:7px;height:7px;margin-top:-3px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease, ease)}
+html:not(.skin):not(.retro) button.weekSum[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:3px}
+html:not(.skin):not(.retro) body{letter-spacing:0}
+html:not(.skin):not(.retro) :is(.h1,.homeGreetingTitle,.pageTitleBlock .h1,.h2,.homeSectionTitle,.catTileName){font-weight:600}
