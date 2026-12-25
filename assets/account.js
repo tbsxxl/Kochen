@@ -219,7 +219,9 @@
     // Essenszeit für die Erinnerungen aus dem Wochenplan (Dez. 2026) an den Server, wenn sie sich geändert hat
     try{
       let eat = "19:00"; try{ eat = JSON.parse(store.getItem("kochbuch.ui.eatTime") || '"19:00"'); }catch{}
-      if(/^\d{2}:\d{2}$/.test(eat) && store.getItem("kochbuch.ui.eatSent") !== eat){ await api("/api/reminders", { method: "POST", body: { eat } }); rawSet.call(store, "kochbuch.ui.eatSent", eat); }
+      let eatWe = ""; try{ eatWe = JSON.parse(store.getItem("kochbuch.ui.eatTimeWe") || '""') || ""; }catch{}
+      const sig = eat + "|" + eatWe;
+      if(/^\d{2}:\d{2}$/.test(eat) && store.getItem("kochbuch.ui.eatSent") !== sig){ await api("/api/reminders", { method: "POST", body: { eat, eatWe: eatWe || null } }); rawSet.call(store, "kochbuch.ui.eatSent", sig); }
     }catch{}
     return changedLocal;
   }

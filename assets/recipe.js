@@ -1202,6 +1202,7 @@ const cookOverlay = $("#cookOverlay");
   function saveUsed(set){ const all = ls.get(USED_KEY, {}) || {}; if(set.size) all[data.id] = { t: Date.now(), idx: [...set] }; else delete all[data.id]; ls.set(USED_KEY, all); }
   function toggleUsed(idx){
     const u = usedSet(), on = !u.has(idx); on ? u.add(idx) : u.delete(idx); saveUsed(u); paintUsed(); lightTap();
+    if(on) lastOne(idx);
     // Abschnitt 61: der Strich zeichnet sich von links nach rechts (nur einzeilige Namen, sonst sofort durchgestrichen)
     const h = document.documentElement;
     if(!on || h.classList.contains("skin") || h.classList.contains("retro") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1210,6 +1211,22 @@ const cookOverlay = $("#cookOverlay");
       el.classList.remove("strikeNow"); void el.offsetWidth; el.classList.add("strikeNow");
       setTimeout(()=> el.classList.remove("strikeNow"), 420);
     });
+  }
+  // D30 (Dez. 2026): Zutat aus Vorrat/Gewürzschrank verwendet → „War die letzte“ nimmt sie dort heraus und setzt sie auf die Liste
+  function lastOne(idx){
+    try{
+      const el = document.querySelector(`#cookOverlay [data-used-idx="${idx}"]`); if(!el || !U) return;
+      const name = U.shopName((el.querySelector(".cookIngName, span")?.textContent || "").trim()); if(!name) return;
+      const pk = U.nameKey(name), inPantry = !!(U.pantry && U.pantry.get()[pk]), inCab = !!(U.spices && U.spices.has(name));
+      if(!inPantry && !inCab) return;
+      UI.toast?.(`${name} verwendet`, { label: "War die letzte", run: ()=>{
+        if(inPantry) U.pantry.remove(pk);
+        if(inCab) U.spices.toggle(name, false);
+        const l = (()=>{ try{ return JSON.parse(localStorage.getItem("kochbuch.shopping") || "[]") || []; }catch{ return []; } })();
+        if(!l.some((x)=> x && !x.checked && U.nameKey(U.shopName(x.item)) === pk)){ l.unshift({ item: name, qty: null, unit: "", checked: false, ...(inCab ? { spice: true } : {}) }); try{ localStorage.setItem("kochbuch.shopping", JSON.stringify(l)); }catch{} }
+        UI.toast?.(`${name} steht auf der Einkaufsliste`);
+      } });
+    }catch{}
   }
   function paintUsed(){
     const u = usedSet();

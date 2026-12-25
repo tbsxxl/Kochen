@@ -3745,6 +3745,23 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 /* C22: abgedunkelter Kochmodus nach 2 Min ohne Berühren */
 .cookOverlay::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:50}
 .cookOverlay.ckDim::after{opacity:.5}
+/* D31: Siri-Kurzbefehl unter der Einkaufsliste */
+.siriBox{margin-top:18px;color:var(--sub)}
+.siriSum{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--text);cursor:pointer}
+.siriSteps{margin:4px 0 10px;padding-left:1.3em;font-size:var(--fs14, .875rem);line-height:1.45}
+.siriSteps li{margin:4px 0}
+.siriRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.siriUrl{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--text);font-size:var(--fs14, .875rem)}
+.siriCopy{min-height:44px}
+/* D27: Mengenvorschlag in den Vorschlags-Kapseln der Einkaufsliste */
+.shopSuggestQ{color:var(--sub);font-weight:400}
+/* D23: freie Tage im Wochenplan kompakt (nur Kopfzeile, leiser) */
+html:not(.skin):not(.retro) .planDayCard.isFree .planDayWd{color:var(--sub)}
+html:not(.skin):not(.retro) .planDayCard.isFree.isToday .planDayWd{color:var(--text)}
+/* D25: Menü „Verschieben auf …“ im Wochenplan (langes Drücken ohne Ziehen) */
+.planMoveMenu{position:fixed;left:50%;transform:translateX(-50%);z-index:300;width:min(320px,calc(100vw - 32px));padding:8px;border-radius:20px;background:var(--surface, #fff);box-shadow:0 12px 40px rgba(0,0,0,.22);display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.planMoveHead{grid-column:1 / -1;margin:4px 8px 4px;font-size:var(--fs14, .875rem);font-weight:600;color:var(--sub)}
+.planMoveMenu button{min-height:44px;border:0;border-radius:14px;background:var(--fill);color:var(--text);font:600 var(--fs16, 1rem) var(--fontUi, system-ui);cursor:pointer}
 /* B8/B10 (Dez. 2026): Vorschlag für morgen mit „Für morgen einplanen“, Zeile „Liste“ */
 .stdRow.isSug small{text-decoration:none;color:var(--onField2, rgba(255,255,255,.8))}
 .stdAdd{display:block;margin:-2px 0 6px calc(5.2rem + 10px);min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:var(--onField);font:600 var(--fs14, .875rem)/1 var(--fontUi, system-ui);cursor:pointer}
@@ -3776,6 +3793,8 @@ html:not(.skin):not(.retro)[data-theme="dark"] .stdCat{color:var(--sLD,#7EC48A)}
 .startPlan .spBody{margin-top:6px;padding:12px 14px;border-radius:16px;background:var(--fill)}
 .startPlan .spHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .startPlan .spLbl{font-weight:600;color:var(--text)}
+.startPlan .spWe{font-weight:400;color:var(--sub)}
+.startPlan .spWeReset{min-height:44px;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs14, .875rem);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .startPlan .spEat{font:600 1rem/1 var(--fontUi, system-ui);font-variant-numeric:tabular-nums;color:var(--leaf);background:var(--bg);
   border:0;border-radius:999px;min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .startPlan .spList{list-style:none;margin:8px 0 0;padding:0}

@@ -36,6 +36,18 @@ permalink: /shopping/
   <div id="shopList"></div>
 </div>
 
+<!-- D31 (Dez. 2026): Siri-Kurzbefehl „Auf die Einkaufsliste“ – nutzt /shopping/?add=… (Planen & Einkaufen) -->
+<details class="section siriBox" id="siriBox">
+  <summary class="siriSum">Per Siri auf die Liste</summary>
+  <ol class="siriSteps">
+    <li>App „Kurzbefehle“ öffnen, neuen Kurzbefehl anlegen und „Auf die Einkaufsliste“ nennen.</li>
+    <li>Aktion „Text diktieren“ hinzufügen.</li>
+    <li>Aktion „URL“ hinzufügen, die Adresse unten einsetzen und dahinter „Diktierter Text“ wählen.</li>
+    <li>Aktion „URLs öffnen“ hinzufügen. Dann: „Hey Siri, auf die Einkaufsliste“ – „Milch, Eier und Brot“.</li>
+  </ol>
+  <div class="siriRow"><code class="siriUrl" id="siriUrl"></code><button class="btn btnGhost siriCopy pressable" id="siriCopy" type="button">Kopieren</button></div>
+</details>
+
 
 <div class="sheetOverlay" id="fridgeSheetOverlay"></div>
 <section class="sheet" id="fridgeSheet" aria-labelledby="fridgeSheetTitle" aria-hidden="true">
@@ -60,6 +72,8 @@ permalink: /shopping/
     <input class="shopItemQty" id="shopItemQty" type="text" inputmode="text" placeholder="z. B. 500 g" autocomplete="off">
     <div class="shopItemLabel">Abteilung</div>
     <div class="chips" id="shopItemSections"></div>
+    <div class="shopItemLabel">Kaufen im</div>
+    <div class="chips" id="shopItemShop"></div>
     <div id="shopItemFrom" hidden><div class="shopItemLabel">Aus dem Rezept</div><div class="chips"></div></div>
     <div id="shopItemRest" class="shopItemRest" hidden><p class="shopItemLabel"></p><div class="chips"></div></div>
     <a class="btn btnGhost" id="shopItemRewe" href="#" target="_blank" rel="noopener">Bei REWE suchen</a>

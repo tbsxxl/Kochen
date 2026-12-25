@@ -19,6 +19,16 @@ const BASE = process.argv[2] || "http://localhost:8411";
     eq("roundSmart ganz", [0.98, 2, 10.4, 12.6].map((n) => U.roundSmart(n, "")), ["1", "2", "10", "13"]);
     eq("roundSmart Gramm", [[333, "g"], [12.4, "g"], [2.25, "ml"], [1.234, "kg"]].map(([n, u]) => U.roundSmart(n, u)), ["335", "12", "2,3", "1,23"]);
     eq("roundSmart ohne Zahl", U.roundSmart(NaN, "g"), "");
+    // D24: Essenszeit am Wochenende
+    { const a = localStorage.getItem("kochbuch.ui.eatTime"), b = localStorage.getItem("kochbuch.ui.eatTimeWe");
+      localStorage.setItem("kochbuch.ui.eatTime", JSON.stringify("18:30")); localStorage.removeItem("kochbuch.ui.eatTimeWe");
+      const sat = new Date(2026, 11, 26, 12), wed = new Date(2026, 11, 23, 12);
+      const r1 = [U.eatTime(sat), U.eatTime(wed)];
+      U.eatTime.set("13:00", sat); const r2 = [U.eatTime(sat), U.eatTime(wed)];
+      U.eatTime.setWeekend(""); const r3 = U.eatTime(sat);
+      eq("eatTime Wochenende", [r1, r2, r3], [["18:30", "18:30"], ["13:00", "18:30"], "18:30"]);
+      a === null ? localStorage.removeItem("kochbuch.ui.eatTime") : localStorage.setItem("kochbuch.ui.eatTime", a);
+      b === null ? localStorage.removeItem("kochbuch.ui.eatTimeWe") : localStorage.setItem("kochbuch.ui.eatTimeWe", b); }
     eq("tryNum", ["1,5", "", null, "½", "1½", "⅓", 3].map(U.tryNum), [1.5, null, null, 0.5, 1.5, 1/3, 3]);
     eq("normUnit", ["Esslöffel", "tsp", "Gramm", "Stück", "Dose"].map(U.normUnit), ["EL", "TL", "g", "Stk", "Dose"]);
 
