@@ -300,3 +300,7 @@ html.skin-brigade:not(#_x#_y#_z#_w#_v) .planDayCard.isToday .planDayWd{color:#ff
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-brigade{--fontHead:"Skin Pass", sans-serif;--headWeight:800;--headCase:uppercase}
+/* Verfeinerung (Dez. 2026): kleiner Titel oben wieder mittig (transform:none oben schob ihn aus der Mitte nach rechts aus dem Bild) */
+html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact{transform:translate3d(-50%,-12px,0) !important}
+html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact.show{transform:translate3d(-50%,0,0) !important}
+@media (prefers-reduced-motion:reduce){ html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact{transform:translate3d(-50%,0,0) !important} }

@@ -20,7 +20,7 @@
     const el = document.createElement("div");
     el.className = "bbrHero";
     el.innerHTML = `<p class="bbrName">Tobis Kochbuch</p><p class="bbrDate">${esc(date)}</p>
-      ${title ? `<a class="bbrToday" href="${esc(path)}" aria-label="Heute für dich: ${esc(title)}"><span class="bbrHeute" aria-hidden="true">Heute für dich</span>${words.map((w)=> `<span class="bbrT" aria-hidden="true">${esc(w)}</span>`).join("")}${r.s ? `<span class="bbrSub" aria-hidden="true">${esc(r.s)}</span>` : ""}${r.z ? `<span class="bbrMeta" aria-hidden="true">${esc(r.z)}</span>` : ""}</a>` : ""}
+      ${title ? `<a class="bbrToday" data-nofit href="${esc(path)}" aria-label="Heute für dich: ${esc(title)}"><span class="bbrHeute" aria-hidden="true">Heute für dich</span>${words.map((w)=> `<span class="bbrT" aria-hidden="true">${esc(w)}</span>`).join("")}${r.s ? `<span class="bbrSub" aria-hidden="true">${esc(r.s)}</span>` : ""}${r.z ? `<span class="bbrMeta" aria-hidden="true">${esc(r.z)}</span>` : ""}</a>` : ""}
       <a class="bbrKat" href="/kategorien/">Kategorien</a>
       ${cats.map((c)=> `<a class="bbrCat" href="/rezeptindex/?kategorie=${encodeURIComponent(c[0])}">${esc(c[0])}<small>${c[1]}</small></a>`).join("")}
       <a class="bbrAll" href="/rezeptindex/">Alle ${total || ""} Rezepte</a>`;

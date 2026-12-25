@@ -119,3 +119,7 @@ html.skin-bordeaux:not(#_x#_y#_z#_w#_v) .spiceGroup .uSub{color:inherit !importa
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-bordeaux{--fontHead:Fraunces, Georgia, serif;--headWeight:300;--headCase:uppercase}
+/* Verfeinerung (Dez. 2026): Eingabefelder auf dem Creme-Blatt (Einkaufsliste, Gewürzschrank) in Tinte – die helle Feld-Fassung war dort unsichtbar */
+html.skin-bordeaux:not(#_x#_y#_z) body.fieldPage:not(.layout-home) .searchRowCompact{box-shadow:inset 0 0 0 1px rgba(42,20,20,.35) !important;color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y#_z) body.fieldPage:not(.layout-home) .searchRowCompact input{color:#2A1414 !important}
+html.skin-bordeaux:not(#_x#_y#_z) body.fieldPage:not(.layout-home) .searchRowCompact input::placeholder{color:rgba(42,20,20,.62) !important}

@@ -1239,9 +1239,37 @@
     if(fxOn === sk){ try{ def.refresh?.(FX_API); }catch(e){ console.error(e); } return; }
     fxOn = sk;
     try{ def.start(FX_API); }catch(e){ console.error(e); }
+    fitSoon();
   }
 
-  function worlds(){ if(!PURE[skin()]){ j3Ship(); zsSeal(); zsRibbonMenu(); marginNote(); blockCaret(); protoHead(); typeJitter(); bonPrint(); } boxengasse(); fxRun(); document.body.classList.toggle("hasFootLeaves", !!$(".bbFooter")); }
+
+  // ---------- Verfeinerung (Dez. 2026, Besitzer: „einige Skins sehen billig aus“): große Titel nie mitten im Wort umbrechen ----------
+  // Passt das längste Wort eines großen Titels (≥ 30 px) nicht in die Zeile, wird die Schrift schrittweise kleiner (höchstens auf 58 %),
+  // statt „BIERGULAS / CH“ zu setzen. Ausgenommen: Titel, die eine Leinwand nachzeichnet (.fxDrawn), und bewusst überlaufende ([data-nofit]).
+  let fitRaf = 0;
+  function fitSoon(){ cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(()=> setTimeout(fitWords, 40)); }
+  function fitWords(){
+    document.querySelectorAll("[data-fit-fs]").forEach((el)=>{ el.style.fontSize = el.dataset.fitFs === "-" ? "" : el.dataset.fitFs; el.style.overflowWrap = ""; el.style.wordBreak = ""; el.style.hyphens = ""; el.removeAttribute("data-fit-fs"); });
+    if(!R.classList.contains("skin")) return;
+    const main = document.querySelector(".appMain"); if(!main) return;
+    const cand = [...main.querySelectorAll('h1,h2,h3,b,strong,[class*="Name"],[class*="Title"],[class*="Big"],[class*="Head"]')].filter((el)=>
+      !el.closest(".fxDrawn,[data-nofit],.sheet,.cookOverlay,.recipeCard,.linkCard,.planDayCard,.listGroup") && el.getClientRects().length && el.textContent.trim().length > 3);
+    const big = cand.filter((el)=> parseFloat(getComputedStyle(el).fontSize) >= 30);
+    for(const el of big){
+      // Inline-Teile (z. B. <b> in einem Link) werden an ihrem Block gemessen
+      const box = getComputedStyle(el).display === "inline" ? el.parentElement : el;
+      const w = box.clientWidth; if(!w) continue;
+      el.style.overflowWrap = "normal"; el.style.wordBreak = "normal"; el.style.hyphens = "manual";
+      if(box.scrollWidth <= w + 1){ el.style.overflowWrap = ""; el.style.wordBreak = ""; el.style.hyphens = ""; continue; }
+      const fs0 = parseFloat(getComputedStyle(el).fontSize); let fs = fs0;
+      el.dataset.fitFs = el.style.fontSize || "-";
+      while(box.scrollWidth > w + 1 && fs > fs0 * .58){ fs = Math.floor(fs * .94); el.style.fontSize = fs + "px"; }
+      // passt es auch klein nicht (ein sehr langes Wort), bleibt alles wie vorher – dann darf der Skin trennen
+      if(box.scrollWidth > w + 1){ el.style.fontSize = el.dataset.fitFs === "-" ? "" : el.dataset.fitFs; el.style.overflowWrap = ""; el.style.wordBreak = ""; el.style.hyphens = ""; el.removeAttribute("data-fit-fs"); }
+    }
+  }
+
+  function worlds(){ if(!PURE[skin()]){ j3Ship(); zsSeal(); zsRibbonMenu(); marginNote(); blockCaret(); protoHead(); typeJitter(); bonPrint(); } boxengasse(); fxRun(); fitSoon(); document.body.classList.toggle("hasFootLeaves", !!$(".bbFooter")); }
 
   function enhance(){ cleanBits(); if(!PURE[skin()]){ worldHome(); houseCup(); tvAd(); caseHeader(); statBars(); weekBalance(); feasts(); bonClock(); } cookVoice(); worlds(); }
 
@@ -1266,7 +1294,8 @@
     const fl = $("#freezerList"); if(fl) new MutationObserver(()=>{ clearTimeout(init.f); init.f = setTimeout(cryo, 50); }).observe(fl, { childList: true });
     new MutationObserver(apply).observe(R, { attributes: true, attributeFilter: ["data-skin"] });
     addEventListener("resize", sizeScene, { passive: true });
-    document.fonts?.ready?.then(sizeScene);
+    addEventListener("resize", fitSoon, { passive: true });
+    document.fonts?.ready?.then(()=>{ sizeScene(); fitSoon(); });
     addEventListener("load", sizeScene);
     addEventListener("kochbuch:stats", markCooked);
     // Startseite füllt Karten per Skript nach
