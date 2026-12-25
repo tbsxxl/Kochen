@@ -133,9 +133,8 @@
     const css = (k, d)=> (getComputedStyle(document.documentElement).getPropertyValue(k) || "").trim() || d;
     const loadImg = (src)=> new Promise((ok)=>{ if(!src) return ok(null); const i = new Image(); i.onload = ()=> ok(i); i.onerror = ()=> ok(null); i.src = src; });
     const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
-    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
-    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const LK = await window.KOCHBUCH_IMGLOOK();
+    const { bg, field, text, sub, leaf } = LK, serif = LK.serif, hw = LK.hw;
     const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
     const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, m = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
       const [R, G, B] = m ? [1, 2, 3].map((i)=> parseInt(m[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
@@ -147,7 +146,7 @@
     x.fillStyle = headBg; x.fillRect(0, 0, W, HEAD);
     x.fillStyle = headFg; x.textBaseline = "alphabetic";
     x.font = `600 40px ${sans}`; x.globalAlpha = .75; x.fillText("Mein Kochjahr", PAD, 140); x.globalAlpha = 1;
-    x.font = `700 200px ${serif}`; x.fillText(String(year), PAD - 6, 330);
+    x.font = `${hw} 200px ${serif}`; x.fillText(String(year), PAD - 6, 330);
     x.font = `600 46px ${sans}`; x.fillText(`${n(cooks.length)}-mal gekocht · ${n(distinct)} Gerichte`, PAD, 430);
     if(fresh){ x.globalAlpha = .75; x.font = `400 36px ${sans}`; x.fillText(`${n(fresh)} davon zum ersten Mal`, PAD, 482); x.globalAlpha = 1; }
     let y = HEAD + 70;
@@ -160,7 +159,7 @@
       x.restore();
       const tx = PAD + IMG + 44, tw = W - tx - PAD;
       x.fillStyle = leaf; x.font = `600 34px ${sans}`; x.fillText("Nummer eins", tx, y + 70);
-      x.fillStyle = text; x.font = `700 58px ${serif}`;
+      x.fillStyle = text; x.font = `${hw} 58px ${serif}`;
       const words = top[0].r.title.split(" "); let line = "", ly = y + 145, lines = 0;
       for(const wd of words){ const t2 = line ? line + " " + wd : wd; if(x.measureText(t2).width > tw && line){ x.fillText(line, tx, ly); ly += 66; line = wd; if(++lines === 2) break; } else line = t2; }
       if(lines < 2) x.fillText(fit(line, tw), tx, ly);

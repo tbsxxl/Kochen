@@ -118,9 +118,8 @@
     const loadImg = (src)=> new Promise((ok)=>{ if(!src) return ok(null); const i = new Image(); i.onload = ()=> ok(i); i.onerror = ()=> ok(null); i.src = src; });
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
-    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
-    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
-    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const LK = await window.KOCHBUCH_IMGLOOK();
+    const { bg, field, text, sub, leaf } = LK, serif = LK.serif, hw = LK.hw;
     const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
     const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, mm = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
       const [R, G, B] = mm ? [1, 2, 3].map((i)=> parseInt(mm[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
@@ -130,7 +129,7 @@
     x.fillStyle = headBg; x.fillRect(0, 0, W, HEAD);
     x.fillStyle = headFg; x.textBaseline = "alphabetic";
     x.font = `600 38px ${sans}`; x.globalAlpha = .75; x.fillText("Menü", PAD, 130); x.globalAlpha = 1;
-    x.font = `700 92px ${serif}`; x.fillText(fit(m.name || "Unser Menü", W - 2 * PAD), PAD, 245);
+    x.font = `${hw} 92px ${serif}`; x.fillText(fit(m.name || "Unser Menü", W - 2 * PAD), PAD, 245);
     x.font = `500 38px ${sans}`; x.globalAlpha = .85; x.fillText([fmtDate(m.date), persons(g)].filter(Boolean).join(" · "), PAD, 315); x.globalAlpha = 1;
     // Platz je Gericht: Gänge-Überschriften + Zeilen auf die Fläche verteilen
     const n = items.length, avail = H - HEAD - FOOT - 60, HH = 80;
@@ -151,7 +150,7 @@
       }
     }
     x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
-    x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
+    x.fillStyle = headFg; x.font = `${hw} 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
     // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }

@@ -451,6 +451,9 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   **Durchsicht über alle Skins** (Kontaktbögen der neuen Bauteile in 23 Skins): „2× diese Woche“ steht als eigene Zeile unter dem Namen (sonst rutschte das ✕
   in eine dritte Zeile), „Vergangene Tage zeigen“ ist in allen Skins ein leiser Textknopf, „Als Link“ hat wieder eine Beschriftung (in den Skins sichtbar,
   im Standard-Look per `font-size:0` versteckt), die A–Z-Blase nimmt die Überschriften-Schrift des Skins (`--fontHead`), Bauhaus-Zeichen am Plan-Eintrag neben dem Foto.
+  **Geteilte Bilder** (Woche, Liste, Menü, Kochjahr, Rezept als Bild) holen Farben und Schrift über `window.KOCHBUCH_IMGLOOK()` (utils.js): Grund `--bg`
+  (sonst Hintergrund von `body`), Kopf/Fuß `--field` (in Skins ohne Feld wie Retro `--leaf`), Schrift im Standard-Look Fraunces, in Skins `--fontHead`/`--headWeight`.
+  Vorher fiel der Kopf in Retro auf Basilikum-Grün zurück, Grund und Tage kamen aber aus dem Skin. Neue Bild-Funktionen nur über diesen Helfer.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

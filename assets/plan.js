@@ -750,9 +750,8 @@
     const loadImg = (src)=> new Promise((ok)=>{ if(!src) return ok(null); const i = new Image(); i.onload = ()=> ok(i); i.onerror = ()=> ok(null); i.src = src; });
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
-    const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
-    try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
-    const serif = document.fonts?.check?.("700 80px Fraunces") ? "Fraunces, Georgia, serif" : "Georgia, serif";
+    const LK = await window.KOCHBUCH_IMGLOOK();
+    const { bg, field, text, sub, leaf } = LK, serif = LK.serif, hw = LK.hw;
     const sans = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif";
     const lum = (col)=>{ x.fillStyle = "#000"; x.fillStyle = col; const v = x.fillStyle, m = v.match(/^#(..)(..)(..)/), r = v.match(/\d+(\.\d+)?/g) || [];
       const [R, G, B] = m ? [1, 2, 3].map((i)=> parseInt(m[i], 16)) : r.slice(0, 3).map(Number); return (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; };
@@ -762,7 +761,7 @@
     const dates = weekDates(), d0 = dates[0], d6 = dates[6];
     x.fillStyle = headFg; x.textBaseline = "alphabetic";
     x.font = `600 38px ${sans}`; x.globalAlpha = .75; x.fillText("Unsere Woche", PAD, 130); x.globalAlpha = 1;
-    x.font = `700 86px ${serif}`; x.fillText(`${d0.getDate()}.${d0.getMonth() !== d6.getMonth() ? " " + MON[d0.getMonth()] : ""} – ${d6.getDate()}. ${MON[d6.getMonth()]}`, PAD, 240);
+    x.font = `${hw} 86px ${serif}`; x.fillText(`${d0.getDate()}.${d0.getMonth() !== d6.getMonth() ? " " + MON[d0.getMonth()] : ""} – ${d6.getDate()}. ${MON[d6.getMonth()]}`, PAD, 240);
     const plan = U.plan.get(), rowH = (H - HEAD - FOOT - 40) / 7, IMG = Math.min(rowH - 28, 190);
     for(let i = 0; i < 7; i++){
       const d = dates[i], k = U.plan.key(d), es = (plan[k] || []).filter((e)=> byId.has(e.id)), top = HEAD + 20 + i * rowH;
@@ -775,7 +774,7 @@
       x.restore();
       const tx = ix + IMG + 40, tw = W - tx - PAD;
       x.fillStyle = leaf; x.font = `600 34px ${sans}`; x.fillText(WD[d.getDay()], tx, iy + 52);
-      x.fillStyle = r ? text : sub; x.font = r ? `700 52px ${serif}` : `500 44px ${sans}`;
+      x.fillStyle = r ? text : sub; x.font = r ? `${hw} 52px ${serif}` : `500 44px ${sans}`;
       let t = r ? r.title : "–";
       while(x.measureText(t).width > tw && t.length > 4) t = t.slice(0, -2).trimEnd() + "…";
       x.fillText(t, tx, iy + 120);
@@ -783,7 +782,7 @@
       if(more){ x.fillStyle = sub; x.font = `500 32px ${sans}`; let m = more; while(x.measureText(m).width > tw && m.length > 4) m = m.slice(0, -2).trimEnd() + "…"; x.fillText(m, tx, iy + 170); }
     }
     x.fillStyle = headBg; x.fillRect(0, H - FOOT, W, FOOT);
-    x.fillStyle = headFg; x.font = `700 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
+    x.fillStyle = headFg; x.font = `${hw} 40px ${serif}`; x.fillText("Tobis Kochbuch", PAD, H - FOOT / 2 + 14);
     // (Dez. 2026, Wunsch des Besitzers: keine Adresse unten rechts im Bild)
     return new Promise((ok)=> c.toBlob(ok, "image/png"));
   }
