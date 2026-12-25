@@ -174,7 +174,7 @@
     const sub = window.RECIPE_DATA?.subtitle, body = document.querySelector(".recipePageBody");
     if(!sub || !body) return;
     const el = api.bit("gaStatement", "galerie", "p");
-    el.innerHTML = `<span class="gaCap" aria-hidden="true">${esc(sub[0])}</span><span aria-hidden="true">${esc(sub.slice(1))}</span><span class="gaSr">${esc(sub)}</span>`;
+    el.innerHTML = `<span class="gaCap" aria-hidden="true">${esc(sub[0].toUpperCase())}</span><span aria-hidden="true">${esc(sub.slice(1))}</span><span class="gaSr">${esc(sub)}</span>`;
     body.prepend(el); api.add(()=> el.remove());
   }
 

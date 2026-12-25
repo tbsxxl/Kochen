@@ -5307,3 +5307,38 @@ html[data-theme="dark"]:not(.skin):not(.retro) #shopItemDone{background:var(--fi
 html:not(.skin):not(.retro) .weekFillRow .weekOptsBtn{font-weight:600}
 /* Nr. 32: Teilen-Reihe des Wochenplans 44 px hoch wie die Knopfleiste der Einkaufsliste (Hauptknopf darüber bleibt 50) */
 html:not(.skin):not(.retro) .weekShareRow .weekShareBtn{min-height:44px}
+
+/* ==========================================================================
+   75. Verfeinerung aller Skins (Dez. 2026, Besitzer: „im Vergleich zum Standard sehen einige sehr billig aus“)
+   Bauteile, die in den Skins noch in Rohform standen, bekommen die ruhige Form aus dem Standard-Look – in Farben und Schrift des Skins.
+   Retro und Terminal behalten ihre Fenster/Befehle. Selektoren mit drei ids, damit sie die Skin-Dateien (meist :not(#_x#_y)) schlagen.
+   ========================================================================== */
+/* Einkaufsliste: eine Reihe – „Einkaufen“ vorn, Teilen/Link/Bild/REWE als runde Symbolknöpfe (statt zwei Reihen gleicher Kapseln) */
+html.skin:not(.skin-terminal):not(#_a#_b#_c) .shopToolbarBtns{flex-wrap:nowrap;gap:8px}
+html.skin:not(.skin-terminal):not(#_a#_b#_c) .shopToolbarBtns #shopModeBtn{order:-1}
+html.skin:not(.skin-terminal):not(#_a#_b#_c) .shopToolbarBtns :is(#shopShare,#shopShareImg,#shopShareLink,#reweStart){width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+html.skin:not(.skin-terminal):not(#_a#_b#_c) .shopToolbarBtns :is(#shopShare,#shopShareImg,#shopShareLink,#reweStart) svg{width:20px;height:20px}
+/* … und „2 Artikel offen · ca. 3 €“ in einer Zeile */
+html.skin:not(#_a#_b#_c) .shopToolbarInfo{flex-direction:row;flex-wrap:wrap;column-gap:4px}
+html.skin:not(#_a#_b#_c) .shopToolbarInfo .shopPrice{order:1}
+html.skin:not(#_a#_b#_c) .shopToolbarInfo .shopPrice::before{content:"· "}
+html.skin:not(#_a#_b#_c) .shopToolbarInfo .shopFor{order:2;flex-basis:100%}
+/* Startseite: Zutaten suchen · Überrasch mich · Timer stellen als leise Textknöpfe (nur „Kochen“ ist gefüllt) – nicht in Retro, Terminal, Bauhaus, Boxengasse */
+html.skin:not(.skin-terminal):not(.skin-bauhaus):not(.skin-boxengasse):not(#_a#_b#_c) body.layout-home .homeQuick{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px;grid-template-columns:none}
+html.skin:not(.skin-terminal):not(.skin-bauhaus):not(.skin-boxengasse):not(#_a#_b#_c) body.layout-home .homeQuickBtn{width:auto !important;min-width:0 !important;min-height:44px;padding:0 !important;gap:7px;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;outline:0;color:inherit !important;font-size:var(--fs14) !important;text-transform:none !important;letter-spacing:normal !important;justify-content:flex-start !important}
+html.skin:not(.skin-terminal):not(.skin-bauhaus):not(.skin-boxengasse):not(#_a#_b#_c) body.layout-home .homeQuickBtn svg{display:block !important;width:18px;height:18px;flex:0 0 18px;color:var(--leaf) !important;opacity:1}
+html.skin:not(.skin-terminal):not(.skin-bauhaus):not(.skin-boxengasse):not(#_a#_b#_c) body.layout-home .homeQuickBtn:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+/* Wochensumme ohne gepunktete Unterstreichung (wie im Standard-Look) */
+html.skin:not(#_a#_b#_c) .weekSum{text-decoration:none}
+html.skin:not(#_a#_b#_c) .weekSum *{text-decoration:none}
+/* Einzelfehler: Brigade-Rezeptname stand weiß auf hellem Grund; Formlabor-Titel klebte am Rand */
+html.skin-brigade:not(#_a#_b#_c) .recipeHeroText .recipeName{color:var(--text) !important;text-shadow:none !important}
+html.skin-formlabor:not(#_a#_b#_c) .recipeHeroText{padding:0 20px 26px !important}
+/* Rezeptseite: ruhige Fläche hinter Zurück-Taste und kleinem Titel auch in den Skins (vorher lief der Inhalt ungeschützt durch den Titel) */
+html.skin:not(.skin-terminal) body.layout-recipe .navShade{display:block;position:fixed;z-index:60;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 84px);pointer-events:none;opacity:0;transition:opacity .2s var(--easeIn);
+  background:linear-gradient(to bottom, var(--bg) 0, var(--bg) 52%, color-mix(in srgb, var(--bg) 60%, transparent) 78%, transparent 100%)}
+html.skin:not(.skin-terminal) body.layout-recipe .navShade.show{opacity:1;transition:opacity .28s var(--easeSheet)}
+html.skin:has(.cookOverlay.open) .navShade,html.skin.sheetOpen .navShade{opacity:0 !important}
+@media (prefers-reduced-motion:reduce){ html.skin .navShade{transition:none !important} }
+/* Kleiner Titel oben: nie breiter als zwischen Zurück-Taste und rechtem Rand (Brigade lief rechts aus dem Bild) */
+html.skin:not(#_a#_b#_c) .navCompact{max-width:min(66vw, 420px) !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}

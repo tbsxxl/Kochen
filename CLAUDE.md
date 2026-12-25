@@ -469,6 +469,16 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Kategorien: „vor 3 Tagen“ als eigene Zeile (`.catTileLast`, Trenner per CSS). Liste: offene Artikel + Preis in einer Zeile, „+“ nur an offenen Artikeln.
   Gewürzschrank: Gruppen über 14 zuerst kurz (12 häufigste + Abgehaktes, `.spiceMore` „Alle n zeigen“). 10 doppelte CSS-Regeln entfernt (jeweils die frühere).
   Bewusst nicht: alle Plan-Einträge zweizeilig (künftige passen in eine Zeile), ½× · 1× · 2× neben die Portionen (Umbau statt Optimierung).
+- **Verfeinerung aller Skins (Dez. 2026, Besitzer: „im Vergleich zum Standard sehen einige sehr billig aus“; Abschnitt 75 in `styles.css`):**
+  Bestandsaufnahme mit Bildschirmfotos aller 23 Skins × Start/Rezeptliste/Rezept/Plan/Liste. Rohe Bauteile bekommen die ruhige Standard-Form in Farben
+  und Schrift des Skins (Selektoren `html.skin…:not(#_a#_b#_c)`, schlagen die Skin-Dateien): Einkaufsliste in **einer** Reihe („Einkaufen“ + runde
+  Symbolknöpfe, nicht Terminal) und „offen · Preis“ in einer Zeile; Startseiten-Schnellknöpfe als leise Textknöpfe (nicht Terminal/Bauhaus/Boxengasse;
+  Retro ist ohnehin kein `.skin`); Wochensumme ohne Unterstreichung; Rezeptseite mit weicher Fläche hinter Zurück-Taste/kleinem Titel (`.navShade` jetzt
+  auch in Skins), kleiner Titel höchstens 66vw. **Große Titel nie mitten im Wort** (`fitWords()` in skins.js, nach `fxRun`, Schriften und Größenwechsel):
+  Titel ≥ 30 px, deren längstes Wort nicht passt, werden bis 58 % kleiner; passt es auch dann nicht, bleibt die Trennung des Skins. Ausgenommen
+  `.fxDrawn`, `[data-nofit]` (Brandbrief-Tagesgericht läuft absichtlich aus dem Bild), Karten. Einzelfehler: Brigade-Rezeptname weiß auf hell,
+  Brigade-`.navCompact` mit `transform:none` (saß rechts außerhalb), Formlabor-Rezepttitel ohne Rand, Galerie-Initiale klein („m it …“ → „Mit …“),
+  Bordeaux-Eingabefelder auf dem Creme-Blatt unsichtbar. Werkzeug für die Übersicht: je Skin Seitenfotos 390 × 844 und Raster per ffmpeg `xstack`.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
