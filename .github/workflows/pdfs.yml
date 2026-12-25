@@ -1,5 +1,6 @@
 # Erzeugt fehlende Rezept-PDFs (z. B. nach dem Hochladen oder Bearbeiten über die Seite) und committet sie.
-# Seit Dez. 2026 auch fehlende AVIF-Bilder (tools/make-avif.sh) und die Fotofarben (tools/photo-colors.js).
+# Seit Dez. 2026 auch fehlende AVIF-Bilder (tools/make-avif.sh, mit 1400 px für große Fotos), die Fotofarben (tools/photo-colors.js)
+# und das ganze Kochbuch als ein PDF (tools/cookbook-pdf.js → assets/pdf/kochbuch.pdf).
 # Bearbeitete Rezepte verlieren ihr altes PDF beim Speichern, deshalb reicht „nur fehlende erzeugen“.
 name: Rezept-PDFs und Bilder
 
@@ -53,6 +54,7 @@ jobs:
           sleep 1
           node tools/build-pdfs.js http://localhost:8411 --missing
           node tools/og-images.js http://localhost:8411 --missing
+          node tools/cookbook-pdf.js http://localhost:8411   # ganzes Kochbuch (G50), nach jeder Rezeptänderung neu
 
       - name: Committen
         run: |

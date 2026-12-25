@@ -21,6 +21,18 @@ permalink: /backup/
   </div>
 </div>
 
+{%- assign kbPdf = site.static_files | where: "path", "/assets/pdf/kochbuch.pdf" | first -%}
+{%- if kbPdf %}
+<!-- G50 (Dez. 2026): alle Rezepte als ein PDF (tools/cookbook-pdf.js, aktualisiert von pdfs.yml) -->
+<div class="section">
+  <div class="card cardPad accountCard">
+    <h2 class="h2 accountTitle">Ganzes Kochbuch</h2>
+    <p class="sub">Alle {{ site.recipes | size }} Rezepte mit Inhaltsverzeichnis in einem PDF – zum Ausdrucken oder Aufheben.</p>
+    <a class="btn btnGhost accountBtn" href="{{ '/assets/pdf/kochbuch.pdf' | relative_url }}?v={{ kbPdf.modified_time | date: '%s' }}" download="Tobis-Kochbuch.pdf">Als PDF herunterladen</a>
+  </div>
+</div>
+{%- endif %}
+
 <div class="section">
   <div class="card cardPad accountCard">
     <h2 class="h2 accountTitle">Wiederherstellen</h2>
