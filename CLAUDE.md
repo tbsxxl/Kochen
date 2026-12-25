@@ -189,7 +189,8 @@ Rezeptseite 260 → 69 ms, Heute-Foto 776 → 432 ms. Ursachen und Regeln:
 - **Durchschnitt auf der Karte**: bewerten im Haushalt mindestens zwei ein Rezept, zeigt `data-rating-badge` „Ø 4,5“ statt der eigenen Zahl (`updateFavBadges()` in utils.js).
 - **Wünsche mit Stimmen**: `kochbuch.wishes[id].votes` (Namen), Rezept „Ich auch (n)“, Wochenplan sortiert nach Stimmen, „Woche füllen“ +15 je weitere Stimme.
 - **Als Video teilen** (`assets/share-video.js`, erst beim Antippen geladen; Knopf `#shareVideoBtn` nur mit MediaRecorder + `captureStream`): ~15 s 1080 × 1920
-  (Foto + Titel, Zutaten, bis zu 5 Schritt-Überschriften, Abspann), MP4 wenn möglich, sonst WebM. `KOCHBUCH_MAKE_VIDEO()` für Tests.
+  (Foto + Titel, Zutaten, bis zu 5 Schritt-Überschriften, Abspann), MP4 wenn möglich, sonst WebM. `KOCHBUCH_MAKE_VIDEO()` für Tests. **iPhone (Dez. 2026):** Teilen-Menü nur direkt nach einem Antippen – nach der Aufnahme darum Hinweis „Video ist fertig · Teilen“ bzw. Knopf
+  „Video teilen“ (zweites Antippen); die Leinwand hängt winzig im Dokument (sonst nimmt Safari nichts auf); Fehler gehen ins Fehlerprotokoll.
 - **Vorschaubilder für Links** (`tools/og-images.js` → `assets/og/<name>.jpg` 1200 × 630 + `site.jpg`; `recipe_facts.rb` setzt `page.og_image`, wenn die Datei
   existiert). `pdfs.yml` erzeugt fehlende nach Rezeptänderungen; bei geändertem Titel/Foto die Datei löschen.
 - **Menü für Gäste**: im Menü „Link für die Gäste“ → `/menues/?gast=<base64url>` (`{ n, d, g, i: [[name, gang]] }`, nichts auf dem Server), nur lesen mit Foto,
