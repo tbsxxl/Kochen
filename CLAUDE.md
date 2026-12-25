@@ -405,7 +405,9 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Rückgängig); Abhaken setzt `doneAt`, Erledigtes älter als 24 Std ist ausgeblendet (`kochbuch.ui.shopHideOld`, Knopf unter der Liste); ab 20 Artikeln
   Filterfeld `#shopFilter` (unscharf über `U.fuzzy`). Rezeptliste: Kapsel „Aus dem Vorrat“ (≥ 60 % der Zutaten ohne Salz/Öl/Wasser im Vorrat oder
   Gewürzschrank, nur wenn der Vorrat nicht leer ist), „3×“ gekocht an den Karten (`.metaCooked`), Namensvorschläge per `<datalist id="titleList">`,
-  A–Z-Leiste rechts (`.azBar`, nur Sortierung A–Z und ab 30 Treffern, Wischen fährt durch die Buchstaben). Kategorien: Suchfeld `#catFilter`.
+  A–Z-Leiste rechts (`.azBar`, nur Sortierung A–Z und ab 30 Treffern; seit Dez. 2026 überarbeitet: springt beim Aufsetzen, Buchstabe nach
+  Fingerhöhe, Blase `.azBubble`, aktueller Buchstabe `.cur` auch beim Scrollen, feste Lage unter der Trefferzahl und über der Tab-Leiste – bewegt sich nie unter
+  dem Finger –, rückt auf kleinen Handys zusammen (12–22 px je Buchstabe), weg bei offener Tastatur). Kategorien: Suchfeld `#catFilter`.
 - **50er-Liste 3, G Technik** (Abschnitt 70d): ohne Netz Kapsel „Offline – du siehst den gespeicherten Stand“ (`bindOffline()` in utils.js, `.offlineBar`,
   `html.isOffline`); Fehlerprotokoll mit `v` = Bauzeit der Seite (Konto zeigt „Stand …“); ohne Profil und mit ≥ 3 gekochten Rezepten erinnert die Startseite
   alle 30 Tage an die Datensicherung (`kochbuch.ui.lastBackup` setzt backup.js beim Sichern, `kochbuch.ui.backupAsk` = „Später“); **„Neu in der App“**
