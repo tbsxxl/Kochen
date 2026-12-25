@@ -27,6 +27,10 @@
   async function make(onProgress){
     if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("Video wird von diesem Browser nicht unterstützt");
     const c = document.createElement("canvas"); c.width = W; c.height = H;
+    // Safari nimmt von einer Leinwand außerhalb des Dokuments keine Bilder auf (leeres Video) – darum winzig und unsichtbar einhängen
+    c.setAttribute("aria-hidden", "true");
+    c.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";
+    document.body.appendChild(c);
     const x = c.getContext("2d");
     const bg = css("--bg", "#F3F4F2"), field = css("--field", "#1D4A33"), text = css("--text", "#1A1C1A"), sub = css("--sub2", "#5C625E"), leaf = css("--leaf", "#1D4A33");
     try{ await document.fonts?.load?.("700 80px Fraunces"); }catch{}
@@ -93,9 +97,12 @@
       const tick = ()=>{ const t = (performance.now() - t0) / 1000; frame(Math.min(t, T4)); onProgress?.(Math.min(1, t / T4)); if(t >= T4) return ok(); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     });
-    rec.stop(); await done; stream.getTracks().forEach((tr)=> tr.stop());
+    if(rec.state === "recording"){ try{ rec.requestData(); }catch{} rec.stop(); }
+    await done; stream.getTracks().forEach((tr)=> tr.stop()); c.remove();
     const mime = (rec.mimeType || type || "video/webm").split(";")[0];
-    return new Blob(chunks, { type: mime });
+    const blob = new Blob(chunks, { type: mime });
+    if(!blob.size) throw new Error("leere Aufnahme");
+    return blob;
   }
   async function share(btn){
     const UI = window.KOCHBUCH_UI || {};
@@ -105,17 +112,43 @@
       const blob = await make((p)=>{ if(lbl) lbl.textContent = `Video wird erstellt … ${Math.round(p * 100)} %`; });
       const ext = /mp4/.test(blob.type) ? "mp4" : "webm";
       const name = (D.path || "rezept").replace(/^_recipes\//, "").replace(/\.md$/, "") + "." + ext;
-      const file = new File([blob], name, { type: blob.type });
+      ready = new File([blob], name, { type: blob.type });
+      // Das iPhone erlaubt das Teilen-Menü nur direkt nach einem Antippen – nach ~15 s Aufnahme ist das vorbei (NotAllowedError).
+      // Darum: fertig melden und mit einem neuen Antippen („Teilen“ im Hinweis oder derselbe Knopf) teilen.
+      if(lbl) lbl.textContent = "Video teilen";
+      if(btn) btn.disabled = false;
+      UI.toast?.("Video ist fertig", { label: "Teilen", run: ()=> send(btn) });
+      return;
+    }catch(e){
+      console.error(e); try{ window.KOCHBUCH_LOG_ERROR?.("Video: " + (e && (e.name + " " + e.message)), "share-video.js", 0, 0, e && e.stack); }catch{}
+      UI.toast?.(e && /unterstützt/.test(e.message) ? e.message : "Das Video ließ sich gerade nicht erstellen.");
+    }
+    if(lbl) lbl.textContent = old; if(btn) btn.disabled = false;
+  }
+  let ready = null, oldLabel = "";
+  async function send(btn){
+    const UI = window.KOCHBUCH_UI || {}, file = ready; if(!file) return;
+    const lbl = btn && btn.querySelector("span:last-child");
+    try{
       if(navigator.canShare && navigator.canShare({ files: [file] })){
-        try{ await navigator.share({ files: [file], title: D.title }); }catch(e){ if(e && e.name !== "AbortError") throw e; }
+        try{ await navigator.share({ files: [file], title: D.title }); }
+        catch(e){ if(e && e.name === "AbortError") return; throw e; }
       }else{
-        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
-        document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
         UI.toast?.("Video gespeichert");
       }
-    }catch(e){ console.error(e); UI.toast?.(e && /unterstützt/.test(e.message) ? e.message : "Das Video ließ sich gerade nicht erstellen."); }
-    finally{ if(lbl) lbl.textContent = old; if(btn) btn.disabled = false; }
+      ready = null; if(lbl && oldLabel) lbl.textContent = oldLabel;
+    }catch(e){
+      console.error(e); try{ window.KOCHBUCH_LOG_ERROR?.("Video teilen: " + (e && (e.name + " " + e.message)), "share-video.js", 0, 0, e && e.stack); }catch{}
+      UI.toast?.("Teilen ging nicht – noch einmal auf „Video teilen“ tippen");
+    }
   }
-  window.KOCHBUCH_SHARE_VIDEO = share;
+  async function shareOrMake(btn){
+    if(ready) return send(btn);
+    const lbl = btn && btn.querySelector("span:last-child"); if(lbl && !oldLabel) oldLabel = lbl.textContent;
+    return share(btn);
+  }
+  window.KOCHBUCH_SHARE_VIDEO = shareOrMake;
   window.KOCHBUCH_MAKE_VIDEO = make;   // für Tests
 })();
