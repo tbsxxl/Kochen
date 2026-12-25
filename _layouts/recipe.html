@@ -240,6 +240,27 @@ layout: default
     addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(stick); } }, { passive: true });
     window.KOCHBUCH_SHOWPANE = (pane) => show(pane, false);
     show('ing', false);
+    // F39 (Dez. 2026): waagrecht wischen wechselt Zutaten ↔ Zubereitung (nur mit Umschalter, nicht vom linken Rand = Zurück-Geste,
+    // nicht in waagrecht scrollbaren Reihen oder Eingabefeldern); der neue Teil gleitet aus der Wischrichtung herein
+    let sx = 0, sy = 0, ok = false;
+    card.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; ok = e.touches.length === 1 && t.clientX > 24 && getComputedStyle(wrap).display !== 'none'
+        && !e.target.closest('input, textarea, select, .chips, .sideChips, .varRow, .afRow, .jumpRow, .servWheel, [data-noswipe]');
+      if (ok) { let el = e.target; while (el && el !== card) { if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) { ok = false; break; } el = el.parentElement; } }
+      sx = t.clientX; sy = t.clientY;
+    }, { passive: true });
+    card.addEventListener('touchend', (e) => {
+      if (!ok) return; ok = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      const cur = card.dataset.pane, next = dx < 0 ? (cur === 'ing' ? 'steps' : null) : (cur === 'steps' ? 'ing' : null);
+      if (!next) return;
+      show(next, true);
+      try { window.KOCHBUCH_UI && window.KOCHBUCH_UI.haptic && window.KOCHBUCH_UI.haptic('light'); } catch (_) {}
+      const pane = document.getElementById(next === 'ing' ? 'ingPane' : 'stepsPane');
+      if (pane && pane.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.matches('.skin, .retro'))
+        pane.animate([{ opacity: 0, transform: `translate3d(${dx < 0 ? 24 : -24}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
+    }, { passive: true });
     // Fokus nicht unter dem angehefteten Umschalter (I87, WCAG 2.4.11): Tab-Taste scrollt Ziele unterhalb von Umschalter + Titelleiste.
     // Erst beim ersten Tastendruck messen (beim Laden keine zusätzliche Layout-Berechnung); ab 900 px ist der Umschalter ausgeblendet.
     addEventListener('keydown', function pad(e){

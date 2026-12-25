@@ -357,6 +357,11 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Filter, erkannte Teile als Kapseln `#parseHint` (✕ nimmt sie aus dem Text); ein einzelnes Wort bleibt normale Suche. „Neu“ an Karten der letzten 14 Tage
   (`data-date` an der Karte, Flag `neu`); keine Treffer → `#emptyFix` „… weglassen · n Rezepte“ (zählt Karten, die nur an einem Filter scheitern);
   „Überrasch mich“ beachtet „Ohne …“ und merkt die Filter (`kochbuch.ui.randomFilters`); Kategorie-Kacheln „· vor 5 Tagen“ (`data-ids`, aus `kochbuch.stats`).
+- **Bedienung** (F38–F44): Rezeptliste untereinander mit 3:2-Fotos (Standard-Look, Handy); auf der Rezeptseite waagrecht wischen = Zutaten ↔ Zubereitung
+  (`_layouts/recipe.html`, nicht vom linken Rand, nicht in scrollbaren Reihen/Feldern); „Kochen läuft“-Kapsel nach oben wischen öffnet den Kochmodus
+  (`touch-action:pan-x`); im Kochmodus mit zwei Fingern die Schrift ziehen (`--ckZoom` 0,85–1,6, `zoom` auf `#ckHead`/`#cookStepText`, `kochbuch.ui.ckZoom`;
+  danach kein Schritt-Wischen); abends 19–7 Uhr dunkles Feld-Grün (`.ckEvening`); `renderToggleList()` gibt beim Abhaken `haptic("light")`; Wochensumme
+  ist ein Knopf → `#weekSumDetail` je Tag und Gericht (Preis/Reste, kcal).
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload

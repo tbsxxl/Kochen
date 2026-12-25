@@ -45,11 +45,15 @@
   function renderSum(plan){
     const el = $("#weekSum"); if(!el) return;
     let eur = 0, kc = 0, nk = 0, pr = 0, n = 0;
+    const rows = [];   // F44: je Tag und Gericht für die aufklappbare Aufstellung
+    const euro = (x)=> x.toFixed(2).replace(".", ",") + " €";
     weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{
       const r = byId.get(e.id); if(!r) return; n++;
-      eur += costOf(e, r);
+      const c = costOf(e, r); eur += c;
       const f = facts(r); if(f.kcal){ kc += f.kcal; pr += f.protein || 0; nk++; }
+      rows.push(`<li><span class="wsdDay">${WD[d.getDay()].slice(0, 2)}</span><span class="wsdName">${esc(r.title)}</span><span class="wsdVal num">${[e.leftover ? (e.freezer ? "Kühltruhe" : "Reste") : c >= .5 ? "ca. " + euro(c) : "", f.kcal ? Math.round(f.kcal / 10) * 10 + " kcal" : ""].filter(Boolean).join(" · ")}</span></li>`);
     }));
+    const det = $("#weekSumDetail"); if(det){ det.innerHTML = rows.join(""); if(!rows.length){ det.hidden = true; el.setAttribute("aria-expanded", "false"); } }
     const parts = [];
     if(eur >= 1) parts.push(`ca. ${Math.round(eur)} €`);
     if(nk) parts.push(`Ø ${Math.round(kc / nk / 10) * 10} kcal`, `Ø ${Math.round(pr / nk)} g Eiweiß`);
@@ -57,6 +61,7 @@
     el.textContent = parts.join(" · ");
     el.setAttribute("aria-label", parts.length ? `Woche: ${parts.join(", ").replace(/Ø/g, "im Schnitt")}` : "");
   }
+  $("#weekSum")?.addEventListener("click", ()=>{ const el = $("#weekSum"), det = $("#weekSumDetail"); if(!det) return; const open = det.hidden; det.hidden = !open; el.setAttribute("aria-expanded", String(open)); try{ UI.haptic?.("light"); }catch{} });
   const sideName = (e, r)=>{ const sd = e && e.side && (r.sides || []).find((s)=> s.key === e.side); return sd ? sd.name : ""; };
 
   // Hauptzutat als Art (für Skins: Bauhaus-Farbcode im Plan), gleiche Regel wie _includes/recipe-card.html

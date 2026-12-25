@@ -3745,6 +3745,14 @@ html:not(.skin):not(.retro) body.stdPlanOn .homeGreetingTitle{position:absolute 
 /* C22: abgedunkelter Kochmodus nach 2 Min ohne Berühren */
 .cookOverlay::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:50}
 .cookOverlay.ckDim::after{opacity:.5}
+/* F42: Kochmodus abends dunkler (Klasse aus openCook()) */
+html:not(.skin):not(.retro) .cookOverlay.ckNew.ckEvening{--a2Bg:var(--sFD,#123120)}
+/* F41: Schriftgröße im Kochmodus per Zwei-Finger-Geste (--ckZoom, nur Schritt-Überschrift und -Text) */
+#cookOverlay #ckHead,#cookOverlay #cookStepText{zoom:var(--ckZoom,1)}
+/* F40: Kapsel lässt sich nach oben wischen (öffnet den Kochmodus) – senkrechtes Wischen scrollt dort nicht die Seite */
+.nowCooking{touch-action:pan-x}
+/* F38 (Dez. 2026): Rezeptliste untereinander mit flacheren Fotos (3:2 statt 4:3) – mehr Rezepte auf einen Blick, nur Standard-Look */
+@media (max-width:640px){ html.listCards:not(.skin):not(.retro) .grid .recipeCard .rcImg{aspect-ratio:3/2} }
 /* E32–E35 (Dez. 2026): Rezeptliste – Zeitgruppen, erkannte Filter aus der Satzsuche, Hilfe bei null Treffern, „Neu“ */
 #recipeGrid > .timeHead{grid-column:1 / -1;margin:10px 0 -6px;font-size:var(--fs18, 1.125rem);font-weight:600;color:var(--text)}
 #recipeGrid > .timeHead:first-child{margin-top:0}
@@ -4378,6 +4386,13 @@ button.nutriLine:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;
 .afHint{display:block;margin-top:6px;font-size:var(--fs14, .875rem);color:var(--leaf);font-weight:600}
 /* Wochenplan: Summe der Woche, Budget für „Woche füllen“ */
 .weekSum{margin:8px 0 0;text-align:center;font-size:var(--fs14, .875rem);color:var(--sub2)}
+button.weekSum{display:block;width:100%;min-height:44px;margin:0;padding:0 8px;border:0;background:none;font:inherit;font-size:var(--fs14, .875rem);color:var(--sub2);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.25em}
+.weekSumDetail{list-style:none;margin:2px 0 6px;padding:0;font-size:var(--fs14, .875rem)}
+.weekSumDetail li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.weekSumDetail li:first-child{border-top:0}
+.wsdDay{font-weight:600;color:var(--sub)}
+.wsdName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.wsdVal{color:var(--sub)}
 .weekFillRow{flex-wrap:wrap}
 .weekBudget{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:var(--fs14, .875rem);color:var(--sub2)}
 .weekBudget select{min-height:44px;padding:0 10px;border:0;border-radius:var(--rPill, 999px);background:var(--fill);color:var(--text);font:inherit;font-size:max(16px, 1rem)}

@@ -12,7 +12,8 @@ permalink: /wochenplan/
     <div class="weekNavLabel"><div id="weekTitle">Diese Woche</div><div class="weekNavRange" id="weekRange"></div></div>
     <button class="navIconBtn pressable" id="weekNext" type="button" aria-label="Nächste Woche"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <p class="weekSum num" id="weekSum" aria-live="polite" hidden></p>
+  <button class="weekSum num" id="weekSum" type="button" aria-expanded="false" aria-controls="weekSumDetail" hidden></button>
+  <ul class="weekSumDetail" id="weekSumDetail" hidden></ul>
 </div>
 
 <div class="section freezerSuggest" id="freezerSuggest" hidden aria-labelledby="fsTitle">
