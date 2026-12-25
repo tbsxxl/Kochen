@@ -510,7 +510,7 @@
   // Artikel-Blatt (Dez. 2026): Rezepte, aus denen der Artikel stammt, zum Antippen; bei aufgerundeter Menge Rezepte, in die der Rest passt
   let recipeIndex = null;
   function recipes(){
-    if(!recipeIndex) recipeIndex = fetch("/assets/recipes-min.json").then((r)=> r.json()).catch(()=> ({}));
+    if(!recipeIndex) recipeIndex = (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch("/assets/recipes-min.json").then((r)=> r.ok ? r.json() : Promise.reject(r.status)))).catch(()=> ({}));
     return recipeIndex;
   }
   async function renderItemFrom(it){
@@ -753,6 +753,8 @@
     // Löschen-Knöpfe nur, wenn sie etwas tun
     const actions = document.querySelector("#shopActions");
     if(actions) actions.hidden = !list.length;
+    // Opt-50 Nr. 4: „Per Siri“ erst nach der Liste zeigen (stand sonst kurz oben und sprang dann ans Ende)
+    const siri = document.querySelector("#siriBox"); if(siri) siri.hidden = false;
     if(clearCheckedBtn) clearCheckedBtn.hidden = list.length === openN;
     if(!list.length){
       // 50er-Liste 4 Nr. 31: oft Gekauftes als Kapseln zum Antippen
@@ -935,7 +937,7 @@
       const f = file.files && file.files[0]; file.value = ""; if(!f) return;
       addBtn.hidden = true; out.innerHTML = `<p class="sub">Der Koch schaut nach …</p>`; open();
       try{
-        const idx = await (recipeIndex || (recipeIndex = fetch("/assets/recipes-min.json").then((r)=> r.json()).catch(()=> ({}))));
+        const idx = await (recipeIndex || (recipeIndex = (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch("/assets/recipes-min.json").then((r)=> r.ok ? r.json() : Promise.reject(r.status)))).catch(()=> ({}))));
         const pantryNow = U.pantry.get(), onList = new Set(getList().filter((e)=> !e.checked).map((e)=> U.nameKey(e.item))), seen = new Set(), needed = [];
         plannedIds().forEach((id)=> ((idx[id] || {}).i || []).forEach((n)=>{
           const name = U.shopName(n), k = U.nameKey(name);

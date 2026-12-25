@@ -26,7 +26,7 @@
     return e.favorite;
   }
   let idx = null;
-  const index = ()=> idx || (idx = fetch("/assets/recipes-min.json").then((r)=> r.json()).catch(()=> ({})));
+  const index = ()=> idx || (idx = (window.KOCHBUCH_MINP || (window.KOCHBUCH_MINP = fetch("/assets/recipes-min.json").then((r)=> r.ok ? r.json() : Promise.reject(r.status)))).catch(()=> ({})));
   async function toList(id, title){
     const m = (await index())[id];
     const ings = m && Array.isArray(m.q) ? m.q.filter((q)=> q && q[2]).map((q)=> ({ qty: q[0] ?? "", unit: q[1] || "", item: q[2] })) : [];

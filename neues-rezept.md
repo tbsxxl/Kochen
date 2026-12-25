@@ -8,7 +8,7 @@ permalink: /neues-rezept/
   <div class="uEmpty">
     <div class="uEmptyTitle">Bitte zuerst anmelden</div>
     <div class="uEmptyText">Melde dich mit Face ID an, um Rezepte hochzuladen oder vorzuschlagen.</div>
-    <a class="btn action" href="{{ '/konto/' | relative_url }}" style="margin-top:12px">Zum Profil</a>
+    <a class="btn action" href="{{ '/konto/' | relative_url }}" style="margin-top:16px">Zum Profil</a>
   </div>
 </div>
 

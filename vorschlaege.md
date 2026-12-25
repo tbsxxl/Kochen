@@ -25,7 +25,7 @@ permalink: /vorschlaege/
   async function load(){
     let me;
     try{ me = await A().me(); }catch(err){
-      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">${navigator.onLine === false ? 'Offline' : 'Gerade keine Verbindung'}</div><div class="uEmptyText">${esc(err.message || 'Das Kochbuch ist gerade nicht erreichbar.')}</div><button class="btn accountBtn" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
+      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">${navigator.onLine === false ? 'Offline' : 'Gerade keine Verbindung'}</div><div class="uEmptyText">${esc(err.message || 'Das Kochbuch ist gerade nicht erreichbar.')}</div><button class="btn action" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
       host.querySelector('#retryBtn')?.addEventListener('click', ()=>{ host.innerHTML = '<div class="card cardPad sub">Wird geladen …</div>'; load(); });
       return; }
     if(!me.loggedIn){
@@ -36,7 +36,7 @@ permalink: /vorschlaege/
     let suggestions;
     try{ ({ suggestions } = await A().api('/api/suggestions')); }
     catch(err){
-      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Gerade keine Verbindung</div><div class="uEmptyText">Die Vorschläge sind gerade nicht erreichbar.</div><button class="btn accountBtn" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
+      host.innerHTML = `<div class="uEmpty"><div class="uEmptyTitle">Gerade keine Verbindung</div><div class="uEmptyText">Die Vorschläge sind gerade nicht erreichbar.</div><button class="btn action" id="retryBtn" type="button" style="margin-top:16px">Erneut versuchen</button></div>`;
       host.querySelector('#retryBtn').addEventListener('click', ()=>{ host.innerHTML = '<div class="card cardPad sub">Wird geladen …</div>'; load(); });
       return;
     }

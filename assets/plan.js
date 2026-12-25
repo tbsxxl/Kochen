@@ -61,6 +61,7 @@
     // 50er-Liste 4 Nr. 26: vegetarische Tage
     { const vd = new Set(); weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r && kindOf(r) === "veg") vd.add(U.plan.key(d)); })); if(vd.size) parts.push(`${vd.size}× vegetarisch`); }
     if(stove >= 30){ const h = Math.floor(stove / 60), m = Math.round(stove % 60 / 15) * 15; parts.push(`≈ ${h ? `${h} Std${m ? ` ${m} Min` : ""}` : `${m} Min`} am Herd`); }
+    el.classList.remove("isPending");
     el.hidden = !n || !parts.length;
     el.innerHTML = parts.map((x)=> `<span class="etaPart">${esc(x)}</span>`).join(" · ");
     el.setAttribute("aria-label", parts.length ? `Woche: ${parts.join(", ").replace(/Ø/g, "im Schnitt")}` : "");

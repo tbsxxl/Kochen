@@ -229,7 +229,7 @@
   const $ = (q, r = document)=> r.querySelector(q);
   const esc2 = (t)=> String(t ?? "").replace(/[&<>"']/g, m=>({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
   const readLS = (k, fb)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch{ return fb; } };
-  const allRecipes = ()=>{ try{ return JSON.parse($("#allRecipesJson")?.textContent || "[]"); }catch{ return []; } };
+  const allRecipes = ()=>{ try{ const el = $("#allRecipesJson"); if(!el) return []; if(window.KOCHBUCH_RD) return window.KOCHBUCH_RD.slice(); return (window.KOCHBUCH_RD = JSON.parse(el.textContent || "[]")).slice(); }catch{ return []; } };
   function bit(cls, forSkin, tag = "div"){ const el = document.createElement(tag); el.className = `skinBit ${cls}`; el.dataset.for = forSkin; return el; }
   function cleanBits(){ document.querySelectorAll(".skinBit").forEach(el=>{ if(el.dataset.for !== skin()) el.remove(); }); }
   const rating = (id)=>{ const n = readLS("kochbuch.notes", {}); const e = n[id] || n[id?.replace(/\/$/, "")]; return Number(e?.rating || 0); };

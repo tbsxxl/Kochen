@@ -14,6 +14,10 @@ permalink: /wochenplan/
   </div>
   <button class="weekSum num" id="weekSum" type="button" aria-expanded="false" aria-controls="weekSumDetail" hidden></button>
   <ul class="weekSumDetail" id="weekSumDetail" hidden></ul>
+  <script>/* Opt-50 Nr. 2: Platz für die Wochensumme gleich reservieren, wenn diese Woche schon etwas geplant ist (plan.js füllt sie danach) */
+  (function(){ try{ var p = JSON.parse(localStorage.getItem("kochbuch.plan") || "{}"), d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    for(var i = 0; i < 7; i++){ var x = new Date(m.getFullYear(), m.getMonth(), m.getDate() + i), k = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+      if((p[k] || []).some(function(e){ return e && e.id && e.id !== "note"; })){ var s = document.getElementById("weekSum"); s.hidden = false; s.classList.add("isPending"); s.innerHTML = "&nbsp;"; break; } } }catch(e){} })();</script>
 </div>
 
 <div class="section freezerSuggest" id="freezerSuggest" hidden aria-labelledby="fsTitle">
@@ -26,7 +30,7 @@ permalink: /wochenplan/
   <div class="listGroup" id="wsList"></div>
 </div>
 
-<div class="section weekFillRow" id="weekFillRow" hidden>
+<div class="section weekFillRow" id="weekFillRow">
   <button class="btn weekFill pressable" id="weekFill" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>Woche füllen</span></button>
   <span class="weekFillHint" id="weekFillHint"></span>
   <button class="btn weekOptsBtn pressable" id="weekOptsBtn" type="button" aria-haspopup="dialog" aria-label="Optionen für Woche füllen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Optionen</span></button>
@@ -48,10 +52,12 @@ permalink: /wochenplan/
 
 <div class="section">
   <button class="btn action" id="weekToShopping" type="button" style="width:100%">Zutaten auf die Einkaufsliste</button>
-  <button class="btn btnGhost weekShareBtn" id="weekShare" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Woche als Bild teilen</button>
-  <button class="btn btnGhost weekShareBtn" id="weekShareText" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Woche als Text teilen</button>
-  <button class="btn btnGhost weekShareBtn" id="weekIcs" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Woche in den Kalender</button>
   <p class="sub weekHint" id="weekHint"></p>
+  <div class="weekShareRow">
+  <button class="btn btnGhost weekShareBtn" id="weekShare" type="button" aria-label="Woche als Bild teilen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Als Bild</button>
+  <button class="btn btnGhost weekShareBtn" id="weekShareText" type="button" hidden aria-label="Woche als Text teilen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Als Text</button>
+  <button class="btn btnGhost weekShareBtn" id="weekIcs" type="button" hidden aria-label="Woche in den Kalender"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Kalender</button>
+  </div>
 </div>
 
 <!-- Optionen für „Woche füllen“ (Dez. 2026): selten geändert, darum im Blatt statt vor dem Plan -->
@@ -118,7 +124,7 @@ permalink: /wochenplan/
 <section class="sheet" id="pickSheet" aria-label="Rezept auswählen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle" id="pickTitle">Rezept auswählen</div>
+    <h2 class="sheetTitle" id="pickTitle">Rezept auswählen</h2>
     <button class="navIconBtn pressable" id="pickClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">

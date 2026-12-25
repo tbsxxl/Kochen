@@ -454,6 +454,21 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   **Geteilte Bilder** (Woche, Liste, Menü, Kochjahr, Rezept als Bild) holen Farben und Schrift über `window.KOCHBUCH_IMGLOOK()` (utils.js): Grund `--bg`
   (sonst Hintergrund von `body`), Kopf/Fuß `--field` (in Skins ohne Feld wie Retro `--leaf`), Schrift im Standard-Look Fraunces, in Skins `--fontHead`/`--headWeight`.
   Vorher fiel der Kopf in Retro auf Basilikum-Grün zurück, Grund und Tage kamen aber aus dem Skin. Neue Bild-Funktionen nur über diesen Helfer.
+- **Optimierungsrunde (Dez. 2026, Besitzer: „50 Optimierungen, keine neuen Sachen“, „konsistent und konsequent“; Abschnitt 74 in `styles.css`):**
+  **Laden:** Tageszeile der Startseite aus dem letzten Aufruf (`kochbuch.ui.dayLine`, ≤ 20 Min, Inline-Skript in home.html); Platzhalter gegen Springen für
+  Wochensumme (`.weekSum.isPending`), Datenmenge der Sicherung, „Per Siri“/Löschen-Knöpfe der Liste (erst nach `render()` sichtbar); `srcset` an Zeilen-
+  und Menü-Vorschaubildern; die ersten 4 Kategorie-Kacheln `eager`. **Rezeptdaten auf der Startseite einmal lesen:** `window.KOCHBUCH_RD` (home-day/-more/
+  -reco, skins.js `allRecipes()`, jeweils `.slice()`); **`recipes-min.json` einmal je Seite:** `window.KOCHBUCH_MINP` (Promise; rezeptindex, card-actions,
+  shopping, Heute-Preis) – neue Leser bitte darüber. **Konsistenz:** Blatt-Titel sind überall `<h2 class="sheetTitle">`, Schließen-✕ im Standard-Look überall
+  leise (wie „Gericht hinzufügen“), der Fertig-Haken im Artikel-Blatt in der Akzentfarbe; Mengen-Zähler (Rezept-Portionen, Kühltruhe) als `--leafSoft`-Kapsel
+  wie im Wochenplan; große Knöpfe 50 px; „Ich habe noch …“-Feld wie alle Felder (`fieldInput`); „Per Siri …“ klappt wie „Ich habe noch …“; Kühltruhe-Entfernen
+  leise; Radien 12 (kleine Fotos)/22 (Kochjahr-Karten); Schrift auf der Skala (Heute-Titel 28, „Gut zu wissen“ 18, „Meine Notizen“ 22, Kochjahr-Knöpfe 600,
+  Zweitknopf getönt). „Erneut versuchen“ überall `btn action`. Wochenplan: Hinweis direkt unter dem Hauptknopf, Teilen als Reihe `.weekShareRow`
+  („Als Bild · Als Text · Kalender“, 44 px). Startseite: ein Abstand für alle Abschnitte (28/12), Kühltruhe nicht doppelt (Zeile entfällt, wenn
+  `#freezerSection` sichtbar), Zeilen-Name/-Unterzeile bis 2 Zeilen. Karten: „+ über Nacht marinieren/einweichen“ → „+ über Nacht“ (beide Kartenvorlagen).
+  Kategorien: „vor 3 Tagen“ als eigene Zeile (`.catTileLast`, Trenner per CSS). Liste: offene Artikel + Preis in einer Zeile, „+“ nur an offenen Artikeln.
+  Gewürzschrank: Gruppen über 14 zuerst kurz (12 häufigste + Abgehaktes, `.spiceMore` „Alle n zeigen“). 10 doppelte CSS-Regeln entfernt (jeweils die frühere).
+  Bewusst nicht: alle Plan-Einträge zweizeilig (künftige passen in eine Zeile), ½× · 1× · 2× neben die Portionen (Umbau statt Optimierung).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

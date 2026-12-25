@@ -36,7 +36,7 @@ permalink: /zusammen-kochen/
 <section class="sheet" id="tgPickSheet" aria-label="Rezept dazunehmen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Was kochst du dazu?</div>
+    <h2 class="sheetTitle">Was kochst du dazu?</h2>
     <button class="navIconBtn pressable" id="tgPickClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">

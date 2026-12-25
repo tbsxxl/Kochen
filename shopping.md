@@ -43,7 +43,7 @@ permalink: /shopping/
 </div>
 
 <!-- D31 (Dez. 2026): Siri-Kurzbefehl „Auf die Einkaufsliste“ – nutzt /shopping/?add=… (Planen & Einkaufen) -->
-<details class="section siriBox" id="siriBox">
+<details class="section siriBox" id="siriBox" hidden>
   <summary class="siriSum">Per Siri auf die Liste</summary>
   <ol class="siriSteps">
     <li>App „Kurzbefehle“ öffnen, neuen Kurzbefehl anlegen und „Auf die Einkaufsliste“ nennen.</li>
@@ -59,7 +59,7 @@ permalink: /shopping/
 <section class="sheet" id="fridgeSheet" aria-labelledby="fridgeSheetTitle" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle" id="fridgeSheetTitle">Was fehlt</div>
+    <h2 class="sheetTitle" id="fridgeSheetTitle">Was fehlt</h2>
     <button class="navIconBtn pressable" id="fridgeSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody fridgeBody"><div class="fridgeScroll" id="fridgeOut" aria-live="polite"></div>
@@ -70,7 +70,7 @@ permalink: /shopping/
 <section class="sheet" id="shopItemSheet" aria-labelledby="shopItemTitle" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle" id="shopItemTitle">Artikel</div>
+    <h2 class="sheetTitle" id="shopItemTitle">Artikel</h2>
     <button class="navIconBtn pressable" id="shopItemDone" aria-label="Fertig" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="sheetBody shopItemBody">
@@ -101,7 +101,7 @@ permalink: /shopping/
 <section class="sheet" id="reweSheet" aria-labelledby="reweTitle" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle" id="reweTitle">Bei REWE bestellen</div>
+    <h2 class="sheetTitle" id="reweTitle">Bei REWE bestellen</h2>
     <button class="navIconBtn pressable" id="reweClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody reweBody">
@@ -122,7 +122,7 @@ permalink: /shopping/
 <section class="sheet" id="shopOrderSheet" aria-label="Reihenfolge im Laden" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">So läufst du durch den Laden</div>
+    <h2 class="sheetTitle">So läufst du durch den Laden</h2>
     <button class="navIconBtn pressable" id="shopOrderClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody shopOrderBody">
@@ -131,7 +131,7 @@ permalink: /shopping/
   </div>
 </section>
 
-<div class="section" id="shopActions">
+<div class="section" id="shopActions" hidden>
   <div style="display:flex;gap:10px">
     <button class="btn btnGhost" id="clearChecked" style="flex:1" type="button">Erledigte löschen</button>
     <button class="btn btnDangerOutline" id="clearAll" style="flex:1" type="button">Alles löschen</button>

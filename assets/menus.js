@@ -75,7 +75,7 @@
     const row = (i)=>{
       const r = byId.get(i.id);
       return `<li class="mnItem" data-id="${esc(i.id)}">
-        <a class="mnItemLink" href="${esc(i.id)}?portionen=${g}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+        <a class="mnItemLink" href="${esc(i.id)}?portionen=${g}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
           <span class="mnItemText"><span class="mnItemName">${esc(r.title)}</span><span class="mnItemMeta">${esc(r.time || "")}</span></span></a>
         <label class="mnCourse"><span class="srOnly">Gang für ${esc(r.title)}</span><select data-course>${COURSES.map((c)=> `<option${c === i.course ? " selected" : ""}>${c}</option>`).join("")}</select></label>
         <button class="navIconBtn mnRemove pressable" type="button" data-rm aria-label="${esc(r.title)} entfernen">${X}</button>
@@ -207,7 +207,7 @@
     const row = (i)=>{
       const r = byId.get(i.id), al = Array.isArray(r.allergens) ? r.allergens : [];
       const notes = [r.heat ? heatTxt[r.heat] : "", al.length ? `Enthält ${al.join(", ")}` : "Ohne die 14 Hauptallergene"].filter(Boolean).join(" · ");
-      return `<li class="mnGItem">${r.image ? `<img decoding="async" class="mnGImg" src="${esc(r.image)}" alt="" loading="lazy">` : ""}
+      return `<li class="mnGItem">${r.image ? `<img decoding="async" class="mnGImg" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="(min-width:700px) 640px, 100vw" alt="" loading="lazy">` : ""}
         <div class="mnGText"><h4 class="mnGName">${esc(r.title)}</h4>${r.subtitle ? `<p class="mnGSub">${esc(r.subtitle)}</p>` : ""}<p class="mnGNote">${esc(notes)}</p></div></li>`;
     };
     box.innerHTML = `
@@ -285,7 +285,7 @@
     const have = new Set((get()[curId]?.items || []).map((i)=> i.id));
     const q = norm(search.value).trim();
     const hits = recipes.filter((r)=> !have.has(r.id) && (!q || q.split(/\s+/).every((w)=> norm(`${r.title} ${r.category}`).includes(w))));
-    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span><span class="pickMeta">${esc([guessCourse(r), r.time].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+    pl.innerHTML = hits.map((r)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}">${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}<span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span><span class="pickMeta">${esc([guessCourse(r), r.time].filter(Boolean).join(" · "))}</span></span></button>`).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
   }
   const show = (o, s, on)=>{ o.classList.toggle("open", on); s.classList.toggle("open", on); s.setAttribute("aria-hidden", on ? "false" : "true"); };
   function openPick(){ search.value = ""; renderPick(); show(ov, sh, true); }

@@ -169,7 +169,7 @@ layout: default
       <button class="ingSortBtn pressable" id="ingSort" type="button" aria-pressed="false">Nach Laden sortieren</button>
       <!-- 20er-Liste 1: „Ich habe noch …“ unter der Liste statt davor – die Zutaten kommen zuerst -->
       <details class="haveBox" id="haveBox" hidden><summary class="haveSum">Ich habe noch …</summary>
-        <div class="haveRow"><select class="formSelect haveSel" id="haveSel" aria-label="Zutat"></select><input class="fieldInput haveQty" id="haveQty" type="text" inputmode="decimal" aria-label="Menge, die du hast" placeholder="Menge"><span class="haveUnit" id="haveUnit"></span></div>
+        <div class="haveRow"><select class="formSelect fieldInput haveSel" id="haveSel" aria-label="Zutat"></select><input class="fieldInput haveQty" id="haveQty" type="text" inputmode="decimal" aria-label="Menge, die du hast" placeholder="Menge"><span class="haveUnit" id="haveUnit"></span></div>
         <button class="btn btnGhost haveGo" id="haveGo" type="button">Portionen danach richten</button>
       </details>
       <button class="nutriLine" id="nutriLine" type="button" aria-haspopup="dialog" hidden></button>
@@ -293,7 +293,7 @@ layout: default
 <section class="sheet" id="recipeSheet" aria-label="Rezept-Menü" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Rezept</div>
+    <h2 class="sheetTitle">Rezept</h2>
     <button class="navIconBtn pressable" id="recipeSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
 
@@ -326,7 +326,7 @@ layout: default
 <section class="sheet" id="freezerSheet" aria-label="Kühltruhe" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Kühltruhe</div>
+    <h2 class="sheetTitle">Kühltruhe</h2>
     <button class="navIconBtn pressable" id="freezerSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
@@ -351,7 +351,7 @@ layout: default
 <section class="sheet" id="planSheet" aria-label="Planen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Wann gibt es das?</div>
+    <h2 class="sheetTitle">Wann gibt es das?</h2>
     <button class="navIconBtn pressable" id="planSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody planSheetBody">
@@ -418,7 +418,7 @@ layout: default
 <section class="sheet" id="twSheet" aria-label="Eigene Änderung" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Bei mir anders</div>
+    <h2 class="sheetTitle">Bei mir anders</h2>
     <button class="navIconBtn pressable" id="twSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody twBody">
@@ -436,7 +436,7 @@ layout: default
 <section class="sheet" id="adaptSheet" aria-label="Rezept anpassen" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Rezept anpassen</div>
+    <h2 class="sheetTitle">Rezept anpassen</h2>
     <button class="navIconBtn pressable" id="adaptSheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody adaptBody">
@@ -452,7 +452,7 @@ layout: default
 <section class="sheet myPhotoSheet" id="myPhotoSheet" aria-label="Dein Foto" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle" id="myPhotoDate">Dein Foto</div>
+    <h2 class="sheetTitle" id="myPhotoDate">Dein Foto</h2>
     <button class="navIconBtn pressable" id="myPhotoClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody">
@@ -466,7 +466,7 @@ layout: default
 <section class="sheet" id="pantrySheet" aria-label="Zur Einkaufsliste" aria-hidden="true">
   <div class="sheetGrab"></div>
   <div class="sheetHead">
-    <div class="sheetTitle">Was hast du schon da?</div>
+    <h2 class="sheetTitle">Was hast du schon da?</h2>
     <button class="navIconBtn pressable" id="pantrySheetClose" aria-label="Schließen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sheetBody pantrySheetBody">

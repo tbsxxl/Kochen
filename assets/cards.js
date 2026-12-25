@@ -7,7 +7,7 @@
   const SVG_ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ice"/></svg>';
 
   function metaLine(r){
-    return (r.time ? `<span class="metaItem"><span class="metaIcon" aria-hidden="true">${SVG_CLOCK}</span><span>${esc(r.time)}</span></span>` : "")
+    return (r.time ? `<span class="metaItem"><span class="metaIcon" aria-hidden="true">${SVG_CLOCK}</span><span>${esc(String(r.time).replace(/über Nacht (marinieren|einweichen)/, "über Nacht"))}</span></span>` : "")
       + (r.servings ? `<span class="metaItem"><span class="metaIcon" aria-hidden="true">${SVG_PEOPLE}</span><span>${esc(r.servings)}<span class="srOnly"> Portionen</span></span></span>` : "");
   }
 

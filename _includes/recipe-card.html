@@ -40,7 +40,7 @@
     <div class="rcBody">
       <h2 class="recipeTitle"{% if r.title_lang %} lang="{{ r.title_lang }}"{% endif %}>{{ r.title }}</h2>
       <div class="recipeMeta">
-        {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-egg"/></svg></span><span>{{ r.time }}</span></span>{% endif %}
+        {%- if r.time %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-egg"/></svg></span><span>{{ r.time | replace: "über Nacht marinieren", "über Nacht" | replace: "über Nacht einweichen", "über Nacht" }}</span></span>{% endif %}
         {%- if r.servings %}<span class="metaItem"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-people"/></svg></span><span>{{ r.servings }}<span class="srOnly"> Portionen</span></span></span>{% endif %}
         {%- if diet != "" %}<span class="metaItem metaDiet" data-diet="{{ diet }}"><span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-leaf"/></svg></span><span>{% if diet == "vegan" %}Vegan{% else %}Vegetarisch{% endif %}</span></span>{% endif %}<span class="metaRating" data-rating-badge data-recipe-id="{{ rid }}" hidden></span><span class="favBadge rcFavBadge metaFav" data-fav-badge data-recipe-id="{{ rid }}" aria-label="Favorit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
       </div>
