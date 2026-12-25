@@ -5046,3 +5046,22 @@ html:not(.skin):not(.retro) button.weekSum::after{content:"";width:7px;height:7p
 html:not(.skin):not(.retro) button.weekSum[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:3px}
 html:not(.skin):not(.retro) body{letter-spacing:0}
 html:not(.skin):not(.retro) :is(.h1,.homeGreetingTitle,.pageTitleBlock .h1,.h2,.homeSectionTitle,.catTileName){font-weight:600}
+
+/* ---------- 69. Blatt „Gericht hinzufügen“ (Dez. 2026, Besitzer: „mach alles“; nur Standard-Look) ----------
+   Getönte Flächen wärmer und leiser (Farbwelt nur als Hauch über Grau, sonst wird Bordeaux zu Rosé), Blattgrund im selben Hauch,
+   Umschalter flacher mit der Wahl in der Akzentfarbe, Schließen nur als Symbol, Suchfeld mit Haarlinie statt weißer Fläche,
+   weicher Auslauf unten, hinter dem Blatt keine graue Kante mehr. */
+html:not(.skin):not(.retro){--fill:rgba(118,118,128,.12);--fill:color-mix(in oklch, var(--leaf) 7%, rgba(118,118,128,.09))}
+html[data-theme="dark"]:not(.skin):not(.retro){--fill:rgba(118,118,128,.24);--fill:color-mix(in oklch, var(--leaf) 12%, rgba(118,118,128,.2))}
+html.highContrast:not(.skin):not(.retro),html:not(.skin):not(.retro) body.highContrast{--fill:rgba(118,118,128,.18)}
+html:not(.skin):not(.retro):not([data-theme="dark"]) #pickSheet{background:var(--surface);background:color-mix(in oklch, var(--leaf) 3%, var(--surface))}
+html:not(.skin):not(.retro) #pickSheet .pickMode .segBtn{min-height:36px;position:relative}
+html:not(.skin):not(.retro) #pickSheet .pickMode .segBtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html:not(.skin):not(.retro) #pickSheet .pickMode .segBtn.active{color:var(--leaf)}
+html:not(.skin):not(.retro) #pickClose{background:transparent;color:var(--sub)}
+html:not(.skin):not(.retro) #pickSheet .searchRow input{background:transparent;border:1px solid var(--line);box-shadow:none}
+html:not(.skin):not(.retro) #pickSheet .sheetBody{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);padding-bottom:28px}
+.pickEmpty{margin:8px 4px 4px;color:var(--sub);font-size:var(--fs14, .875rem);line-height:1.45}
+.pickAllBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:12px 0 4px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.pickAllN{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
+html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body{background-color:var(--field)}

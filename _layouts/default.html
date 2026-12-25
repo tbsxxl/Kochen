@@ -262,16 +262,14 @@
       });
     }
   </script>
+  <link rel="expect" href="#tabbar" blocking="render">
 </head>
 <body data-page="{{ page.url | slugify }}" class="{% if page.layout %}layout-{{ page.layout }}{% endif %}{% if page.grouped %} grouped{% endif %}{% if field_page %} fieldPage{% endif %}">
   {% include icon-sprite.html %}
 
-  <main class="container appMain" role="main">
-    {{ content }}
-  </main>
-
-  <!-- Bottom Tabbar -->
-<nav class="tabbar bottomRail" aria-label="Navigation">
+  <!-- Untere Tab-Leiste – steht im Dokument VOR dem Inhalt (Dez. 2026): lange Seiten wie die Rezeptliste zeigte der Browser
+       schon an, bevor die Leiste am Ende gelesen war; dann fehlte beim Seitenwechsel die Kapsel „tabpill“ und sie glitt nicht. -->
+<nav class="tabbar bottomRail" id="tabbar" aria-label="Navigation">
     <div class="tabbarInner container">
       <a class="tabItem" data-tab href="{{ '/' | relative_url }}">
         <span class="tabIcon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span><span class="tabLabel">Start</span>
@@ -294,6 +292,18 @@
       </button>
     </div>
   </nav>
+  <script>
+    // aktiven Tab sofort markieren (vor dem ersten Bild – sonst zeigte der Seitenwechsel die Kapsel ohne Hervorhebung); das Skript weiter
+    // unten setzt es noch einmal (und „Mehr“ für Unterseiten)
+    (function(){ var p = location.pathname.replace(/\/+$/, '') || '/';
+      document.querySelectorAll('#tabbar [data-tab]').forEach(function(a){ var h = new URL(a.getAttribute('href'), location.origin).pathname.replace(/\/+$/, '') || '/';
+        if (h === p || (h === '/rezeptindex' && /^\/rezepte\/[^/]+$/.test(p))){ a.classList.add('active'); a.setAttribute('aria-current', 'page'); } }); })();
+  </script>
+
+  <main class="container appMain" role="main">
+    {{ content }}
+  </main>
+
 
   <!-- Bottom Sheet: Mehr -->
   <div class="sheetOverlay" id="sheetOverlay"></div>

@@ -374,7 +374,13 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   und als Link (`.stdSayLink`), ohne Plan keine zweite Zeile „Vorschlag“ mit demselben Gericht (`#stdToday` versteckt); heutiger Tag im Wochenplan ohne
   Seitenbalken (nur „Heute“ grün); Wochensumme mit leisem Pfeil statt gepunkteter Unterstreichung; Fließtext ohne negative Laufweite; Überschriften 600;
   „Guten Appetit“ ohne Ausrufezeichen.
-- **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
+- **Blatt „Gericht hinzufügen“** (Dez. 2026, Besitzer: „mach alles“; Abschnitt 69): Reste/Kühltruhe ohne Suche = „Im Kühlschrank“/„In der Kühltruhe“, dann
+  „Zuletzt gekocht“ (14 Tage, „vor n Tagen gekocht“), alle Rezepte nur über „Alle Rezepte zeigen“ (`pickAll`); flacher Umschalter, Wahl in Akzentfarbe,
+  ✕ nur als Symbol, Suchfeld mit Haarlinie, weicher Auslauf unten; hinter offenen Blättern Feldfarbe statt grauer Kante (`html.sheetOpen`).
+  Getönte Flächen jetzt `color-mix(in oklch, var(--leaf) 7 %, rgba(118,118,128,.09))` (dunkel 12 %/.2) – sonst wurde Bordeaux rosa.
+- **Tab-Leiste steht im Dokument vor `<main>`** (`#tabbar`, + `<link rel="expect" href="#tabbar" blocking="render">`, aktiver Tab per Inline-Skript direkt
+  dahinter): auf langen Seiten (Rezeptliste) war sie beim ersten Bild noch nicht gelesen, die Kapsel „tabpill“ fehlte und glitt nicht zu „Rezepte“.
+- **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

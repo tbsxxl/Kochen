@@ -761,22 +761,37 @@
     const fridge = Object.entries(fr).map(([id, e])=> ({ r: byId.get(trimId(id)), n: Number(e?.portions) || 0, e })).filter((x)=> x.r && x.n > 0 && U.fridge.left(x.e) >= 0);
     return { freezer, fridge };
   }
+  // Reste/Kühltruhe (Dez. 2026, Besitzer: „mach alles“): ohne Suche zuerst, was da ist, dann „Zuletzt gekocht“ (14 Tage, „vor n Tagen“),
+  // alle Rezepte nur auf Wunsch (`pickAll`) – Reste kocht man nicht neu, die Kochzeit steht dort darum nicht dabei
+  let pickAll = false;
+  const agoText = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "heute gekocht" : d === 1 ? "gestern gekocht" : `vor ${d} Tagen gekocht`; };
+  function recentCooked(){
+    let st = {}; try{ st = JSON.parse(localStorage.getItem("kochbuch.stats") || "{}") || {}; }catch{}
+    return Object.entries(st).map(([id, e])=> ({ r: byId.get(trimId(id)), at: e && e.lastCooked }))
+      .filter((x)=> x.r && x.at && Date.now() - Date.parse(x.at) < 14 * DAY).sort((a, b)=> Date.parse(b.at) - Date.parse(a.at)).slice(0, 8);
+  }
   function renderPick(){
     const q = norm(search.value).trim();
     const hits = recipes.filter(r=> !q || q.split(/\s+/).every(w=> norm(`${r.title} ${r.category}`).includes(w)));
     const { freezer, fridge } = stock();
-    let top = "";
-    if(!q && pickMode !== "cook"){
-      const fzRows = pickMode === "freezer" ? freezer : [], frRows = pickMode === "rest" ? fridge : [];
-      if(fzRows.length) top += `<h3 class="pickGroup">In der Kühltruhe</h3>` + fzRows.map((x)=> pickRow(x.r, "freezer", portions(x.n))).join("");
-      if(frRows.length) top += `<h3 class="pickGroup">Im Kühlschrank</h3>` + frRows.map((x)=> pickRow(x.r, "rest", `${portions(x.n)} · ${U.fridge.label(x.e)}`)).join("");
-      if(top) top += `<h3 class="pickGroup">Alle Rezepte</h3>`;
+    if(q || pickMode === "cook"){
+      const kindNow = pickMode === "cook" ? "" : pickMode;
+      list.innerHTML = hits.map((r)=> pickRow(r, kindNow, pickMode === "cook" ? r.time : "")).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+      return;
     }
-    list.innerHTML = top + (hits.map((r)=> pickRow(r, "", r.time)).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`);
+    const kind = pickMode, have = kind === "freezer" ? freezer : fridge, seen = new Set(have.map((x)=> x.r.id));
+    let html = "";
+    if(have.length) html += `<h3 class="pickGroup">${kind === "freezer" ? "In der Kühltruhe" : "Im Kühlschrank"}</h3>` + have.map((x)=> pickRow(x.r, kind, kind === "freezer" ? portions(x.n) : `${portions(x.n)} · ${U.fridge.label(x.e)}`)).join("");
+    const rec = recentCooked().filter((x)=> !seen.has(x.r.id));
+    if(rec.length) html += `<h3 class="pickGroup">Zuletzt gekocht</h3>` + rec.map((x)=> pickRow(x.r, kind, agoText(x.at))).join("");
+    if(!html) html = `<p class="pickEmpty">${kind === "freezer" ? "In der Kühltruhe liegt gerade nichts." : "Im Kühlschrank liegt gerade nichts."} Oben suchen oder aus allen Rezepten wählen.</p>`;
+    if(pickAll) html += `<h3 class="pickGroup">Alle Rezepte</h3>` + recipes.map((r)=> pickRow(r, kind, "")).join("");
+    else html += `<button type="button" class="pickAllBtn pressable" data-all>Alle Rezepte zeigen <span class="pickAllN">${recipes.length}</span></button>`;
+    list.innerHTML = html;
   }
   $("#pickMode")?.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-mode]"); if(!b) return;
-    pickMode = b.dataset.mode;
+    pickMode = b.dataset.mode; pickAll = false;
     $("#pickMode").querySelectorAll("[data-mode]").forEach((x)=>{ const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
     renderPick();
   });
@@ -799,6 +814,7 @@
   overlay.addEventListener("click", closePicker);
   search.addEventListener("input", renderPick);
   list.addEventListener("click", (e)=>{
+    if(e.target.closest("[data-all]")){ pickAll = true; renderPick(); list.querySelector(".pickGroup:last-of-type")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
     const b = e.target.closest("[data-pick]"); if(!b || !pickDay) return;
     const r = byId.get(b.dataset.pick); if(!r) return;
     const kind = b.dataset.kind || pickMode;
