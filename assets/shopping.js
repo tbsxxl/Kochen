@@ -19,6 +19,12 @@
     const gone = before.filter((e)=> e && !keep.has(goneKey(e)));
     if(gone.length){ const g = goneGet(); gone.forEach((e)=> g.unshift({ e, t: Date.now() })); try{ localStorage.setItem(GONE_KEY, JSON.stringify(g.slice(0, 40))); }catch{} }
     try{ localStorage.setItem(key, JSON.stringify(v)); }catch{}
+    // D27: Menge, die man bei einem eigenen Artikel einträgt, für den nächsten Vorschlag merken
+    try{
+      const f = JSON.parse(localStorage.getItem("kochbuch.ui.shopfreq") || "{}") || {}; let ch = false;
+      (v || []).forEach((e)=>{ if(!e || !e.item || typeof e.qty !== "number" || !(e.qty > 0)) return; const k = secKey(e.item); if(f[k] && (!f[k].q || f[k].q[0] !== e.qty || f[k].q[1] !== (e.unit || ""))){ f[k].q = [e.qty, e.unit || ""]; ch = true; } });
+      if(ch) localStorage.setItem("kochbuch.ui.shopfreq", JSON.stringify(f));
+    }catch{}
   }
 
   // Supermarkt-Abteilungen in Laufreihenfolge. Zuordnung per Stichwort; die Prüfreihenfolge
@@ -224,7 +230,7 @@
   const PACKS = [
     [/kokosmilch/, 400, "ml", "Dose", "Dosen"], [/schlagsahne|sahne|crème fraîche|creme fraiche|schmand|saure sahne/, 200, null, "Becher", "Becher"],
     [/hack/, 400, "g", "Packung", "Packungen"], [/mozzarella|burrata/, 125, "g", "Kugel", "Kugeln"], [/mascarpone|ricotta/, 250, "g", "Becher", "Becher"],
-    [/frischkäse|feta|halloumi/, 200, "g", "Packung", "Packungen"], [/joghurt|quark/, 500, "g", "Becher", "Becher"], [/butter/, 250, "g", "Stück", "Stück"],
+    [/frischkäse|feta|halloumi/, 200, "g", "Packung", "Packungen"], [/joghurt|quark/, 500, "g", "Becher", "Becher"], [/butter(?!milch)/, 250, "g", "Stück", "Stück"],
     [/buttermilch/, 500, "ml", "Becher", "Becher"], [/milch/, 1000, "ml", "Packung", "Packungen"], [/passata|passierte tomaten/, 500, "g", "Flasche", "Flaschen"],
     [/tomaten.*(dose|gehackt|geschält)|stückige tomaten/, 400, "g", "Dose", "Dosen"], [/kichererbsen|kidneybohnen|bohnen/, 400, "g", "Dose", "Dosen"],
     [/speck|bacon|pancetta/, 125, "g", "Packung", "Packungen"], [/nudel|pasta|spaghetti|penne|rigatoni|paccheri|tagliatelle|linguine|fusilli/, 500, "g", "Packung", "Packungen"],
@@ -247,6 +253,20 @@
     else return;
     setList(l); render(); UI.haptic?.("light");
     UI.toast?.(`${e.item}: ${label}`, { label: "Rückgängig", run: ()=>{ const l2 = getList(), e2 = l2.find((x)=> x.item === e.item && !x.checked); if(e2){ e2.qty = before.qty; e2.unit = before.unit; setList(l2); render(); } } });
+  }
+  // D28 (Dez. 2026): was nach dem Kauf übrig bleibt (aufgerundete Stückzahl oder angebrochene Packung) → { qty, unit, text } oder null
+  function restOf(it){
+    const b = buyQty(it);
+    if(b !== null){ const r = Math.round((b - it.qty) * 100) / 100; if(r <= 0) return null; const t = U.roundSmart ? U.roundSmart(r) : String(r).replace(".", ","); return { qty: r, unit: it.unit || "", text: `${t}${it.unit ? " " + unitNumber(r, it.unit) : ""}` }; }
+    if(typeof it.qty !== "number" || !(it.qty > 0)) return null;
+    const u = U.normUnit(it.unit || "").toLowerCase(), amt = u === "g" || u === "ml" ? it.qty : u === "kg" || u === "l" ? it.qty * 1000 : null;
+    if(amt === null) return null;
+    const hit = PACKS.find(([re])=> re.test(String(it.item || "").toLowerCase())); if(!hit) return null;
+    const [, size, pu] = hit, bu = u === "kg" ? "g" : u === "l" ? "ml" : u;
+    if(pu && pu !== bu) return null;
+    const n = Math.ceil(amt / size - 0.1), r = Math.round(n * size - amt);
+    if(r < size * 0.15) return null;
+    return { qty: r, unit: pu || bu, text: `${r} ${pu || bu}` };
   }
   function packText(it){
     if(typeof it.qty !== "number" || !isFinite(it.qty) || it.qty <= 0) return "";
@@ -311,6 +331,10 @@
         if(l[it._i].spice && U?.spices) U.spices.toggle(l[it._i].item, now);   // gekauft → wieder im Gewürzschrank
         if(now) try{ U?.fresh?.bought(l[it._i].item); }catch{}   // frisch gekauft → „Bald verbrauchen“ (D37)
         if(now) seqAdd(sectionOf(l[it._i].item));   // Laden-Reihenfolge lernen (D41)
+        if(now && U?.pantry && !document.documentElement.classList.contains("shopMode")){   // D28: Rest gleich in den Vorrat (nicht im Einkaufsmodus – da stört es)
+          const rest = restOf(l[it._i]);
+          if(rest){ const name = U.shopName ? U.shopName(l[it._i].item) : l[it._i].item; UI.toast?.(`Übrig bleiben ca. ${rest.text} ${name}`, { label: "In den Vorrat", run: ()=>{ U.pantry.add(name, rest.qty, rest.unit); UI.toast?.(`${name} im Vorrat`); } }); }
+        }
         // Haken erst kurz an Ort und Stelle zeigen, dann rutscht der Eintrag nach „Erledigt“ (sonst springt er ohne Rückmeldung weg)
         const row = group.querySelector(`.uRow[data-id="${it._i}"]`);
         if(row && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -411,6 +435,12 @@
     }, true);
   }
 
+  // D29 (Dez. 2026): zwei Läden – Artikel, die man auf dem Markt kauft, merkt sich das Gerät (`kochbuch.ui.shopMarket`, Namen);
+  // sie stehen unter „Auf dem Markt“ am Ende der Liste und fehlen bei „Bei REWE bestellen“
+  const MARKET_KEY = "kochbuch.ui.shopMarket";
+  const marketSet = ()=>{ try{ return new Set(JSON.parse(localStorage.getItem(MARKET_KEY) || "[]")); }catch{ return new Set(); } };
+  const marketToggle = (name, on)=>{ const s = marketSet(), k = secKey(name); if(on) s.add(k); else s.delete(k); try{ localStorage.setItem(MARKET_KEY, JSON.stringify([...s].slice(-200))); }catch{} };
+
   // ---------- Bearbeiten: Menge, Abteilung, Löschen ----------
   const sheet = document.querySelector("#shopItemSheet");
   const overlay = document.querySelector("#shopItemOverlay");
@@ -440,6 +470,13 @@
       });
       secBox.appendChild(b);
     });
+    const mBox = document.querySelector("#shopItemShop");
+    if(mBox){
+      const onM = marketSet().has(secKey(it.item));
+      mBox.innerHTML = ["Supermarkt", "Markt"].map((n, i)=> `<button type="button" class="filterChip${(i === 1) === onM ? " active" : ""}" aria-pressed="${(i === 1) === onM}" data-market="${i}">${n}</button>`).join("");
+      mBox.onclick = (ev)=>{ const b = ev.target.closest("[data-market]"); if(!b || !editing) return; marketToggle(editing.item, b.dataset.market === "1");
+        mBox.querySelectorAll("[data-market]").forEach((x)=>{ const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", String(on)); }); UI.haptic?.("light"); };
+    }
     renderItemFrom(it);
     overlay.classList.add("open"); sheet.classList.add("open"); sheet.setAttribute("aria-hidden", "false");
     document.body.classList.add("noScroll");
@@ -512,7 +549,8 @@
   function reweOpen(){
     if(!rSheet) return;
     // Reihenfolge wie in der Liste: nach Abteilung, darin alphabetisch
-    rQueue = getList().map((it, i)=>({ ...it, _i: i })).filter(it=>!it.checked)
+    const mk = marketSet();
+    rQueue = getList().map((it, i)=>({ ...it, _i: i })).filter(it=>!it.checked && !mk.has(secKey(it.item)))
       .sort((a,b)=> SECTIONS.indexOf(sectionOf(a.item)) - SECTIONS.indexOf(sectionOf(b.item)) || String(a.item).localeCompare(String(b.item), "de"));
     rPos = 0;
     if(!rQueue.length) return;
@@ -684,12 +722,14 @@
       return;
     }
     const bySection = new Map(shopOrder().map(s=>[s, []]));
-    open.forEach(it=> bySection.get(sectionOf(it.item)).push(it));
+    const mk = marketSet(), market = open.filter((it)=> mk.has(secKey(it.item)));
+    open.filter((it)=> !mk.has(secKey(it.item))).forEach(it=> bySection.get(sectionOf(it.item)).push(it));
     bySection.forEach((items, sec)=>{
       if(!items.length) return;
       items.sort((a,b)=>String(a.item).localeCompare(String(b.item), "de"));
       renderGroup(sec, items);
     });
+    if(market.length){ market.sort((a, b)=> String(a.item).localeCompare(String(b.item), "de")); renderGroup("Auf dem Markt", market, "shopSectionMarket"); }
     if(done.length) renderGroup("Erledigt", done, "shopSectionDone");
     renderGone();
   }
@@ -743,14 +783,24 @@
     list = list.slice(0, 8);
     suggestEl.innerHTML = "";
     suggestEl.hidden = !list.length;
-    list.forEach(([, label])=>{
+    // D27 (Dez. 2026): mit Mengenvorschlag – zuletzt selbst eingetragene Menge, sonst eine Packung (PACKS)
+    const fmt = (n)=> String(n).replace(".", ",");
+    list.forEach(([k, label])=>{
+      const q = suggestQty(f[k], label);
       const b = document.createElement("button");
       b.type = "button"; b.className = "filterChip shopSuggestChip"; b.textContent = label;
-      b.addEventListener("click", ()=>{ addItem(label); });
+      if(q){ const s = document.createElement("span"); s.className = "shopSuggestQ"; s.textContent = ` ${fmt(q[0])}${q[1] ? " " + q[1] : ""}`; b.appendChild(s); }
+      b.addEventListener("click", ()=>{ addItem(label, q); });
       suggestEl.appendChild(b);
     });
   }
-  function addItem(text){
+  function suggestQty(fe, label){
+    if(fe && Array.isArray(fe.q) && fe.q[0] > 0) return fe.q;
+    const hit = PACKS.find(([re])=> re.test(String(label).toLowerCase()));
+    if(!hit) return null;
+    return hit[2] === "ml" && hit[1] >= 1000 ? [hit[1] / 1000, "l"] : hit[2] === "g" && hit[1] >= 1000 ? [hit[1] / 1000, "kg"] : hit[2] ? [hit[1], hit[2]] : [1, hit[3]];
+  }
+  function addItem(text, q){
     const t = (typeof text === "string" ? text : (addInput?.value || "")).trim();
     if(!t) return;
     // Mehrere auf einmal (Dez. 2026, 50er-Liste Nr. 16): „Milch, Eier, Brot“ oder je Zeile – Komma vor einer Ziffer bleibt („1,5 kg Mehl“)
@@ -759,7 +809,7 @@
     const l = getList();
     // Steht es im Gewürzschrank, ist es offenbar alle: aus dem Schrank nehmen; beim Abhaken (gekauft) kommt es zurück (`spice`)
     const fromCab = U?.spices?.has(t);
-    l.unshift({ item: t, qty: null, unit: "", checked:false, ...(fromCab ? { spice: true } : {}) });
+    l.unshift({ item: t, qty: q ? q[0] : null, unit: q ? q[1] : "", checked:false, ...(fromCab ? { spice: true } : {}) });
     setList(l);
     if(fromCab){
       U.spices.toggle(t, false);
@@ -772,6 +822,13 @@
     UI.haptic?.("light");
     addInput.focus();
   }
+
+  // D31: Adresse für den Siri-Kurzbefehl
+  (function(){
+    const u = document.getElementById("siriUrl"), b = document.getElementById("siriCopy"); if(!u || !b) return;
+    const link = `${location.origin}/shopping/?add=`; u.textContent = link;
+    b.addEventListener("click", async ()=>{ try{ await navigator.clipboard.writeText(link); UI.toast?.("Adresse kopiert"); }catch{ const r = document.createRange(); r.selectNodeContents(u); const s = getSelection(); s.removeAllRanges(); s.addRange(r); UI.toast?.("Adresse markiert – jetzt kopieren"); } });
+  })();
 
   // Langer Druck auf den Tab „Liste“ (H79): Eingabefeld gleich bereit
   const focusAdd = ()=>{ const i = document.getElementById("addShopItem"); if(!i) return; i.scrollIntoView({ block: "center" }); i.focus(); };

@@ -907,7 +907,17 @@
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) queueBadge(); });
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintBadge, { once: true }); else paintBadge();
 
-  window.KOCHBUCH_UTILS = { normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, fuzzy, collections, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
+  // D24 (Dez. 2026): Essenszeit je Tag – Sa/So mit eigener Zeit (`kochbuch.ui.eatTimeWe`, leer = wie unter der Woche)
+  const EAT = "kochbuch.ui.eatTime", EAT_WE = "kochbuch.ui.eatTimeWe";
+  const isWe = (d)=>{ const w = (d instanceof Date ? d : new Date(d || Date.now())).getDay(); return w === 0 || w === 6; };
+  const readT = (k)=>{ try{ const v = JSON.parse(localStorage.getItem(k) || "null"); return /^\d{2}:\d{2}$/.test(v) ? v : ""; }catch{ return ""; } };
+  const eatTime = (d)=> (isWe(d) && readT(EAT_WE)) || readT(EAT) || "19:00";
+  eatTime.weekend = ()=> readT(EAT_WE);
+  eatTime.set = (v, d)=>{ try{ localStorage.setItem(d && isWe(d) ? EAT_WE : EAT, JSON.stringify(v)); }catch{} };
+  eatTime.setWeekend = (v)=>{ try{ v ? localStorage.setItem(EAT_WE, JSON.stringify(v)) : localStorage.removeItem(EAT_WE); }catch{} };
+  eatTime.isWeekend = isWe;
+
+  window.KOCHBUCH_UTILS = { eatTime, normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, fuzzy, collections, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)

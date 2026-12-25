@@ -345,6 +345,13 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   eigene Notiz oben (`#cookNoteBox`, ✕ je Sitzung), Knopf „Schritt vorlesen“ (`#cookSpeak`), Herdstufe hinter Hitzeangaben („(Stufe 5–6)“, `.ckHeat`),
   Timer „Schritt 4 · Nudeln kochen · 8 Min“ (`stepTimerLabel()`, „Schritt n ·“ bleibt vorn – daran erkennt der Kochmodus seinen Timer), nach 2 Min ohne
   Berühren abgedunkelt (`.ckDim`); „Gut zu wissen“ bei scharfen Rezepten „Für Kinder milder“.
+- **Planen & Einkaufen** (D23–D31): freie Tage im Wochenplan leiser (`.isFree`); lange drücken und loslassen ohne Ziehen = Menü „Verschieben auf …“
+  (`moveMenu()`/`moveEntry()` in plan.js, mit Rückgängig); **Essenszeit am Wochenende** (`U.eatTime(datum)`, `kochbuch.ui.eatTimeWe` – wird gesetzt,
+  wenn man auf der Rezeptseite für einen Sa/So eine Zeit wählt, „Wie unter der Woche“ löscht sie; Worker `eatOf(set, tag)` mit `eatWe` aus
+  `POST /api/reminders`); Wochenplan schlägt Kühlschrank-Reste für den nächsten freien Tag vor (in `#freezerSuggest`, `data-kind="fridge"`, nur solange
+  gut); Einkaufsliste: Vorschläge mit Menge (zuletzt eingetragene `shopfreq[k].q`, sonst eine Packung aus `PACKS`), beim Abhaken „Übrig bleiben ca. …“ →
+  „In den Vorrat“ (`restOf()`, nicht im Einkaufsmodus), Laden „Supermarkt · Markt“ im Artikel-Blatt (`kochbuch.ui.shopMarket`, Gruppe „Auf dem Markt“,
+  nicht bei REWE), Anleitung „Per Siri auf die Liste“ (`#siriBox`); Kochmodus: verwendete Zutat aus Vorrat/Gewürzschrank → „War die letzte“ (`lastOne()`).
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload

@@ -19,7 +19,7 @@
   // Zeitplan eines Gerichts für einen Tag (gleiche Regeln wie start-plan.js)
   function times(r, day){
     const tp = U.timeParts(r.time); if(!tp.active && !tp.wait) return null;
-    const [h, m] = String(read("kochbuch.ui.eatTime", "19:00")).split(":").map(Number);
+    const [h, m] = String(U.eatTime ? U.eatTime(day) : read("kochbuch.ui.eatTime", "19:00")).split(":").map(Number);
     const eat = new Date(day); eat.setHours(h || 19, m || 0, 0, 0);
     const after = tp.waitLabel === "kühlen";
     const start = new Date(eat - (tp.active + (after ? tp.wait : 0)) * 60000);
@@ -53,7 +53,7 @@
     }
     // B9 (Dez. 2026): Gericht aus der Kühltruhe heute → tagsüber an das Auftauen erinnern
     const pl = U.plan.get(), entries = (d)=> (pl[U.plan.key(d)] || []).filter((x)=> x && byId.has(x.id));
-    const [eh, em] = String(read("kochbuch.ui.eatTime", "19:00")).split(":").map(Number);
+    const [eh, em] = String(U.eatTime ? U.eatTime(now) : read("kochbuch.ui.eatTime", "19:00")).split(":").map(Number);
     const eatToday = new Date(now); eatToday.setHours(eh || 19, em || 0, 0, 0);
     if(!html){
       const fz = entries(now).find((x)=> x.freezer);

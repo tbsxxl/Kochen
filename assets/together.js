@@ -48,7 +48,7 @@
   }
 
   function eatTime(){
-    const v = read(EAT, "19:00"); const [h, m] = (/^\d{2}:\d{2}$/.test(v) ? v : "19:00").split(":").map(Number);
+    const v = window.KOCHBUCH_UTILS?.eatTime ? window.KOCHBUCH_UTILS.eatTime(new Date()) : read(EAT, "19:00"); const [h, m] = (/^\d{2}:\d{2}$/.test(v) ? v : "19:00").split(":").map(Number);
     const d = new Date(); d.setHours(h, m, 0, 0); return d;
   }
 

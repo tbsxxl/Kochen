@@ -11,8 +11,9 @@
   if(!tp.active && !tp.wait) return;
 
   const KEY = "kochbuch.ui.eatTime";
-  const getEat = ()=>{ try{ const v = JSON.parse(localStorage.getItem(KEY) || "null"); return /^\d{2}:\d{2}$/.test(v) ? v : "19:00"; }catch{ return "19:00"; } };
-  const setEat = (v)=>{ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch{} };
+  // D24: am Wochenende eigene Zeit (`kochbuch.ui.eatTimeWe`), sobald sie einmal für einen Sa/So eingestellt wird
+  const getEat = ()=> U.eatTime ? U.eatTime(eatDay().date) : (()=>{ try{ const v = JSON.parse(localStorage.getItem(KEY) || "null"); return /^\d{2}:\d{2}$/.test(v) ? v : "19:00"; }catch{ return "19:00"; } })();
+  const setEat = (v)=>{ if(U.eatTime) U.eatTime.set(v, eatDay().date); else try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch{} };
   const pad = (n)=> String(n).padStart(2, "0");
   const hm = (d)=> `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const sameDay = (a, b)=> a.toDateString() === b.toDateString();
@@ -81,9 +82,10 @@
       <summary class="spSum">${CLOCK}<span class="spSent">${esc(cap(first.what))} ${esc(day(first))}um <b class="num">${esc(hm(first.at))}</b><span class="spEatTxt"> · Essen ${dayLabel(eat) === "heute" ? "" : esc(dayLabel(eat)) + " "}um ${esc(getEat())}</span></span>${CHEV}</summary>
       <div class="spBody">
         <div class="spHead">
-          <label class="spLbl" for="spEat">Essen ${esc(dayLabel(eat))} um</label>
+          <label class="spLbl" for="spEat">Essen ${esc(dayLabel(eat))} um${U.eatTime && U.eatTime.isWeekend(eat) ? ' <span class="spWe">(gilt fürs Wochenende)</span>' : ""}</label>
           <input class="spEat" id="spEat" type="time" value="${getEat()}" step="300">
         </div>
+        ${U.eatTime && U.eatTime.isWeekend(eat) && U.eatTime.weekend() ? `<button type="button" class="spWeReset">Wie unter der Woche (${esc(U.eatTime(new Date(2026, 0, 7)))})</button>` : ""}
         ${out.length > 1 ? `<ol class="spList">${out.map((x)=> `<li class="${x.main ? "spMain" : ""}"><span class="spTime num">${esc(day(x) + hm(x.at))}</span><span class="spWhat">${esc(x.what)}</span></li>`).join("")}</ol>` : ""}
         <button class="spCal pressable" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M12 14v4M10 16h4"/></svg><span>In den Kalender</span></button>
       </div>
@@ -91,6 +93,7 @@
     const box = host.querySelector(".spBox");
     box.addEventListener("toggle", ()=>{ try{ localStorage.setItem(OPEN, box.open ? "1" : "0"); }catch{} });
     const inp = host.querySelector(".spEat");
+    host.querySelector(".spWeReset")?.addEventListener("click", ()=>{ U.eatTime.setWeekend(""); render(); host.querySelector(".spEat")?.focus(); });
     inp.addEventListener("change", ()=>{ if(/^\d{2}:\d{2}$/.test(inp.value)){ setEat(inp.value); render(); host.querySelector(".spEat")?.focus(); } });
     host.querySelector(".spCal").addEventListener("click", calendar);
   }

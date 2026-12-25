@@ -607,12 +607,20 @@ function timeParts(str){
   });
   return out;
 }
+// D24 (Dez. 2026): eigene Essenszeit fürs Wochenende (`eatWe`, Sa/So), sonst `eat`
+function eatOf(set, day){
+  const wd = new Date(day + "T12:00:00Z").getUTCDay();
+  return (wd === 0 || wd === 6) && /^\d{2}:\d{2}$/.test(String(set.eatWe || "")) ? set.eatWe : (set.eat || "19:00");
+}
+const eatMinOf = (set, day) => { const [h, m] = eatOf(set, day).split(":").map(Number); return h * 60 + m; };
 async function reminderSettings(request, env){
   const s = await requireSession(request, env);
   const b = await readJson(request, 1000);
   const cur = (await env.KV.get(`remind:${s.uid}`, "json")) || {};
   if(typeof b.on === "boolean") cur.off = !b.on;
   if(/^\d{2}:\d{2}$/.test(String(b.eat || ""))) cur.eat = b.eat;
+  if(b.eatWe === null || b.eatWe === "") delete cur.eatWe;
+  else if(/^\d{2}:\d{2}$/.test(String(b.eatWe || ""))) cur.eatWe = b.eatWe;
   // Kochmodus über mehrere Tage (Dez. 2026): pausiertes Rezept → Erinnerung zur Startzeit von Teil 2 (planReminders)
   if(b.cook === null) delete cur.cook;
   else if(b.cook && typeof b.cook === "object"){
@@ -654,7 +662,6 @@ async function icalFeed(request, env, url){
   const plan = (planEntry && planEntry.v) || {};
   const recipes = env.ASSETS ? await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({})) : {};
   const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
-  const [eh, em] = String(set.eat || "19:00").split(":").map(Number), eatMin = eh * 60 + em;
   const now = Date.now(), from = dayKey(now - 14 * 86400000), to = dayKey(now + 28 * 86400000), stamp = icsTime(now);
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tobis Kochbuch//Wochenplan//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "X-WR-CALNAME:Wochenplan", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
@@ -662,11 +669,11 @@ async function icalFeed(request, env, url){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from || day > to) continue;
     (plan[day] || []).forEach((e, i) => {
       const r = e && recipes[e.id]; if(!r) return;
-      const eat = berlinMs(day, eatMin), active = e.leftover || e.freezer ? 15 : Math.min(240, timeParts(r.z).active || 45);
+      const eat = berlinMs(day, eatMinOf(set, day)), active = e.leftover || e.freezer ? 15 : Math.min(240, timeParts(r.z).active || 45);
       const note = e.freezer ? "aus der Kühltruhe" : e.leftover ? "Reste" : (r.z || "");
       lines.push("BEGIN:VEVENT", `UID:${day}-${i}-${String(e.id).replace(/[^a-z0-9]/gi, "")}@kochbuch`, `DTSTAMP:${stamp}`,
         `DTSTART:${icsTime(eat - active * 60000)}`, `DTEND:${icsTime(eat)}`, icsFold(`SUMMARY:${icsEsc(r.t)}`),
-        icsFold(`DESCRIPTION:${icsEsc([note, `Essen um ${set.eat || "19:00"}`].filter(Boolean).join(" · "))}`), icsFold(`URL:${url.origin}${e.id}`), "TRANSP:TRANSPARENT", "END:VEVENT");
+        icsFold(`DESCRIPTION:${icsEsc([note, `Essen um ${eatOf(set, day)}`].filter(Boolean).join(" · "))}`), icsFold(`URL:${url.origin}${e.id}`), "TRANSP:TRANSPARENT", "END:VEVENT");
     });
   }
   lines.push("END:VCALENDAR");
@@ -724,12 +731,11 @@ async function planReminders(env, now = Date.now()){
     const hh = await household(env, user);
     const planEntry = hh ? await env.KV.get(sharedKey(hh.id, "kochbuch.plan"), "json") : ((await env.KV.get(`sync:${uid}`, "json")) || {})["kochbuch.plan"];
     const plan = (planEntry && planEntry.v) || {};
-    const [eh, em] = String(set.eat || "19:00").split(":").map(Number), eatMin = eh * 60 + em;
     const due = [];   // { key, at, title, body, url }
     for(const day of [today, tomorrow]){
       for(const e of (plan[day] || [])){
         const r = e && recipes[e.id]; if(!r) continue;
-        const eat = berlinMs(day, eatMin), url = e.id;
+        const eat = berlinMs(day, eatMinOf(set, day)), url = e.id;
         if(e.freezer){
           due.push({ key: `${day}:${e.id}:thaw`, at: berlinMs(dayKey(eat - 86400000), 20 * 60), title: `Morgen: ${r.t}`,
             body: "Aus der Kühltruhe – jetzt zum Auftauen in den Kühlschrank legen.", url });
@@ -740,13 +746,13 @@ async function planReminders(env, now = Date.now()){
         const kuehlen = tp.label === "kühlen";
         const start = eat - (tp.active + (kuehlen ? tp.wait : 0)) * 60000;
         due.push({ key: `${day}:${e.id}:start`, at: start - 30 * 60000, title: `In 30 Min anfangen: ${r.t}`,
-          body: `Essen um ${set.eat || "19:00"}${day === today ? "" : " (morgen)"}`, url: `${url}?kochen=1` });
+          body: `Essen um ${eatOf(set, day)}${day === today ? "" : " (morgen)"}`, url: `${url}?kochen=1` });
         if(tp.wait && !kuehlen){
           let at = start - tp.wait * 60000;
           const h = +berlinParts(at).hour;
           if(h >= 22 || h < 7) at = berlinMs(dayKey(h >= 22 ? at : at - 86400000), 21 * 60);   // nachts → Vorabend 21:00
           due.push({ key: `${day}:${e.id}:wait`, at, title: `${tp.label === "marinieren" ? "Jetzt marinieren" : tp.label === "Teig ansetzen" ? "Jetzt den Teig ansetzen" : "Vorlauf beginnen"}: ${r.t}`,
-            body: day === today ? `Für heute, Essen um ${set.eat || "19:00"}` : `Für morgen, Essen um ${set.eat || "19:00"}`, url });
+            body: day === today ? `Für heute, Essen um ${eatOf(set, day)}` : `Für morgen, Essen um ${eatOf(set, day)}`, url });
         }
       }
     }

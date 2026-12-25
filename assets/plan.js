@@ -107,7 +107,7 @@
           <button type="button" class="planRemove" data-act="remove" aria-label="${esc(r.title)} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>`;
       }).join("");
-      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}" data-drop="${k}">
+      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}${entries.length ? "" : " isFree"}" data-drop="${k}">
         <div class="planDayHead">
           <div><span class="planDayWd">${k === todayKey ? "Heute" : WD[d.getDay()]}</span> <span class="planDayNum">${d.getDate()}. ${MON[d.getMonth()]}</span></div>
           <button type="button" class="planAdd pressable" data-add="${k}" aria-label="Gericht für ${WD[d.getDay()]} hinzufügen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Gericht</button>
@@ -204,7 +204,12 @@
       ghost.remove(); row.classList.remove("isDragging"); document.body.classList.remove("planDragging"); over?.classList.remove("isDrop");
       justDragged = true; setTimeout(()=> justDragged = false, 50);
       const from = row.dataset.day, to = over?.dataset.drop, id = row.dataset.id;
+      // D25 (Dez. 2026): lange gedrückt und losgelassen, ohne zu ziehen → Menü „Verschieben auf …“
+      if(commit && moved < 14 && (!to || to === from)){ moveMenu(row, from, id); return; }
       if(!commit || !to || to === from) return;
+      moveEntry(from, to, id);
+    }
+    function moveEntry(from, to, id){
       const plan = U.plan.get(), src = plan[from] || [], e = src.find((x)=> x.id === id); if(!e) return;
       plan[from] = src.filter((x)=> x !== e);
       plan[to] = Array.isArray(plan[to]) ? plan[to] : [];
@@ -212,16 +217,33 @@
       U.plan.set(plan); render();
       try{ UI.haptic?.("success"); }catch{}
       const d = new Date(to + "T12:00:00");
-      UI.toast?.(`Verschoben auf ${to === todayKey ? "heute" : WD[d.getDay()]}`);
+      UI.toast?.(`Verschoben auf ${to === todayKey ? "heute" : WD[d.getDay()]}`, { label: "Rückgängig", run: ()=> moveEntry(to, from, id) });
     }
+    function moveMenu(row, from, id){
+      document.querySelector(".planMoveMenu")?.remove();
+      const m = document.createElement("div"); m.className = "planMoveMenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Verschieben auf");
+      const base = new Date(); base.setHours(12, 0, 0, 0);
+      const days = []; for(let i = 0; i < 8; i++){ const d = new Date(base.getTime() + i * DAY), k = U.plan.key(d); if(k !== from) days.push([k, i === 0 ? "Heute" : i === 1 ? "Morgen" : `${WD[d.getDay()]} ${d.getDate()}.`]); }
+      m.innerHTML = `<p class="planMoveHead">Verschieben auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-to="${k}">${t}</button>`).join("");
+      document.body.appendChild(m);
+      const r = row.getBoundingClientRect(), h = m.offsetHeight;
+      m.style.top = `${Math.max(12, Math.min(innerHeight - h - 100, r.bottom + 6))}px`;
+      const close = ()=>{ m.remove(); document.removeEventListener("pointerdown", out, true); document.removeEventListener("keydown", esc2, true); row.querySelector(".planEntryLink")?.focus(); };
+      const out = (e)=>{ if(!m.contains(e.target)) close(); };
+      const esc2 = (e)=>{ if(e.key === "Escape"){ e.preventDefault(); close(); } };
+      setTimeout(()=>{ document.addEventListener("pointerdown", out, true); document.addEventListener("keydown", esc2, true); }, 0);
+      m.addEventListener("click", (e)=>{ const b = e.target.closest("[data-to]"); if(!b) return; close(); moveEntry(from, b.dataset.to, id); });
+      m.querySelector("button")?.focus();
+    }
+    let moved = 0;
     wrap.addEventListener("pointerdown", (e)=>{
       const row = e.target.closest(".planEntry"); if(!row || e.target.closest("button") || e.button > 0) return;
-      sx = e.clientX; sy = e.clientY;
+      sx = e.clientX; sy = e.clientY; moved = 0;
       hold = setTimeout(()=>{ hold = null; begin(row, sx, sy); }, 350);
     });
     window.addEventListener("pointermove", (e)=>{
       if(hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){ clearTimeout(hold); hold = null; }
-      if(drag){ e.preventDefault(); move(e.clientX, e.clientY); }
+      if(drag){ e.preventDefault(); moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy)); move(e.clientX, e.clientY); }
     }, { passive: false });
     window.addEventListener("pointerup", ()=> end(true));
     window.addEventListener("pointercancel", ()=> end(false));
@@ -242,13 +264,29 @@
     const items = Object.entries(fz).map(([id, e])=> ({ id: trimId(id), e, r: byId.get(trimId(id)) }))
       .filter((x)=> x.r && Number(x.e?.portions) > 0 && !plannedIds.has(x.r.id))
       .sort((a, b)=> String(a.e.added || "").localeCompare(String(b.e.added || ""))).slice(0, 3);
-    box.hidden = !items.length; if(!items.length){ list.innerHTML = ""; return; }
+    // D26 (Dez. 2026): Reste aus dem Kühlschrank zuerst – für den nächsten freien Tag, solange sie noch gut sind
+    const fr = U.fridge ? Object.entries(U.fridge.get()).map(([id, e])=> ({ id: trimId(id), e, r: byId.get(trimId(id)) }))
+      .filter((x)=> x.r && Number(x.e?.portions) > 0 && !plannedIds.has(x.r.id) && U.fridge.left(x.e) >= 0)
+      .sort((a, b)=> U.fridge.left(a.e) - U.fridge.left(b.e)).slice(0, 2) : [];
+    const title = $("#fsTitle"); if(title) title.textContent = fr.length && items.length ? "Reste und Kühltruhe" : fr.length ? "Reste im Kühlschrank" : "Aus der Kühltruhe";
+    box.hidden = !items.length && !fr.length; if(box.hidden){ list.innerHTML = ""; return; }
+    const frRows = fr.map(({ r, e })=>{
+      let d = null; for(let i = 0; i <= U.fridge.left(e) && !d; i++){ const x = new Date(Date.now() + i * DAY); if(!(plan[U.plan.key(x)] || []).length) d = x; }
+      if(!d) return "";
+      const k = U.plan.key(d), lb = k === todayKey ? "Heute" : k === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : "Für " + ["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()];
+      return `<div class="fsRow">
+      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"} im Kühlschrank · ${esc(U.fridge.label(e))}</span></span>
+      <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-kind="fridge" data-day="${k}" data-portions="${Number(e.portions)}">${lb}</button>
+    </div>`;
+    }).join("");
+    if(!items.length){ list.innerHTML = frRows; return; }
     let free = null;
     for(let i = 0; i < 14 && !free; i++){ const d = new Date(Date.now() + i * DAY); if(!(plan[U.plan.key(d)] || []).length) free = d; }
     free = free || new Date(Date.now() + DAY);
     const fk = U.plan.key(free), label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
     const since = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "seit heute" : d < 14 ? `seit ${d} Tag${d === 1 ? "" : "en"}` : d < 60 ? `seit ${Math.round(d / 7)} Wochen` : `seit ${Math.round(d / 30)} Monaten`; };
-    list.innerHTML = items.map(({ r, e })=> `<div class="fsRow">
+    list.innerHTML = frRows + items.map(({ r, e })=> `<div class="fsRow">
       ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
       <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}${(U.freezer.soon ? U.freezer.soon(r, e.added) : U.freezer.days(e.added) >= 90) ? " · bald essen" : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-day="${fk}" data-portions="${Number(e.portions)}">${label === "Heute" || label === "Morgen" ? label : "Für " + label}</button>
@@ -258,10 +296,11 @@
     const b = e.target.closest("[data-fs]"); if(!b) return;
     const plan = U.plan.get(), k = b.dataset.day, r = byId.get(b.dataset.fs); if(!r) return;
     plan[k] = Array.isArray(plan[k]) ? plan[k] : [];
-    if(!plan[k].some((x)=> x.id === r.id)) plan[k].push({ id: r.id, servings: Math.min(Number(b.dataset.portions) || 1, Number(r.servings) || 2), leftover: true, freezer: true });
+    const fridgeKind = b.dataset.kind === "fridge";
+    if(!plan[k].some((x)=> x.id === r.id)) plan[k].push(Object.assign({ id: r.id, servings: Math.min(Number(b.dataset.portions) || 1, Number(r.servings) || 2), leftover: true }, fridgeKind ? {} : { freezer: true }));
     U.plan.set(plan); render();
     const d = new Date(k + "T12:00:00");
-    UI.toast?.(`${r.title} für ${k === todayKey ? "heute" : WD[d.getDay()]} eingeplant – denk ans Auftauen`);
+    UI.toast?.(`${r.title} für ${k === todayKey ? "heute" : WD[d.getDay()]} eingeplant${fridgeKind ? "" : " – denk ans Auftauen"}`);
     try{ UI.haptic?.("success"); }catch{}
   });
   // Wünsche (Dez. 2026): „Hätte ich gern“ auf der Rezeptseite (kochbuch.wishes, im Haushalt geteilt); ungeplante hier mit „Für Mi“
@@ -658,8 +697,6 @@
   // zur Essenszeit. Teilen-Menü (iPhone: „Zum Kalender hinzufügen“), sonst Download. Das Abo unter Konto bleibt der Weg für laufende Änderungen.
   $("#weekIcs")?.addEventListener("click", ()=>{
     const plan = U.plan.get(), z = (d)=> d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    let eat = "19:00"; try{ eat = JSON.parse(localStorage.getItem("kochbuch.ui.eatTime") || '"19:00"') || "19:00"; }catch{}
-    const [eh, em] = String(eat).split(":").map(Number);
     const esc = (t)=> String(t).replace(/[\\;,]/g, (c)=> "\\" + c).replace(/\n/g, "\\n");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tobis Kochbuch//DE", "CALSCALE:GREGORIAN"];
     let n = 0;
@@ -667,7 +704,7 @@
       const k = U.plan.key(d); if(k < todayKey) return;
       (plan[k] || []).forEach((e, i)=>{
         const r = byId.get(e.id); if(!r) return;
-        const end = new Date(d); end.setHours(eh || 19, em || 0, 0, 0);
+        const [eh, em] = U.eatTime(d).split(":").map(Number); const end = new Date(d); end.setHours(eh || 19, em || 0, 0, 0);
         const tp = U.timeParts(r.time || ""), act = e.leftover ? 15 : Math.max(15, tp.active || 30);
         const start = new Date(end.getTime() - act * 60000);
         const ev = (s, t, title, alarm)=>{ n++; lines.push("BEGIN:VEVENT", `UID:${k}-${i}-${n}-${r.id.replace(/\W+/g, "")}@kochbuch`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(t)}`,
