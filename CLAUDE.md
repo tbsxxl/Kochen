@@ -370,6 +370,10 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   subs/nutrition vorab (VERSION v206); **ganzes Kochbuch als PDF**: `/kochbuch-druck/` (kochbuch-druck.html, Druck-Layout, nicht verlinkt) →
   `node tools/cookbook-pdf.js` → `assets/pdf/kochbuch.pdf` (Fotos als kleine JPEGs, ~3 MB, Seitenzahlen, Lesezeichen), pdfs.yml erneuert es nach
   Rezeptänderungen, Datensicherung „Ganzes Kochbuch“ verlinkt es.
+- **unslop-Durchsicht** (Dez. 2026, Besitzer: alle 7 Funde; Abschnitt 68 in `styles.css`, nur Standard-Look): Gerichtsname im Tagessatz nie getrennt
+  und als Link (`.stdSayLink`), ohne Plan keine zweite Zeile „Vorschlag“ mit demselben Gericht (`#stdToday` versteckt); heutiger Tag im Wochenplan ohne
+  Seitenbalken (nur „Heute“ grün); Wochensumme mit leisem Pfeil statt gepunkteter Unterstreichung; Fließtext ohne negative Laufweite; Überschriften 600;
+  „Guten Appetit“ ohne Ausrufezeichen.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look = `color-mix(in oklch, var(--leaf) 11 %/20 % dunkel, transparent)` statt Grau.
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
@@ -742,7 +746,7 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
   anfangen um …“ auf der Rezeptseite (`start-plan.js`, `timeParts()` in utils.js, .ics), Vorratscheck vor „Zur Liste“ (`#pantrySheet`,
   `kochbuch.ui.pantry`), Mengen als Brüche (`roundSmart()`, leere Menge ≠ 0), Kurzbefehle im Manifest, Tageszeit-Zeile auf der Startseite
   (`home-day.js`, `#stdDay`, „Wie war …?“), Wochenplan per langem Druck ziehen (`plan.js`), Fotofarbe unter dem Rezeptfoto (nur Farbton,
-  `--photo`), Abschluss „Guten Appetit!“ mit Sternen im Kochmodus (`#cookDone`), Sprachsteuerung im Kochmodus (`#cookVoice`).
+  `--photo`), Abschluss „Guten Appetit“ mit Sternen im Kochmodus (`#cookDone`), Sprachsteuerung im Kochmodus (`#cookVoice`).
   Verwendete Zutaten im Kochmodus antippen = durchstreichen (Schritt-Liste und Zutaten-Reiter teilen den Stand, `kochbuch.ui.ingUsed`, 12 Std,
   nach „Fertig“ geleert; `toggleUsed()`/`paintUsed()` in recipe.js, Zeilen tragen `data-used-idx`). Zutaten ohne Menge zeigen „nach Bedarf“.
 - **Dez. 2026, Wunsch des Besitzers (4–7 der zweiten Ideenliste):** Fotos der geplanten Gerichte (heute + 7 Tage) offline – utils.js meldet
