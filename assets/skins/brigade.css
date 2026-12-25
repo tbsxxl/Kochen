@@ -304,3 +304,8 @@ html.skin-brigade{--fontHead:"Skin Pass", sans-serif;--headWeight:800;--headCase
 html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact{transform:translate3d(-50%,-12px,0) !important}
 html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact.show{transform:translate3d(-50%,0,0) !important}
 @media (prefers-reduced-motion:reduce){ html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact{transform:translate3d(-50%,0,0) !important} }
+/* Sechste Fassung (Dez. 2026, Besitzer: „Serien-Skins sehen billig aus – mit Blender hochwertiger“): der 3D-Pass bekommt oben eine eigene,
+   unverschleierte Bühne (brigade-3d.js richtet die Kamera per View-Offset darauf aus); die Karte beginnt darunter auf ruhigem Grund. */
+html.skin-brigade .bgToday{margin-top:calc(min(46svh, 400px) + 1.2rem)}
+html.skin-brigade .bgHero .cxShade{background:linear-gradient(rgba(236,238,239,.92) 0, rgba(236,238,239,.86) 200px, rgba(236,238,239,.4) 250px, rgba(236,238,239,0) 285px, rgba(236,238,239,0) calc(240px + min(46svh, 400px) - 40px), #ECEEEF calc(240px + min(46svh, 400px) + 10px), #ECEEEF 100%) !important}
+html.skin-brigade:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(236,238,239,.35), rgba(236,238,239,.55) 60%, #ECEEEF 100%) !important}

@@ -117,7 +117,8 @@ export function create(canvas, opts){
   new GLTFLoader().load(new URL("./models/nordwall.glb", import.meta.url).href, (g)=>{
     if(disposed) return;
     const byName = (n)=> g.scene.getObjectByName(n);
-    const skin = (o)=>{ o.traverse((c)=>{ if(c.isMesh){ c.castShadow = true; c.receiveShadow = true; const n = c.material && c.material.name; if(M[n]) c.material = M[n]; } }); return o; };
+    // Klon in eine eigene Gruppe: die Quantisierung steckt Größe/Versatz in die Transformation des Teils – nur die Gruppe wird bewegt
+    const skin = (o)=>{ o.traverse((c)=>{ if(c.isMesh){ c.castShadow = true; c.receiveShadow = true; const n = c.material && c.material.name; if(M[n]) c.material = M[n]; } }); const w = new THREE.Group(); w.add(o); return w; };
     towers.forEach((o, i)=>{
       const src = byName(o.kind); if(!src) return;
       o.body.clear(); o.body.add(skin(src.clone(true)));
