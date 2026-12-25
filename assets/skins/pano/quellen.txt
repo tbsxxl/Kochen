@@ -1,0 +1,12 @@
+Fotopanoramen und 3D-Modelle der Serien-Köpfe – alle von Poly Haven (https://polyhaven.com), Lizenz CC0 (gemeinfrei, keine Nennung nötig;
+wir nennen sie trotzdem). Vorbereitet mit tools/pano.sh (Ausschnitt + Farbstimmung) bzw. tools/ph-model.sh (Texturen verkleinert, WebP, quantisiert).
+
+Panoramen (Tonemapped JPG, 8192 × 4096):
+- akte.jpg, akte-rund.jpg ............ „Seal Point Lighthouse“ – https://polyhaven.com/a/seal_point_lighthouse (kalt und dunkel gefärbt)
+- zauberschule.jpg, -rund.jpg ......... „Historic Cloister Passage“ – https://polyhaven.com/a/historic_cloister_passage (zur Nacht gefärbt)
+- insel.jpg, insel-rund.jpg ........... „Ivy Beach Sunrise“ – https://polyhaven.com/a/ivy_beach_sunrise (etwas wärmer)
+
+Modelle (assets/skins/models/ph-*.glb):
+- ph-suitcase.glb ..................... „Vintage Suitcase“ – https://polyhaven.com/a/vintage_suitcase
+- ph-crate.glb ........................ „Old Military Crate“ – https://polyhaven.com/a/old_military_crate
+- ph-machete.glb ...................... „Machete“ – https://polyhaven.com/a/machete

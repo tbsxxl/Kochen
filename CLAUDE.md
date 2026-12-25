@@ -750,15 +750,18 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Zwei Städte, fünfte Fassung (Dez. 2026, Richtung A „Oben und unten“, `docs/skins/zweistaedte-a.md`, letzter Block in `zweistaedte.css`):**
     `#14110E`, oben Gold Josefin gesperrt + Garamond kursiv, unten Permanent Marker Pink/Türkis; Startseite `.zwPage` (oben Gericht, unten
     Kategorien); 3D-Szene unter dunklem Schleier; keine Art-déco-Ecken/Sechsecke mehr; Kochmodus dunkel, Weiter Pink.
-    **Die Insel, sechste Fassung (Dez. 2026, Blender):** Strand-Szene auf eigener Bühne statt unter 80–90 % Dunkel (`.isToday` rückt nach unten,
-    View-Offset); Modelle aus `tools/blender/insel.py` (Rumpf mit Fensterreihe, Tür, Streifen und gezackter Abrisskante, Tragfläche, Triebwerk mit Fan,
-    Palmen mit Ringstamm und gefiederten Wedeln, Koffer, Luke mit Handrad; 233 KB). Ein Lichtstrahl aus der Luke sah wie ein Bildfehler aus – weggelassen.
+    **Fotoechte Köpfe (Dez. 2026, siebte Fassung, Besitzer: „sehen alle noch so Fake aus – so realistisch wie möglich“):** Akte, Zauberschule, Insel
+    zeigen echte 360°-Fotos von Poly Haven (CC0, `assets/skins/pano/quellen.txt`), offline zugeschnitten und gefärbt mit `tools/pano.sh` (scharfer Ausschnitt
+    `<skin>.jpg` ~0,4–0,7 MB + ganze Kugel klein `<skin>-rund.jpg`). Gemeinsamer Baustein `assets/skins/cx-pano.js`: `pano()` (Ausschnitt als Kugelstück,
+    Richtung wie three.js-Equirect), `aim()` (Kamera steht im Ursprung und dreht nur – keine Parallaxe-Fehler), `stage()` (Bühne wie bisher), `ground()`/
+    `models()` für echte Modelle auf dem Fotoboden (`env: true` = Licht aus dem Foto). Echte Scans mit Foto-Texturen (`tools/ph-model.sh`: 512er-WebP,
+    quantisiert) als `models/ph-*.glb`. CSP: `connect-src 'self' blob:` (GLTFLoader holt eingebettete Texturen per fetch). Insel = Strand mit Dschungel-
+    Landzunge bei Sonnenaufgang + zwei Koffer, Militärkiste, Machete mit Schatten; Akte = Felsküste mit Leuchtturm, kalt gefärbt + kreisendes Leuchtfeuer
+    (zwei gekreuzte weiche Fächer), Regen, Wetterleuchten (Foto hellt auf); Zauberschule = gotischer Kreuzgang bei Nacht + 64 schwebende Kerzen.
+    Brigade, Nordwall, Zwei Städte, Jahr 3000 haben noch die Blender-Fassung. Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
     **Die Insel, fünfte Fassung (Dez. 2026, Richtung F2 „Funkspruch“ + Countdown aus C2, `docs/skins/insel-f2.md`, letzter Block in `insel.css`):**
     `#07100C`, Funk-Grau in Stufen, Share Tech Mono versal; Name des Tagesgerichts mit schwächer werdenden Echos (aria-hidden); alles mit Zeit in
     Bernstein `#FFB547` (Startseite `.isRadio`: Kochdauer als riesiger VT323-Countdown, `clock()` in `insel.js`); Kochmodus dunkel, Weiter Bernstein.
-    **Akte, sechste Fassung (Dez. 2026, Blender):** Insel im Sturm auf eigener Bühne (`.akToday` rückt nach unten), mehr Mondlicht; Leuchtturm
-    (Mauerwerk in Schichten, Galerie mit Geländer, Laternenhaus mit Sprossen, Kuppel), Anstalt (Backstein-Langbau, Fensterstürze, Mittelturm, Giebelflügel,
-    Schornsteine) und Zaunfelder aus `tools/blender/akte.py` (290 KB); der Abtast-Effekt `scan()` liegt auch auf den neuen Materialien.
     **Akte = Shutter-Island-Welt (nicht Akte X!), fünfte Fassung (Dez. 2026, Richtung D „Lichtkegel“, `docs/skins/akte-d.md`, letzter Block in `akte.css`):**
     Sturmnacht `#0F151B`, Graublau `#7E8C99` + Leuchtgelb `#F3E9C6`, Jost; Startseite `.akBeam` mit treppenartig eingerückten Zeilen wie ein
     streichender Leuchtturmstrahl; 3D-Insel im Sturm unter dunklem Schleier; keine Mappen/Sofortbilder/Stempel mehr; Kochmodus Weiter hell.

@@ -74,7 +74,7 @@ export function create(canvas, opts){
   const cars = []; for(let i = 0; i < 4; i++){ const c = new THREE.Group(); scene.add(c); cars.push({ c, rx: 3.5 + i * 1.2, rz: 2 + i * .7, y: 2.6 + i * .5, sp: (i % 2 ? -1 : 1) * (.00012 + i * .00002), ph: r() * TAU }); }
 
   let disposed = false;
-  new GLTFLoader().load(new URL("./models/jahr3000.glb", import.meta.url).href, (gl)=>{
+  new GLTFLoader().load(new URL("./models/jahr3000.glb", import.meta.url).href, (gl)=>{ setTimeout(()=> opts?.redraw?.(), 0);
     if(disposed) return;
     const get = (n)=> gl.scene.getObjectByName(n);
     // Klon in eine eigene Gruppe (Quantisierung steckt Größe/Versatz in die Transformation des Teils)

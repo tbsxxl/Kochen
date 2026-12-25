@@ -27,7 +27,9 @@
     wrap.appendChild(cv);
     import(`/assets/skins/${scene}-3d.js?v=${api.ver}`).then((mod)=>{
       if(!cv.isConnected) return;
-      const three = mod.create(cv, Object.assign({ recipes: api.recipes() }, extra || {})); api.add(()=> three.dispose());
+      // redraw: Szenen melden nachgeladene Fotos/Modelle – bei „Bewegung reduzieren“ wird sonst nur einmal (vor dem Laden) gezeichnet
+      let lp = null;
+      const three = mod.create(cv, Object.assign({ recipes: api.recipes(), redraw: ()=> lp && lp.redraw() }, extra || {})); api.add(()=> three.dispose());
       // Regler (Dez. 2026, 100er-Liste B19): echte Bilder/s messen; unter 40 → Auflösung 1× (jedes zweite Bild zeichnen regelt
       // api.loop() in skins.js für alle Skins). Schont ältere iPhones und den Stromsparmodus.
       let maxDpr = Math.min(extra && extra.compact ? 1.25 : 2, devicePixelRatio || 1), frames = 0, sum = 0, level = 0;
@@ -40,7 +42,7 @@
         if(fps < 40 && maxDpr > 1){ maxDpr = 1; fit(); }
         level = 2;                                                 // einmal entscheiden, dann nicht weiter messen
       };
-      const lp = api.loop(cv, (t, dt)=>{
+      lp = api.loop(cv, (t, dt)=>{
         govern(dt);
         const r = el.getBoundingClientRect();
         three.render(t, dt || 16, api.reduce(), { scroll: Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))), px: (api.ptr.x / innerWidth - .5) * 2, py: (api.ptr.y / innerHeight - .5) * 2, near: performance.now() - api.ptr.t < 3000 });

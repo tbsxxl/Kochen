@@ -109,7 +109,7 @@ export function create(canvas, opts){
   const potPos = new THREE.Vector3(-.5, 0, -.32);
 
   let disposed = false;
-  new GLTFLoader().load(new URL("./models/brigade.glb", import.meta.url).href, (gl)=>{
+  new GLTFLoader().load(new URL("./models/brigade.glb", import.meta.url).href, (gl)=>{ setTimeout(()=> opts?.redraw?.(), 0);
     if(disposed) return;
     const get = (n)=> gl.scene.getObjectByName(n);
     // Klon in eine eigene Gruppe: die Quantisierung steckt Größe/Versatz in die Transformation des Teils – nur die Gruppe wird bewegt

@@ -14,7 +14,7 @@ module KochbuchCsp
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' blob:", # blob: = Texturen in .glb-Modellen (GLTFLoader liest sie per fetch)
     "frame-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
