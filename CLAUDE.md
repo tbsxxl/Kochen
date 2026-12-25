@@ -764,7 +764,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Jahr 3000, siebte Fassung (Besitzer: „ist Futurama – muss nach der Serie aussehen“):** Cartoon statt Foto: `MeshToonMaterial` mit 3 harten
     Stufen (`steps`), Konturen aus eigenem Schritt (Szene in ein Ziel mit Tiefentextur, Shader `ink`: Kanten aus Tiefe = Umriss, aus Helligkeit = Knicke),
     knallblauer Himmel, Comic-Wolken, Skyline aus 46 Türmen (Kuppel/Kugel/Scheibe/Antenne/Ring) hinter den Blender-Bauten. Keine Figuren/Logos/Schriften.
-    **Zwei Städte:** ein Malfilter über einem Foto wurde vom Besitzer abgelehnt („nicht einfach Farbfilter drüber“) – wird als eigene 3D-Szene gebaut. `redraw` (cx-hero.js → `opts.redraw`): nach dem Laden von Fotos/Modellen
+    **Zwei Städte, siebte Fassung (Besitzer: „ist Arcane – nicht einfach ein Farbfilter drüber“; ein Malfilter über einem Foto wurde abgelehnt):**
+    eigene Szene ohne Foto/Modelldatei, Blick aus der Unterstadt nach oben: Häuserschlucht aus gestapelten Bauten (Fenster warm/dunkel, Balkone, Fallrohre,
+    Dächer), Rohre und durchhängende Kabel über der Gasse, Neonschilder ohne Schrift (Ring/Balken/Raute, Pink/Türkis/Orange, manche flackern), Laternen,
+    türkiser Dunst, oben goldene Stadt (Türme Creme/Gold mit Kuppel/Spitze, Bogenbrücke, Lichtstrahlen), Kristall in Messingringen, Staub. Malstil im
+    Material: `painted()` erzeugt Pinselstrich-Texturen je Farbe. Scrollen hebt den Blick. Schleier nur oben/unten (letzter Block in `zweistaedte.css`). `redraw` (cx-hero.js → `opts.redraw`): nach dem Laden von Fotos/Modellen
     neu zeichnen, sonst bleibt die Szene bei „Bewegung reduzieren“ leer. Vorschaubilder: `WAIT=16000 node tools/skin-previews.js …`.
     Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
     **Die Insel, fünfte Fassung (Dez. 2026, Richtung F2 „Funkspruch“ + Countdown aus C2, `docs/skins/insel-f2.md`, letzter Block in `insel.css`):**
