@@ -8,6 +8,9 @@
   const addBtn = document.querySelector("#addShopBtn");
   const key = "kochbuch.shopping";
 
+  const REG_KEY = "kochbuch.ui.shopRegular";
+  function regGet(){ try{ const v = JSON.parse(localStorage.getItem(REG_KEY) || "[]"); return Array.isArray(v) ? v.filter((x)=> x && x.item) : []; }catch{ return []; } }
+  function regSet(v){ try{ localStorage.setItem(REG_KEY, JSON.stringify(v.slice(0, 40))); }catch{} }
   function getList(){ try{ return JSON.parse(localStorage.getItem(key) || "[]"); }catch{ return []; } }
   // Verlauf (Dez. 2026, D46): was aus der Liste verschwindet (gelöscht, „Erledigte löschen“, „Alles löschen“), merkt sich das Gerät 24 Std
   // (`kochbuch.ui.shopGone`, höchstens 40) – unter „Zuletzt entfernt“ lässt es sich zurückholen, auch wenn der „Rückgängig“-Hinweis weg ist.
@@ -284,7 +287,7 @@
   function subText(it){
     const from = hideFrom ? "" : (it.from || "");
     const pack = packText(it);
-    return [from, buyQty(it) !== null ? `${qtyText(it)} gebraucht` : "", pack].filter(Boolean).join(" · ");
+    return [it.note || "", from, buyQty(it) !== null ? `${qtyText(it)} gebraucht` : "", pack].filter(Boolean).join(" · ");
   }
 
   // Ungefährer Preis: Tabelle und Rechnung in utils.js (`KOCHBUCH_UTILS.price`), hier mit aufgerundeten Mengen (man kauft ganze Packungen)
@@ -302,7 +305,8 @@
     return `${it.qtyLabel || ""} ${unit}`.trim();
   }
 
-  let hideFrom = false;  // stammen alle offenen Artikel aus einem Rezept, steht es einmal oben statt in jeder Zeile
+  let hideFrom = false;
+  let shopOld = { n: 0, on: true };  // stammen alle offenen Artikel aus einem Rezept, steht es einmal oben statt in jeder Zeile
   function renderGroup(title, items, extraClass){
     const wrap = document.createElement("section");
     wrap.className = "shopSection" + (extraClass ? " " + extraClass : "");
@@ -311,6 +315,19 @@
     head.innerHTML = `<span></span><span class="shopSectionCount"></span>`;
     head.firstChild.textContent = title;
     head.lastChild.textContent = String(items.length);
+    // 50er-Liste 3 Nr. 34: zweimal auf die Abteilung tippen = alles darin abhaken (mit Rückgängig)
+    if(!extraClass || extraClass === "shopSectionMarket"){
+      let at = 0;
+      head.addEventListener("click", ()=>{
+        const now = Date.now(); if(now - at > 350){ at = now; return; } at = 0;
+        const l = getList(), before = JSON.parse(JSON.stringify(l)); let n = 0;
+        items.forEach((it)=>{ const e = l[it._i]; if(e && !e.checked){ e.checked = true; e.doneAt = now; n++; try{ U?.fresh?.bought(e.item); }catch{} } });
+        if(!n) return;
+        setList(l); UI.haptic?.("success"); render();
+        UI.toast?.(`${n} ${n === 1 ? "Artikel" : "Artikel"} in „${title}“ abgehakt`, { label: "Rückgängig", run: ()=>{ setList(before); render(); } });
+      });
+      head.title = "Zweimal tippen: alles abhaken";
+    }
     const group = document.createElement("div");
     group.className = "listGroup compactList";
     wrap.appendChild(head);
@@ -327,6 +344,7 @@
         const l = getList();
         if(!l[it._i]) return;
         l[it._i].checked = now;
+        if(now) l[it._i].doneAt = Date.now(); else delete l[it._i].doneAt;   // 50er-Liste 3 Nr. 35
         setList(l);
         if(l[it._i].spice && U?.spices) U.spices.toggle(l[it._i].item, now);   // gekauft → wieder im Gewürzschrank
         if(now) try{ U?.fresh?.bought(l[it._i].item); }catch{}   // frisch gekauft → „Bald verbrauchen“ (D37)
@@ -452,6 +470,10 @@
     editing = it;
     document.querySelector("#shopItemTitle").textContent = it.item;
     qtyIn.value = qtyText(it);
+    const nIn = document.querySelector("#shopItemName"), noteIn = document.querySelector("#shopItemNote"), wk = document.querySelector("#shopItemWeekly");
+    if(nIn) nIn.value = it.item;
+    if(noteIn) noteIn.value = it.note || "";
+    if(wk){ const on = regGet().some((x)=> secKey(x.item) === secKey(it.item)); wk.checked = on; }
     const rl = document.querySelector("#shopItemRewe");
     if(rl) rl.href = reweUrl(it.item);
     const cur = sectionOf(it.item);
@@ -522,11 +544,20 @@
     if(save){
       const l = getList();
       const e = l[editing._i];
-      if(e && e.item === editing.item && qtyIn.value.trim() !== qtyText(editing)){
-        const p = parseQty(qtyIn.value);
-        e.qty = p.qty; e.unit = p.unit;
-        if(p.qtyLabel) e.qtyLabel = p.qtyLabel; else delete e.qtyLabel;
-        setList(l);
+      if(e && e.item === editing.item){
+        let ch = false;
+        if(qtyIn.value.trim() !== qtyText(editing)){
+          const p = parseQty(qtyIn.value);
+          e.qty = p.qty; e.unit = p.unit;
+          if(p.qtyLabel) e.qtyLabel = p.qtyLabel; else delete e.qtyLabel;
+          ch = true;
+        }
+        // 50er-Liste 3 Nr. 31/33: umbenennen und Notiz („Bio“, „die große Packung“)
+        const nv = (document.querySelector("#shopItemName")?.value || "").trim().slice(0, 80);
+        if(nv && nv !== e.item){ e.item = nv; ch = true; }
+        const tv = (document.querySelector("#shopItemNote")?.value || "").trim().slice(0, 80);
+        if(tv !== (e.note || "")){ if(tv) e.note = tv; else delete e.note; ch = true; }
+        if(ch) setList(l);
       }
     }
     editing = null;
@@ -534,6 +565,24 @@
     document.body.classList.remove("noScroll");
     render();
   }
+  // 50er-Liste 3 Nr. 32: Menge mit − / + (Schritt passend zur Einheit)
+  document.querySelector("#shopItemQtyRow")?.addEventListener("click", (ev)=>{
+    const b = ev.target.closest("[data-qstep]"); if(!b || !editing) return;
+    const p = parseQty(qtyIn.value), dir = Number(b.dataset.qstep);
+    const unit = U.normUnit(p.unit || ""), q = typeof p.qty === "number" && isFinite(p.qty) ? p.qty : 0;
+    const step = /^(g|ml)$/.test(unit) ? (q >= 500 ? 100 : 50) : /^(kg|l)$/.test(unit) ? .5 : 1;
+    const nq = Math.max(0, Math.round((q + dir * step) * 100) / 100);
+    qtyIn.value = nq ? qtyText({ qty: nq, unit: p.unit || "" }) : "";
+    UI.haptic?.("light"); UI.roll?.(qtyIn, dir);
+  });
+  // Nr. 37: „Jede Woche“ – Stammartikel (`kochbuch.ui.shopRegular`, nur Gerät) kommen montags (bzw. beim ersten Öffnen der Woche) auf die Liste
+  document.querySelector("#shopItemWeekly")?.addEventListener("change", (ev)=>{
+    if(!editing) return;
+    const r = regGet().filter((x)=> secKey(x.item) !== secKey(editing.item));
+    if(ev.target.checked) r.push({ item: editing.item, qty: typeof editing.qty === "number" ? editing.qty : null, unit: editing.unit || "" });
+    regSet(r); UI.haptic?.("light");
+    UI.toast?.(ev.target.checked ? `${editing.item} kommt jeden Montag auf die Liste` : `${editing.item} nicht mehr jede Woche`);
+  });
   overlay?.addEventListener("click", ()=> closeItemSheet(true));
   document.querySelector("#shopItemDone")?.addEventListener("click", ()=> closeItemSheet(true));
   qtyIn?.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); closeItemSheet(true); } });
@@ -705,8 +754,18 @@
       renderGone();
       return;
     }
-    const open = list.filter(it=>!it.checked);
-    const done = list.filter(it=>it.checked);
+    // 50er-Liste 3 Nr. 36: ab 20 Artikeln ein Filterfeld über der Liste
+    const fBox = document.querySelector("#shopFilterRow"), fIn = document.querySelector("#shopFilter");
+    if(fBox){ fBox.hidden = list.length < 20; if(fBox.hidden && fIn) fIn.value = ""; }
+    const fq = fIn && !fBox.hidden ? fIn.value.trim() : "";
+    const pass = (it)=>{ if(!fq) return true; const hay = `${it.item} ${it.note || ""}`; return U.fuzzy ? U.fuzzy.match(fq, U.fuzzy.fold(hay)) : hay.toLowerCase().includes(fq.toLowerCase()); };
+    const open = list.filter(it=>!it.checked && pass(it));
+    // Nr. 35: Erledigtes, das älter als 24 Std ist, ausblenden (Schalter `kochbuch.ui.shopHideOld`, Standard an)
+    const hideOld = (()=>{ try{ return localStorage.getItem("kochbuch.ui.shopHideOld") !== "0"; }catch{ return true; } })();
+    const doneAll = list.filter(it=>it.checked && pass(it));
+    const old = doneAll.filter((it)=> it.doneAt && Date.now() - it.doneAt > 24 * 3600e3);
+    const done = hideOld ? doneAll.filter((it)=> !old.includes(it)) : doneAll;
+    shopOld = { n: old.length, on: hideOld };
     // Nach Rezept ordnen (Dez. 2026, D44): Umschalter erscheint ab zwei Rezepten; Artikel aus mehreren Rezepten unter „Für mehrere Rezepte“
     const recipesN = new Set(open.flatMap((it)=> String(it.from || "").split(", ").filter(Boolean))).size;
     const byRecipe = recipesN > 1 && (()=>{ try{ return localStorage.getItem(GROUP_KEY) === "recipe"; }catch{ return false; } })();
@@ -719,6 +778,7 @@
       order.forEach((g)=>{ const items = groups.get(g); items.sort((a, b)=> shopOrder().indexOf(sectionOf(a.item)) - shopOrder().indexOf(sectionOf(b.item)) || String(a.item).localeCompare(String(b.item), "de")); hideFrom = g !== "Für mehrere Rezepte"; renderGroup(g, items); });
       hideFrom = false;
       if(done.length) renderGroup("Erledigt", done, "shopSectionDone");
+      oldToggle();
       return;
     }
     const bySection = new Map(shopOrder().map(s=>[s, []]));
@@ -731,7 +791,16 @@
     });
     if(market.length){ market.sort((a, b)=> String(a.item).localeCompare(String(b.item), "de")); renderGroup("Auf dem Markt", market, "shopSectionMarket"); }
     if(done.length) renderGroup("Erledigt", done, "shopSectionDone");
+    oldToggle();
+    if(fq && !open.length && !done.length) listEl.insertAdjacentHTML("beforeend", `<p class="sub shopNoHit">Nichts passt zu „${esc(fIn.value.trim())}“.</p>`);
     renderGone();
+  }
+  function oldToggle(){
+    if(!shopOld.n) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "shopOldBtn pressable";
+    b.textContent = shopOld.on ? `${shopOld.n} ${shopOld.n === 1 ? "älterer erledigter Artikel" : "ältere erledigte Artikel"} ausgeblendet · zeigen` : "Erledigtes älter als 24 Std ausblenden";
+    b.addEventListener("click", ()=>{ try{ localStorage.setItem("kochbuch.ui.shopHideOld", shopOld.on ? "0" : "1"); }catch{} render(); });
+    listEl.appendChild(b);
   }
   function renderGone(){
     let box = document.querySelector("#shopGone");
@@ -921,12 +990,28 @@
   addInput?.addEventListener("input", renderSuggest);
   addInput?.addEventListener("keydown", (ev)=>{ if(ev.key==="Enter") addItem(); });
 
-  window.KOCHBUCH_SHOP = { sectionOf, autoSection };
+  window.KOCHBUCH_SHOP = { sectionOf, autoSection, SECTIONS };
   // Ältere Einträge („Knoblauch, gehackt“ neben „Knoblauch, in Scheiben“) einmal zusammenführen
   if(U?.compactShopping){
     const before = getList(), after = U.compactShopping(before);
     if(JSON.stringify(before) !== JSON.stringify(after)) setList(after.sort((a,b)=>String(a.item).localeCompare(String(b.item),"de")));
   }
+  // Nr. 37: Stammartikel einmal je Woche (ab Montag) ergänzen, was nicht schon offen auf der Liste steht
+  (function(){
+    const r = regGet(); if(!r.length) return;
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const wk = d.toISOString().slice(0, 10);
+    let last = ""; try{ last = localStorage.getItem("kochbuch.ui.shopRegularWeek") || ""; }catch{}
+    if(last === wk) return;
+    try{ localStorage.setItem("kochbuch.ui.shopRegularWeek", wk); }catch{}
+    const l = getList(), have = new Set(l.filter((e)=> e && !e.checked).map((e)=> secKey(e.item)));
+    const add = r.filter((x)=> !have.has(secKey(x.item)));
+    if(!add.length) return;
+    add.forEach((x)=> l.unshift({ item: x.item, qty: x.qty, unit: x.unit || "", checked: false, from: "Jede Woche" }));
+    setList(l);
+    setTimeout(()=> UI.toast?.(`${add.length} ${add.length === 1 ? "Stammartikel" : "Stammartikel"} für diese Woche ergänzt`), 600);
+  })();
+  document.querySelector("#shopFilter")?.addEventListener("input", ()=> render());
   render();
   renderSuggest();
 

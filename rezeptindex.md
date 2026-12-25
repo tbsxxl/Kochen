@@ -40,6 +40,7 @@ field_include: recipe-search.html
       <button class="filterChip" type="button" data-quick="protein" aria-pressed="false">Viel Eiweiß</button>
       <button class="filterChip" type="button" data-quick="mild" aria-pressed="false">Mild</button>
       <button class="filterChip" type="button" data-quick="never" aria-pressed="false">Nie gekocht</button>
+      <button class="filterChip" type="button" data-quick="vorrat" aria-pressed="false" hidden>Aus dem Vorrat</button>
       <button class="filterChip avoidChip" id="avoidBtn" type="button" aria-haspopup="dialog" aria-controls="avoidSheet"><span id="avoidLabel">Ohne …</span></button>
     </div>
     <div class="sortMenuWrap">
@@ -198,6 +199,7 @@ field_include: recipe-search.html
   quickBtns.forEach(b=> b.addEventListener('click', ()=>{
     const k = b.dataset.quick;
     if(k === 'protein' && !priceMap){ loadPrices().then(()=> b.click()); return; }   // Nährwerte erst laden
+    if(k === 'vorrat' && !vorratSet){ loadVorrat().then(()=> b.click()); return; }
     quick.has(k) ? quick.delete(k) : quick.add(k);
     b.classList.toggle('active', quick.has(k));
     b.setAttribute('aria-pressed', String(quick.has(k)));
@@ -207,6 +209,24 @@ field_include: recipe-search.html
   const resetBtn = document.querySelector('#resetFilters');
 
   function getStats(){ try{ return JSON.parse(localStorage.getItem('kochbuch.stats')||'{}'); }catch{ return {}; } }
+  // 50er-Liste 3 Nr. 38: „Aus dem Vorrat“ – mindestens 60 % der Zutaten (ohne Salz, Pfeffer, Öl, Wasser) stehen im Vorrat oder im Gewürzschrank
+  let vorratSet = null;
+  const BASIC_ING = /^(salz|pfeffer|öl|wasser|olivenöl|pflanzenöl|rapsöl|sonnenblumenöl|zucker)$/;
+  function loadVorrat(){
+    const U2 = window.KOCHBUCH_UTILS; if(!U2 || !U2.pantry) return Promise.resolve();
+    return fetch('/assets/recipes-min.json').then((r)=> r.json()).then((all)=>{
+      const pan = U2.pantry.get(), key = (n)=> U2.nameKey(U2.shopName(n));
+      vorratSet = new Set(Object.entries(all).filter(([, r])=>{
+        const names = (r.i || []).filter(Boolean).filter((n)=> !BASIC_ING.test(key(n)));
+        if(names.length < 3) return false;
+        const have = names.filter((n)=> pan[key(n)] || (U2.spices && U2.spices.has(n))).length;
+        return have / names.length >= .6;
+      }).map(([id])=> id));
+    }).catch(()=>{ vorratSet = new Set(); });
+  }
+  // Kapsel nur, wenn überhaupt etwas im Vorrat steht
+  (function(){ const ch = document.querySelector('[data-quick="vorrat"]'); const go = ()=>{ const U2 = window.KOCHBUCH_UTILS; if(ch && U2 && U2.pantry) ch.hidden = !Object.keys(U2.pantry.get()).length; };
+    if(window.KOCHBUCH_UTILS) go(); else document.addEventListener('DOMContentLoaded', go); })();
 
   // (steht vor apply(), weil apply() schon beim Laden läuft)
   const ALLERGENS = ['Gluten', 'Milch', 'Ei', 'Schalenfrüchte', 'Erdnüsse', 'Soja', 'Sesam', 'Sellerie', 'Senf', 'Fisch', 'Krebstiere', 'Weichtiere', 'Sulfite', 'Lupinen'];
@@ -272,7 +292,7 @@ field_include: recipe-search.html
         return FZ.match(t, c._fz.f, c._fz.w);
       });
       const flags = ' ' + (c.getAttribute('data-flags') || '') + ' ';
-      const qOk = (k)=> k === 'protein' ? ((factMap || {})[id] || {}).protein >= PROTEIN_MIN : k === 'never' ? !Number((stats[id] || {}).cookedCount || 0)
+      const qOk = (k)=> k === 'protein' ? ((factMap || {})[id] || {}).protein >= PROTEIN_MIN : k === 'vorrat' ? !!(vorratSet && vorratSet.has(id)) : k === 'never' ? !Number((stats[id] || {}).cookedCount || 0)
         : k === 'new' ? flags.includes(' neu ') : k === 'fav' ? !!(stats[id] && stats[id].favorite) : flags.includes(' ' + k + ' ');
       const failed = [];
       quick.forEach((k)=>{ if(!qOk(k)) failed.push('q:' + k); });
@@ -317,10 +337,11 @@ field_include: recipe-search.html
     }
     if (clearBtn) clearBtn.hidden = !(q && q.value);
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
+    try{ paintAz(); }catch{}
   }
 
   // E35 (Dez. 2026): keine Treffer → je Filter, wie viele Rezepte es ohne ihn gäbe; Antippen nimmt ihn heraus
-  const QLABEL = { schnell: 'Schnell', veg: 'Vegetarisch', vegan: 'Vegan', saison: 'Saison', heissluft: 'Heißluftfritteuse', protein: 'Viel Eiweiß', mild: 'Mild', never: 'Nie gekocht', new: 'Neu', fav: 'Favoriten' };
+  const QLABEL = { vorrat: 'Aus dem Vorrat', schnell: 'Schnell', veg: 'Vegetarisch', vegan: 'Vegan', saison: 'Saison', heissluft: 'Heißluftfritteuse', protein: 'Viel Eiweiß', mild: 'Mild', never: 'Nie gekocht', new: 'Neu', fav: 'Favoriten' };
   function paintFix(n, P){
     const box = document.querySelector('#emptyFix'); if(!box) return;
     if(n > 0 || !lastFail || !lastFail.size){ box.hidden = true; box.innerHTML = ''; return; }
@@ -402,6 +423,47 @@ field_include: recipe-search.html
     if (typeof window.updateFavBadges === "function") window.updateFavBadges();
   }
 
+  // 50er-Liste 3 Nr. 42: A–Z-Sprungleiste rechts (nur bei Sortierung A–Z und ab 30 sichtbaren Rezepten)
+  const azBar = document.createElement('nav'); azBar.className = 'azBar'; azBar.setAttribute('aria-label', 'Zu Buchstabe springen'); azBar.hidden = true;
+  document.body.appendChild(azBar);
+  const firstLetter = (c)=>{ const t = (c.getAttribute('data-title') || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const ch = t.charAt(0); return /[A-Z]/.test(ch) ? ch : '#'; };
+  function paintAz(){
+    const mode = (sortMenuItems.find((x)=> x.classList.contains('active')) || {}).dataset?.sort || 'title';
+    const vis = cards.filter((c)=> c.style.display !== 'none');
+    if(mode !== 'title' || vis.length < 30){ azBar.hidden = true; return; }
+    const letters = [...new Set(vis.map(firstLetter))];
+    azBar.innerHTML = letters.map((l)=> `<button type="button" data-az="${l}" aria-label="${l === '#' ? 'Ziffern' : l}">${l}</button>`).join('');
+    azBar.hidden = false;
+  }
+  let azLast = '';
+  const azJump = (l)=>{
+    if(!l || l === azLast) return; azLast = l;
+    const c = cards.find((x)=> x.style.display !== 'none' && firstLetter(x) === l); if(!c) return;
+    window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120 });
+    window.KOCHBUCH_UI?.haptic?.('light');
+  };
+  azBar.addEventListener('click', (e)=>{ const b = e.target.closest('[data-az]'); if(b){ azLast = ''; azJump(b.dataset.az); } });
+  // über die Leiste wischen = durch die Buchstaben fahren (wie im iPhone-Adressbuch)
+  azBar.addEventListener('pointerdown', (e)=>{ azLast = ''; azBar.setPointerCapture?.(e.pointerId); });
+  azBar.addEventListener('pointermove', (e)=>{ if(!e.buttons && e.pointerType === 'mouse') return; const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest && el.closest('[data-az]'); if(b) azJump(b.dataset.az); });
+  // Nr. 39: „3×“ (gekocht) an den Karten
+  function paintCooked(){
+    const st = getStats();
+    cards.forEach((c)=>{
+      const n = Number((st[c.getAttribute('data-recipe-id')] || {}).cookedCount || 0), meta = c.querySelector('.recipeMeta'); if(!meta) return;
+      let el = meta.querySelector('.metaCooked');
+      if(!n){ el?.remove(); return; }
+      if(!el){ el = document.createElement('span'); el.className = 'metaItem metaCooked'; meta.appendChild(el); }
+      el.innerHTML = `<span class="metaIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span>${n}×<span class="srOnly"> gekocht</span></span>`;
+    });
+  }
+  paintCooked(); window.addEventListener('kochbuch:synced', paintCooked);
+  // Nr. 40: Vorschläge aus den Rezeptnamen beim Tippen (native Liste des Browsers)
+  if(q && !document.getElementById('titleList')){
+    const dl = document.createElement('datalist'); dl.id = 'titleList';
+    dl.innerHTML = [...new Set(cards.map((c)=> c.getAttribute('data-title') || '').filter(Boolean))].sort((a, b)=> a.localeCompare(b, 'de')).map((t)=> `<option value="${t.replace(/"/g, '&quot;')}"></option>`).join('');
+    document.body.appendChild(dl); q.setAttribute('list', 'titleList'); q.setAttribute('autocomplete', 'off');
+  }
   function closeMenu(menu, btn){ menu.hidden = true; btn?.setAttribute('aria-expanded','false'); }
   function openMenu(menu, btn){ menu.hidden = false; btn?.setAttribute('aria-expanded','true'); }
 
@@ -416,6 +478,7 @@ field_include: recipe-search.html
       item.classList.add('active');
       item.setAttribute('aria-checked','true');
       sortBy(item.getAttribute('data-sort'));
+      try{ paintAz(); }catch{}
       closeMenu(sortMenu, sortBtn);
     });
   });
