@@ -32,6 +32,10 @@ permalink: /shopping/
   </div>
 </div>
 
+<div class="section shopFilterRow" id="shopFilterRow" hidden>
+  <input class="fieldInput" id="shopFilter" type="search" placeholder="In der Liste suchen" aria-label="In der Einkaufsliste suchen" autocomplete="off">
+</div>
+
 <div class="section">
   <div id="shopList"></div>
 </div>
@@ -68,8 +72,17 @@ permalink: /shopping/
     <button class="navIconBtn pressable" id="shopItemDone" aria-label="Fertig" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="sheetBody shopItemBody">
+    <label class="shopItemLabel" for="shopItemName">Name</label>
+    <input class="shopItemQty" id="shopItemName" type="text" autocomplete="off" maxlength="80">
     <label class="shopItemLabel" for="shopItemQty">Menge</label>
-    <input class="shopItemQty" id="shopItemQty" type="text" inputmode="text" placeholder="z. B. 500 g" autocomplete="off">
+    <div class="shopItemQtyRow" id="shopItemQtyRow">
+      <button class="stepBtn pressable" type="button" data-qstep="-1" aria-label="Weniger"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <input class="shopItemQty" id="shopItemQty" type="text" inputmode="text" placeholder="z. B. 500 g" autocomplete="off">
+      <button class="stepBtn pressable" type="button" data-qstep="1" aria-label="Mehr"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <label class="shopItemLabel" for="shopItemNote">Notiz</label>
+    <input class="shopItemQty" id="shopItemNote" type="text" placeholder="z. B. Bio, die große Packung" autocomplete="off" maxlength="80">
+    <label class="shopWeekly"><input type="checkbox" id="shopItemWeekly"><span>Jede Woche auf die Liste</span></label>
     <div class="shopItemLabel">Abteilung</div>
     <div class="chips" id="shopItemSections"></div>
     <div class="shopItemLabel">Kaufen im</div>

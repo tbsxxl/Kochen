@@ -13,6 +13,9 @@ permalink: /kategorien/
 {%- for c in primaries -%}{%- if c -%}{%- unless cat_names contains c -%}{%- assign cat_names = cat_names | push: c -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
 
 <div class="section" style="margin-top:8px">
+  <!-- 50er-Liste 3 Nr. 41: Kategorien filtern -->
+  <input class="fieldInput catFilter" id="catFilter" type="search" placeholder="Kategorie suchen" aria-label="Kategorie suchen" autocomplete="off">
+  <p class="sub catNoHit" id="catNoHit" hidden>Keine Kategorie passt – <a href="/rezeptindex/">in allen Rezepten suchen</a></p>
   <div class="catTiles">
   {%- for c in cat_names -%}
     {%- assign hits = site.recipes | where_exp: "r", "r.category == c or r.categories contains c" -%}
@@ -35,6 +38,17 @@ permalink: /kategorien/
   </div>
 </div>
 <script>
+  (function(){
+    var f = document.getElementById('catFilter'), none = document.getElementById('catNoHit'); if (!f) return;
+    var fold = function(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    f.addEventListener('input', function(){
+      var v = fold(f.value.trim()), any = false;
+      document.querySelectorAll('.catTile').forEach(function(t){ var on = !v || fold(t.querySelector('.catTileName').textContent).indexOf(v) >= 0; t.hidden = !on; if (on) any = true; });
+      document.querySelectorAll('.catGroupTitle').forEach(function(h){ var n = h.nextElementSibling, vis = false; while (n && !n.classList.contains('catGroupTitle')){ if (!n.hidden) vis = true; n = n.nextElementSibling; } h.hidden = !vis; });
+      document.querySelector('.catTiles').classList.toggle('catFiltered', !!v);
+      none.hidden = any; none.querySelector('a').href = '/rezeptindex/?q=' + encodeURIComponent(f.value.trim());
+    });
+  })();
   // Ungerade Anzahl in einer Gruppe: letzte Kachel über die volle Breite (am Handy 2 Spalten, Dez. 2026) – sonst bleibt eine halbe Reihe leer
   (function(){
     var box = document.querySelector('.catTiles'); if (!box) return;

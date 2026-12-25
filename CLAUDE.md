@@ -399,6 +399,13 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   „Woche füllen“ als belegt); Optionen → „Woche davor wiederholen“ (`#weekRepeat`, nur freie Tage, ohne Kühltruhe); Wochensumme „≈ 2 Std am Herd“;
   am Vortag „Abends auftauen: …“ bzw. „Für morgen marinieren: …“ (`.planAhead`, Vorlauf ≥ 6 Std); Sa ab 17 Uhr/So „Nächste Woche ist noch leer“
   (`#nextWeekHint`); „Woche als Text teilen“ (`#weekShareText`); Langdruck-Menü auch „Kopieren auf …“.
+- **50er-Liste 3, E+F Einkaufen/Finden** (Abschnitt 70c): Artikel-Blatt mit Name (umbenennen), Menge − / + (Schritt je Einheit: g/ml 50/100, kg/l 0,5,
+  sonst 1), Notiz (`note`, steht vorn in der Unterzeile) und „Jede Woche auf die Liste“ (`kochbuch.ui.shopRegular`, nur Gerät; beim ersten Öffnen einer
+  neuen Woche ab Montag ergänzt, `from: "Jede Woche"`, `kochbuch.ui.shopRegularWeek`); zweimal auf eine Abteilung tippen = alles darin abhaken (mit
+  Rückgängig); Abhaken setzt `doneAt`, Erledigtes älter als 24 Std ist ausgeblendet (`kochbuch.ui.shopHideOld`, Knopf unter der Liste); ab 20 Artikeln
+  Filterfeld `#shopFilter` (unscharf über `U.fuzzy`). Rezeptliste: Kapsel „Aus dem Vorrat“ (≥ 60 % der Zutaten ohne Salz/Öl/Wasser im Vorrat oder
+  Gewürzschrank, nur wenn der Vorrat nicht leer ist), „3×“ gekocht an den Karten (`.metaCooked`), Namensvorschläge per `<datalist id="titleList">`,
+  A–Z-Leiste rechts (`.azBar`, nur Sortierung A–Z und ab 30 Treffern, Wischen fährt durch die Buchstaben). Kategorien: Suchfeld `#catFilter`.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
