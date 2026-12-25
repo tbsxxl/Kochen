@@ -299,3 +299,7 @@ html.skin-zweistaedte:not(#_x#_y#_z#_w) .cookOverlay .cookTimer.isDone{backgroun
 
 /* Token-Schicht (J93): Überschriften neuer Bauteile folgen dem Skin (Werte aus den gerenderten Abschnittstiteln) */
 html.skin-zweistaedte{--fontHead:"Skin Oben", sans-serif;--headWeight:700;--headCase:uppercase}
+
+/* Eigene 3D-Szene (Dez. 2026, siebte Fassung): Schleier nur oben und unten hinter der Schrift, die Mitte bleibt frei für Gasse und Kristall */
+html.skin-zweistaedte:not(#_x#_y#_z#_w#_v#_u) .zwHero .cxShade{background:linear-gradient(rgba(20,17,14,.78) 0%, rgba(20,17,14,.55) 34%, rgba(20,17,14,.05) 46%, rgba(20,17,14,.05) 56%, rgba(20,17,14,.62) 66%, rgba(20,17,14,.88) 100%) !important}
+html.skin-zweistaedte:not(#_x#_y#_z#_w#_v#_u) .zwPage{text-shadow:0 2px 14px rgba(10,8,6,.85)}
