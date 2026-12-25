@@ -312,7 +312,11 @@ layout: default
         today = list[i];
         if(next && today && today.id === next.r.id && list.length > 1) today = list[(i + 1) % list.length];
       }
-      el('stdSay').innerHTML = todayPlanned
+      // 50er-Liste 3 Nr. 23: Tag mit Notiz statt Rezept („Auswärts essen“)
+      let dayNoteT = ''; try{ const pl = JSON.parse(localStorage.getItem('kochbuch.plan') || '{}'), dk = new Date(); const nn = (pl[`${dk.getFullYear()}-${String(dk.getMonth()+1).padStart(2,'0')}-${String(dk.getDate()).padStart(2,'0')}`] || []).find((x)=> x && x.id === 'note' && x.note); dayNoteT = nn ? nn.note : ''; }catch(e){}
+      el('stdSay').innerHTML = !todayPlanned && dayNoteT
+        ? `${esc(wd)}. Heute: <em>${esc(dayNoteT)}</em>.`
+        : todayPlanned
         ? `${esc(wd)}. Heute gibt es <em>${esc(today.title)}</em>.`
         : `${esc(wd)}. Noch nichts geplant – wie wär’s mit <a class="stdSayLink" href="${esc(today.url)}"><em>${esc(today.title)}</em></a>?`;
       // beim ersten Öffnen am Tag baut sich der Satz Wort für Wort auf (Abschnitt 60 in styles.css); danach steht er sofort da

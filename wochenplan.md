@@ -40,6 +40,8 @@ permalink: /wochenplan/
   <p class="sub aiOut" id="aiWeekOut" aria-live="polite"></p>
 </div>
 
+<div class="section nextWeekHint" id="nextWeekHint" hidden><span>Nächste Woche ist noch leer</span><button class="btn btnGhost pressable" id="nextWeekGo" type="button">Nächste Woche planen</button></div>
+
 <div class="section">
   <div class="stack" id="weekDays"></div>
 </div>
@@ -47,6 +49,7 @@ permalink: /wochenplan/
 <div class="section">
   <button class="btn action" id="weekToShopping" type="button" style="width:100%">Zutaten auf die Einkaufsliste</button>
   <button class="btn btnGhost weekShareBtn" id="weekShare" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Woche als Bild teilen</button>
+  <button class="btn btnGhost weekShareBtn" id="weekShareText" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Woche als Text teilen</button>
   <button class="btn btnGhost weekShareBtn" id="weekIcs" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Woche in den Kalender</button>
   <p class="sub weekHint" id="weekHint"></p>
 </div>
@@ -88,6 +91,7 @@ permalink: /wochenplan/
     <h3 class="sheetGroupTitle">Vorlagen</h3>
     <div class="weekTpl" id="weekTpl"></div>
     <button class="btn btnGhost" id="weekTplSave" type="button" style="width:100%">Diese Woche als Vorlage speichern</button>
+    <button class="btn btnGhost" id="weekRepeat" type="button" style="width:100%;margin-top:8px">Woche davor wiederholen</button>
     </div>
     </div>
     <button class="btn action" id="weekOptsDone" type="button">Fertig</button>

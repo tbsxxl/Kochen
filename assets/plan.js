@@ -44,12 +44,13 @@
   const costOf = (e, r)=>{ if(e.leftover || !U.price) return 0; const items = scaled(r, servingsOf(e, r), e).filter((i)=> i && i.item); return U.price.total(items) || (facts(r).eur || 0) * servingsOf(e, r); };
   function renderSum(plan){
     const el = $("#weekSum"); if(!el) return;
-    let eur = 0, kc = 0, nk = 0, pr = 0, n = 0;
+    let eur = 0, kc = 0, nk = 0, pr = 0, n = 0, stove = 0;
     const rows = [];   // F44: je Tag und Gericht für die aufklappbare Aufstellung
     const euro = (x)=> x.toFixed(2).replace(".", ",") + " €";
     weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{
       const r = byId.get(e.id); if(!r) return; n++;
       const c = costOf(e, r); eur += c;
+      if(!e.leftover) stove += U.timeParts(r.time || "").active || 0;   // 50er-Liste 3 Nr. 25: Zeit am Herd (ohne Wartezeit)
       const f = facts(r); if(f.kcal){ kc += f.kcal; pr += f.protein || 0; nk++; }
       rows.push(`<li><span class="wsdDay">${WD[d.getDay()].slice(0, 2)}</span><span class="wsdName">${esc(r.title)}</span><span class="wsdVal num">${[e.leftover ? (e.freezer ? "Kühltruhe" : "Reste") : c >= .5 ? "ca. " + euro(c) : "", f.kcal ? Math.round(f.kcal / 10) * 10 + " kcal" : ""].filter(Boolean).join(" · ")}</span></li>`);
     }));
@@ -57,6 +58,7 @@
     const parts = [];
     if(eur >= 1) parts.push(`ca. ${Math.round(eur)} €`);
     if(nk) parts.push(`Ø ${Math.round(kc / nk / 10) * 10} kcal`, `Ø ${Math.round(pr / nk)} g Eiweiß`);
+    if(stove >= 30){ const h = Math.floor(stove / 60), m = Math.round(stove % 60 / 15) * 15; parts.push(`≈ ${h ? `${h} Std${m ? ` ${m} Min` : ""}` : `${m} Min`} am Herd`); }
     el.hidden = !n || !parts.length;
     el.textContent = parts.join(" · ");
     el.setAttribute("aria-label", parts.length ? `Woche: ${parts.join(", ").replace(/Ø/g, "im Schnitt")}` : "");
@@ -95,6 +97,17 @@
       const k = U.plan.key(d);
       const entries = (plan[k] || []).filter(e=>byId.has(e.id));
       const past = k < todayKey;
+      // 50er-Liste 3 Nr. 23: Tag ohne Rezept („Auswärts essen“), als Eintrag `{ id: "note", note }` im Plan (Worker/Widget überspringen unbekannte ids)
+      const dayNote = (plan[k] || []).find((e)=> e && e.id === "note" && e.note);
+      // Nr. 26/30: was am Vortag zu tun ist (Kühltruhe auftauen, über Nacht marinieren/Teig)
+      const nd = new Date(d.getTime() + DAY), nk = U.plan.key(nd);
+      const ahead = past ? [] : (plan[nk] || []).filter((e)=> byId.has(e.id)).map((e)=>{
+        const r = byId.get(e.id);
+        if(e.freezer) return `Abends auftauen: ${r.title}`;
+        if(e.leftover) return "";
+        const tp = U.timeParts(r.time || "");
+        return tp.wait >= 360 ? `Für morgen ${tp.waitLabel === "teigreife" || tp.waitLabel === "gehen lassen" ? "den Teig ansetzen" : tp.waitLabel === "marinieren" ? "marinieren" : "vorbereiten"}: ${r.title}` : "";
+      }).filter(Boolean);
       const rows = entries.map(e=>{
         const r = byId.get(e.id);
         const s = servingsOf(e, r);
@@ -112,12 +125,14 @@
           <button type="button" class="planRemove" data-act="remove" aria-label="${esc(r.title)} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>`;
       }).join("");
-      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}${entries.length ? "" : " isFree"}" data-drop="${k}">
+      return `<section class="card planDayCard${k === todayKey ? " isToday" : ""}${past ? " isPast" : ""}${entries.length || dayNote ? "" : " isFree"}" data-drop="${k}">
         <div class="planDayHead">
           <div><span class="planDayWd">${k === todayKey ? "Heute" : WD[d.getDay()]}</span> <span class="planDayNum">${d.getDate()}. ${MON[d.getMonth()]}</span></div>
           <button type="button" class="planAdd pressable" data-add="${k}" aria-label="Gericht für ${WD[d.getDay()]} hinzufügen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Gericht</button>
         </div>
+        ${dayNote ? `<div class="planNote"><span class="planNoteT">${esc(dayNote.note)}</span><button type="button" class="planNoteX pressable" data-note-del="${k}" aria-label="Notiz „${esc(dayNote.note)}“ entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>` : ""}
         ${rows}
+        ${ahead.map((t)=> `<p class="planAhead">${esc(t)}</p>`).join("")}
         ${!past && entries.filter((e)=> !e.leftover).length >= 2 ? `<a class="planTogether" href="/zusammen-kochen/?r=${encodeURIComponent(entries.filter((e)=> !e.leftover).map((e)=> e.id).join(","))}">Zusammen kochen<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ""}
       </section>`;
     }).join("");
@@ -129,6 +144,15 @@
     btn.hidden = !upcoming.length;   // ohne geplante Gerichte kein halb durchsichtiger Knopf
     const anyPlanned = dates.some((d)=> (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
     const share = $("#weekShare"); if(share) share.hidden = !anyPlanned;
+    const shareT = $("#weekShareText"); if(shareT) shareT.hidden = !anyPlanned;
+    // 50er-Liste 3 Nr. 27: ab Samstagabend/Sonntag – ist die nächste Woche leer, ein Hinweis mit „Nächste Woche planen“
+    const nx = $("#nextWeekHint");
+    if(nx){
+      const now = new Date(), wd = now.getDay(), late = wd === 0 || (wd === 6 && now.getHours() >= 17);
+      const nm = monday(new Date(now.getTime() + 7 * DAY));
+      const empty = Array.from({ length: 7 }, (_, i)=> U.plan.key(new Date(nm.getTime() + i * DAY))).every((k)=> !(plan[k] || []).length);
+      nx.hidden = !(late && thisWeek && empty);
+    }
     const ics = $("#weekIcs"); if(ics) ics.hidden = !dates.some((d)=> U.plan.key(d) >= todayKey && (plan[U.plan.key(d)] || []).some((e)=> byId.has(e.id)));
     renderSum(plan);
     btn.textContent = upcoming.length
@@ -148,6 +172,9 @@
   }
 
   $("#weekDays").addEventListener("click", (e)=>{
+    const nd = e.target.closest("[data-note-del]");
+    if(nd){ const k = nd.dataset.noteDel, plan = U.plan.get(), old = (plan[k] || []).find((x)=> x.id === "note"); plan[k] = (plan[k] || []).filter((x)=> x.id !== "note"); U.plan.set(plan); render();
+      if(old) UI.toast?.("Notiz entfernt", { label: "Rückgängig", run: ()=>{ const p2 = U.plan.get(); p2[k] = [...(p2[k] || []).filter((x)=> x.id !== "note"), old]; U.plan.set(p2); render(); } }); return; }
     const add = e.target.closest("[data-add]");
     if(add){ openPicker(add.dataset.add); return; }
     // Ganze Kopfzeile eines Tages antippbar (Dez. 2026, 50er-Liste Nr. 17) – wie „+ Gericht“ (nicht bei vergangenen Tagen)
@@ -226,10 +253,12 @@
     }
     function moveMenu(row, from, id){
       document.querySelector(".planMoveMenu")?.remove();
-      const m = document.createElement("div"); m.className = "planMoveMenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Verschieben auf");
+      const m = document.createElement("div"); m.className = "planMoveMenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Verschieben oder kopieren");
       const base = new Date(); base.setHours(12, 0, 0, 0);
       const days = []; for(let i = 0; i < 8; i++){ const d = new Date(base.getTime() + i * DAY), k = U.plan.key(d); if(k !== from) days.push([k, i === 0 ? "Heute" : i === 1 ? "Morgen" : `${WD[d.getDay()]} ${d.getDate()}.`]); }
-      m.innerHTML = `<p class="planMoveHead">Verschieben auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-to="${k}">${t}</button>`).join("");
+      // 50er-Liste 3 Nr. 29: auch „Kopieren auf …“ (z. B. dasselbe Gericht am Mittwoch noch einmal frisch)
+      m.innerHTML = `<p class="planMoveHead">Verschieben auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-to="${k}">${t}</button>`).join("")
+        + `<p class="planMoveHead">Kopieren auf</p>` + days.map(([k, t])=> `<button type="button" role="menuitem" data-copy="${k}">${t}</button>`).join("");
       document.body.appendChild(m);
       const r = row.getBoundingClientRect(), h = m.offsetHeight;
       m.style.top = `${Math.max(12, Math.min(innerHeight - h - 100, r.bottom + 6))}px`;
@@ -237,7 +266,15 @@
       const out = (e)=>{ if(!m.contains(e.target)) close(); };
       const esc2 = (e)=>{ if(e.key === "Escape"){ e.preventDefault(); close(); } };
       setTimeout(()=>{ document.addEventListener("pointerdown", out, true); document.addEventListener("keydown", esc2, true); }, 0);
-      m.addEventListener("click", (e)=>{ const b = e.target.closest("[data-to]"); if(!b) return; close(); moveEntry(from, b.dataset.to, id); });
+      m.addEventListener("click", (e)=>{
+        const c = e.target.closest("[data-copy]");
+        if(c){ close(); const plan = U.plan.get(), src = (plan[from] || []).find((x)=> x.id === id), to = c.dataset.copy; if(!src) return;
+          plan[to] = Array.isArray(plan[to]) ? plan[to] : [];
+          if(plan[to].some((x)=> x.id === id)){ UI.toast?.("Steht dort schon"); return; }
+          const copy = { ...src }; delete copy.cook; plan[to].push(copy); U.plan.set(plan); render(); try{ UI.haptic?.("success"); }catch{}
+          const d = new Date(to + "T12:00:00");
+          UI.toast?.(`Kopiert auf ${to === todayKey ? "heute" : WD[d.getDay()]}`, { label: "Rückgängig", run: ()=>{ const p2 = U.plan.get(); p2[to] = (p2[to] || []).filter((x)=> x.id !== id); U.plan.set(p2); render(); } }); return; }
+        const b = e.target.closest("[data-to]"); if(!b) return; close(); moveEntry(from, b.dataset.to, id); });
       m.querySelector("button")?.focus();
     }
     let moved = 0;
@@ -512,6 +549,20 @@
     UI.toast?.(`${n} ${n === 1 ? "Tag" : "Tage"} aus „${x.name}“ geplant`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); } });
   });
   renderTpl();
+  // 50er-Liste 3 Nr. 24: die Woche davor auf die freien Tage ab heute legen (gleicher Wochentag; Kühltruhen-Einträge nicht – die sind gegessen)
+  $("#weekRepeat")?.addEventListener("click", ()=>{
+    const plan = U.plan.get(), before = JSON.parse(JSON.stringify(plan));
+    let n = 0;
+    weekDates().forEach((d)=>{
+      const k = U.plan.key(d); if(k < todayKey || (plan[k] || []).length) return;
+      const prev = (plan[U.plan.key(new Date(d.getTime() - 7 * DAY))] || []).filter((e)=> byId.has(e.id) && !e.freezer);
+      if(prev.length){ plan[k] = prev.map((e)=>{ const c = { ...e }; delete c.cook; return c; }); n++; }
+    });
+    if(!n){ UI.toast?.("Die Woche davor hat nichts für die freien Tage"); return; }
+    U.plan.set(plan); lastFill = null; render();
+    document.getElementById("weekOptsDone")?.click();
+    UI.toast?.(`${n} ${n === 1 ? "Tag" : "Tage"} wie in der Woche davor geplant`, { label: "Rückgängig", run: ()=>{ U.plan.set(before); render(); } });
+  });
   $("#weekFill")?.addEventListener("click", fillWeek);
   [["#weekServ", "kochbuch.ui.weekServ", "2"], ["#weekMode", "kochbuch.ui.weekMode", "rest"], ["#weekSkip", "kochbuch.ui.weekSkip", ""]].forEach(([sel, key, def])=>{
     const el = $(sel); if(!el) return;
@@ -726,6 +777,19 @@
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     UI.toast?.(`${n} ${n === 1 ? "Termin" : "Termine"} gespeichert`);
   });
+  // 50er-Liste 3 Nr. 28: Woche als Text (Teilen-Menü, sonst Zwischenablage) – z. B. für den Familien-Chat
+  $("#weekShareText")?.addEventListener("click", async ()=>{
+    const plan = U.plan.get(), a = weekDates()[0], b = weekDates()[6];
+    const lines = [`Wochenplan ${a.getDate()}. – ${b.getDate()}. ${MON[b.getMonth()]}`];
+    weekDates().forEach((d)=>{
+      const es = plan[U.plan.key(d)] || [];
+      const t = es.map((e)=> e.id === "note" ? e.note : byId.has(e.id) ? `${byId.get(e.id).title}${e.freezer ? " (Kühltruhe)" : e.leftover ? " (Reste)" : ""}` : "").filter(Boolean);
+      lines.push(`${WD[d.getDay()].slice(0, 2)}: ${t.length ? t.join(", ") : "–"}`);
+    });
+    const text = lines.join("\n");
+    try{ if(navigator.share){ await navigator.share({ text }); return; } }catch(err){ if(err && err.name === "AbortError") return; }
+    try{ await navigator.clipboard.writeText(text); UI.toast?.("Wochenplan kopiert"); }catch{ UI.toast?.("Teilen ging nicht"); }
+  });
   $("#weekShare")?.addEventListener("click", async ()=>{
     const btn = $("#weekShare"); btn.disabled = true;
     try{
@@ -776,7 +840,12 @@
     const { freezer, fridge } = stock();
     if(q || pickMode === "cook"){
       const kindNow = pickMode === "cook" ? "" : pickMode;
-      list.innerHTML = hits.map((r)=> pickRow(r, kindNow, pickMode === "cook" ? r.time : "")).join("") || `<div class="sub" style="padding:12px">Nichts gefunden.</div>`;
+      // 50er-Liste 3 Nr. 23: Tag ohne Rezept – feste Vorschläge, oder der gesuchte Text als Notiz
+      const raw = search.value.trim().slice(0, 40);
+      const notes = pickMode !== "cook" ? "" : q
+        ? `<button type="button" class="pickNoteRow pressable" data-note="${esc(raw)}">„${esc(raw)}“ als Notiz eintragen</button>`
+        : `<div class="pickNotes" role="group" aria-label="Ohne Rezept">${["Auswärts essen", "Bestellen", "Gäste kommen", "Bei Freunden"].map((t)=> `<button type="button" class="pickNote pressable" data-note="${t}">${t}</button>`).join("")}</div>`;
+      list.innerHTML = (q ? "" : notes) + (hits.map((r)=> pickRow(r, kindNow, pickMode === "cook" ? r.time : "")).join("") || `<div class="sub" style="padding:12px">Kein Rezept gefunden.</div>`) + (q ? notes : "");
       return;
     }
     const kind = pickMode, have = kind === "freezer" ? freezer : fridge, seen = new Set(have.map((x)=> x.r.id));
@@ -815,6 +884,8 @@
   search.addEventListener("input", renderPick);
   list.addEventListener("click", (e)=>{
     if(e.target.closest("[data-all]")){ pickAll = true; renderPick(); list.querySelector(".pickGroup:last-of-type")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+    const nb = e.target.closest("[data-note]");
+    if(nb && pickDay){ const plan = U.plan.get(); plan[pickDay] = [...(plan[pickDay] || []).filter((x)=> x.id !== "note"), { id: "note", note: nb.dataset.note }]; U.plan.set(plan); closePicker(); render(); try{ UI.haptic?.("success"); }catch{} return; }
     const b = e.target.closest("[data-pick]"); if(!b || !pickDay) return;
     const r = byId.get(b.dataset.pick); if(!r) return;
     const kind = b.dataset.kind || pickMode;
@@ -831,6 +902,7 @@
     try{ UI.haptic?.("success"); }catch{}
   });
 
+  $("#nextWeekGo")?.addEventListener("click", ()=> goWeek(1));
   window.addEventListener("storage", (e)=>{ if(e.key === "kochbuch.plan") render(); });
   render(); renderFreezer(); renderWishes();
   // Ziehen zum Aktualisieren (Homescreen-App, Dez. 2026): gemeinsamen Wochenplan abgleichen

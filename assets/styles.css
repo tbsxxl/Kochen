@@ -5086,3 +5086,31 @@ html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body
 .cdNext{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin:4px auto 0;text-align:left}
 .cdNext .cdNextIn{width:100%;min-height:64px;font-size:16px;resize:vertical}
 .cookUsedN{font-weight:400;color:var(--sub2);font-size:var(--fs14)}
+/* 70b. Startseite und Wochenplan */
+.wkStrip{margin:0 0 20px}
+.wkDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wkDay{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:6px 0;border-radius:12px;color:var(--text);text-decoration:none}
+.wkDay .wkW{font-size:var(--fs12);color:var(--sub)}
+.wkDay .wkN{font-size:var(--fs16);font-weight:600}
+.wkDay .wkDot{width:6px;height:6px;border-radius:50%;background:transparent}
+.wkDay.hasPlan .wkDot{background:var(--leaf)}
+.wkDay.isPast{opacity:.55}
+.wkDay.isToday{background:var(--fill)}
+.wkDay.isToday .wkW{color:var(--leaf);font-weight:600}
+.wkSum{margin:8px 0 0;font-size:var(--fs14);color:var(--sub);text-align:center}
+.seasonLine{display:flex;align-items:center;gap:10px;min-height:44px;margin:16px 0 0;padding:10px 14px;border-radius:14px;background:var(--fill);color:var(--text);text-decoration:none;font-size:var(--fs14)}
+.seasonLine .slK{font-weight:600;white-space:nowrap}
+.seasonLine .slV{flex:1;min-width:0;color:var(--sub)}
+.seasonLine .ico{width:16px;height:16px;color:var(--sub2)}
+.planNote{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 6px 8px 12px;border-radius:12px;background:var(--fill)}
+.planNoteT{flex:1;min-width:0;font-weight:600}
+.planNoteX{position:relative;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--sub);cursor:pointer}
+.planNoteX::after{content:"";position:absolute;inset:-6px}
+.planNoteX .ico{width:16px;height:16px}
+.planAhead{margin:8px 0 0;font-size:var(--fs14);color:var(--leaf);font-weight:600}
+.pickNotes{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 12px}
+.pickNote,.pickNoteRow{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rPill);background:none;color:var(--text);font:inherit;font-size:var(--fs14);cursor:pointer}
+.pickNoteRow{display:block;width:100%;margin:8px 0;text-align:left;border-radius:12px;color:var(--leaf);font-weight:600}
+.nextWeekHint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 14px;border-radius:14px;background:var(--fill)}
+.nextWeekHint span{font-weight:600}
+.planMoveMenu{max-height:min(70vh,560px);overflow:auto}
