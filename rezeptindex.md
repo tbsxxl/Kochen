@@ -427,7 +427,7 @@ field_include: recipe-search.html
   const azBubble = document.createElement('div'); azBubble.className = 'azBubble'; azBubble.setAttribute('aria-hidden', 'true');
   document.body.append(azBar, azBubble);
   const firstLetter = (c)=>{ const t = (c.getAttribute('data-title') || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const ch = t.charAt(0); return /[A-Z]/.test(ch) ? ch : '#'; };
-  let azBtns = [], azCur = '', azDrag = false, azLast = '', azHide = 0, azRaf = 0;
+  let azBtns = [], azCur = '', azDrag = false, azLast = '', azHide = 0, azRaf = 0, azHold = 0;
   function paintAz(){
     const mode = (sortMenuItems.find((x)=> x.classList.contains('active')) || {}).dataset?.sort || 'title';
     const vis = cards.filter((c)=> c.style.display !== 'none');
@@ -440,7 +440,7 @@ field_include: recipe-search.html
   }
   // Lage: unter der Trefferzahl (am Anfang) bzw. unter der Titelkapsel, oberhalb der Tab-Leiste; wird es eng, rücken die Buchstaben zusammen
   const azTopMin = ()=> 72;
-  function azPlace(){
+  function azPlace(keepMark){
     if(azBar.hidden || !azBtns.length || azDrag) return;
     const rc = document.getElementById('resultCount'), tb = document.getElementById('tabbar');
     // feste Lage (springt nicht beim Scrollen weg, sonst läge nach dem ersten Sprung ein anderer Buchstabe unter dem Finger):
@@ -452,16 +452,21 @@ field_include: recipe-search.html
     const h = each * azBtns.length + 8;
     azBar.style.setProperty('--azY', Math.round(Math.max(azTopMin(), Math.min(top, bottom - h))) + 'px');
     azBar.classList.toggle('isTight', each < 18);
-    if(!azDrag) azMark(azVisible());
+    if(!azDrag && !keepMark) azMark(azVisible());
   }
   // Buchstabe der obersten sichtbaren Karte
   const azVisible = ()=>{ const y = azTopMin(); let l = ''; for(const c of cards){ if(c.style.display === 'none') continue; const r = c.getBoundingClientRect(); if(r.bottom > y + 20){ l = firstLetter(c); break; } } return l; };
   const azMark = (l)=>{ if(l === azCur) return; azCur = l; azBtns.forEach((b)=> b.classList.toggle('cur', b.dataset.az === l)); };
+  let azRevealed = false;
   const azJump = (l)=>{
     if(!l) return;
+    // Karten, die sich beim Scrollen erst einblenden (SCROLL_FX), sofort zeigen – sonst landet der Sprung kurz auf einer leeren Seite
+    if(!azRevealed){ azRevealed = true; document.querySelectorAll('.bxRv').forEach((el)=>{ el.classList.remove('bxRv', 'bxRvX', 'bxIn'); el.style.transitionDelay = ''; }); }
     const c = cards.find((x)=> x.style.display !== 'none' && firstLetter(x) === l); if(!c) return;
-    window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - azTopMin() - 4) });
-    azMark(l);
+    const go = ()=> window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - azTopMin() - 4) });
+    go(); azMark(l);
+    // Karten ab der 7. werden erst beim Sichtbarwerden gemessen (content-visibility) – danach Lage einmal nachziehen
+    requestAnimationFrame(()=> requestAnimationFrame(()=>{ if(Math.abs(c.getBoundingClientRect().top - azTopMin() - 4) > 8) go(); }));
   };
   // Buchstabe nach der Höhe – der Finger darf seitlich von der Leiste rutschen
   const azAt = (y)=>{ let best = null, d = Infinity; azBtns.forEach((b)=>{ const r = b.getBoundingClientRect(), m = Math.abs(r.top + r.height / 2 - y); if(m < d){ d = m; best = b; } }); return best; };
@@ -476,17 +481,24 @@ field_include: recipe-search.html
   azBar.addEventListener('pointerdown', (e)=>{
     const b = azAt(e.clientY); if(!b) return;
     e.preventDefault(); azDrag = true; azLast = ''; azBar.classList.add('isDrag');
-    try{ azBar.setPointerCapture(e.pointerId); }catch{}
+    // Finger bleibt ohnehin beim Element; nur die Maus braucht die Erfassung (auf dem iPhone verschwand die Leiste damit beim Springen)
+    if(e.pointerType === 'mouse'){ try{ azBar.setPointerCapture(e.pointerId); }catch{} }
     azShow(b);
   });
   azBar.addEventListener('pointermove', (e)=>{ if(!azDrag) return; const b = azAt(e.clientY); if(b) azShow(b); });
-  const azEnd = ()=>{ if(!azDrag) return; azDrag = false; azBar.classList.remove('isDrag'); azHide = setTimeout(()=> azBubble.classList.remove('on'), 450); };
+  const azEnd = ()=>{
+    if(!azDrag) return; azDrag = false; azHold = Date.now() + 700; azBar.classList.remove('isDrag'); azHide = setTimeout(()=> azBubble.classList.remove('on'), 300);
+    // iOS malt feste Ebenen nach einem Sprung unter dem Finger manchmal nicht neu – einmal frisch aufbauen
+    azBar.style.display = 'none'; void azBar.offsetWidth; azBar.style.display = ''; azPlace(true);
+  };
   azBar.addEventListener('pointerup', azEnd); azBar.addEventListener('pointercancel', azEnd); azBar.addEventListener('lostpointercapture', azEnd);
+  // Finger außerhalb der Leiste losgelassen (ohne Erfassung kommt pointerup dort an)
+  document.addEventListener('pointerup', azEnd, true); document.addEventListener('pointercancel', azEnd, true);
   // Tastatur (Enter/Leertaste auf einem Buchstaben) – Klicks mit Finger/Maus erledigt schon pointerdown
   azBar.addEventListener('click', (e)=>{ const b = e.target.closest('[data-az]'); if(b && e.detail === 0) azJump(b.dataset.az); });
 
-  addEventListener('scroll', ()=>{ if(azRaf || azBar.hidden || azDrag) return; azRaf = requestAnimationFrame(()=>{ azRaf = 0; azMark(azVisible()); }); }, { passive: true });
-  addEventListener('resize', ()=>{ requestAnimationFrame(azPlace); });
+  addEventListener('scroll', ()=>{ if(azRaf || azBar.hidden || azDrag || Date.now() < azHold) return; azRaf = requestAnimationFrame(()=>{ azRaf = 0; azMark(azVisible()); }); }, { passive: true });
+  addEventListener('resize', ()=>{ requestAnimationFrame(()=> azPlace()); });
   // Tastatur offen (Suche) → Leiste weg, sonst liegt sie über dem Feld
   document.addEventListener('focusin', (e)=>{ if(e.target.matches?.('input, textarea')) azBar.classList.add('isOff'); });
   document.addEventListener('focusout', ()=> azBar.classList.remove('isOff'));

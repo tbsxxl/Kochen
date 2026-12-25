@@ -5126,7 +5126,7 @@ html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body
 .catFilter{width:100%;margin:0 0 14px;font-size:16px}
 @media (max-width:639px){ html:not(.skin):not(.retro) .catTiles.catFiltered .catTile.catWide{grid-column:auto;aspect-ratio:1/1} }
 .metaCooked{color:var(--sub)}
-.azBar{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;right:2px;top:0;transform:translateY(var(--azY,30vh));z-index:60;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:14px;background:color-mix(in oklch,var(--surface) 82%,transparent);transition:opacity .2s var(--ease, ease)}
+.azBar{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;right:2px;top:var(--azY,30vh);z-index:60;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:14px;background:color-mix(in oklch,var(--surface) 82%,transparent);transition:opacity .2s var(--ease, ease)}
 .azBar button{position:relative;isolation:isolate;width:24px;height:var(--azH,22px);min-height:0;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs12);font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .azBar.isTight button{font-size:11px}
 .azBar.isTight button.cur::before{width:16px;height:16px;margin:-8px 0 0 -8px}
@@ -5137,8 +5137,8 @@ html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body
 .azBar.isDrag{background:color-mix(in oklch,var(--surface) 96%,transparent)}
 .azBar.isOff{opacity:0;pointer-events:none}
 /* große Blase neben dem Finger (wie im iPhone-Adressbuch) */
-.azBubble{position:fixed;z-index:61;right:52px;top:0;width:64px;height:64px;margin-top:-32px;display:grid;place-items:center;border-radius:50%;background:var(--leaf);color:var(--onLeaf,#fff);font:600 2rem/1 var(--fontUi, system-ui);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateY(var(--bY,50vh)) scale(.85);transition:opacity .16s var(--ease, ease),transform .16s var(--ease, ease)}
-.azBubble.on{opacity:1;transform:translateY(var(--bY,50vh)) scale(1)}
+.azBubble{position:fixed;z-index:61;right:52px;top:var(--bY,50vh);width:64px;height:64px;margin-top:-32px;display:grid;place-items:center;border-radius:50%;background:var(--leaf);color:var(--onLeaf,#fff);font:600 2rem/1 var(--fontUi, system-ui);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:scale(.85);transition:opacity .16s var(--ease, ease),transform .16s var(--ease, ease)}
+.azBubble.on{opacity:1;transform:scale(1)}
 @media (prefers-reduced-motion:reduce){ .azBar,.azBubble{transition:none} }
 @media (max-height:560px){ .azBar,.azBubble{display:none} }
 /* 70d. Offline, Neu, Sicherung */
