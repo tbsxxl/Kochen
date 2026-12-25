@@ -29,6 +29,16 @@ const BASE = process.argv[2] || "http://localhost:8411";
       eq("eatTime Wochenende", [r1, r2, r3], [["18:30", "18:30"], ["13:00", "18:30"], "18:30"]);
       a === null ? localStorage.removeItem("kochbuch.ui.eatTime") : localStorage.setItem("kochbuch.ui.eatTime", a);
       b === null ? localStorage.removeItem("kochbuch.ui.eatTimeWe") : localStorage.setItem("kochbuch.ui.eatTimeWe", b); }
+    // Satzsuche (50er-Liste 3 Nr. 47): parseQuery zerlegt Sätze in Filter, ein Wort bleibt Suche
+    { const P = U.parseQuery;
+      const a1 = P("schnell vegetarisch ohne pilze unter 30 min");
+      eq("parseQuery Satz", [a1.quick.sort(), a1.maxMin, a1.without, a1.text], [["schnell", "veg"], 30, ["pilze"], ""]);
+      const a2 = P("Pasta mit Feta bis 1 Std");
+      eq("parseQuery Stunde + Rest", [a2.maxMin, a2.text], [60, "pasta feta"]);
+      eq("parseQuery ein Wort", [P("Curry").text, P("Curry").quick.length], ["curry", 0]);
+      const a3 = P("vegan nicht scharf");
+      eq("parseQuery vegan mild", a3.quick.sort(), ["mild", "vegan"]);
+      eq("parseQuery leer", P("").text, ""); }
     eq("tryNum", ["1,5", "", null, "½", "1½", "⅓", 3].map(U.tryNum), [1.5, null, null, 0.5, 1.5, 1/3, 3]);
     eq("normUnit", ["Esslöffel", "tsp", "Gramm", "Stück", "Dose"].map(U.normUnit), ["EL", "TL", "g", "Stk", "Dose"]);
 

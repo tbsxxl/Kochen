@@ -251,6 +251,35 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   check(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kochbuch.freezer') || '{}')).length > 0), 'Meal Prep: Einfrieren landet nicht in der Kühltruhe');
   await page.evaluate(() => { localStorage.removeItem('kochbuch.freezer'); localStorage.removeItem('kochbuch.ui.together'); });
 
+  // ---------- 50er-Liste 3 (Dez. 2026): ½×/2×, Schrittfortschritt, Leertaste im Kochmodus, Notiz im Plan, Artikel umbenennen, A–Z ----------
+  { const r = '/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/';
+    await go(r); await page.waitForTimeout(300);
+    const base = Number(await page.inputValue('#servingsInput'));
+    await page.evaluate(() => document.querySelector('.servQ[data-f="2"]').click()); await page.waitForTimeout(100);
+    check(Number(await page.inputValue('#servingsInput')) === base * 2, '2× verdoppelt die Portionen nicht');
+    await page.evaluate(() => document.querySelector('.servQ[data-f="1"]').click());
+    await page.evaluate(() => document.querySelectorAll('.recipeBody > ol > li')[0].click()); await page.waitForTimeout(100);
+    check(/1 von \d+ Schritten/.test(await page.evaluate(() => document.querySelector('.stepProg')?.textContent || '')), 'Schrittfortschritt fehlt');
+    await page.evaluate(() => { localStorage.removeItem('kochbuch.ui.stepsDone'); localStorage.removeItem('kochbuch.ui.cooking'); window.KOCHBUCH_OPENCOOK(); }); await page.waitForTimeout(400);
+    await page.keyboard.press('Space'); await page.keyboard.press('Space'); await page.waitForTimeout(300);
+    check(await page.evaluate(() => /^2\//.test(document.getElementById('cookStepPill').textContent)), 'Leertaste blättert im Kochmodus nicht weiter');
+    await page.evaluate(() => { document.getElementById('cookClose').click(); localStorage.removeItem('kochbuch.ui.cooking'); }); await page.waitForTimeout(200); }
+  await go('/wochenplan/'); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('.planDayCard:not(.isPast) [data-add]').click()); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('.pickNote[data-note="Bestellen"]').click()); await page.waitForTimeout(300);
+  check(await page.evaluate(() => [...document.querySelectorAll('.planNoteT')].some((x) => x.textContent === 'Bestellen')), 'Plan: Notiz ohne Rezept fehlt');
+  await page.evaluate(() => document.querySelector('[data-note-del]').click()); await page.waitForTimeout(200);
+  await go('/shopping/');
+  await page.evaluate(() => { localStorage.setItem('kochbuch.shopping', JSON.stringify([{ item: 'Milch', qty: 1, unit: 'l', checked: false }])); }); await page.reload(); await page.waitForTimeout(400);
+  await page.evaluate(() => document.querySelector('#shopList .uRow').dispatchEvent(new Event('contextmenu', { bubbles: true }))); await page.waitForTimeout(400);
+  if (await page.evaluate(() => document.getElementById('shopItemSheet').classList.contains('open'))) {
+    await page.fill('#shopItemName', 'Hafermilch'); await page.fill('#shopItemNote', 'Bio'); await page.evaluate(() => document.getElementById('shopItemDone').click()); await page.waitForTimeout(300);
+    check(await page.evaluate(() => { const e = JSON.parse(localStorage.getItem('kochbuch.shopping'))[0]; return e.item === 'Hafermilch' && e.note === 'Bio'; }), 'Einkaufsliste: umbenennen/Notiz wird nicht gespeichert');
+  } else check(false, 'Einkaufsliste: Artikel-Blatt öffnet nicht');
+  await page.evaluate(() => localStorage.removeItem('kochbuch.shopping'));
+  await go('/rezeptindex/'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => !document.querySelector('.azBar').hidden && document.querySelectorAll('.azBar [data-az]').length > 5), 'A–Z-Leiste fehlt');
+
   // ---------- Skin („Mehr“ → „Skin“): jeder Skin setzt seine Klasse, Standard nimmt sie wieder weg ----------
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }

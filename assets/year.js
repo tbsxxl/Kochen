@@ -15,7 +15,7 @@
   const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/></svg>';
   const n = (x)=> Number(x).toLocaleString("de-DE");
-  const img = (r, cls, sizes)=> r && r.image ? `<img class="${cls}" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="${sizes}" alt="" loading="lazy">` : `<span class="${cls} yrNoImg"></span>`;
+  const img = (r, cls, sizes)=> r && r.image ? `<img decoding="async" class="${cls}" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="${sizes}" alt="" loading="lazy">` : `<span class="${cls} yrNoImg"></span>`;
 
   // Oktober 2026 zählt nicht (Wunsch des Besitzers): damals wurden alle schon früher gekochten Rezepte auf einmal als „Gekocht“
   // markiert (~60 Einträge). Diese Einträge zählen weiter als „schon einmal gekocht“ (kein „zum ersten Mal“ später), aber nicht im Jahr.
@@ -117,7 +117,7 @@
     const mine = all.filter((p)=> new Date(p.t).getFullYear() === year && byId.has(norm(p.rid))).slice(0, 9);
     if(!mine.length || !host.lastElementChild) return;
     host.lastElementChild.insertAdjacentHTML("beforebegin", `<section class="yrCard yrIn"><p class="yrKick">So sah’s bei dir aus</p><p class="yrBig"><span class="yrNum">${n(mine.length)}</span> ${mine.length === 1 ? "Foto" : "Fotos"}</p>
-      <div class="yrPhotos">${mine.map((p)=> `<a href="${esc(norm(p.rid))}" aria-label="${esc(byId.get(norm(p.rid)).title)}"><img src="${URL.createObjectURL(p.blob)}" alt=""></a>`).join("")}</div></section>`);
+      <div class="yrPhotos">${mine.map((p)=> `<a href="${esc(norm(p.rid))}" aria-label="${esc(byId.get(norm(p.rid)).title)}"><img decoding="async" src="${URL.createObjectURL(p.blob)}" alt=""></a>`).join("")}</div></section>`);
   });
 
   document.getElementById("yrShare")?.addEventListener("click", async ()=>{

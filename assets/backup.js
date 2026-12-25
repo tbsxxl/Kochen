@@ -100,6 +100,7 @@
   $("#saveFile")?.addEventListener("click", ()=>{
     const day = new Date().toISOString().slice(0, 10);
     window.KOCHBUCH_UI?.saveFile?.(`kochbuch-backup-${day}.json`, exportAll());
+    try{ localStorage.setItem("kochbuch.ui.lastBackup", String(Date.now())); }catch{}   // 50er-Liste 3 Nr. 45: Erinnerung auf der Startseite zurücksetzen
   });
   $("#doExport")?.addEventListener("click", ()=>{
     $("#exportBox").hidden = false;

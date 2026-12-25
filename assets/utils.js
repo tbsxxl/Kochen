@@ -918,7 +918,22 @@
   eatTime.setWeekend = (v)=>{ try{ v ? localStorage.setItem(EAT_WE, JSON.stringify(v)) : localStorage.removeItem(EAT_WE); }catch{} };
   eatTime.isWeekend = isWe;
 
-  window.KOCHBUCH_UTILS = { eatTime, normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, fuzzy, collections, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
+  // Satzsuche der Rezeptliste (E33, seit der 50er-Liste 3 Nr. 47 hier): „schnell vegetarisch ohne pilze unter 30 min“ → Filter + Resttext
+  const pqNorm = (x)=> String(x || "").toLowerCase().trim();
+  const PQ = [[/\s(schnelle?s?|fix)(?=\s)/, 'schnell', 'Schnell'], [/\s(vegetarisch(e|es)?|veggie|fleischlos)(?=\s)/, 'veg', 'Vegetarisch'], [/\svegan(e|es)?(?=\s)/, 'vegan', 'Vegan'],
+    [/\s(mild(e|es)?|nicht scharf)(?=\s)/, 'mild', 'Mild'], [/\s(viel eiwei(ß|ss)|proteinreich|high protein)(?=\s)/, 'protein', 'Viel Eiweiß'], [/\s(nie gekocht|noch nie)(?=\s)/, 'never', 'Nie gekocht'],
+    [/\s(neue?s?)(?=\s)/, 'new', 'Neu'], [/\s(favoriten|lieblings\S*)(?=\s)/, 'fav', 'Favoriten']];
+  function parseQuery(raw){
+    let t = ' ' + pqNorm(raw) + ' ';
+    const out = { quick: [], maxMin: 0, without: [], parts: [] };
+    if(t.trim().split(/\s+/).length < 2) return { text: pqNorm(raw), ...out };   // ein Wort: normale Suche
+    t = t.replace(/\s(unter|bis|max\.?|maximal|höchstens|in)\s+(\d+)\s*(min\.?|minuten|std\.?|stunden?|h)(?=\s)/, (m, a, n, u)=>{ out.maxMin = Number(n) * (/^(std|stunde|h)/.test(u) ? 60 : 1); out.parts.push({ label: `bis ${out.maxMin >= 60 && out.maxMin % 60 === 0 ? out.maxMin / 60 + ' Std' : out.maxMin + ' Min'}`, src: m.trim(), kind: 'max' }); return ' '; });
+    t = t.replace(/\sohne\s+([a-zäöüß-]{3,})(?=\s)/g, (m, w)=>{ out.without.push(w); out.parts.push({ label: `ohne ${w}`, src: m.trim(), kind: 'without', w }); return ' '; });
+    PQ.forEach(([re, k, label])=>{ const m = t.match(re); if(m){ out.quick.push(k); out.parts.push({ label, src: m[0].trim(), kind: 'quick', k }); t = t.replace(re, ' '); } });
+    t = t.replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ').replace(/\s(rezepte?|gerichte?|etwas|was|mit|und|für|heute|ein|eine|einen|ich|will|möchte|gerne?)(?=\s)/g, ' ');
+    return { text: t.replace(/\s+/g, ' ').trim(), ...out };
+  }
+  window.KOCHBUCH_UTILS = { parseQuery, eatTime, normUnit, autoConvert, roundSmart, tryNum, renderToggleList, mergeIntoShopping, compactShopping, shopName, nameKey, plan, sectionOf, timeParts, activeMin, storeInfo, pantry, fresh, fuzzy, collections, spices, stepMinutes, stepWait, freezer, fridge, seasonOf, seasonList, subFor, avoid, price };
 })();
 
 // Favorite badge indicator on list cards (uses kochbuch.stats)
@@ -1598,7 +1613,23 @@
   function init(){ liftSheets(); bindPressables(document); bindCompactTitle(); bindSheetDrag(); bindDialogs(); bindSegGlide(); bindEdgeBack(); bindUsage(); bindVitals();
     syncPlannedPhotos(); window.addEventListener("kochbuch:plan", syncPlannedPhotos); window.addEventListener("kochbuch:synced", syncPlannedPhotos);
     navigator.serviceWorker?.addEventListener?.("controllerchange", ()=>{ try{ sessionStorage.removeItem("kochbuch.plannedPhotos"); }catch{} syncPlannedPhotos(); });
-    bindUpdateNotice(); }
+    bindUpdateNotice(); bindOffline(); }
+  // 50er-Liste 3 Nr. 43: ohne Netz eine leise Kapsel oben („Offline – gespeicherter Stand“); wieder online kurz „Wieder online“
+  function bindOffline(){
+    let bar = null;
+    const show = (on)=>{
+      if(on){
+        if(!bar){ bar = document.createElement("div"); bar.className = "offlineBar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); }
+        bar.textContent = "Offline – du siehst den gespeicherten Stand"; bar.hidden = false; document.documentElement.classList.add("isOffline");
+      }else if(bar && !bar.hidden){
+        bar.textContent = "Wieder online"; document.documentElement.classList.remove("isOffline");
+        setTimeout(()=>{ if(navigator.onLine && bar) bar.hidden = true; }, 1800);
+      }
+    };
+    if(navigator.onLine === false) show(true);
+    window.addEventListener("offline", ()=> show(true));
+    window.addEventListener("online", ()=> show(false));
+  }
   // Neue Version (20er-Liste 19): sw.js übernimmt sofort (skipWaiting + clients.claim). Eine offene Seite hätte dann altes HTML mit neuen
   // Skripten/Styles gemischt. Hatte die Seite schon einen Service Worker und kommt ein neuer, bietet ein Hinweis „Neu laden“ an –
   // nicht automatisch neu laden (Kochmodus, halb getippte Einträge). Einmal je Seite.

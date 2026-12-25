@@ -43,7 +43,7 @@
         try{ var n = +sessionStorage.getItem('kochbuch.ui.errN') || 0; if(n >= 15 || seen[k]) return; sessionStorage.setItem('kochbuch.ui.errN', n + 1); }catch(e){ if(seen[k]) return; }
         seen[k] = 1; if(sent + q.length >= 5) return;
         var skin = ''; try{ skin = localStorage.getItem('kochbuch.ui.skin') || ''; }catch(e){}
-        q.push({ msg: msg, src: src || '', line: line || 0, col: col || 0, stack: String(stack || '').slice(0, 600), page: location.pathname, skin: skin });
+        q.push({ msg: msg, src: src || '', line: line || 0, col: col || 0, stack: String(stack || '').slice(0, 600), page: location.pathname, skin: skin, v: String(window.KOCHBUCH_VER || '') });
         clearTimeout(timer); timer = setTimeout(flush, 1500);
       }
       function flush(){

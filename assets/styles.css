@@ -5131,3 +5131,11 @@ html.sheetOpen:not(.skin):not(.retro),html.sheetOpen:not(.skin):not(.retro) body
 .azBar button{position:relative;width:24px;min-height:22px;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs12);font-weight:600;line-height:1.5;cursor:pointer}
 .azBar button::after{content:"";position:absolute;inset:-2px -10px}
 @media (max-height:560px){ .azBar{display:none} }
+/* 70d. Offline, Neu, Sicherung */
+.offlineBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:400;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:var(--rPill);background:var(--text);color:var(--bg);font-size:var(--fs14);font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none}
+.newsCard,.backupAsk{margin:0 0 20px;padding:16px;border-radius:var(--rCard);background:var(--fill)}
+.newsList{margin:8px 0 12px;padding-left:20px;font-size:var(--fs14);color:var(--sub);line-height:1.5}
+.newsOk{min-height:44px}
+.backupAsk .sub{margin:6px 0 12px}
+.backupAskBtns{display:flex;flex-wrap:wrap;gap:8px}
+.backupAskBtns .btn{min-height:44px}

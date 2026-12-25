@@ -62,7 +62,7 @@
     el.className = "cardMenu"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", c.title);
     el.innerHTML = `<div class="cmBack" data-cm="close"></div>
       <div class="cmPanel">
-        ${c.img ? `<div class="cmPhoto"><img src="${esc(c.img)}" alt=""></div>` : ""}
+        ${c.img ? `<div class="cmPhoto"><img decoding="async" src="${esc(c.img)}" alt=""></div>` : ""}
         <div class="cmTitle">${esc(c.title)}</div>
         <div class="cmList" role="menu">
           <button type="button" role="menuitem" data-cm="fav">${fav ? "Aus Favoriten entfernen" : "Zu Favoriten"}</button>

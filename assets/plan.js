@@ -113,7 +113,7 @@
         const s = servingsOf(e, r);
         return `<div class="planEntry" data-day="${k}" data-id="${esc(e.id)}" data-kind="${kindOf(r)}" data-serv="${s}" data-base="${Number(r.servings) || 1}"${e.leftover ? ' data-leftover' : ''}>
           <a class="planEntryLink" href="${esc(r.id)}" draggable="false">
-            ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
+            ${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy" draggable="false">` : `<span class="planThumb"></span>`}
             <span class="planEntryTitle">${esc(r.title)}${sideName(e, r) ? `<span class="planSide"> mit ${esc(sideName(e, r))}</span>` : ""}</span>
           </a>
           ${cooks.length > 1 && !e.leftover ? `<button type="button" class="planCook pressable${e.cook ? " isSet" : ""}" data-act="cook" aria-label="Wer kocht ${esc(r.title)}? ${e.cook ? esc(e.cook) : "noch offen"}">${e.cook ? esc(e.cook.split(" ")[0]) : "Wer?"}</button>` : ""}
@@ -317,7 +317,7 @@
       if(!d) return "";
       const k = U.plan.key(d), lb = k === todayKey ? "Heute" : k === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : "Für " + ["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()];
       return `<div class="fsRow">
-      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      ${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
       <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"} im Kühlschrank · ${esc(U.fridge.label(e))}</span></span>
       <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-kind="fridge" data-day="${k}" data-portions="${Number(e.portions)}">${lb}</button>
     </div>`;
@@ -329,7 +329,7 @@
     const fk = U.plan.key(free), label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
     const since = (iso)=>{ const d = Math.floor((Date.now() - Date.parse(iso || "")) / DAY); return !isFinite(d) ? "" : d <= 0 ? "seit heute" : d < 14 ? `seit ${d} Tag${d === 1 ? "" : "en"}` : d < 60 ? `seit ${Math.round(d / 7)} Wochen` : `seit ${Math.round(d / 30)} Monaten`; };
     list.innerHTML = frRows + items.map(({ r, e })=> `<div class="fsRow">
-      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      ${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
       <span class="fsInfo"><span class="fsTitle">${esc(r.title)}</span><span class="fsMeta">${Number(e.portions)} ${Number(e.portions) === 1 ? "Portion" : "Portionen"}${e.added ? ` · ${since(e.added)}` : ""}${(U.freezer.soon ? U.freezer.soon(r, e.added) : U.freezer.days(e.added) >= 90) ? " · bald essen" : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-fs="${esc(r.id)}" data-day="${fk}" data-portions="${Number(e.portions)}">${label === "Heute" || label === "Morgen" ? label : "Für " + label}</button>
     </div>`).join("");
@@ -363,7 +363,7 @@
     const free = freeDay(plan), fk = U.plan.key(free);
     const label = fk === todayKey ? "Heute" : fk === U.plan.key(new Date(Date.now() + DAY)) ? "Morgen" : "Für " + ["So","Mo","Di","Mi","Do","Fr","Sa"][free.getDay()];
     list.innerHTML = items.map(({ r, w })=> `<div class="fsRow">
-      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      ${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset || "")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
       <span class="fsInfo"><a class="fsTitle" href="${esc(r.url || r.id)}">${esc(r.title)}</a><span class="fsMeta">${wishVoters(w).length ? `Wunsch von ${esc(wishVoters(w).join(", "))}` : "Gewünscht"}${r.time ? ` · ${esc(r.time)}` : ""}</span></span>
       <button type="button" class="fsPlan pressable" data-ws="${esc(r.id)}" data-day="${fk}">${label}</button>
     </div>`).join("");
@@ -814,7 +814,7 @@
   // Ohne Suche stehen oben, was gerade in der Kühltruhe bzw. im Kühlschrank liegt (antippen trägt es passend ein).
   let pickMode = "cook";
   const pickRow = (r, kind, meta)=> `<button type="button" class="sheetRow pickRow" data-pick="${esc(r.id)}"${kind ? ` data-kind="${kind}"` : ""}>
-      ${r.image ? `<img class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
+      ${r.image ? `<img decoding="async" class="planThumb" src="${esc(r.image)}" srcset="${esc(r.srcset||"")}" sizes="56px" alt="" loading="lazy">` : `<span class="planThumb"></span>`}
       <span class="pickInfo"><span class="pickTitle">${esc(r.title)}</span>${meta ? `<span class="pickMeta">${esc(meta)}</span>` : ""}</span>
     </button>`;
   const portions = (n)=> `${n} ${n === 1 ? "Portion" : "Portionen"}`;

@@ -7,7 +7,7 @@ layout: default
 
 <!-- Begrüßung -->
 <div class="section homeGreeting">
-  <div class="homeBrand"><img class="logoLight" src="{{ '/assets/logo.svg' | relative_url }}?v=9" alt="" width="28" height="28"><img class="logoDark" src="{{ '/assets/logo-dark.svg' | relative_url }}?v=11" alt="" width="28" height="28"><img class="logoRetro" src="{{ '/assets/logo-retro.svg' | relative_url }}?v=1" alt="" width="28" height="28"><img class="logoSkin" alt="" width="28" height="28" hidden><span class="brandWordmark">{{ site.title }}</span><a class="profileBadge pressable" data-profile-badge href="{{ '/konto/' | relative_url }}" aria-label="Anmelden"></a></div>
+  <div class="homeBrand"><img class="logoLight" src="{{ '/assets/logo.svg' | relative_url }}?v=9" alt="" width="28" height="28"><img class="logoDark" src="{{ '/assets/logo-dark.svg' | relative_url }}?v=11" alt="" width="28" height="28"><img class="logoRetro" src="{{ '/assets/logo-retro.svg' | relative_url }}?v=1" alt="" width="28" height="28"><img decoding="async" class="logoSkin" alt="" width="28" height="28" hidden><span class="brandWordmark">{{ site.title }}</span><a class="profileBadge pressable" data-profile-badge href="{{ '/konto/' | relative_url }}" aria-label="Anmelden"></a></div>
   <h1 class="homeGreetingTitle" id="homeGreeting">Heute</h1>
   <div class="homeGreetingSub">Was kochst du heute?</div>
   <!-- Standard-Look (Dez. 2026, Entwurf M1 aus C + G, docs/standard-m1.md): der Tag als Satz, darunter Heute und Morgen aus dem Wochenplan.
@@ -56,7 +56,7 @@ layout: default
 <!-- Weiterkochen: läuft gerade ein Kochmodus, steht er ganz oben -->
 <div class="section homeContinue" id="homeContinue" hidden>
   <a class="continueCard pressable" id="continueLink" href="#">
-    <img class="continueImg" id="continueImg" alt="" hidden>
+    <img decoding="async" class="continueImg" id="continueImg" alt="" hidden>
     <span class="continueText">
       <span class="continueEyebrow">Weiterkochen</span>
       <span class="continueTitle" id="continueTitle"></span>
@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function(){
     results.innerHTML = hits.map(r=>`
       <a class="linkCard" href="${esc(r.url)}">
         <div class="card cardPad cardHover" style="display:flex;align-items:center;gap:12px">
-          ${r.image ? `<img src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="56px" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:12px;flex-shrink:0">` : ''}
+          ${r.image ? `<img decoding="async" src="${esc(r.image)}" srcset="${esc(r.srcset||'')}" sizes="56px" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:12px;flex-shrink:0">` : ''}
           <div style="min-width:0">
             <div style="font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</div>
             ${r.category ? `<div class="dim" style="margin-top:2px;font-size:12.5px">${esc(r.category)}</div>` : ''}

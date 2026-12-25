@@ -12,7 +12,7 @@
   const m = new Date().getMonth() + 1, next = m % 12 + 1;
   const now = U.seasonList(m), later = U.seasonList(next).filter((n)=> !now.includes(n));
   const hits = (name)=> recipes.filter((r)=> U.seasonOf(r.x.toLowerCase(), m).includes(name) || U.seasonOf(r.x.toLowerCase(), next).includes(name));
-  const row = (r)=> `<li class="hmRow"><a class="hmLink pressable" href="${esc(r.u)}">${r.i ? `<img class="hmImg" src="${esc(r.i)}${v ? "?v=" + esc(v) : ""}" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`}<span class="hmText"><span class="hmTitle">${esc(r.t)}</span>${r.z ? `<span class="hmSub">${esc(r.z)}</span>` : ""}</span>${CHEV}</a></li>`;
+  const row = (r)=> `<li class="hmRow"><a class="hmLink pressable" href="${esc(r.u)}">${r.i ? `<img decoding="async" class="hmImg" src="${esc(r.i)}${v ? "?v=" + esc(v) : ""}" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`}<span class="hmText"><span class="hmTitle">${esc(r.t)}</span>${r.z ? `<span class="hmSub">${esc(r.z)}</span>` : ""}</span>${CHEV}</a></li>`;
   function block(name){
     const rs = hits(name);
     return `<div class="seasonItem"><h3 class="seasonName">${esc(name)}</h3>${rs.length ? `<ul class="hmList">${rs.slice(0, 6).map(row).join("")}</ul>` : `<p class="seasonNone">Noch kein Rezept damit – <a href="/neues-rezept/">eins hinzufügen?</a></p>`}</div>`;

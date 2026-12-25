@@ -16,7 +16,7 @@
   const STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/></svg>';
 
   function row(r, sub, extra){
-    const img = r && r.image ? `<img class="hmImg" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`;
+    const img = r && r.image ? `<img decoding="async" class="hmImg" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="hmImg" aria-hidden="true"></span>`;
     return `<li class="hmRow"><a class="hmLink pressable" href="${esc(r.id)}">${img}<span class="hmText"><span class="hmTitle">${esc(r.title)}</span><span class="hmSub">${sub}</span></span>${extra ? "" : CHEV}</a>${extra || ""}</li>`;
   }
   function render(){
@@ -81,6 +81,17 @@
     // Nr. 20: Saison-Zeile mit Link
     const sea = U.seasonList ? U.seasonList().slice(0, 4) : [];
     if(sea.length) html += `<a class="seasonLine pressable" href="/saison/"><span class="slK">Jetzt Saison</span><span class="slV">${esc(sea.join(", "))}</span>${CHEV}</a>`;
+    // 50er-Liste 3 Nr. 46: „Neu in der App“ – einmal je Fassung (NEWS.id hochzählen, wenn es Neues zu zeigen gibt), „Alles klar“ blendet aus
+    const NEWS = { id: "2026-12-25", items: ["Leertaste im Kochmodus = weiter, zweimal auf den Timer = +1 Min", "Wochenplan: Tage ohne Rezept („Auswärts essen“) und „Woche davor wiederholen“", "Einkaufsliste: Artikel umbenennen, Notiz, „Jede Woche“", "Rezepte: ½× · 2×, „Zutaten kopieren“, „Aus dem Vorrat“"] };
+    const seenNews = read("kochbuch.ui.newsSeen", "");
+    if(seenNews !== NEWS.id && (Object.keys(stats).length || Object.keys(read("kochbuch.plan", {}) || {}).length)){
+      html += `<section class="newsCard" aria-labelledby="newsT"><h2 class="homeSectionTitle" id="newsT">Neu in der App</h2><ul class="newsList">${NEWS.items.map((t)=> `<li>${esc(t)}</li>`).join("")}</ul><button class="btn btnGhost newsOk" type="button" data-news-ok="${NEWS.id}">Alles klar</button></section>`;
+    }
+    // Nr. 45: ohne Profil liegen alle Daten nur auf dem Gerät – alle 30 Tage an eine Sicherung erinnern
+    const lastB = Number(read("kochbuch.ui.lastBackup", 0)) || 0, lastR = Number(read("kochbuch.ui.backupAsk", 0)) || 0;
+    if(!(prof && prof.name) && Object.keys(stats).length >= 3 && Date.now() - lastB > 30 * 864e5 && Date.now() - lastR > 30 * 864e5){
+      html += `<section class="backupAsk" aria-labelledby="bkT"><h2 class="homeSectionTitle" id="bkT">Daten sichern</h2><p class="sub">Ohne Profil liegen Favoriten, Plan und Notizen nur auf diesem Gerät.</p><div class="backupAskBtns"><a class="btn pressable" href="/backup/" data-backup-go>Jetzt sichern</a><button class="btn btnGhost pressable" type="button" data-backup-later>Später</button></div></section>`;
+    }
     if(fItems.length){
       const urgent = fItems.some(([, e])=> U.fridge.left(e) <= 0);
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">${urgent ? "Heute noch essen" : "Im Kühlschrank"}</h2></div><ul class="hmList">` + fItems.map(([id, e])=>{
@@ -133,6 +144,9 @@
     host.innerHTML = html; host.hidden = !html;
   }
   host.addEventListener("click", (ev)=>{
+    const nk = ev.target.closest("[data-news-ok]");
+    if(nk){ try{ localStorage.setItem("kochbuch.ui.newsSeen", JSON.stringify(nk.dataset.newsOk)); }catch{} render(); return; }
+    if(ev.target.closest("[data-backup-later]") || ev.target.closest("[data-backup-go]")){ try{ localStorage.setItem("kochbuch.ui.backupAsk", String(Date.now())); }catch{} if(ev.target.closest("[data-backup-later]")){ render(); return; } }
     if(ev.target.closest("[data-onb-ok]")){ try{ localStorage.setItem("kochbuch.ui.onboarded", JSON.stringify(Date.now())); }catch{} render(); return; }
     const fb = ev.target.closest("[data-fresh]");
     if(fb){ const k = fb.dataset.fresh, before = U.fresh.get()[k]; U.fresh.remove(k); window.KOCHBUCH_UI?.toast?.("Erledigt", { label: "Rückgängig", run: ()=>{ const f = U.fresh.get(); f[k] = before; U.fresh.set(f); } }); return; }

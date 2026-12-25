@@ -367,7 +367,7 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Fotos ab 1300 px Breite haben `name-1400.avif` (`tools/make-avif.sh` erzeugt sie, ohne Argumente nur Fehlendes), `srcset.html`/`avif-source.html` und das
   Preload im Kopf nehmen es als `1376w` (WebP-Fassung: das JPG); **Größenbudget** `node tools/size-check.js` (gzip je CSS/JS gegen `tools/size-budget.json`,
   Warnung ab +10 % und 1 KB, im Check, blockiert nicht; nach bewusstem Wachstum `--update`); Service Worker lädt `cook.css` (mit „Koch Inter“), cook-scene/prep/
-  subs/nutrition vorab (VERSION v206); **ganzes Kochbuch als PDF**: `/kochbuch-druck/` (kochbuch-druck.html, Druck-Layout, nicht verlinkt) →
+  subs/nutrition vorab (VERSION v206, seit 50er-Liste 3 v207); **ganzes Kochbuch als PDF**: `/kochbuch-druck/` (kochbuch-druck.html, Druck-Layout, nicht verlinkt) →
   `node tools/cookbook-pdf.js` → `assets/pdf/kochbuch.pdf` (Fotos als kleine JPEGs, ~3 MB, Seitenzahlen, Lesezeichen), pdfs.yml erneuert es nach
   Rezeptänderungen, Datensicherung „Ganzes Kochbuch“ verlinkt es.
 - **unslop-Durchsicht** (Dez. 2026, Besitzer: alle 7 Funde; Abschnitt 68 in `styles.css`, nur Standard-Look): Gerichtsname im Tagessatz nie getrennt
@@ -406,6 +406,13 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Filterfeld `#shopFilter` (unscharf über `U.fuzzy`). Rezeptliste: Kapsel „Aus dem Vorrat“ (≥ 60 % der Zutaten ohne Salz/Öl/Wasser im Vorrat oder
   Gewürzschrank, nur wenn der Vorrat nicht leer ist), „3×“ gekocht an den Karten (`.metaCooked`), Namensvorschläge per `<datalist id="titleList">`,
   A–Z-Leiste rechts (`.azBar`, nur Sortierung A–Z und ab 30 Treffern, Wischen fährt durch die Buchstaben). Kategorien: Suchfeld `#catFilter`.
+- **50er-Liste 3, G Technik** (Abschnitt 70d): ohne Netz Kapsel „Offline – du siehst den gespeicherten Stand“ (`bindOffline()` in utils.js, `.offlineBar`,
+  `html.isOffline`); Fehlerprotokoll mit `v` = Bauzeit der Seite (Konto zeigt „Stand …“); ohne Profil und mit ≥ 3 gekochten Rezepten erinnert die Startseite
+  alle 30 Tage an die Datensicherung (`kochbuch.ui.lastBackup` setzt backup.js beim Sichern, `kochbuch.ui.backupAsk` = „Später“); **„Neu in der App“**
+  (`NEWS` in home-more.js, einmal je `NEWS.id`, `kochbuch.ui.newsSeen` – **bei sichtbaren Neuerungen `id` und Punkte anpassen**); Satzsuche `parseQuery`
+  steht jetzt in utils.js (`U.parseQuery`, Tests in unit.js; rezeptindex.md ruft sie, vor dem Laden normale Suche); Service Worker (v207) holt bei Planänderungen
+  auch die Rezeptseiten der geplanten Gerichte frisch in den Seiten-Speicher; `decoding="async"` an allen Foto-`<img>` in Vorlagen/Skripten; flows.js prüft
+  ½×/2×, Schrittfortschritt, Leertaste, Plan-Notiz, Umbenennen/Notiz, A–Z-Leiste.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
