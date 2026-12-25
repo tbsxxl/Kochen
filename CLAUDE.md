@@ -758,7 +758,12 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     quantisiert) als `models/ph-*.glb`. CSP: `connect-src 'self' blob:` (GLTFLoader holt eingebettete Texturen per fetch). Insel = Strand mit Dschungel-
     Landzunge bei Sonnenaufgang + zwei Koffer, Militärkiste, Machete mit Schatten; Akte = Felsküste mit Leuchtturm, kalt gefärbt + kreisendes Leuchtfeuer
     (zwei gekreuzte weiche Fächer), Regen, Wetterleuchten (Foto hellt auf); Zauberschule = gotischer Kreuzgang bei Nacht + 64 schwebende Kerzen.
-    Brigade, Nordwall, Zwei Städte, Jahr 3000 haben noch die Blender-Fassung. Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
+    Brigade behält den Blender-Pass, aber mit echten Fliesen-Texturen (`pano/brigade-fliese-*.jpg`), Licht aus einem echten Fotostudio-Panorama
+    (`brigade-licht.jpg`) und eingescannten Stücken (Emailletopf mit Dampf, Messingtopf, Messingpfanne, Holzbrett mit Limetten). Nordwall bleibt die
+    Pergament-Karte (Design), Messing spiegelt jetzt das Kreuzgang-Foto; echte Requisiten auf der Karte verdeckten Beschriftungen – verworfen.
+    Jahr 3000 hat noch die Blender-Fassung (Comic-Zukunft, Foto passt nicht). `redraw` (cx-hero.js → `opts.redraw`): nach dem Laden von Fotos/Modellen
+    neu zeichnen, sonst bleibt die Szene bei „Bewegung reduzieren“ leer. Vorschaubilder: `WAIT=16000 node tools/skin-previews.js …`.
+    Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
     **Die Insel, fünfte Fassung (Dez. 2026, Richtung F2 „Funkspruch“ + Countdown aus C2, `docs/skins/insel-f2.md`, letzter Block in `insel.css`):**
     `#07100C`, Funk-Grau in Stufen, Share Tech Mono versal; Name des Tagesgerichts mit schwächer werdenden Echos (aria-hidden); alles mit Zeit in
     Bernstein `#FFB547` (Startseite `.isRadio`: Kochdauer als riesiger VT323-Countdown, `clock()` in `insel.js`); Kochmodus dunkel, Weiter Bernstein.
