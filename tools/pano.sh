@@ -12,6 +12,9 @@ case $skin in
         C="crop=2621:2130:1966:328,scale=2400:1950" ;;           # u .24–.56, v .40–.92
   insel) G="eq=saturation=1.18:contrast=1.05,colorbalance=rs=0.04:bs=-0.04:rm=0.07:gm=0.02:bm=-0.06:rh=0.06:bh=-0.05"
         C="crop=3932:1638:1147:1147,scale=3200:1333" ;;          # u .14–.62, v .32–.72
+  zweistaedte) G="curves=r='0/0 0.4/0.1 0.75/0.38 1/0.75':g='0/0.02 0.4/0.12 0.75/0.36 1/0.7':b='0/0.04 0.4/0.13 0.75/0.28 1/0.52',eq=saturation=1.35:contrast=1.08,colorbalance=rs=-0.08:gs=0.02:bs=0.06"
+        C="crop=2785:2048:492:819,scale=2400:1765" ;;            # u .06–.40, v .30–.80
+  brigade) ffmpeg -v error -i "$src" -vf scale=1024:512 -q:v 4 -y $out/brigade-licht.jpg; exit 0 ;;   # nur Licht (Studio Small 08)
   *) echo "unbekannter Skin"; exit 1 ;;
 esac
 ffmpeg -v error -i "$src" -vf "$C,$G" -q:v 4 -y $out/$skin.jpg

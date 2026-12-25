@@ -59,6 +59,7 @@ function mapTexture(){
 }
 
 export function create(canvas, opts){
+  let disposed = false;
   const compact = !!(opts && opts.compact);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -100,6 +101,10 @@ export function create(canvas, opts){
     head: [[-3.6, -2.8, 1.0], [3.4, -3.2, 1.0], [-6.0, -1.0, .9], [6.0, -1.4, .9], [-1.9, -4.8, .7], [2.0, -5.2, .7], [-8, 1, .8], [8, 1, .8]],
   };
   let siteMode = "";
+  // Siebte Fassung (Besitzer: „so realistisch wie möglich“): Spiegelungen auf Messing und Stein aus einem echten Foto (Kreuzgang, das Panorama
+  // der Zauberschule, Poly Haven CC0) statt aus einem gerechneten Raum
+  const base = new URL("./", import.meta.url).href;
+  new THREE.TextureLoader().load(base + "pano/zauberschule-rund.jpg", (t)=>{ if(disposed) return; t.colorSpace = THREE.SRGBColorSpace; const old = scene.environment; scene.environment = pmrem.fromEquirectangular(t).texture; old?.dispose(); t.dispose(); opts?.redraw?.(); });
   const place = (mode)=>{ if(mode === siteMode) return; siteMode = mode; SITES[mode].forEach(([x, z, sc], i)=>{ const o = towers[i]; o.t.position.set(x, 0, z); o.t.scale.setScalar(sc); }); armil.position.set(0, mode === "port" ? 1.35 : mode === "land" ? 1.05 : 3.1, mode === "port" ? -3.0 : mode === "land" ? -1.5 : -2.2); armil.scale.setScalar(mode === "port" ? .56 : mode === "land" ? .42 : 1); scene.fog.near = mode === "land" ? 12 : 19; scene.fog.far = mode === "land" ? 26 : 36; };
   const towers = KINDS.map((kind, i)=>{
     const t = new THREE.Group(); t.rotation.y = (i * 1.7) % TAU; scene.add(t);
@@ -113,7 +118,6 @@ export function create(canvas, opts){
   // Eismauer an der Nordkante der Karte
   const wallG = new THREE.Group(); wallG.position.set(0, 0, -6.6); scene.add(wallG);
 
-  let disposed = false;
   new GLTFLoader().load(new URL("./models/nordwall.glb", import.meta.url).href, (g)=>{ setTimeout(()=> opts?.redraw?.(), 0);
     if(disposed) return;
     const byName = (n)=> g.scene.getObjectByName(n);

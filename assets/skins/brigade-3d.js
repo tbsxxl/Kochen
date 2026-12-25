@@ -42,6 +42,7 @@ function tapeTex(text, w = 512, h = 96, size = 46){
 }
 
 export function create(canvas, opts){
+  let disposed = false;
   const compact = !!(opts && opts.compact);
   const recipes = (opts && opts.recipes || []).slice(0, 10);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -71,11 +72,25 @@ export function create(canvas, opts){
 
   // Fliesenwand, Arbeitsfläche (Front mit Kante), Ablage
   const tt = tiles(); tt.repeat.set(6, 3);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), new THREE.MeshStandardMaterial({ map: tt, roughness: .14, metalness: 0 })); wall.position.set(0, .9, -.62); wall.receiveShadow = true; scene.add(wall);
+  const wallM = new THREE.MeshStandardMaterial({ map: tt, roughness: .14, metalness: 0 });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), wallM); wall.position.set(0, .9, -.62); wall.receiveShadow = true; scene.add(wall);
   const top = new THREE.Mesh(new THREE.BoxGeometry(8, .04, 1.0), M.steel); top.position.set(0, -.02, -.12); top.receiveShadow = true; scene.add(top);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(8, .08, .03), M.steel); edge.position.set(0, -.05, .38); scene.add(edge);
   const shelfS = new THREE.Mesh(new THREE.BoxGeometry(8, .03, .5), M.steel); shelfS.position.set(0, .66, -.35); shelfS.castShadow = true; scene.add(shelfS);
   const rail = new THREE.Mesh(new THREE.BoxGeometry(8, .035, .07), M.steel); rail.position.set(0, .62, -.08); scene.add(rail);
+
+  // Siebte Fassung (Besitzer: „so realistisch wie möglich“): echte Fliesen (Poly Haven „Long White Tiles“, Farbe/Normalen/Rauheit) und Licht
+  // aus einem echten Fotostudio-Panorama („Studio Small 08“) – Edelstahl spiegelt dann echte Softboxen statt einer gerechneten Box
+  const base = new URL("./", import.meta.url).href, tl = new THREE.TextureLoader();
+  const tex = (n, srgb)=> new Promise((ok)=> tl.load(base + "pano/" + n, (t)=>{ if(srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, ()=> ok(null)));
+  Promise.all([tex("brigade-fliese-diff.jpg", true), tex("brigade-fliese-nor_gl.jpg"), tex("brigade-fliese-rough.jpg"), tex("brigade-licht.jpg", true)]).then(([d, n, ro, env])=>{
+    if(disposed) return;
+    for(const t of [d, n, ro]) if(t){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.center.set(.5, .5); t.rotation = Math.PI / 2; t.repeat.set(1.9, 5); t.anisotropy = 4; }
+    if(d){ wallM.map = d; wallM.normalMap = n; wallM.roughnessMap = ro; wallM.roughness = 1; wallM.color.set(0xffffff); wallM.needsUpdate = true; tt.dispose(); }
+    if(env){ const old = scene.environment; scene.environment = pmrem.fromEquirectangular(env).texture; scene.environmentIntensity = 1.5; old?.dispose(); env.dispose(); }
+    opts?.redraw?.();
+  });
+  const real = (name)=> new Promise((ok)=> new GLTFLoader().load(base + "models/ph-" + name + ".glb", (g)=>{ g.scene.traverse((c)=>{ if(c.isMesh){ c.castShadow = c.receiveShadow = true; } }); const w = new THREE.Group(); w.add(g.scene); ok(w); }, undefined, ()=> ok(null)));
 
   // Wärmelampen über der Ablage (einfache Schirme, bis das Modell da ist)
   const lamps = new THREE.Group(); scene.add(lamps);
@@ -108,7 +123,6 @@ export function create(canvas, opts){
   for(let i = 0; i < 16; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamT, transparent: true, depthWrite: false })); scene.add(s); steam.push({ s, y: r(), sp: .6 + r() * .8, ph: r() * TAU }); }
   const potPos = new THREE.Vector3(-.5, 0, -.32);
 
-  let disposed = false;
   new GLTFLoader().load(new URL("./models/brigade.glb", import.meta.url).href, (gl)=>{ setTimeout(()=> opts?.redraw?.(), 0);
     if(disposed) return;
     const get = (n)=> gl.scene.getObjectByName(n);
@@ -121,10 +135,18 @@ export function create(canvas, opts){
     // Klammern an jeder Bestellung
     const clipSrc = get("clip"); if(clipSrc) orders.forEach((o)=>{ const c = skin(clipSrc.clone(true)); c.position.set(0, .005, .02); o.g.add(c); });
     // Arbeitsfläche einrichten
-    put("stockpot", potPos.x, 0, potPos.z, .3, 1.0);
-    put("pan", .55, 0, -.22, -2.4, .9);
-    put("tray", .05, 0, -.38, 0, .9);
-    [-.42, -.08, .26, .6].forEach((x, i)=> put("plate", x, 0, .08 + (i % 2) * .05, 0, 1.0));
+    // echte Scans (Poly Haven, CC0): Emailletopf mit Dampf, Messingtopf, Messingpfanne, Holzbrett mit Limetten
+    Promise.all(["enamel", "pot", "pan", "board", "lime"].map(real)).then(([en, po, pa, bo, li])=>{
+      if(disposed) return;
+      const at = (o, x, y, z, ry, sc)=>{ if(!o) return null; o.position.set(x, y, z); o.rotation.y = ry || 0; if(sc) o.scale.setScalar(sc); props.add(o); return o; };
+      at(en, potPos.x, 0, potPos.z, .4, 1.6);
+      at(po, -1.05, 0, -.3, .8, 1.1);
+      at(pa, .5, 0, -.26, -2.2, 1.1);
+      at(bo, .1, 0, .12, .12, 1.25);
+      if(li){ at(li, .02, .028, .14, 0, 1.1); [[.12, .2, 1.3], [.2, .1, 2.4]].forEach(([x, z, r])=>{ const c = li.clone(true); at(c, x, .028, z, r, 1.05); }); }
+      opts?.redraw?.();
+    });
+    [-.95, .5].forEach((x, i)=> put("plate", x, 0, .14 + i * .04, 0, 1.0));
     LABELS.forEach((lab, i)=>{
       const fillM = new THREE.MeshStandardMaterial({ color: FILLS[i % FILLS.length], roughness: .5 });
       const d = put("deli", -.5 + i * .23, .66 + .015, -.42, 0, .8, { sauce: fillM }); if(!d) return;
@@ -133,7 +155,6 @@ export function create(canvas, opts){
     });
     put("squeeze", .82, 0, .02, 0, .9, { sauce: M.sauce });
     put("squeeze", .9, 0, -.1, .5, .9, { sauce: new THREE.MeshStandardMaterial({ color: 0xE0C25A, roughness: .4 }) });
-    const kn = put("knife", .2, .006, .24, .35, 1.1); if(kn) kn.rotation.x = 0;
   });
 
   let W = 1, H = 1, mx = 0, my = 0, stageTop = 0, stageH = 1;
@@ -159,7 +180,7 @@ export function create(canvas, opts){
         o.g.position.set(x, .6, -.06);
         o.g.rotation.z = o.tilt + Math.sin(T * .0012 + o.sw) * .012; o.g.rotation.x = .05 + Math.sin(T * .0009 + o.sw) * .02;
       });
-      steam.forEach((p)=>{ const y = (p.y + T * .0001 * p.sp) % 1; p.s.position.set(potPos.x + Math.sin(T * .0008 + p.ph) * .06 * (1 + y), .52 + y * .55, potPos.z + .05); const sz = .12 + y * .35; p.s.scale.set(sz, sz, 1); p.s.material.opacity = Math.sin(y * Math.PI) * .5; });
+      steam.forEach((p)=>{ const y = (p.y + T * .0001 * p.sp) % 1; p.s.position.set(potPos.x + Math.sin(T * .0008 + p.ph) * .06 * (1 + y), .34 + y * .55, potPos.z + .02); const sz = .12 + y * .35; p.s.scale.set(sz, sz, 1); p.s.material.opacity = Math.sin(y * Math.PI) * .5; });
       camera.position.x = mx * .12 + (still ? 0 : Math.sin(T * .00008) * .05);
       camera.position.y = .95 - sc * .25 - my * .04;
       camera.lookAt(camera.position.x * .4, .4 - sc * .2, 0);
