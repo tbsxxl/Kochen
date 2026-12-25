@@ -31,7 +31,7 @@
   <div class="card recipeCard cardHover"{% if kind != "" %} data-kind="{{ kind }}"{% endif %}{% if protein != "" %} data-protein="{{ protein }}"{% endif %}{% if level != "" %} data-level="{{ level }}"{% endif %}>
     {%- if r.image %}
     <div class="rcImg"{% assign _ph = site.data.photo_colors[r.image] %}{% if _ph %} style="--ph:{{ _ph }}"{% endif %}>
-      {% if include.hcard %}{% assign _sz = "(min-width:900px) 300px, 78vw" %}{% else %}{% assign _sz = "(min-width:900px) 300px, 46vw" %}{% endif %}<picture>{% include avif-source.html src=r.image sizes=_sz %}<img src="{{ r.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=r.image %}" sizes="(min-width:900px) 300px, {% if include.hcard %}78vw{% else %}46vw{% endif %}" alt=""{% if include.eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async"></picture>
+      {% if include.hcard %}{% assign _sz = "(min-width:900px) 300px, 78vw" %}{% else %}{% assign _sz = "(min-width:900px) 300px, 46vw" %}{% endif %}<picture>{% include avif-source.html src=r.image sizes=_sz %}<img src="{{ r.image | relative_url }}?v={{ site.image_version }}" srcset="{% include srcset.html src=r.image %}" sizes="(min-width:900px) 300px, {% if include.hcard %}78vw{% else %}46vw{% endif %}" alt=""{% if include.eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% if include.lowprio %} fetchpriority="low"{% endif %}{% endif %} decoding="async"></picture>
       {% include freezer-flag.html id=r.url %}
     </div>
     {%- else %}

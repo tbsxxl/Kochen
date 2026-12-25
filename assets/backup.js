@@ -97,6 +97,13 @@
   }
 
   const toast = (t, action)=>{ try{ window.KOCHBUCH_UI?.toast?.(t, action); }catch{} };
+  // 50er-Liste 4 Nr. 43: wie viel auf dem Gerät liegt (Daten der App) und ob der Browser es dauerhaft behält
+  (async ()=>{
+    const el = $("#storeSize"); if(!el) return;
+    let n = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith("kochbuch.")) n += k.length + (localStorage.getItem(k) || "").length; } }catch{}
+    let kept = ""; try{ if(navigator.storage?.persisted) kept = (await navigator.storage.persisted()) ? " · vom Browser dauerhaft behalten" : " · kann der Browser bei Platzmangel löschen – darum sichern"; }catch{}
+    el.textContent = `Auf diesem Gerät: ca. ${Math.max(1, Math.round(n * 2 / 1024))} KB Daten${kept}`; el.hidden = false;
+  })();
   $("#saveFile")?.addEventListener("click", ()=>{
     const day = new Date().toISOString().slice(0, 10);
     window.KOCHBUCH_UI?.saveFile?.(`kochbuch-backup-${day}.json`, exportAll());

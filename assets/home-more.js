@@ -50,10 +50,13 @@
       const d = new Date(mon); d.setDate(mon.getDate() + i);
       const k = U.plan.key(d), n = (P[k] || []).length, isT = d.getTime() === today.getTime(), past = d < today;
       const names = (P[k] || []).map((x)=> (byId.get(x.id) || {}).title).filter(Boolean).join(", ");
-      return `<a class="wkDay${isT ? " isToday" : ""}${past ? " isPast" : ""}${n ? " hasPlan" : ""}" href="/wochenplan/" aria-label="${w} ${d.getDate()}.${isT ? ", heute" : ""}${n ? `: ${esc(names || n + " geplant")}` : ", nichts geplant"}"${isT ? ' aria-current="date"' : ""}><span class="wkW">${w}</span><span class="wkN num">${d.getDate()}</span><span class="wkDot" aria-hidden="true"></span></a>`;
+      return `<a class="wkDay${isT ? " isToday" : ""}${past ? " isPast" : ""}${n ? " hasPlan" : ""}" href="/wochenplan/?tag=${k}" aria-label="${w} ${d.getDate()}.${isT ? ", heute" : ""}${n ? `: ${esc(names || n + " geplant")}` : ", nichts geplant"}"${isT ? ' aria-current="date"' : ""}><span class="wkW">${w}</span><span class="wkN num">${d.getDate()}</span><span class="wkDot" aria-hidden="true"></span></a>`;
     }).join("");
     const planned = WD.filter((_, i)=>{ const d = new Date(mon); d.setDate(mon.getDate() + i); return (P[U.plan.key(d)] || []).length; }).length;
-    html += `<section class="wkStrip" aria-label="Diese Woche"><div class="wkDays">${days}</div><p class="wkSum">${planned ? `${planned} von 7 Tagen geplant` : "Noch nichts geplant"}${cookedWeek ? ` · diese Woche ${cookedWeek}× gekocht` : ""}</p></section>`;
+    // 50er-Liste 4 Nr. 18: Kochserie – an wie vielen Tagen hintereinander (bis heute bzw. gestern) gekocht
+    const cookedDays = new Set(); for(const e of Object.values(stats)) for(const h of (e && e.history) || []) cookedDays.add(U.plan.key(new Date(h)));
+    let streak = 0; { const d = new Date(today); if(!cookedDays.has(U.plan.key(d))) d.setDate(d.getDate() - 1); while(cookedDays.has(U.plan.key(d)) && streak < 60){ streak++; d.setDate(d.getDate() - 1); } }
+    html += `<section class="wkStrip" aria-label="Diese Woche"><div class="wkDays">${days}</div><p class="wkSum">${planned ? `${planned} von 7 Tagen geplant` : "Noch nichts geplant"}${cookedWeek ? ` · diese Woche ${cookedWeek}× gekocht` : ""}${streak >= 3 ? ` · ${streak} Tage in Folge` : ""}</p></section>`;
     // Nr. 22: Heute vor einem Jahr gekocht
     const ly = new Date(today); ly.setFullYear(today.getFullYear() - 1);
     const lyKey = U.plan.key(ly);
@@ -78,11 +81,23 @@
       const proj = dayPick(recipes.filter((r)=> r.image && [r.category, ...(r.categories || [])].includes("Wochenendprojekt") && okAvoid(r) && notRecent(r, 30)), 3)[0];
       if(proj) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Projekt fürs Wochenende</h2></div><ul class="hmList">${row(proj, esc([proj.time, wd === 5 ? "Zutaten am Samstag holen" : "heute oder morgen"].filter(Boolean).join(" · ")))}</ul>`;
     }
+    // 50er-Liste 4 Nr. 17: Lieblingsgericht des Monats (mindestens zweimal in diesem Monat gekocht)
+    const mStart = new Date(today.getFullYear(), today.getMonth(), 1).getTime();
+    const monthTop = Object.entries(stats).map(([id, e])=> [id, ((e && e.history) || []).filter((h)=> Date.parse(h) >= mStart).length]).filter(([id, n])=> n >= 2 && byId.has(id)).sort((a, b)=> b[1] - a[1])[0];
+    if(monthTop) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Dein Gericht im ${today.toLocaleDateString("de-DE", { month: "long" })}</h2></div><ul class="hmList">${row(byId.get(monthTop[0]), `${monthTop[1]}× gekocht in diesem Monat`)}</ul>`;
+    // Nr. 19: täglich ein Favorit, der länger als 14 Tage nicht dran war
+    const favs = dayPick(recipes.filter((r)=> stats[r.id] && stats[r.id].favorite && notRecent(r, 14) && okAvoid(r)), 5);
+    if(favs.length && !(monthTop && favs[0].id === monthTop[0])) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Aus deinen Favoriten</h2></div><ul class="hmList">${row(favs[0], esc([favs[0].time, stats[favs[0].id].lastCooked ? "zuletzt " + ago(stats[favs[0].id].lastCooked) : ""].filter(Boolean).join(" · ")))}</ul>`;
+    // Nr. 20/21: Kühltruhe und offene Wünsche als ruhige Zeilen
+    const frz = read("kochbuch.freezer", {}) || {}, frzN = Object.values(frz).reduce((a, e)=> a + (Number(e && e.portions) || 0), 0);
+    if(frzN) html += `<a class="seasonLine pressable" href="/kuehltruhe/"><span class="slK">In der Kühltruhe</span><span class="slV">${frzN} ${frzN === 1 ? "Portion" : "Portionen"}</span>${CHEV}</a>`;
+    const wishes = read("kochbuch.wishes", {}) || {}, wishOpen = Object.keys(wishes).filter((id)=> byId.has(id)).length;
+    if(wishOpen) html += `<a class="seasonLine pressable" href="/wochenplan/"><span class="slK">Gewünscht</span><span class="slV">${wishOpen} ${wishOpen === 1 ? "Gericht wartet" : "Gerichte warten"} auf einen Tag</span>${CHEV}</a>`;
     // Nr. 20: Saison-Zeile mit Link
     const sea = U.seasonList ? U.seasonList().slice(0, 4) : [];
     if(sea.length) html += `<a class="seasonLine pressable" href="/saison/"><span class="slK">Jetzt Saison</span><span class="slV">${esc(sea.join(", "))}</span>${CHEV}</a>`;
     // 50er-Liste 3 Nr. 46: „Neu in der App“ – einmal je Fassung (NEWS.id hochzählen, wenn es Neues zu zeigen gibt), „Alles klar“ blendet aus
-    const NEWS = { id: "2026-12-25", items: ["Leertaste im Kochmodus = weiter, zweimal auf den Timer = +1 Min", "Wochenplan: Tage ohne Rezept („Auswärts essen“) und „Woche davor wiederholen“", "Einkaufsliste: Artikel umbenennen, Notiz, „Jede Woche“", "Rezepte: ½× · 2×, „Zutaten kopieren“, „Aus dem Vorrat“"] };
+    const NEWS = { id: "2026-12-25b", items: ["Zutat lange drücken = nur sie auf die Liste; Schritt lange drücken = Kochmodus ab dort", "Wochenplan: Haken „gekocht“, „Anderes Gericht vorschlagen“ im Langdruck-Menü, vergangene Tage eingeklappt", "Einkaufsliste als Link teilen, Artikel als wichtig markieren", "Rezeptliste: „Wenige Zutaten“, „★ 4+“, „Zufällig“ und „Geplant: Mi“ an den Karten"] };
     const seenNews = read("kochbuch.ui.newsSeen", "");
     if(seenNews !== NEWS.id && (Object.keys(stats).length || Object.keys(read("kochbuch.plan", {}) || {}).length)){
       html += `<section class="newsCard" aria-labelledby="newsT"><h2 class="homeSectionTitle" id="newsT">Neu in der App</h2><ul class="newsList">${NEWS.items.map((t)=> `<li>${esc(t)}</li>`).join("")}</ul><button class="btn btnGhost newsOk" type="button" data-news-ok="${NEWS.id}">Alles klar</button></section>`;

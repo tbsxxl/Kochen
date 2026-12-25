@@ -92,6 +92,7 @@ permalink: /wochenplan/
     <div class="weekTpl" id="weekTpl"></div>
     <button class="btn btnGhost" id="weekTplSave" type="button" style="width:100%">Diese Woche als Vorlage speichern</button>
     <button class="btn btnGhost" id="weekRepeat" type="button" style="width:100%;margin-top:8px">Woche davor wiederholen</button>
+    <button class="btn btnGhost" id="weekClear" type="button" style="width:100%;margin-top:8px">Diese Woche ab heute leeren</button>
     </div>
     </div>
     <button class="btn action" id="weekOptsDone" type="button">Fertig</button>

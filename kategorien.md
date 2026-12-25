@@ -38,6 +38,17 @@ permalink: /kategorien/
   </div>
 </div>
 <script>
+  // 50er-Liste 4 Nr. 40: Kachel lange drücken → ein zufälliges Rezept aus dieser Kategorie
+  (function(){
+    var hold = null, fired = false, sx = 0, sy = 0;
+    document.querySelectorAll('.catTile[data-ids]').forEach(function(t){
+      t.addEventListener('pointerdown', function(e){ if(e.button > 0) return; fired = false; sx = e.clientX; sy = e.clientY; hold = setTimeout(function(){ hold = null; var ids = (t.getAttribute('data-ids') || '').split(/[ ,|]+/).filter(Boolean); if(!ids.length) return; fired = true; try{ navigator.vibrate && navigator.vibrate(10); }catch(x){} location.href = ids[Math.floor(Math.random() * ids.length)]; }, 600); });
+      t.addEventListener('pointermove', function(e){ if(hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8){ clearTimeout(hold); hold = null; } });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(n){ t.addEventListener(n, function(){ if(hold){ clearTimeout(hold); hold = null; } }); });
+      t.addEventListener('click', function(e){ if(fired){ e.preventDefault(); fired = false; } });
+      t.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    });
+  })();
   (function(){
     var f = document.getElementById('catFilter'), none = document.getElementById('catNoHit'); if (!f) return;
     var fold = function(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };

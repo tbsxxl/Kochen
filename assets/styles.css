@@ -5149,3 +5149,32 @@ html:not(.skin):not(.retro) .pickNote{border-color:transparent}
 html:not(.skin):not(.retro) :is(.seasonLine,.newsCard,.backupAsk){background:var(--leafSoft, var(--fill))}
 html[data-theme="dark"]:not(.skin):not(.retro) :is(.seasonLine,.newsCard,.backupAsk){background:var(--fill)}
 html:not(.skin):not(.retro) .seasonLine .slK{color:var(--leaf)}
+
+/* ---------- 72. 50er-Liste 4 (Dez. 2026, Besitzer: „Mache noch mal 50 Vorschläge und setz sie um“) ---------- */
+.stepProg{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.stepProg::after{flex-basis:100%}
+.stepReset,.baseReset{position:relative;min-height:28px;padding:0;border:0;background:none;color:var(--leaf);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
+.stepReset::after,.baseReset::after{content:"";position:absolute;inset:-8px -6px}
+.baseReset{margin:0 8px}
+.photoBig{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(0,0,0,.92);opacity:0;transition:opacity .2s var(--ease, ease)}
+.photoBig.in{opacity:1}
+.photoBig img{max-width:100vw;max-height:100dvh;object-fit:contain}
+.photoBigX{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){ .photoBig{transition:none} }
+.prepAll{display:block;min-height:44px;margin:12px auto 0;padding:0 16px;border:0;background:none;color:inherit;opacity:.85;font:inherit;font-size:var(--fs14);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cookStepDur,.cookUnused{margin:10px 0 0;font-size:var(--fs14);opacity:.8}
+.planDone{position:relative;flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--line);border-radius:50%;background:none;color:transparent;cursor:pointer}
+.planDone::after{content:"";position:absolute;inset:-6px}
+.planDone .ico{width:16px;height:16px}
+.planDone.isOn{border-color:var(--leaf);background:var(--leaf);color:var(--onLeaf,#fff)}
+.planDup{flex:0 0 auto;font-size:var(--fs12);font-weight:600;color:var(--leaf)}
+.planPastBtn{display:block;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:var(--rCard);background:var(--leafSoft, var(--fill));color:var(--leaf);font:inherit;font-size:var(--fs14);font-weight:600;cursor:pointer}
+html[data-theme="dark"] .planPastBtn{background:var(--fill)}
+.planDayCard.planHere{outline:2px solid var(--leaf);outline-offset:2px}
+.planSwap{grid-column:1 / -1}
+.oftChips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.oftLabel{flex-basis:100%;margin:0;font-size:var(--fs14);color:var(--sub);text-align:center}
+.oftChip{min-height:44px}
+.shopProg{display:none;flex-basis:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--leaf) calc(var(--p,0)*100%),var(--line) 0)}
+html.shopMode .shopProg{display:block}
+.metaPlanned{font-weight:600;color:var(--leaf)}
