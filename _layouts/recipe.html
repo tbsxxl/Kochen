@@ -84,12 +84,14 @@ layout: default
         {%- elsif rCats contains "|Vegetarisch|" or rTags contains "vegetarisch" %}<span class="kv kvDiet" data-diet="vegetarisch"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span>Vegetarisch</span></span>{% endif -%}
         {%- endunless %}
         {%- if page.heat > 0 %}<span class="kv kvHeat" data-heat="{{ page.heat }}"><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6c3 0 6 2.5 6 6.5C20 17 15.5 21 9 21c-2 0-4-.6-5-1.5 4.5-.5 7.5-3.5 7.5-8 0-3 1-5.5 2.5-5.5z"/><path d="M14 6c0-1.5.6-2.6 2-3"/></svg></span><span>{% if page.heat == 1 %}Leicht scharf{% elsif page.heat == 2 %}Scharf{% else %}Sehr scharf{% endif %}</span></span>{% endif %}
+        <span class="kv kvOven" id="ovenPill" hidden><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg></span><span id="ovenText"></span></span>
         <span class="kv kvSeason" id="seasonPill" hidden></span>
         <span class="kv kvFav" id="favPill" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z" fill="currentColor"/></svg>Favorit</span>
         <span class="kv kvCooked" id="cookedPill" hidden><span class="kvIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span id="statsLine"></span></span>
         <span class="kv kvRating" id="ratingPill" hidden></span>
         <span class="kv kvFreezer" data-freezer-badge data-freezer-format="long" data-recipe-id="{{ page.url | relative_url }}" hidden><span class="kvIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><polyline points="8 4 12 7 16 4"/><polyline points="8 20 12 17 16 20"/><polyline points="4 8 7 12 4 16"/><polyline points="20 8 17 12 20 16"/></svg></span><span data-count></span></span>
       </div>
+      <p class="lastTime" id="lastTime" hidden></p>
       {%- if page.time %}<section class="startPlan" id="startPlan" aria-label="Zeitplan"></section>{% endif %}
 
       {% if page.category or page.tags or page.categories %}
@@ -154,6 +156,7 @@ layout: default
           <button class="recipePortionStep" id="servingsPlus" type="button" aria-label="Portionen erhöhen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>
       </div>
+      <div class="servQuick" id="servQuick" role="group" aria-label="Menge schnell ändern"><button class="servQ pressable" type="button" data-f="0.5" aria-label="Halbe Menge">½×</button><button class="servQ pressable" type="button" data-f="1" aria-label="Originalmenge">1×</button><button class="servQ pressable" type="button" data-f="2" aria-label="Doppelte Menge">2×</button></div>
       <div class="ingBase" id="ingBase" hidden>Originalrezept: <span id="baseServings"></span> Portionen</div>
       {% if page.variants %}<div class="sideRow varRow" id="varRow"><span class="sideLabel" id="varLabel">{{ page.variant_label | default: "Variante" }}</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% else %}<div class="sideRow varRow" id="varRow" hidden><span class="sideLabel" id="varLabel">Fassung</span><div class="sideChips" id="varChips" role="radiogroup" aria-labelledby="varLabel"></div></div><p class="afNote" id="varNote" hidden></p>{% endif %}
       {% if page.airfryer %}<div class="sideRow afRow" id="afRow" hidden><span class="sideLabel" id="afLabel">Garen</span><div class="sideChips" id="afChips" role="radiogroup" aria-labelledby="afLabel"></div></div><p class="afNote" id="afNote" hidden></p>{% endif %}
@@ -162,6 +165,7 @@ layout: default
       <div class="listGroup" id="ingredientsGroup">
         <div id="ingredientsList" style="--ingN:{{ page.ingredients | size }}"></div>
       </div>
+      <button class="ingSortBtn pressable" id="ingSort" type="button" aria-pressed="false">Nach Laden sortieren</button>
       <!-- 20er-Liste 1: „Ich habe noch …“ unter der Liste statt davor – die Zutaten kommen zuerst -->
       <details class="haveBox" id="haveBox" hidden><summary class="haveSum">Ich habe noch …</summary>
         <div class="haveRow"><select class="formSelect haveSel" id="haveSel" aria-label="Zutat"></select><input class="fieldInput haveQty" id="haveQty" type="text" inputmode="decimal" aria-label="Menge, die du hast" placeholder="Menge"><span class="haveUnit" id="haveUnit"></span></div>
@@ -298,6 +302,7 @@ layout: default
     <button class="sheetRow" id="sheetFreezerBtn" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M4 10.3l3.4.9-.9-3.4M20 13.7l-3.4-.9.9 3.4M17.5 7.8l-.9 3.4 3.4-.9M6.5 16.2l.9-3.4-3.4.9"/></svg></span><span>Kühltruhe</span></button>
     <a class="sheetRow" id="sheetTogetherBtn" href="{{ '/zusammen-kochen/' | relative_url }}?r={{ page.url | relative_url | uri_escape }}&amp;pick=1"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="3" y="4" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><path d="M11 8h4a2 2 0 012 2v2M13 16H9a2 2 0 01-2-2v-2"/></svg></span><span>Mit einem anderen Rezept zusammen kochen</span></a>
     <a class="sheetRow" id="sheetMenuBtn" href="{{ '/menues/' | relative_url }}?add={{ page.url | relative_url | uri_escape }}"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M5 3v18M5 3h11a3 3 0 013 3v12a3 3 0 01-3 3H5M9 8h6M9 12h6M9 16h3"/></svg></span><span>Zu einem Menü hinzufügen</span></a>
+    <button class="sheetRow" id="sheetCopyIngs" type="button"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 00-2-2H6a2 2 0 00-2 2v11a2 2 0 002 2h2"/></svg></span><span>Zutaten kopieren</span></button>
     <button class="sheetRow" id="sheetColBtn" type="button" aria-haspopup="dialog"><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M4 4h6l2 3h8v12a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M12 11v6M9 14h6"/></svg></span><span>In eine Sammlung</span></button>
     <button class="sheetRow" id="sheetHistBtn" type="button" aria-haspopup="dialog" hidden><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span>Änderungsverlauf</span></button>
     <button class="sheetRow" id="sheetAdaptBtn" type="button" aria-haspopup="dialog" hidden><span class="rowGlyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span><span>Rezept anpassen lassen</span></button>
@@ -516,7 +521,7 @@ layout: default
       </div>
     </div>
     <div class="cookPanel" id="cookPanelIngs" role="tabpanel" hidden>
-      <div class="cookIngsHead">Zutaten</div>
+      <div class="cookIngsHead" id="cookIngsHead">Zutaten <span class="cookUsedN" id="cookUsedN"></span></div>
       <div class="cookIngs" id="cookIngredients"></div>
       <details class="subBox" id="cookSubBox" hidden><summary class="subSum">Fehlt etwas? <span class="subCount"></span></summary><ul class="subList"></ul></details>
     </div>
@@ -531,6 +536,7 @@ layout: default
       <span class="cdAsk">Wie war’s?</span>
       <div class="cdStarRow">{% for n in (1..5) %}<button class="cdStar pressable" type="button" role="radio" aria-checked="false" data-star="{{ n }}" aria-label="{{ n }} von 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>{% endfor %}</div>
     </div>
+    <label class="cdNext"><span class="cdAsk">Fürs nächste Mal</span><textarea class="fieldInput cdNextIn" id="cdNext" rows="2" placeholder="z. B. weniger Chili, länger köcheln"></textarea></label>
     <!-- Reste (Dez. 2026): übrige Portionen gleich einfrieren oder für morgen einplanen -->
     <div class="cdLeft" id="cdLeft">
       <span class="cdAsk">Etwas übrig?</span>
