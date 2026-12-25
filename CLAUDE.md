@@ -439,6 +439,11 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   (Besitzer: „Akzentfarbe nicht angepasst, z. B. Reste – überall anpassen“): **Abschnitt 71** – `--fill` wieder rein aus `--leaf`, Status-Etiketten und kleine
   Flächen („Reste“/„Kühltruhe“ `.planLeftoverTag`, Plan-Notiz, „Nächste Woche ist noch leer“, heutiger Tag der Wochenleiste, ½×/2×, Notiz-Kapseln,
   Saison-Zeile, „Neu in der App“, Sicherungs-Erinnerung) wie die Portionen im Wochenplan: Grund `--leafSoft`, Schrift `--leaf`. Neue Etiketten so färben, nicht grau.
+- **Durchsicht Standard-Look (Dez. 2026, Abschnitt 73):** gruppierte Seiten (Plan, Liste, Kühltruhe, Konto, Kochmodus hell) nehmen `--gBg` – in Basilikum `#F2F4F2`,
+  in den anderen Farbwelten deren getöntes Grau (vorher überall grünlich). Der Haken „gekocht“ im Wochenplan heißt `.planCooked` (`.planDone` ist der „Fertig“-Knopf im
+  Planen-/Vorratsblatt – der Name war doppelt und machte ihn zum 32-px-Kreis). Mit Haken steht die Bedienung eines Plan-Eintrags in einer zweiten Zeile; Wochensumme
+  bricht nur zwischen ganzen Teilen; „Als Link“ auf der Liste ist ein runder Symbolknopf (Leiste bleibt einzeilig); „Vergangene Tage zeigen“ leiser Textknopf;
+  Schrift-Ausreißer (15/17/20 px, 650/700) auf die Skala gezogen. **Neue Klassen vorher per grep auf Doppelbelegung prüfen.**
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 

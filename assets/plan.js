@@ -62,7 +62,7 @@
     { const vd = new Set(); weekDates().forEach((d)=> (plan[U.plan.key(d)] || []).forEach((e)=>{ const r = byId.get(e.id); if(r && kindOf(r) === "veg") vd.add(U.plan.key(d)); })); if(vd.size) parts.push(`${vd.size}× vegetarisch`); }
     if(stove >= 30){ const h = Math.floor(stove / 60), m = Math.round(stove % 60 / 15) * 15; parts.push(`≈ ${h ? `${h} Std${m ? ` ${m} Min` : ""}` : `${m} Min`} am Herd`); }
     el.hidden = !n || !parts.length;
-    el.textContent = parts.join(" · ");
+    el.innerHTML = parts.map((x)=> `<span class="etaPart">${esc(x)}</span>`).join(" · ");
     el.setAttribute("aria-label", parts.length ? `Woche: ${parts.join(", ").replace(/Ø/g, "im Schnitt")}` : "");
   }
   $("#weekSum")?.addEventListener("click", ()=>{ const el = $("#weekSum"), det = $("#weekSumDetail"); if(!det) return; const open = det.hidden; det.hidden = !open; el.setAttribute("aria-expanded", String(open)); try{ UI.haptic?.("light"); }catch{} });
@@ -142,7 +142,7 @@
             <button type="button" class="planServBtn" data-act="plus" aria-label="Mehr Portionen"><svg class="ico icoPM" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
           </div>`}
           ${dupIds.has(e.id) && !e.leftover ? `<span class="planDup">2× diese Woche</span>` : ""}
-          ${k <= todayKey && !e.leftover ? `<button type="button" class="planDone pressable${cookedOn(e.id, k) ? " isOn" : ""}" data-act="cooked" aria-pressed="${cookedOn(e.id, k)}" aria-label="${esc(r.title)} als gekocht markieren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ""}
+          ${k <= todayKey && !e.leftover ? `<button type="button" class="planCooked pressable${cookedOn(e.id, k) ? " isOn" : ""}" data-act="cooked" aria-pressed="${cookedOn(e.id, k)}" aria-label="${esc(r.title)} als gekocht markieren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ""}
           <button type="button" class="planRemove" data-act="remove" aria-label="${esc(r.title)} entfernen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>`;
       }).join("");

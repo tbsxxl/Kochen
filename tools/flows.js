@@ -292,7 +292,7 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
     await page.evaluate((k) => localStorage.setItem('kochbuch.plan', JSON.stringify({ [k]: [{ id: '/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/', servings: 2 }] })), k);
     await go('/wochenplan/?tag=' + k); await page.waitForTimeout(400);
     check(await page.evaluate((k) => !!document.querySelector(`#weekDays [data-drop="${k}"]`), k), '?tag= zeigt den Tag nicht');
-    await page.evaluate(() => document.querySelector('.planDone')?.click()); await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelector('.planCooked')?.click()); await page.waitForTimeout(200);
     check(await page.evaluate(() => { const e = JSON.parse(localStorage.getItem('kochbuch.stats') || '{}')['/rezepte/haehnchenkeule-vom-blech-mit-blumenkohl-karotte-und-kartoffe/']; return !!(e && e.cookedCount >= 1); }), 'Plan: Haken „gekocht“ zählt nicht');
     await page.evaluate(() => { localStorage.removeItem('kochbuch.plan'); localStorage.removeItem('kochbuch.stats'); }); }
   await go('/shopping/?add=' + encodeURIComponent('1 l Milch, 500 g Reis')); await page.waitForTimeout(500);
