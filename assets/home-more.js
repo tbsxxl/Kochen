@@ -39,6 +39,48 @@
         + step(push, 3, "Mitteilungen", push ? "Timer und Erinnerungen kommen auch bei gesperrtem Bildschirm" : "Damit Timer auch bei gesperrtem Bildschirm klingeln", "/konto/#pushCard")
         + `</ul><button class="btn btnGhost onboardOk" type="button" data-onb-ok>Alles klar</button></section>`;
     }
+    // ---------- 50er-Liste 3, Startseite (Dez. 2026) ----------
+    // Nr. 17/18: Woche Mo–So mit Punkten für geplante Tage, darunter „Diese Woche 3× gekocht“
+    const P = (U.plan && U.plan.get()) || {}, today = new Date(); today.setHours(0, 0, 0, 0);
+    const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    let cookedWeek = 0;
+    for(const e of Object.values(stats)) for(const h of (e && e.history) || []){ const t = Date.parse(h); if(t >= mon.getTime() && t < mon.getTime() + 7 * 864e5) cookedWeek++; }
+    const days = WD.map((w, i)=>{
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const k = U.plan.key(d), n = (P[k] || []).length, isT = d.getTime() === today.getTime(), past = d < today;
+      const names = (P[k] || []).map((x)=> (byId.get(x.id) || {}).title).filter(Boolean).join(", ");
+      return `<a class="wkDay${isT ? " isToday" : ""}${past ? " isPast" : ""}${n ? " hasPlan" : ""}" href="/wochenplan/" aria-label="${w} ${d.getDate()}.${isT ? ", heute" : ""}${n ? `: ${esc(names || n + " geplant")}` : ", nichts geplant"}"${isT ? ' aria-current="date"' : ""}><span class="wkW">${w}</span><span class="wkN num">${d.getDate()}</span><span class="wkDot" aria-hidden="true"></span></a>`;
+    }).join("");
+    const planned = WD.filter((_, i)=>{ const d = new Date(mon); d.setDate(mon.getDate() + i); return (P[U.plan.key(d)] || []).length; }).length;
+    html += `<section class="wkStrip" aria-label="Diese Woche"><div class="wkDays">${days}</div><p class="wkSum">${planned ? `${planned} von 7 Tagen geplant` : "Noch nichts geplant"}${cookedWeek ? ` · diese Woche ${cookedWeek}× gekocht` : ""}</p></section>`;
+    // Nr. 22: Heute vor einem Jahr gekocht
+    const ly = new Date(today); ly.setFullYear(today.getFullYear() - 1);
+    const lyKey = U.plan.key(ly);
+    const yearAgo = Object.keys(stats).filter((id)=> byId.has(id) && ((stats[id] && stats[id].history) || []).some((h)=> U.plan.key(new Date(h)) === lyKey));
+    if(yearAgo.length){
+      html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Heute vor einem Jahr</h2></div><ul class="hmList">` + yearAgo.slice(0, 2).map((id)=> row(byId.get(id), `gekocht am ${ly.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}`)).join("") + `</ul>`;
+    }
+    // Nr. 19: abends ohne Plan ein schnelles Gericht (≤ 30 Min ohne Wartezeit, ohne „Ohne …“, nicht in den letzten 10 Tagen gekocht)
+    const avoidL = U.avoid ? U.avoid.get() : [];
+    const okAvoid = (r)=> !avoidL.length || !U.avoid.hits([r.title, ...(r.ingredients || []).map((i)=> i && i.item)].join(" "), avoidL).length;
+    const notRecent = (r, d)=> !(stats[r.id] && stats[r.id].lastCooked && Date.now() - Date.parse(stats[r.id].lastCooked) < d * 864e5);
+    const dayPick = (list, salt)=> list.map((r, i)=> ({ r, k: ((i + 7) * 2654435761 + (dayN0 + salt) * 40503) % 1000 })).sort((a, b)=> a.k - b.k).map((x)=> x.r);
+    const dayN0 = Math.floor(Date.now() / 864e5), hour = new Date().getHours();
+    const tKey = U.plan.key(today);
+    if(hour >= 16 && hour < 22 && !(P[tKey] || []).length){
+      const quick = dayPick(recipes.filter((r)=>{ const tp = U.timeParts(r.time || ""); return r.image && tp.active && tp.active <= 30 && !tp.wait && okAvoid(r) && notRecent(r, 10) && !/Süßes|Saucen/.test(r.category || ""); }), 1)[0];
+      if(quick) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Schnell was für heute Abend</h2></div><ul class="hmList">${row(quick, esc([quick.time, quick.category].filter(Boolean).join(" · ")))}</ul>`;
+    }
+    // Nr. 21: Freitag/Samstag ein Wochenendprojekt (nicht in den letzten 30 Tagen gekocht)
+    const wd = today.getDay();
+    if(wd === 5 || wd === 6){
+      const proj = dayPick(recipes.filter((r)=> r.image && [r.category, ...(r.categories || [])].includes("Wochenendprojekt") && okAvoid(r) && notRecent(r, 30)), 3)[0];
+      if(proj) html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">Projekt fürs Wochenende</h2></div><ul class="hmList">${row(proj, esc([proj.time, wd === 5 ? "Zutaten am Samstag holen" : "heute oder morgen"].filter(Boolean).join(" · ")))}</ul>`;
+    }
+    // Nr. 20: Saison-Zeile mit Link
+    const sea = U.seasonList ? U.seasonList().slice(0, 4) : [];
+    if(sea.length) html += `<a class="seasonLine pressable" href="/saison/"><span class="slK">Jetzt Saison</span><span class="slV">${esc(sea.join(", "))}</span>${CHEV}</a>`;
     if(fItems.length){
       const urgent = fItems.some(([, e])=> U.fridge.left(e) <= 0);
       html += `<div class="homeSectionHead"><h2 class="homeSectionTitle">${urgent ? "Heute noch essen" : "Im Kühlschrank"}</h2></div><ul class="hmList">` + fItems.map(([id, e])=>{

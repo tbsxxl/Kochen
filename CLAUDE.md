@@ -391,6 +391,14 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   hängt „Fürs nächste Mal (25.12.): …“ an die eigene Notiz); `#cookEta` beginnt mit „Noch 3 Schritte“/„Letzter Schritt“; ohne Wake Lock einmal je Sitzung
   ein Hinweis; Zutaten-Reiter „· 3 von 12 verwendet“ (`#cookUsedN`); zweimal auf die laufende Timer-Zahl tippen = +1 Min; Schließen mitten im Kochen
   springt auf der Rezeptseite zum aktuellen Schritt (`.stepHere`).
+- **50er-Liste 3, C+D Startseite/Planen** (Abschnitt 70b): home-more.js oben eine Wochenleiste Mo–So (`.wkStrip`, Punkt = geplant, „3 von 7 Tagen geplant ·
+  diese Woche 2× gekocht“ aus `stats.history`), „Heute vor einem Jahr“, abends 16–22 Uhr ohne Plan „Schnell was für heute Abend“ (≤ 30 Min ohne Wartezeit,
+  „Ohne …“ beachtet), Fr/Sa „Projekt fürs Wochenende“, Saison-Zeile → /saison/. Wochenplan: **Tag ohne Rezept** als Plan-Eintrag `{ id: "note", note }`
+  (Blatt „Gericht hinzufügen“: Kapseln Auswärts essen · Bestellen · Gäste kommen · Bei Freunden bzw. Suchtext „als Notiz eintragen“; Worker/Widget/Kalender
+  überspringen die unbekannte id, alle Leser filtern über `byId`; der Tagessatz der Startseite zeigt „Heute: Auswärts essen“; ein Tag mit Notiz gilt für
+  „Woche füllen“ als belegt); Optionen → „Woche davor wiederholen“ (`#weekRepeat`, nur freie Tage, ohne Kühltruhe); Wochensumme „≈ 2 Std am Herd“;
+  am Vortag „Abends auftauen: …“ bzw. „Für morgen marinieren: …“ (`.planAhead`, Vorlauf ≥ 6 Std); Sa ab 17 Uhr/So „Nächste Woche ist noch leer“
+  (`#nextWeekHint`); „Woche als Text teilen“ (`#weekShareText`); Langdruck-Menü auch „Kopieren auf …“.
 - **Graue Flächen in der Farbwelt** (Besitzer): `--fill` im Standard-Look getönt (seit Abschnitt 69 gedämpfter, siehe oben).
 
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
