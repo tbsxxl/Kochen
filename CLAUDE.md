@@ -761,7 +761,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Brigade behält den Blender-Pass, aber mit echten Fliesen-Texturen (`pano/brigade-fliese-*.jpg`), Licht aus einem echten Fotostudio-Panorama
     (`brigade-licht.jpg`) und eingescannten Stücken (Emailletopf mit Dampf, Messingtopf, Messingpfanne, Holzbrett mit Limetten). Nordwall bleibt die
     Pergament-Karte (Design), Messing spiegelt jetzt das Kreuzgang-Foto; echte Requisiten auf der Karte verdeckten Beschriftungen – verworfen.
-    Jahr 3000 hat noch die Blender-Fassung (Comic-Zukunft, Foto passt nicht). `redraw` (cx-hero.js → `opts.redraw`): nach dem Laden von Fotos/Modellen
+    **Jahr 3000, siebte Fassung (Besitzer: „ist Futurama – muss nach der Serie aussehen“):** Cartoon statt Foto: `MeshToonMaterial` mit 3 harten
+    Stufen (`steps`), Konturen aus eigenem Schritt (Szene in ein Ziel mit Tiefentextur, Shader `ink`: Kanten aus Tiefe = Umriss, aus Helligkeit = Knicke),
+    knallblauer Himmel, Comic-Wolken, Skyline aus 46 Türmen (Kuppel/Kugel/Scheibe/Antenne/Ring) hinter den Blender-Bauten. Keine Figuren/Logos/Schriften.
+    **Zwei Städte:** ein Malfilter über einem Foto wurde vom Besitzer abgelehnt („nicht einfach Farbfilter drüber“) – wird als eigene 3D-Szene gebaut. `redraw` (cx-hero.js → `opts.redraw`): nach dem Laden von Fotos/Modellen
     neu zeichnen, sonst bleibt die Szene bei „Bewegung reduzieren“ leer. Vorschaubilder: `WAIT=16000 node tools/skin-previews.js …`.
     Aufnahmen prüfen: Playwright + SwiftShader, `cineForce`.
     **Die Insel, fünfte Fassung (Dez. 2026, Richtung F2 „Funkspruch“ + Countdown aus C2, `docs/skins/insel-f2.md`, letzter Block in `insel.css`):**
