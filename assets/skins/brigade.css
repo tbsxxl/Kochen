@@ -309,3 +309,8 @@ html.skin-brigade:not(#_x#_y#_z#_w#_v) .navCompact.show{transform:translate3d(-5
 html.skin-brigade .bgToday{margin-top:calc(min(46svh, 400px) + 1.2rem)}
 html.skin-brigade .bgHero .cxShade{background:linear-gradient(rgba(236,238,239,.92) 0, rgba(236,238,239,.86) 200px, rgba(236,238,239,.4) 250px, rgba(236,238,239,0) 285px, rgba(236,238,239,0) calc(240px + min(46svh, 400px) - 40px), #ECEEEF calc(240px + min(46svh, 400px) + 10px), #ECEEEF 100%) !important}
 html.skin-brigade:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(236,238,239,.35), rgba(236,238,239,.55) 60%, #ECEEEF 100%) !important}
+
+/* Kopfbild als Cycles-Render (Dez. 2026, Besitzer: „hochwertig wie die Insel“): Küchenpass mit Bons und Wärmelampen, Dampf animiert darüber */
+.cxRender{display:contents}
+.cxHead .cxImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.skin-brigade .bgHero .cxImgWrap .cxImg{top:110px;bottom:auto;height:calc(170px + min(46svh, 400px));animation-duration:30s}

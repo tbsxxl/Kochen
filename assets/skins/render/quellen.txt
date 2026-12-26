@@ -23,3 +23,9 @@ zauberschule.* – tools/blender/zauberschule_render.py
 - Stein „Medieval Blocks 02“, Boden „Monastery Stone Floor“, Tafeln „Wood Table Large“, Bänke „Dark Wood“ (4K)
 - Scans (4K): „Brass Goblets“, „Carved Wooden Plate“, „Jug 01“, „Food Apple 01“, „Food Pomegranate 01“, „Brass Candleholders“
 - Halle, Bleiglas, Rosette, Sternendecke, schwebende Kerzen und Dunst sind im Skript modelliert.
+
+brigade.* – tools/blender/brigade_render.py
+- Fliesen „Long White Tiles“, Boden „Anti Skid Tiles“ (4K)
+- Scans (4K): „Brass Pot 01“, „Pot Enamel 01“, „Brass Pan 01“, „Wooden Cutting Board“, „Lemon“, „Food Lime 01“, „Yellow Onion“, „Food Ginger 01“, „Wooden Spoon“,
+  „Fish Knife“, „Oil Tin“, „Wooden Bowl 01“, „Hanging Industrial Lamp“
+- Edelstahl, Bons, Deli-Becher, Tuch, Teller, Quetschflaschen und Dampf sind im Skript modelliert.
