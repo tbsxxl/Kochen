@@ -187,7 +187,7 @@ layout: default
             {% for i in (1..5) %}<button type="button" class="star" data-star="{{ i }}" role="radio" aria-checked="false" aria-label="{{ i }} von 5 Sternen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>{% endfor %}
           </div>
         </div>
-        <textarea class="notesArea" id="notesText" rows="2" placeholder="z. B. nächstes Mal weniger Chili, doppelte Menge Soße …"></textarea>
+        <textarea class="notesArea" id="notesText" rows="2" maxlength="4000" placeholder="z. B. nächstes Mal weniger Chili, doppelte Menge Soße …"></textarea>
         <div class="notesHint" id="notesHint">Nur für dich sichtbar.</div>
         <!-- Haushalt (Dez. 2026, G67/G68): Durchschnitt aller Bewertungen und geteilte Notizen der anderen -->
         <label class="checkRow noteShareRow" id="noteShareRow" hidden><input type="checkbox" id="noteShare"> Notiz mit dem Haushalt teilen</label>

@@ -42,6 +42,8 @@
   }
   checkStore();
   window.KOCHBUCH_STORE = { check: checkStore, shapes: STORE_SHAPES, migrations: MIGRATIONS };
+  // Stress-Runde (Dez. 2026): Eingabefelder nehmen die Leserichtung aus dem Getippten (Arabisch/Hebräisch rechts, Deutsch links)
+  document.addEventListener("focusin", (e)=>{ const t = e.target; if(t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|search)$/.test(t.type))) && !t.hasAttribute("dir")) t.setAttribute("dir", "auto"); }, true);
 
   const UNIT_ALIASES = {
     "gramm":"g","gram":"g","g":"g",

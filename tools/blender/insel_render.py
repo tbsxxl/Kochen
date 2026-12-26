@@ -616,6 +616,7 @@ def frame(tan):
 
 def mix3(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3)) + (1,)
 
+SWAY = []
 def palm(base, height, lean_dir, lean, seed, fs=1.0, coco=True, dead=True):
     rnd = random.Random(seed)
     sway = Vector((-lean_dir.y, lean_dir.x, 0)) * rnd.uniform(-.25, .25)
@@ -723,12 +724,19 @@ def palm(base, height, lean_dir, lean, seed, fs=1.0, coco=True, dead=True):
     for pg in me.polygons: pg.use_smooth = True
     crown = link_obj(bpy.data.objects.new("crown", me)); crown.data.materials.append(leafM)
     # Kokosnüsse in einer Traube unter der Krone
+    nuts = []
     if coco:
         for c in range(rnd.randint(4, 8)):
             a = rnd.uniform(0, math.tau); off = Vector((math.cos(a), math.sin(a), 0)) * rnd.uniform(.18, .32) * max(.6, fs)
             bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=.13, location=crown_at + off + Vector((0, 0, rnd.uniform(-.45, -.15))))
             o = bpy.context.object; o.scale = (1, 1, 1.18); o.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), 0); o.data.materials.append(nutM)
             for pg in o.data.polygons: pg.use_smooth = True
+            nuts.append(o)
+    # Drehpunkt für den Wind (Animation): Krone, Faserkragen und Nüsse schwingen um den Kronenansatz
+    piv = link_obj(bpy.data.objects.new("sway", None)); piv.location = crown_at
+    for o in [crown, col_] + nuts:
+        o.parent = piv; o.matrix_parent_inverse = Matrix.Translation(-crown_at)
+    SWAY.append((piv, rnd.uniform(0, math.tau), (1.6 if fs > .8 else 2.4) * rnd.uniform(.8, 1.2)))
 
 PALMS = [((-6.5, 7, 0), 9.5, (.6, .3), 2.6), ((-9.5, 12, 0), 11.5, (.8, .1), 3.4), ((-4.8, 15.5, 0), 8.2, (.2, .6), 1.6),
          ((-13, 9, 0), 10.5, (.9, -.2), 3.0), ((-12, 18, 0), 12.5, (.5, .4), 2.4), ((-17, 14, 0), 11, (.7, .2), 2.2), ((-8, 22, 0), 9.6, (.3, .5), 1.8),
@@ -825,5 +833,18 @@ lens = nt.nodes.new("CompositorNodeLensdist"); lens.inputs[2].default_value = .0
 nt.links.new(rl.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], lens.inputs["Image"]); nt.links.new(lens.outputs["Image"], comp.inputs["Image"])
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
 if os.environ.get("INSEL_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=OUT.replace(".png", ".blend"))
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("INSEL_ANIM", "0"))   # > 0: so viele Einzelbilder (24/s) nach OUT-Ordner, Wellen + Wind in den Kronen
+if ANIM:
+    sc.render.fps = 24; sc.frame_start = 1; sc.frame_end = ANIM; sc.render.use_persistent_data = True
+    for f in range(1, ANIM + 1):
+        t = (f - 1) / 24
+        om.time = 12 + t * .9; om.keyframe_insert("time", frame=f)
+        for piv, ph, amp in SWAY:
+            g = math.sin(t * 2.1 + ph) * .65 + math.sin(t * 3.7 + ph * 1.7) * .35       # Böen aus zwei Frequenzen
+            piv.rotation_euler = (math.radians(amp * g * WIND.y), math.radians(-amp * g * WIND.x), math.radians(amp * .4 * g))
+            piv.keyframe_insert("rotation_euler", frame=f)
+    sc.render.filepath = OUT.replace(".png", "_")
+    bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

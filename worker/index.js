@@ -354,7 +354,8 @@ async function memberRemove(request, env){
   const hh = await household(env, user);
   if(hh) await leaveHousehold(env, user, hh);
   for(const c of await getCreds(env, uid)) await env.KV.delete(`credmap:${c.id}`);
-  await Promise.all([`user:${uid}`, `creds:${uid}`, `sync:${uid}`, `push:${uid}`].map(k => env.KV.delete(k)));
+  const ical = await env.KV.get(`icaltok:${uid}`);   // Stress-Runde: auch Erinnerungen und Kalender-Abo aufräumen
+  await Promise.all([`user:${uid}`, `creds:${uid}`, `sync:${uid}`, `push:${uid}`, `remind:${uid}`, `icaltok:${uid}`, ...(ical ? [`ical:${ical}`] : [])].map(k => env.KV.delete(k)));
   await env.KV.put(`epoch:${uid}`, String((await epochOf(env, uid)) + 1));
   await env.KV.put("auth:users", JSON.stringify((await getUsers(env)).filter(x => x !== uid)));
   return json({ ok: true });
@@ -390,7 +391,7 @@ async function registerOptions(request, env, url){
     mode = "setup"; uid = b64url.encode(randomBytes(16));
   }
   if(mode !== "add"){
-    name = String(body.name || "").trim().slice(0, 40);
+    name = Array.from(String(body.name || "").trim()).slice(0, 40).join("");
     if(!name) fail("Bitte einen Namen eingeben.");
   }
   return challengeResponse(env, "register", { mode, uid, name, invite: mode === "invite" ? body.invite : undefined }, {
@@ -424,7 +425,7 @@ async function registerVerify(request, env, url){
     if(role === "owner") await env.KV.put("auth:owner", chal.uid);
   }
   const creds = await getCreds(env, chal.uid);
-  creds.push({ ...cred, name: String(body.deviceName || "Gerät").slice(0, 40), created: now, lastUsed: now });
+  creds.push({ ...cred, name: Array.from(String(body.deviceName || "Gerät")).slice(0, 40).join(""), created: now, lastUsed: now });
   await env.KV.put(`creds:${chal.uid}`, JSON.stringify(creds));
   await env.KV.put(`credmap:${cred.id}`, chal.uid);
   const user = await getUser(env, chal.uid);
@@ -589,22 +590,24 @@ function tidyStep(t){
 //  – Gericht aus der Kühltruhe morgen → am Vorabend 20:00 „zum Auftauen in den Kühlschrank“
 //  – Vorlauf (marinieren, Teig, über Nacht) → zur Startzeit des Vorlaufs (liegt die nachts, am Vorabend 21:00)
 //  – 30 Min vor dem Anfangen → „In 30 Min anfangen – Essen um 19:00“
-// Essenszeit und Ein/Aus kommen vom Gerät (`/api/reminders`, `remind:<uid>`), Zeiten in Europe/Berlin. Jede Erinnerung nur einmal
+// Essenszeit und Ein/Aus kommen vom Gerät (`/api/reminders`, `remind:<uid>`), Zeiten in der Zeitzone des Geräts (`tz`, sonst Europe/Berlin). Jede Erinnerung nur einmal
 // (`remsent:<uid>:<schlüssel>`, 3 Tage). Rezeptzeiten liest der Worker aus /assets/recipes-min.json (statische Datei).
 const TZ = "Europe/Berlin";
-function berlinParts(ms){
-  const o = {}; new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+// Stress-Runde (Dez. 2026): das Gerät meldet seine Zeitzone (`tz` in /api/reminders) – im Urlaub kommen Erinnerungen zur Ortszeit
+function validTz(tz){ try{ if(tz && typeof tz === "string" && tz.length < 64){ new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } }catch{} return TZ; }
+function berlinParts(ms, tz = TZ){
+  const o = {}; new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
   return o;
 }
 // Ortszeit (Berlin) „YYYY-MM-DD“ + Minuten seit Mitternacht → UTC-ms
-function berlinMs(day, minutes){
+function berlinMs(day, minutes, tz = TZ){
   const [y, m, d] = day.split("-").map(Number);
   const guess = Date.UTC(y, m - 1, d, 0, minutes);
-  const p = berlinParts(guess), shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  const p = berlinParts(guess, tz), shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
   return guess - (shown - guess);
 }
-const dayKey = (ms)=>{ const p = berlinParts(ms); return `${p.year}-${p.month}-${p.day}`; };
+const dayKey = (ms, tz = TZ)=>{ const p = berlinParts(ms, tz); return `${p.year}-${p.month}-${p.day}`; };
 // wie timeParts() in assets/utils.js
 function timeParts(str){
   const out = { active: 0, wait: 0, label: "" };
@@ -630,6 +633,7 @@ async function reminderSettings(request, env){
   const b = await readJson(request, 1000);
   const cur = (await env.KV.get(`remind:${s.uid}`, "json")) || {};
   if(typeof b.on === "boolean") cur.off = !b.on;
+  if(b.tz) cur.tz = validTz(b.tz);
   if(/^\d{2}:\d{2}$/.test(String(b.eat || ""))) cur.eat = b.eat;
   if(b.eatWe === null || b.eatWe === "") delete cur.eatWe;
   else if(/^\d{2}:\d{2}$/.test(String(b.eatWe || ""))) cur.eatWe = b.eatWe;
@@ -674,14 +678,14 @@ async function icalFeed(request, env, url){
   const plan = (planEntry && planEntry.v) || {};
   const recipes = env.ASSETS ? await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({})) : {};
   const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
-  const now = Date.now(), from = dayKey(now - 14 * 86400000), to = dayKey(now + 28 * 86400000), stamp = icsTime(now);
+  const tz = validTz(set.tz), now = Date.now(), from = dayKey(now - 14 * 86400000, tz), to = dayKey(now + 28 * 86400000, tz), stamp = icsTime(now);
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tobis Kochbuch//Wochenplan//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "X-WR-CALNAME:Wochenplan", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+    "X-WR-CALNAME:Wochenplan", `X-WR-TIMEZONE:${tz}`, "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   for(const day of Object.keys(plan).sort()){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from || day > to) continue;
     (plan[day] || []).forEach((e, i) => {
       const r = e && recipes[e.id]; if(!r) return;
-      const eat = berlinMs(day, eatMinOf(set, day)), active = e.leftover || e.freezer ? 15 : Math.min(240, timeParts(r.z).active || 45);
+      const eat = berlinMs(day, eatMinOf(set, day), tz), active = e.leftover || e.freezer ? 15 : Math.min(240, timeParts(r.z).active || 45);
       const note = e.freezer ? "aus der Kühltruhe" : e.leftover ? "Reste" : (r.z || "");
       lines.push("BEGIN:VEVENT", `UID:${day}-${i}-${String(e.id).replace(/[^a-z0-9]/gi, "")}@kochbuch`, `DTSTAMP:${stamp}`,
         `DTSTART:${icsTime(eat - active * 60000)}`, `DTEND:${icsTime(eat)}`, icsFold(`SUMMARY:${icsEsc(r.t)}`),
@@ -724,10 +728,10 @@ async function planPublicGet(env, now = Date.now()){
 async function planReminders(env, now = Date.now()){
   if(!env.ASSETS) return 0;
   const recipes = await env.ASSETS.fetch(new Request("https://assets.local/assets/recipes-min.json")).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  const today = dayKey(now), tomorrow = dayKey(now + 86400000);
   let sent = 0;
   for(const uid of await getUsers(env)){
     const set = (await env.KV.get(`remind:${uid}`, "json")) || {};
+    const tz = validTz(set.tz), today = dayKey(now, tz), tomorrow = dayKey(now + 86400000, tz);
     if(!((await env.KV.get(`push:${uid}`, "json")) || []).length) continue;
     // Kochmodus pausiert (über Nacht ruhen …): Teil 2 fällig – gilt auch, wenn die Wochenplan-Erinnerungen aus sind
     if(set.cook && set.cook.at <= now && set.cook.at > now - 20 * 60000){
@@ -747,9 +751,9 @@ async function planReminders(env, now = Date.now()){
     for(const day of [today, tomorrow]){
       for(const e of (plan[day] || [])){
         const r = e && recipes[e.id]; if(!r) continue;
-        const eat = berlinMs(day, eatMinOf(set, day)), url = e.id;
+        const eat = berlinMs(day, eatMinOf(set, day), tz), url = e.id;
         if(e.freezer){
-          due.push({ key: `${day}:${e.id}:thaw`, at: berlinMs(dayKey(eat - 86400000), 20 * 60), title: `Morgen: ${r.t}`,
+          due.push({ key: `${day}:${e.id}:thaw`, at: berlinMs(dayKey(eat - 86400000, tz), 20 * 60, tz), title: `Morgen: ${r.t}`,
             body: "Aus der Kühltruhe – jetzt zum Auftauen in den Kühlschrank legen.", url });
           continue;
         }
@@ -761,8 +765,8 @@ async function planReminders(env, now = Date.now()){
           body: `Essen um ${eatOf(set, day)}${day === today ? "" : " (morgen)"}`, url: `${url}?kochen=1` });
         if(tp.wait && !kuehlen){
           let at = start - tp.wait * 60000;
-          const h = +berlinParts(at).hour;
-          if(h >= 22 || h < 7) at = berlinMs(dayKey(h >= 22 ? at : at - 86400000), 21 * 60);   // nachts → Vorabend 21:00
+          const h = +berlinParts(at, tz).hour;
+          if(h >= 22 || h < 7) at = berlinMs(dayKey(h >= 22 ? at : at - 86400000, tz), 21 * 60, tz);   // nachts → Vorabend 21:00
           due.push({ key: `${day}:${e.id}:wait`, at, title: `${tp.label === "marinieren" ? "Jetzt marinieren" : tp.label === "Teig ansetzen" ? "Jetzt den Teig ansetzen" : "Vorlauf beginnen"}: ${r.t}`,
             body: day === today ? `Für heute, Essen um ${eatOf(set, day)}` : `Für morgen, Essen um ${eatOf(set, day)}`, url });
         }
