@@ -765,8 +765,8 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
     Probe-Render ermittelt), Sand = „Aerial Beach 01“ (Luftbild: Kachel ≈ 30 m, sonst Flecken) + „Damp Beach Sand“ am Saum, Blender-Ozean (beginnt erst
-    hinter der Wasserlinie, sonst stechen Wellenkämme durch den Strand), Schaumsaum, Palmen aus Geometrie (Fiederblätter einzeln, Stamm mit Taper),
-    bodennahe Palmstauden als Unterholz, Wrack mit weißem Lack, blauem Streifen, Schlieren, Sandstaub, Kratzern, gezackter Abrisskante und Spanten,
+    hinter der Wasserlinie, sonst stechen Wellenkämme durch den Strand), Schaumsaum, Kokospalmen aus Geometrie (Besitzer: „Bäume sehen weird aus“ → neu: Stamm mit UV und Rinde „Palm Tree Bark“, S-Kurve, Fuß verdickt; Krone als Spirale mit ~20 Wedeln, je ~70 V-gefalzten Fiedern pro Seite, die nach Länge durchhängen, braune Spitzen/Lücken, 2–3 vertrocknete Wedel; durchscheinend im Gegenlicht), Unterholz = Scans Farn/Calathea/Pachira; **alle Texturen 4K, Himmel 8K** (Besitzer),
+    junge Palmen am Saum, Wrack mit weißem Lack, blauem Streifen, Schlieren, Sandstaub, Kratzern, gezackter Abrisskante und Spanten,
     Koffer/Kiste als Scans. Der Felsen-Scan „Coast Rocks“ bringt 150 m Küste mit eigenem Boden mit – nicht verwenden. Ausgabe als AVIF 1200/2400 + JPG in
     `assets/skins/render/` (Quellen dort), `KOCHBUCH_CX(api, { render: "insel", rpos })` bzw. `KOCHBUCH_CX_HEAD` (cx-hero.js `renderPic()`).
     insel-3d.js, `pano/insel*` und die Insel-Scans sind entfernt.

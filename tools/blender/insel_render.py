@@ -1,14 +1,15 @@
 # Die Insel – Kopfbild als Cycles-Render (Dez. 2026, Besitzer: „wie GTA 6 von der Optik, gib dir Mühe wie ein Profi“).
 # Statt Live-3D im Browser wird die Szene in Blender mit Raytracing gerechnet und als Bild ausgeliefert (assets/skins/render/insel*.jpg).
 # Licht: echtes Himmelspanorama „Belfast Sunset (pure sky)“ von Poly Haven (CC0) + Sonnenlampe in derselben Richtung.
-# Strand: Poly-Haven-Texturen „Coast Sand 01“ (trocken) und „Damp Beach Sand“ (nass, glänzend am Saum), Dünen per Verschiebung.
-# Meer: Blenders Ozean-Simulation mit Schaum. Koffer/Kiste: eingescannte Modelle (Poly Haven, CC0).
-# Wrack und Palmen sind hier modelliert (Palmwedel aus einzelnen Fiederblättern, Rumpf mit Fensterreihe, Abrisskante, Innenraum).
-# Aufruf: python tools/blender/insel_render.py <asset-ordner> <ausgabe.png> [breite höhe samples]
-import bpy, bmesh, math, random, sys
+# Strand: Poly-Haven-Texturen „Aerial Beach 01“ (trocken, 4K) und „Damp Beach Sand“ (4K, nass, glänzend am Saum), Dünen per Verschiebung.
+# Meer: Blenders Ozean-Simulation mit Schaum. Koffer/Kiste/Farne/Calathea/Pachira: eingescannte Modelle (Poly Haven, CC0, 4K-Texturen).
+# Wrack und Kokospalmen sind hier modelliert (Stamm mit Rinde „Palm Tree Bark“ 4K, Wedel mit ~70 gefalzten Fiedern je Seite, vertrocknete Wedel).
+# Ein Lauf schreibt eine ~200-MB-.blend neben die Ausgabe (zum Nachsehen in Blender). INSEL_CAM=palm = Prüfansicht der Kronen.
+# Aufruf: python tools/blender/insel_render.py <asset-ordner mit t/ (Texturen, sky8k.hdr) und m/ (Modelle)> <ausgabe.png> [breite höhe samples]
+import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix, noise
 
-A = sys.argv[1]; OUT = sys.argv[2]
+A = sys.argv[1]; OUT = sys.argv[2]; T = A + "/t"; M = A + "/m"
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 960; H = int(sys.argv[4]) if len(sys.argv) > 4 else 540
 SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 64
 random.seed(7)
@@ -26,7 +27,7 @@ def link_obj(o):
 
 # ---------- Welt und Sonne ----------
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; wn = w.node_tree.nodes; wl = w.node_tree.links
-env = wn.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(A + "/sky.hdr")
+env = wn.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(T + "/sky8k.hdr")
 mp = wn.new("ShaderNodeMapping"); tc = wn.new("ShaderNodeTexCoord")
 ROT = math.radians(246.4)         # Sonne steht damit vor der Kamera (+Y), ~29° rechts (per Probe-Render ermittelt)
 mp.inputs["Rotation"].default_value[2] = ROT
@@ -58,7 +59,7 @@ tco = n.new("ShaderNodeTexCoord"); mapp = n.new("ShaderNodeMapping"); mapp.input
 l.new(tco.outputs["Object"], mapp.inputs["Vector"])
 def tex4(prefix, scale):
     mp_ = n.new("ShaderNodeMapping"); mp_.inputs["Scale"].default_value = (scale, scale, scale); l.new(tco.outputs["Object"], mp_.inputs["Vector"])
-    d = img(n, A + f"/{prefix}_diff.jpg"); r = img(n, A + f"/{prefix}_rough.jpg", "Non-Color"); nn = img(n, A + f"/{prefix}_nor.jpg", "Non-Color")
+    d = img(n, T + f"/{prefix}_diff.jpg"); r = img(n, T + f"/{prefix}_rough.jpg", "Non-Color"); nn = img(n, T + f"/{prefix}_nor.jpg", "Non-Color")
     for t in (d, r, nn): l.new(mp_.outputs["Vector"], t.inputs["Vector"])
     return d, r, nn
 dD, dR, dN = tex4("aerial_beach_01", .035); wD, wR, wN = tex4("damp_beach_sand", .5)
@@ -223,74 +224,216 @@ for i in range(12):
     dsp = d.modifiers.new("dsp", "DISPLACE"); tx = bpy.data.textures.new("sc%d" % i, "CLOUDS"); tx.noise_scale = .3; dsp.texture = tx; dsp.strength = .06
     d.data.materials.append(scrap); d.location = (random.uniform(-2, 8), random.uniform(9, 18), .2); d.rotation_euler = (random.uniform(-.9, .9), random.uniform(-.9, .9), random.uniform(0, 6.3))
 
-# ---------- Palmen ----------
-leafM, nl, ll = mat("leaf"); bl = bsdf(nl)
-bl.inputs["Base Color"].default_value = (.06, .13, .03, 1); bl.inputs["Roughness"].default_value = .55
-bl.inputs["Subsurface Weight"].default_value = .15; bl.inputs["Transmission Weight"].default_value = .25
-barkM, nb, lb = mat("bark"); bb = bsdf(nb)
-wv = nb.new("ShaderNodeTexWave"); wv.wave_profile = "SAW"; wv.inputs["Scale"].default_value = 6; wv.inputs["Distortion"].default_value = 2; wv.bands_direction = "Z"
-cr = nb.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].color = (.09, .07, .05, 1); cr.color_ramp.elements[1].color = (.33, .27, .2, 1)
-lb.new(wv.outputs["Fac"], cr.inputs["Fac"]); lb.new(cr.outputs["Color"], bb.inputs["Base Color"]); bb.inputs["Roughness"].default_value = .85
-bp = nb.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .6; lb.new(wv.outputs["Fac"], bp.inputs["Height"]); lb.new(bp.outputs["Normal"], bb.inputs["Normal"])
+# ---------- Palmen (Kokospalmen) ----------
+# Stamm: eigenes Netz mit UV, Rinde = Poly-Haven-Textur „Palm Tree Bark“ (4K). Wedel: Mittelrippe als sich verjüngende Röhre,
+# rund 70 Fiederblätter je Seite, jedes mit V-Falz, hängt nach Länge durch, Spitzen teils braun, Lücken wie vom Wind gerissen.
+# Krone als Spirale (Goldener Winkel): junge Wedel steil, ältere waagrecht bis hängend, unten 2–3 vertrocknete Wedel am Stamm.
+GOLD = math.pi * (3 - math.sqrt(5)); WIND = Vector((.55, .35, 0)).normalized()
 
-def palm(base, height, lean_dir, lean, seed, fs=1.0, coco=True):
+def tex_img(nodes, links, path, cs, vec):
+    t = nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(path); t.image.colorspace_settings.name = cs; links.new(vec, t.inputs["Vector"]); return t
+
+barkM, nb, lb = mat("bark"); bb = bsdf(nb)
+uvn = nb.new("ShaderNodeUVMap"); bmap = nb.new("ShaderNodeMapping"); lb.new(uvn.outputs["UV"], bmap.inputs["Vector"])
+bD = tex_img(nb, lb, T + "/palm_tree_bark_diff.jpg", "sRGB", bmap.outputs["Vector"])
+bR = tex_img(nb, lb, T + "/palm_tree_bark_rough.jpg", "Non-Color", bmap.outputs["Vector"])
+bN = tex_img(nb, lb, T + "/palm_tree_bark_nor.jpg", "Non-Color", bmap.outputs["Vector"])
+bH = tex_img(nb, lb, T + "/palm_tree_bark_disp.jpg", "Non-Color", bmap.outputs["Vector"])
+# Stamm unten etwas dunkler/feuchter, oben grauer: Höhe kommt als Attribut „h“ (0 … 1)
+ha = nb.new("ShaderNodeAttribute"); ha.attribute_name = "h"
+gr = nb.new("ShaderNodeMix"); gr.data_type = "RGBA"; gr.blend_type = "MIX"; gr.inputs["B"].default_value = (.42, .4, .36, 1)
+hr = nb.new("ShaderNodeMapRange"); hr.inputs["From Min"].default_value = .3; hr.inputs["From Max"].default_value = 1.0; hr.inputs["To Max"].default_value = .2
+lb.new(ha.outputs["Fac"], hr.inputs["Value"]); lb.new(hr.outputs["Result"], gr.inputs["Factor"]); lb.new(bD.outputs["Color"], gr.inputs["A"]); lb.new(gr.outputs["Result"], bb.inputs["Base Color"])
+lb.new(bR.outputs["Color"], bb.inputs["Roughness"])
+bnm = nb.new("ShaderNodeNormalMap"); bnm.inputs["Strength"].default_value = 1.0; lb.new(bN.outputs["Color"], bnm.inputs["Color"])
+bbp = nb.new("ShaderNodeBump"); bbp.inputs["Strength"].default_value = .5; bbp.inputs["Distance"].default_value = .02
+lb.new(bH.outputs["Color"], bbp.inputs["Height"]); lb.new(bnm.outputs["Normal"], bbp.inputs["Normal"]); lb.new(bbp.outputs["Normal"], bb.inputs["Normal"])
+
+# Blattmaterial: Farbe je Fieder aus Attribut „col“, feine Längsadern, Durchscheinen im Gegenlicht
+leafM, nl, ll = mat("frond"); bl = bsdf(nl)
+ca = nl.new("ShaderNodeAttribute"); ca.attribute_name = "col"
+uvl = nl.new("ShaderNodeUVMap"); vm = nl.new("ShaderNodeMapping"); vm.inputs["Scale"].default_value = (1, 1, 1); ll.new(uvl.outputs["UV"], vm.inputs["Vector"])
+vein = nl.new("ShaderNodeTexWave"); vein.wave_type = "BANDS"; vein.bands_direction = "Y"; vein.inputs["Scale"].default_value = 9; vein.inputs["Distortion"].default_value = .4
+vein.inputs["Detail"].default_value = 2; ll.new(vm.outputs["Vector"], vein.inputs["Vector"])
+vr = nl.new("ShaderNodeMapRange"); vr.inputs["To Min"].default_value = .82; vr.inputs["To Max"].default_value = 1.0; ll.new(vein.outputs["Fac"], vr.inputs["Value"])
+blot = nl.new("ShaderNodeTexNoise"); blot.inputs["Scale"].default_value = 14; blot.inputs["Detail"].default_value = 6; ll.new(vm.outputs["Vector"], blot.inputs["Vector"])
+br_ = nl.new("ShaderNodeMapRange"); br_.inputs["To Min"].default_value = .8; br_.inputs["To Max"].default_value = 1.12; ll.new(blot.outputs["Fac"], br_.inputs["Value"])
+m1 = nl.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; ll.new(vr.outputs["Result"], m1.inputs[0]); ll.new(br_.outputs["Result"], m1.inputs[1])
+cm = nl.new("ShaderNodeMix"); cm.data_type = "RGBA"; cm.blend_type = "MULTIPLY"; cm.inputs["Factor"].default_value = 1
+ll.new(ca.outputs["Color"], cm.inputs["A"]); ll.new(m1.outputs["Value"], cm.inputs["B"])
+for c_ in (cm.inputs["B"],): pass
+mcol = nl.new("ShaderNodeCombineColor")  # Wert → Grau für den Multiplikator
+ll.new(m1.outputs["Value"], mcol.inputs[0]); ll.new(m1.outputs["Value"], mcol.inputs[1]); ll.new(m1.outputs["Value"], mcol.inputs[2]); ll.new(mcol.outputs["Color"], cm.inputs["B"])
+ll.new(cm.outputs["Result"], bl.inputs["Base Color"])
+bl.inputs["Roughness"].default_value = .42; bl.inputs["Specular IOR Level"].default_value = .55; bl.inputs["Coat Weight"].default_value = .12
+trl = nl.new("ShaderNodeBsdfTranslucent"); tint = nl.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"; tint.inputs["Factor"].default_value = 1
+tint.inputs["B"].default_value = (1.5, 1.45, .7, 1); ll.new(cm.outputs["Result"], tint.inputs["A"]); ll.new(tint.outputs["Result"], trl.inputs["Color"])
+ms_ = nl.new("ShaderNodeMixShader"); ms_.inputs[0].default_value = .32; ll.new(bl.outputs[0], ms_.inputs[1]); ll.new(trl.outputs[0], ms_.inputs[2])
+ll.new(ms_.outputs[0], nl["Material Output"].inputs["Surface"])
+
+nutM, nn_, ln_ = mat("coconut"); bnu = bsdf(nn_)
+oi = nn_.new("ShaderNodeObjectInfo"); cr_ = nn_.new("ShaderNodeValToRGB")
+cr_.color_ramp.elements[0].color = (.16, .22, .04, 1); cr_.color_ramp.elements[1].color = (.36, .22, .07, 1); cr_.color_ramp.elements.new(.55).color = (.42, .38, .08, 1)
+ln_.new(oi.outputs["Random"], cr_.inputs["Fac"]); ln_.new(cr_.outputs["Color"], bnu.inputs["Base Color"]); bnu.inputs["Roughness"].default_value = .45
+fibM, nfb, lfb = mat("fibre"); bfb = bsdf(nfb); bfb.inputs["Base Color"].default_value = (.16, .11, .07, 1); bfb.inputs["Roughness"].default_value = .9
+fnz = nfb.new("ShaderNodeTexNoise"); fnz.inputs["Scale"].default_value = 60; fnz.inputs["Detail"].default_value = 8
+fmp = nfb.new("ShaderNodeMapping"); fmp.inputs["Scale"].default_value = (1, 1, .08); tcf = nfb.new("ShaderNodeTexCoord"); lfb.new(tcf.outputs["Object"], fmp.inputs["Vector"]); lfb.new(fmp.outputs["Vector"], fnz.inputs["Vector"])
+fbp = nfb.new("ShaderNodeBump"); fbp.inputs["Strength"].default_value = .8; lfb.new(fnz.outputs["Fac"], fbp.inputs["Height"]); lfb.new(fbp.outputs["Normal"], bfb.inputs["Normal"])
+
+def frame(tan):
+    ref = Vector((0, 0, 1)) if abs(tan.z) < .95 else Vector((1, 0, 0))
+    side = tan.cross(ref).normalized(); up = side.cross(tan).normalized(); return side, up
+
+def mix3(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3)) + (1,)
+
+def palm(base, height, lean_dir, lean, seed, fs=1.0, coco=True, dead=True):
     rnd = random.Random(seed)
-    pts = []
-    for i in range(9):
-        t = i / 8; pts.append(base + Vector((lean_dir.x * lean * t ** 1.6, lean_dir.y * lean * t ** 1.6, height * t)))
-    cu = bpy.data.curves.new("trunk", "CURVE"); cu.dimensions = "3D"; sp = cu.splines.new("NURBS"); sp.points.add(len(pts) - 1)
-    for p, q in zip(sp.points, pts): p.co = (q.x, q.y, q.z, 1)
-    sp.use_endpoint_u = True; sp.order_u = 4
-    cu.bevel_depth = .28 * max(.35, fs); cu.bevel_resolution = 4; cu.resolution_u = 24
-    tp = bpy.data.curves.new("taper", "CURVE"); ts = tp.splines.new("BEZIER"); ts.bezier_points.add(1)
-    ts.bezier_points[0].co = (0, 1, 0); ts.bezier_points[1].co = (1, .55, 0)
-    for bp_ in ts.bezier_points: bp_.handle_left_type = bp_.handle_right_type = "AUTO"
-    tpo = bpy.data.objects.new("taperO", tp); link_obj(tpo); tpo.hide_render = True; cu.taper_object = tpo
-    trunk = link_obj(bpy.data.objects.new("trunk", cu)); trunk.data.materials.append(barkM)
-    top = pts[-1]
-    # Wedel: Rhachis als Kurve, Fiederblätter als schmale gebogene Streifen
-    bm = bmesh.new()
-    nf = rnd.randint(11, 14)
-    for f in range(nf):
-        a = f / nf * math.tau + rnd.uniform(-.15, .15); up = rnd.uniform(.25, .75) if f % 3 else rnd.uniform(-.1, .3)
-        Lf = rnd.uniform(3.2, 4.4) * fs; dirv = Vector((math.cos(a), math.sin(a), 0))
-        def along(t): return top + dirv * (Lf * t) + Vector((0, 0, up * Lf * t - 1.9 * (t ** 2) * Lf * .55))
-        for k in range(1, 34):
-            t = k / 34; p = along(t); nxt = along(min(1, t + .03)); tan = (nxt - p).normalized()
-            side = tan.cross(Vector((0, 0, 1))).normalized()
-            for s_ in (-1, 1):
-                ll_ = (1.05 * math.sin(math.pi * min(1, t * 1.15)) + .15) * rnd.uniform(.8, 1.05) * fs
-                droop = Vector((0, 0, -.35 * ll_))
-                tip = p + side * s_ * ll_ + tan * .35 * ll_ + droop
-                wdt = .07
-                v1 = bm.verts.new(p - tan * wdt); v2 = bm.verts.new(p + tan * wdt); v3 = bm.verts.new(tip + tan * .02); v4 = bm.verts.new(tip - tan * .02)
-                mid = (p + tip) * .5 + Vector((0, 0, .1 * ll_))
-                v5 = bm.verts.new(mid + tan * wdt * .9); v6 = bm.verts.new(mid - tan * wdt * .9)
-                bm.faces.new((v1, v2, v5, v6)); bm.faces.new((v6, v5, v3, v4))
-        # Mittelrippe
-        for k in range(16):
-            t0, t1 = k / 16, (k + 1) / 16; p0, p1 = along(t0), along(t1)
-            sd = (p1 - p0).normalized().cross(Vector((0, 0, 1))).normalized() * .03
-            bm.faces.new((bm.verts.new(p0 - sd), bm.verts.new(p0 + sd), bm.verts.new(p1 + sd), bm.verts.new(p1 - sd)))
+    sway = Vector((-lean_dir.y, lean_dir.x, 0)) * rnd.uniform(-.25, .25)
+    def axis(t):   # leichte S-Kurve: unten schräg, oben wieder aufgerichtet
+        h = lean * (t ** 1.5) - lean * .18 * (t ** 4)
+        return base + lean_dir * h + sway * math.sin(t * math.pi) * lean + Vector((0, 0, height * t))
+    # --- Stamm ---
+    r0 = (.17 + .03 * rnd.random()) * max(.55, fs)
+    seg, ring = 110, 28
+    bm = bmesh.new(); uvl_ = bm.loops.layers.uv.new("UVMap"); hl = bm.verts.layers.float.new("h")
+    rows = []; Ltot = 0; prev = None; vs = []
+    for i in range(seg + 1):
+        t = i / seg; p = axis(t)
+        if prev is not None: Ltot += (p - prev).length
+        prev = p
+        tan = (axis(min(1, t + .005)) - axis(max(0, t - .005))).normalized(); side, up = frame(tan)
+        rad = r0 * (1 + .55 * max(0, 1 - t * 9) ** 2) * (1 - .12 * t) * (1 + .02 * math.sin(Ltot / .09 * math.tau) ** 6)
+        if t > .97: rad *= 1 + (t - .97) * 4
+        row = []
+        for k in range(ring):
+            a = k / ring * math.tau
+            v = bm.verts.new(p + (side * math.cos(a) + up * math.sin(a)) * rad * (1 + .03 * noise.noise(Vector((a * 2, t * 30, seed))))); v[hl] = t; row.append(v)
+        rows.append((row, Ltot))
+    circ = math.tau * r0 * 1.1
+    for i in range(seg):
+        (ra, la), (rb, lb_) = rows[i], rows[i + 1]
+        for k in range(ring):
+            k2 = (k + 1) % ring
+            f = bm.faces.new((ra[k], ra[k2], rb[k2], rb[k]))
+            u0, u1 = k / ring, (k + 1) / ring
+            for lp, (u, v) in zip(f.loops, ((u0, la / circ), (u1, la / circ), (u1, lb_ / circ), (u0, lb_ / circ))): lp[uvl_].uv = (u, v)
+    me = bpy.data.meshes.new("trunk"); bm.to_mesh(me); bm.free()
+    for pg in me.polygons: pg.use_smooth = True
+    trunk = link_obj(bpy.data.objects.new("trunk", me)); trunk.data.materials.append(barkM)
+    top = axis(1.0); ttan = (axis(1) - axis(.98)).normalized()
+    # --- Faserkragen an der Krone ---
+    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=r0 * 1.05, radius2=r0 * 1.9, depth=.55 * max(.6, fs), location=top + ttan * .1)
+    col_ = bpy.context.object; col_.rotation_euler = ttan.to_track_quat("Z", "Y").to_euler(); col_.data.materials.append(fibM)
+    for pg in col_.data.polygons: pg.use_smooth = True
+    crown_at = top + ttan * .3
+    # --- Wedel ---
+    bm = bmesh.new(); uvl_ = bm.loops.layers.uv.new("UVMap"); colL = bm.loops.layers.float_color.new("col")
+    def quad(a, b, c, d, uvs, col):
+        f = bm.faces.new((a, b, c, d))
+        for lp, uv in zip(f.loops, uvs): lp[uvl_].uv = uv; lp[colL] = col
+    def tube(pts, radii, col):
+        rr = []
+        for j, p in enumerate(pts):
+            tn = (pts[min(len(pts) - 1, j + 1)] - pts[max(0, j - 1)]).normalized(); sd, upv = frame(tn)
+            rr.append([bm.verts.new(p + (sd * math.cos(k / 6 * math.tau) + upv * math.sin(k / 6 * math.tau)) * radii[j]) for k in range(6)])
+        for j in range(len(pts) - 1):
+            for k in range(6):
+                quad(rr[j][k], rr[j][(k + 1) % 6], rr[j + 1][(k + 1) % 6], rr[j + 1][k], ((0, 0), (1, 0), (1, 1), (0, 1)), col)
+    nf = rnd.randint(17, 22) if fs > .8 else rnd.randint(10, 14)
+    fronds = [(i, False) for i in range(nf)] + ([(nf + i, True) for i in range(rnd.randint(2, 3))] if dead else [])
+    for fi, is_dead in fronds:
+        age = fi / max(1, nf - 1) if not is_dead else 1.25         # 0 = jung (steil), 1 = alt (hängt)
+        az = fi * GOLD + rnd.uniform(-.2, .2)
+        el = math.radians(62 - 85 * age + rnd.uniform(-8, 8)) if not is_dead else math.radians(rnd.uniform(-82, -70))
+        Lf = rnd.uniform(3.4, 4.4) * fs * (.75 + .25 * min(1, age * 1.5 + .3)) * (.7 if is_dead else 1)
+        dh = Vector((math.cos(az), math.sin(az), 0))
+        droop = (.25 + .75 * age) * (1.4 if is_dead else 1)
+        def along(t, dh=dh, el=el, Lf=Lf, droop=droop):
+            return crown_at + dh * (math.cos(el) * Lf * t) + Vector((0, 0, math.sin(el) * Lf * t - droop * Lf * .45 * t * t)) + WIND * (.35 * Lf * t * t)
+        green = (rnd.uniform(.05, .08), rnd.uniform(.13, .19), rnd.uniform(.02, .04))
+        if age > .85 and not is_dead: green = mix3(green, (.2, .19, .05), (age - .85) * 2)[:3]
+        if is_dead: green = (rnd.uniform(.2, .26), rnd.uniform(.14, .18), rnd.uniform(.07, .1))
+        brown = (.26, .17, .07)
+        # Mittelrippe (Blattstiel unten gelblich)
+        rp = [along(j / 24) for j in range(25)]
+        tube(rp, [.055 * fs * (1 - .85 * (j / 24)) + .004 for j in range(25)], mix3(green, (.3, .32, .08), .6))
+        nl_ = 70 if fs > .8 else 44
+        for side_ in (-1, 1):
+            for j in range(nl_):
+                if rnd.random() < (.05 if not is_dead else .35): continue                     # Lücke (gerissen)
+                t = .1 + .88 * (j + rnd.uniform(-.3, .3)) / nl_
+                p = along(t); tn = (along(min(1, t + .01)) - along(max(0, t - .01))).normalized()
+                sd, upv = frame(tn)
+                prof = math.sin(math.pi * min(1, max(0, (t - .1) / .88) ** .75)) * .85 + .15
+                lln = (1.05 * fs) * prof * rnd.uniform(.82, 1.08) * (.6 if rnd.random() < .07 else 1)
+                beta = math.radians(28 + 18 * age + rnd.uniform(-8, 8)) if not is_dead else math.radians(70)
+                d = (sd * side_ * math.cos(beta) - upv * math.sin(beta) + tn * .55).normalized()
+                wmax = .036 * fs * rnd.uniform(.85, 1.1)
+                wv = (tn - d * d.dot(tn)).normalized(); nv = d.cross(wv).normalized()
+                if nv.z < 0: nv = -nv
+                tipb = rnd.random() ** 3 * (.9 if age > .5 else .5)
+                SEG = 7; prevr = None
+                for s in range(SEG + 1):
+                    u = s / SEG
+                    q = p + d * (lln * u) + Vector((0, 0, -(.22 + .3 * age + (.8 if is_dead else 0)) * lln * u * u)) + WIND * (.08 * lln * u * u)
+                    w = wmax * (1 - u ** 2.4) * min(1, u * 9 + .25)
+                    fold = .3 * w
+                    row = [bm.verts.new(q - wv * w + nv * fold), bm.verts.new(q - nv * fold * .3), bm.verts.new(q + wv * w + nv * fold)]
+                    if prevr is not None:
+                        c0 = mix3(green, brown, max(0, (u - .7) / .3) * tipb)
+                        u0 = (s - 1) / SEG
+                        quad(prevr[0], prevr[1], row[1], row[0], ((u0, 0), (u0, .5), (u, .5), (u, 0)), c0)
+                        quad(prevr[1], prevr[2], row[2], row[1], ((u0, .5), (u0, 1), (u, 1), (u, .5)), c0)
+                    prevr = row
+    # Junge, noch geschlossene Speerblätter in der Mitte
+    for k in range(2):
+        sp = [crown_at + Vector((0, 0, j * .25 * fs)) + WIND * (.05 * j * j) for j in range(8)]
+        tube(sp, [.05 * fs * (1 - j / 8) + .003 for j in range(8)], (.16, .24, .05, 1))
     me = bpy.data.meshes.new("crown"); bm.to_mesh(me); bm.free()
+    for pg in me.polygons: pg.use_smooth = True
     crown = link_obj(bpy.data.objects.new("crown", me)); crown.data.materials.append(leafM)
-    so_ = crown.modifiers.new("s", "SOLIDIFY"); so_.thickness = .006
-    # Kokosnüsse
-    for c in range(rnd.randint(3, 6) if coco else 0):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=.16, location=top + Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), -.25)))
-        bpy.context.object.data.materials.append(barkM)
+    # Kokosnüsse in einer Traube unter der Krone
+    if coco:
+        for c in range(rnd.randint(4, 8)):
+            a = rnd.uniform(0, math.tau); off = Vector((math.cos(a), math.sin(a), 0)) * rnd.uniform(.18, .32) * max(.6, fs)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=.13, location=crown_at + off + Vector((0, 0, rnd.uniform(-.45, -.15))))
+            o = bpy.context.object; o.scale = (1, 1, 1.18); o.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), 0); o.data.materials.append(nutM)
+            for pg in o.data.polygons: pg.use_smooth = True
 
 PALMS = [((-6.5, 7, 0), 9.5, (.6, .3), 2.6), ((-9.5, 12, 0), 11.5, (.8, .1), 3.4), ((-4.8, 15.5, 0), 8.2, (.2, .6), 1.6),
          ((-13, 9, 0), 10.5, (.9, -.2), 3.0), ((-12, 18, 0), 12.5, (.5, .4), 2.4), ((-17, 14, 0), 11, (.7, .2), 2.2), ((-8, 22, 0), 9.6, (.3, .5), 1.8),
          ((-20, 21, 0), 13, (.6, .1), 2.8), ((-15.5, 26, 0), 10.5, (.4, .4), 1.5),
          ((-4.0, 4.5, 0), 8.8, (.8, .4), 2.4), ((-6.0, 27, 0), 10, (.5, .3), 2.0), ((-10.5, 30, 0), 12, (.6, .2), 2.6), ((-3.0, 31, -.4), 8.5, (.7, .1), 1.6)]
-for i, (b_, h_, d_, l_) in enumerate(PALMS): palm(Vector(b_) + Vector((0, 0, .15)), h_, Vector((d_[0], d_[1], 0)).normalized(), l_, 100 + i)
+for i, (b_, h_, d_, l_) in enumerate(PALMS): palm(Vector(b_) + Vector((0, 0, .1)), h_, Vector((d_[0], d_[1], 0)).normalized(), l_, 100 + i)
+# Junge Palmen (kurzer Stamm) am Dschungelsaum
+for i in range(9):
+    x = random.uniform(-24, -5); y = random.uniform(10, 38)
+    palm(Vector((x, y, .05)), random.uniform(.6, 2.0), Vector((random.uniform(-1, 1), random.uniform(-1, 1), 0)).normalized(), .3, 500 + i, fs=random.uniform(.55, .75), coco=False, dead=False)
 
-# Unterholz: bodennahe Palmstauden (kurzer Stamm, kleinere Wedel) als dichter Dschungelsaum links
-for i in range(34):
-    x = random.uniform(-26, -3.5); y = random.uniform(5, 40)
-    if x > -6 and y < 14: continue
-    palm(Vector((x, y, .1)), random.uniform(.3, 1.4), Vector((random.uniform(-1, 1), random.uniform(-1, 1), 0)).normalized(), .2, 500 + i, fs=random.uniform(.45, .7), coco=False)
+# ---------- Unterholz: eingescannte Tropenpflanzen (Poly Haven, 4K) ----------
+def lib(name):
+    with bpy.data.libraries.load(M + f"/{name}/{name}.blend") as (src, dst): dst.objects = list(src.objects)
+    return [o for o in dst.objects if o.type == "MESH"]
+def scatter(objs, n, area, smin, smax, seed, avoid=None):
+    rnd = random.Random(seed)
+    for i in range(n):
+        for _ in range(20):
+            x = rnd.uniform(*area[0]); y = rnd.uniform(*area[1])
+            if not (avoid and avoid(x, y)): break
+        src = rnd.choice(objs); o = src.copy(); link_obj(o)
+        o.location = (x, y, -.02); o.rotation_euler = (0, 0, rnd.uniform(0, math.tau)); s = rnd.uniform(smin, smax); o.scale = (s, s, s)
+near = lambda x, y: x > -5.5 and y < 13          # vorn rechts bleibt Strand frei
+scatter(lib("fern_02"), 110, ((-26, -3.5), (4, 40)), 1.6, 2.6, 11, near)
+scatter(lib("calathea_orbifolia_01"), 60, ((-26, -4.5), (5, 40)), 2.2, 3.4, 12, near)
+pach = lib("pachira_aquatica_01")
+# Pachira: Blätter und Rinde eines Exemplars gehören zusammen (gleicher Buchstabe) – als Paar setzen
+pairs = {}
+for o in pach: pairs.setdefault(o.name[-1], []).append(o)
+rnd_p = random.Random(13)
+for i in range(26):
+    x = rnd_p.uniform(-26, -7); y = rnd_p.uniform(12, 40); grp = pairs[rnd_p.choice(sorted(pairs))]; s = rnd_p.uniform(1.6, 2.6); rz = rnd_p.uniform(0, math.tau)
+    for src in grp:
+        o = src.copy(); link_obj(o); o.location = (x, y, -.02); o.rotation_euler = (0, 0, rz); o.scale = (s, s, s)
 
 # ---------- Echte Scans: Koffer, Kiste (der Felsen-Scan „Coast Rocks“ bringt 150 m Küste mit Sandboden mit – passt nicht) ----------
 def gl(path, loc, rot, scale):
@@ -299,10 +442,15 @@ def gl(path, loc, rot, scale):
     for o in new:
         if o.parent is None: o.parent = root
     root.location = loc; root.rotation_euler = rot; root.scale = (scale, scale, scale); return root
-PM = A + "/../../ph/m/"
-gl(PM + "vintage_suitcase/model.gltf", (2.4, 6.2, .2), (math.radians(4), 0, math.radians(-30)), 1.0)
-gl(PM + "vintage_suitcase/model.gltf", (3.4, 9.5, .3), (math.radians(78), 0, math.radians(20)), 1.0)
-gl(PM + "old_military_crate/model.gltf", (-3.2, 10.5, .3), (0, math.radians(-6), math.radians(15)), 1.0)
+def place(objs, loc, rot, scale=1.0):
+    root = bpy.data.objects.new("grp", None); link_obj(root)
+    for o in objs:
+        o2 = o.copy(); link_obj(o2); o2.parent = root
+    root.location = loc; root.rotation_euler = rot; root.scale = (scale, scale, scale); return root
+suit = lib("vintage_suitcase")
+place([o for o in suit if o.name.startswith("vintage_suitcase_01")], (2.4, 6.2, .2), (math.radians(4), 0, math.radians(-30)))
+place([o for o in suit if o.name.startswith("vintage_suitcase_02")], (3.4, 9.5, .3), (math.radians(78), 0, math.radians(20)))
+gl(M + "/crate_gltf/model.gltf", (-3.2, 10.5, .3), (0, math.radians(-6), math.radians(15)), 1.0)
 
 # ---------- Kamera ----------
 cam = bpy.data.cameras.new("cam"); cam.lens = 28; cam.dof.use_dof = True; cam.dof.aperture_fstop = 11
@@ -310,6 +458,8 @@ co = link_obj(bpy.data.objects.new("cam", cam)); sc.camera = co
 co.location = (.8, 1.0, 3.3)
 target = Vector((2.4, 26, .9)); co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
 cam.dof.focus_distance = (Vector(wreck.location) - co.location).length
+if os.environ.get("INSEL_CAM") == "palm":   # Prüfansicht: Kronen von nah
+    co.location = (4, -2, 4.5); t2 = Vector((-9, 14, 8.5)); co.rotation_euler = (t2 - co.location).to_track_quat("-Z", "Y").to_euler(); cam.dof.use_dof = False
 
 # ---------- Rendern ----------
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"
