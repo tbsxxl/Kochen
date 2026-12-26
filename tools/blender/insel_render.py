@@ -56,7 +56,7 @@ def mound(x, y):
     h += .38 * (1 - smooth(HULL_R * .7, HULL_R + 2.4, d)) * (.75 + .25 * noise.noise(p * .5))
     q = p - WING_ROOT; t = max(0, min(8.5, q.dot(WING_DIR))); d = (q - WING_DIR * t).length
     h += .22 * (1 - smooth(.4, 2.2, d)) * (1 - t / 11)
-    d = (p - ENG_POS).length; h += .35 * (1 - smooth(.8, 2.6, d))
+    d = (p - ENG_POS).length; h += .18 * (1 - smooth(.8, 2.6, d))
     return h
 def ground(x, y):
     d = shore(x) - y
@@ -405,18 +405,15 @@ for row in range(4):
     for yy in (-1.25, -.78, -.31, .31, .78, 1.25):
         if rnd_s.random() < .18: continue
         frames.append(seat(Vector((xr, yy, zf)), rnd_s.uniform(-.1, .1) + math.pi, rnd_s.uniform(-.12, .12)))
-# Heraushängende Kabel: hängen in weichem Bogen aus der Kante bis in den Sand
-for i in range(9):
-    a = rnd_s.uniform(.5, 2.7); x0 = cut_x(a) - .3; p0 = hull_pt(x0, a, -.15)
-    reach = rnd_s.uniform(.5, 1.4); side_ = rnd_s.uniform(-.5, .5); seed_ = rnd_s.uniform(0, 50)
-    end_z = -(WRECK_POS.z + .15)
+# Heraushängende Kabel: kurze Bündel, die aus dem oberen Teil der Öffnung durchhängen
+for i in range(6):
+    a = rnd_s.uniform(1.0, 2.2); x0 = cut_x(a) - .35; p0 = hull_pt(x0, a, -.2)
+    reach = rnd_s.uniform(.35, .8); seed_ = rnd_s.uniform(0, 50); drop = rnd_s.uniform(1.2, 2.4)
     pts = []
-    for t in np.linspace(0, 1, 30):
-        p = p0 + Vector((t * reach, side_ * t * t, 0))
-        p.z = p0.z + (end_z - p0.z) * (t ** 1.8) + .05 * noise.noise(Vector((t * 3, seed_, 0)))
-        p.y += .06 * noise.noise(Vector((t * 2.5, seed_, 1)))
+    for t in np.linspace(0, 1, 40):
+        p = p0 + Vector((t * reach, .1 * noise.noise(Vector((t * 2, seed_, 1))), -drop * math.sin(t * math.pi / 2) ** 1.5))
         pts.append(p)
-    frames.append(tube(pts, rnd_s.uniform(.007, .016), cableM[i % 4], 8))
+    frames.append(tube(pts, rnd_s.uniform(.012, .022), cableM[i % 4], 8))
 # Nase: gleiche Lackierung über eigenes kleines UV (Kugelhälfte)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=R, location=(-L / 2, 0, 0)); nose = bpy.context.object
 nose.scale = (2.3, 1, .985); bm = bmesh.new(); bm.from_mesh(nose.data)
@@ -496,9 +493,7 @@ for pg in me.polygons: pg.use_smooth = True
 wing = link_obj(bpy.data.objects.new("wing", me)); wing.data.materials.append(wingM)
 ws = wing.modifiers.new("s", "SOLIDIFY"); ws.thickness = .02
 # Holmstümpfe an der Bruchstelle
-for xs_ in (.6, 2.6):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(xs_, -.25, .1)); sp_ = bpy.context.object; sp_.scale = (.08, .7, .32); sp_.data.materials.append(inner); sp_.parent = wing
-wing.location = (WING_ROOT.x, WING_ROOT.y, ground(WING_ROOT.x, WING_ROOT.y) - .12)
+wing.location = (WING_ROOT.x, WING_ROOT.y, ground(WING_ROOT.x, WING_ROOT.y) - .2)
 wing.rotation_euler = (math.radians(3), math.radians(-5), math.atan2(WING_DIR.y, WING_DIR.x) - math.pi / 2)
 
 # --- Triebwerk ---
@@ -523,10 +518,10 @@ spin = [(.25, .001), (.38, .12), (.55, .24), (.7, .3)]; eng_parts.append(lathe("
 eng_parts.append(lathe("hub", [(.7, .3), (.72, .3), (.74, .0)], ductM, 48))
 eng_parts.append(lathe("core", [(2.7, .55), (3.3, .5), (3.7, .32), (3.95, .18), (3.96, .001)], sootM, 64))
 bmB = bmesh.new()
-for k in range(22):
-    a0 = k / 22 * math.tau; quads = []
+for k in range(30):
+    a0 = k / 30 * math.tau; quads = []
     for j in range(9):
-        r_ = .3 + .58 * j / 8; tw = math.radians(55 - 35 * j / 8); chd = .2 - .05 * j / 8
+        r_ = .3 + .58 * j / 8; tw = math.radians(55 - 35 * j / 8); chd = .3 - .08 * j / 8
         c_, s_ = math.cos(a0), math.sin(a0); radial = Vector((0, c_, s_)); tang = Vector((0, -s_, c_))
         d_ = Vector((math.cos(tw), 0, 0)) * chd + tang * (math.sin(tw) * chd)
         p_ = Vector((.68, 0, 0)) + radial * r_
@@ -539,7 +534,7 @@ dp = py_.modifiers.new("d", "DISPLACE"); txp = bpy.data.textures.new("pyl", "CLO
 sp_ = py_.modifiers.new("sub", "SUBSURF"); sp_.levels = 2; sp_.render_levels = 2; py_.modifiers.move(1, 0)
 eng = bpy.data.objects.new("engine", None); link_obj(eng)
 for o in eng_parts: o.parent = eng
-eng.location = (ENG_POS.x, ENG_POS.y, .7); eng.rotation_euler = (math.radians(6), math.radians(5), math.radians(70))
+eng.location = (ENG_POS.x, ENG_POS.y, ground(ENG_POS.x, ENG_POS.y) + .62); eng.rotation_euler = (math.radians(6), math.radians(5), math.radians(70))
 
 # Blechstücke vom Rumpf, verbogen, halb im Sand
 scrapM = paint_mat("scrap", None, None, (.62, .62, .6), uvs=(1, 1), chip=5.0)
@@ -800,8 +795,8 @@ for i in range(7):                                    # vereinzelt auch im Vorde
     x = rnd_d.uniform(-3, 12); y = rnd_d.uniform(5, 12)
     src = rnd_d.choice(shell + rocks[:1]); o = src.copy(); link_obj(o); o.location = at(x, y, .02); o.rotation_euler = (0, 0, rnd_d.uniform(0, 6.3)); o.scale = (.6, .6, .6)
 o = trunkD[0].copy(); link_obj(o); o.location = at(-2.2, 8.2, .12); o.rotation_euler = (math.radians(88), 0, math.radians(-60)); o.scale = (.55, .55, .55)
-gl(M + "/life_jacket_gltf/model.gltf", at(5.4, 12.2, .02), (0, 0, math.radians(40)), 1.0)
-gl(M + "/life_jacket_gltf/model.gltf", at(-1.4, 14.6, .02), (math.radians(8), 0, math.radians(-75)), 1.0)
+gl(M + "/life_jacket_gltf/model.gltf", at(5.4, 12.2, -.02), (math.radians(90), 0, math.radians(40)), 1.0)
+gl(M + "/life_jacket_gltf/model.gltf", at(-1.4, 14.6, -.02), (math.radians(-88), 0, math.radians(-75)), 1.0)
 gl(M + "/plastic_jerrycan_gltf/model.gltf", at(7.6, 15.4, .05), (math.radians(80), 0, math.radians(15)), 1.0)
 gl(M + "/metal_jerrycan_gltf/model.gltf", at(1.2, 11.6, .06), (0, math.radians(12), math.radians(-25)), 1.0)
 
