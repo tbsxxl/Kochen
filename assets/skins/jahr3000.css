@@ -323,3 +323,8 @@ html.skin-jahr3000{--fontHead:"Skin Zukunft", sans-serif;--headWeight:800;--head
 html.skin-jahr3000 .j3Today{margin-top:calc(min(46svh, 400px) + 1rem)}
 html.skin-jahr3000 .j3Hero .cxShade{background:linear-gradient(rgba(251,235,209,.92) 0, rgba(251,235,209,.86) 200px, rgba(251,235,209,.35) 250px, rgba(251,235,209,0) 285px, rgba(251,235,209,0) calc(240px + min(46svh, 400px) - 40px), #FBEBD1 calc(240px + min(46svh, 400px) + 10px), #FBEBD1 100%) !important}
 html.skin-jahr3000:not(#_x#_y#_z#_w) .cxHead .cxShade{background:linear-gradient(rgba(251,235,209,.3), rgba(251,235,209,.5) 60%, #FBEBD1 100%) !important}
+
+/* Kopfbild als Cycles-Render im Cartoon-Stil (Dez. 2026, Besitzer: „ist Futurama – muss nach der Serie aussehen“): flache Farbstufen + Konturen */
+.cxRender{display:contents}
+.cxHead .cxImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.skin-jahr3000 .j3Hero .cxImgWrap .cxImg{top:110px;bottom:auto;height:calc(170px + min(46svh, 400px));animation-duration:30s}
