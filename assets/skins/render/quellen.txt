@@ -3,9 +3,12 @@ Alle eingesetzten Fremd-Assets sind von Poly Haven (https://polyhaven.com), Lize
 
 insel.* – tools/blender/insel_render.py
 - Himmel und Licht: „Belfast Sunset (pure sky)“ – https://polyhaven.com/a/belfast_sunset_puresky
-- Sand (4K): „Aerial Beach 01“ (trocken) – https://polyhaven.com/a/aerial_beach_01, „Damp Beach Sand“ (nass) – https://polyhaven.com/a/damp_beach_sand
+- Sand (4K): „Coast Sand 01“ – https://polyhaven.com/a/coast_sand_01, „Aerial Sand“ (Rippel) – https://polyhaven.com/a/aerial_sand,
+  „Aerial Beach 01“ (Farbe groß) – https://polyhaven.com/a/aerial_beach_01, „Damp Beach Sand 02“ (nass) – https://polyhaven.com/a/damp_beach_sand_02
+- Rumpf-Oberfläche (4K): „Blue Metal Plate“ – https://polyhaven.com/a/blue_metal_plate
 - Koffer: „Vintage Suitcase“ – https://polyhaven.com/a/vintage_suitcase, Kiste: „Old Military Crate“ – https://polyhaven.com/a/old_military_crate
 - Palmrinde (4K): „Palm Tree Bark“ – https://polyhaven.com/a/palm_tree_bark
 - Unterholz (4K): „Fern 02“ – https://polyhaven.com/a/fern_02, „Calathea Orbifolia 01“ – https://polyhaven.com/a/calathea_orbifolia_01,
   „Pachira Aquatica 01“ – https://polyhaven.com/a/pachira_aquatica_01
-- Meer (Blender-Ozean), Flugzeugwrack und Kokospalmen (Stamm, Wedel, Fiedern) sind im Skript modelliert.
+- Treibgut (4K): „Stone 01“, „Lambis Shell“, „Dry Branches Medium 01“, „Dead Tree Trunk“, „Life Jacket“, „Plastic Jerrycan“, „Metal Jerrycan“ (polyhaven.com/a/<name>)
+- Meer (Blender-Ozean), Flugzeugwrack (Rumpf, Lackierung, Tragfläche, Triebwerk) und Kokospalmen (Stamm, Wedel, Fiedern) sind im Skript modelliert.
