@@ -777,6 +777,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Brigade behält den Blender-Pass, aber mit echten Fliesen-Texturen (`pano/brigade-fliese-*.jpg`), Licht aus einem echten Fotostudio-Panorama
     (`brigade-licht.jpg`) und eingescannten Stücken (Emailletopf mit Dampf, Messingtopf, Messingpfanne, Holzbrett mit Limetten). Nordwall bleibt die
     Pergament-Karte (Design), Messing spiegelt jetzt das Kreuzgang-Foto; echte Requisiten auf der Karte verdeckten Beschriftungen – verworfen.
+    **Akte, achte Fassung (Dez. 2026, Cycles-Render wie die Insel):** `tools/blender/akte_render.py <assets> <out.png> 2400 1350 128` (~13 Min): Felseninsel aus den
+    Scans „Coastal Cliff 01/04“ (× 2,5), Hochebene, Backstein-Anstalt mit Mittelturm und wenigen erleuchteten Fenstern, Leuchtturm mit Lichtkegel (leuchtendes Volumen),
+    schwere See (Ozean-Modifikator), Gischt, Regen als Striche, Dunst; Himmel „Kloppenheim 07“ (8K) dunkel/kalt gefärbt (Poly Haven hat keinen echten Sturmhimmel).
+    Im Skin läuft der 2D-Regen (`fx: "rain"`) weiter über dem Bild. akte-3d.js und `pano/akte*` sind entfernt. Regler: `AKTE_EXP`, `AKTE_RAIN`, `AKTE_FILL`, `AKTE_BORDER`.
     **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per

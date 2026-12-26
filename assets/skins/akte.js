@@ -39,7 +39,7 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-akte")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "akte", render: "akte", rpos: "50% 50%", cls: "akHero", fx: "rain" }); beam(api); }
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "akte", render: "akte", rpos: "40% 50%", cls: "akHero", fx: "rain" }); beam(api); }
         else window.KOCHBUCH_CX_HEAD(api, { skin: "akte", render: "akte", rpos: "45% 45%", fx: "rain" });
       });
     },
