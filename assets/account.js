@@ -11,6 +11,8 @@
   const META_KEY = "kochbuch.sync.meta";      // { v:2, uid, hh, base:{ key:{ ver, v } }, dirty:{ key:true } }
   const PROFILE_KEY = "kochbuch.profile";     // { name, uid, role, lastSync }
   const store = window.localStorage;
+  // erstes sichtbares Zeichen (Emoji wie 👨‍👩‍👧 bestehen aus mehreren Code-Einheiten – charAt(0) gäbe „�“)
+  const firstChar = (t)=>{ t = String(t || "").trim(); try{ return [...new Intl.Segmenter().segment(t)][0]?.segment || ""; }catch{ return Array.from(t)[0] || ""; } };
   const rawSet = Storage.prototype.setItem;
   const rawRemove = Storage.prototype.removeItem;
 
@@ -220,8 +222,9 @@
     try{
       let eat = "19:00"; try{ eat = JSON.parse(store.getItem("kochbuch.ui.eatTime") || '"19:00"'); }catch{}
       let eatWe = ""; try{ eatWe = JSON.parse(store.getItem("kochbuch.ui.eatTimeWe") || '""') || ""; }catch{}
-      const sig = eat + "|" + eatWe;
-      if(/^\d{2}:\d{2}$/.test(eat) && store.getItem("kochbuch.ui.eatSent") !== sig){ await api("/api/reminders", { method: "POST", body: { eat, eatWe: eatWe || null } }); rawSet.call(store, "kochbuch.ui.eatSent", sig); }
+      let tz = ""; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch{}   // Zeitzone: Erinnerungen zur Ortszeit
+      const sig = eat + "|" + eatWe + "|" + tz;
+      if(/^\d{2}:\d{2}$/.test(eat) && store.getItem("kochbuch.ui.eatSent") !== sig){ await api("/api/reminders", { method: "POST", body: { eat, eatWe: eatWe || null, tz } }); rawSet.call(store, "kochbuch.ui.eatSent", sig); }
     }catch{}
     return changedLocal;
   }
@@ -354,7 +357,7 @@
     try{ edit = !!(p && p.role === "owner" && localStorage.getItem("kochbuch.ui.editMode") === "1"); }catch{}
     document.querySelectorAll("[data-edit-only]").forEach(el=>{ el.hidden = !edit; });
     document.querySelectorAll("[data-profile-badge]").forEach(el=>{
-      const initial = p && p.name ? p.name.trim().charAt(0).toUpperCase() : "";
+      const initial = p && p.name ? firstChar(p.name).toUpperCase() : "";
       el.classList.toggle("isIn", !!p);
       el.classList.toggle("hasPending", !!pending);
       el.setAttribute("aria-label", p ? `Profil: ${p.name || "angemeldet"}` : "Anmelden");

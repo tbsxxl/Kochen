@@ -5342,3 +5342,23 @@ html.skin:has(.cookOverlay.open) .navShade,html.skin.sheetOpen .navShade{opacity
 @media (prefers-reduced-motion:reduce){ html.skin .navShade{transition:none !important} }
 /* Kleiner Titel oben: nie breiter als zwischen Zurück-Taste und rechtem Rand (Brigade lief rechts aus dem Bild) */
 html.skin:not(#_a#_b#_c) .navCompact{max-width:min(66vw, 420px) !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
+
+/* ===== 76. Stress-Runde (Dez. 2026): Worst-Case-Texte (5.000 Wörter, Wörter ohne Leerzeichen, Emoji, Arabisch) ===== */
+/* Eingegebenes umbricht notfalls mitten im Wort, Lange wird nach einigen Zeilen gekürzt (ganz zu sehen im Artikel-Blatt bzw. beim Bearbeiten),
+   und die Leserichtung kommt aus dem Text selbst (Arabisch/Hebräisch rechtsbündig, deutsch links). */
+.uName,.uSub,.planNoteT,.stdV b,.stdV small,.householdNote,.notesShow,.hhWho,.hhText,.twNote,.cookTw,.wishBy,.mnName,.colChip,.planLeftoverTag,.planCook{overflow-wrap:anywhere}
+.uName,.uSub,.planNoteT,.hhText,.twNote,.cookTw,.mnName{unicode-bidi:plaintext}
+.uName,.planNoteT{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.uSub,.stdV small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.planCook{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.shopMode .uName{-webkit-line-clamp:4;line-clamp:4}
+.shopGoneRow > span:first-child{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.shopGoneBtn{flex:0 0 auto}
+/* Falt-Handy außen (≈ 280 px): Kopfzeile des Kochmodus passt, die Kapsel kürzt statt aus dem Bild zu laufen */
+@media (max-width:340px){
+  .cookTop{gap:6px;padding-left:12px;padding-right:12px}
+  .cookPill{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 8px}
+}
+/* Kartenzeile bleibt einzeilig; kommen viele Etiketten zusammen (Neu · 3× · Ø 4,5 · Geplant …), wird sie am Kartenrand abgeschnitten statt hinauszulaufen */
+.recipeCard .recipeMeta{overflow:hidden}
+.recipeCard .recipeMeta > *{flex-shrink:0}

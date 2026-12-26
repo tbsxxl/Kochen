@@ -661,7 +661,7 @@
     $("#importCard").hidden = true;
     const who = document.createElement("div");
     who.className = "section reviewBanner";
-    who.innerHTML = `<span class="authorAvatar" aria-hidden="true">${esc((x.name || "?").charAt(0).toUpperCase())}</span><span>Vorschlag von <b>${esc(x.name)}</b> · ${new Date(x.created).toLocaleDateString("de-DE", { day:"numeric", month:"long" })}. Du kannst alles anpassen, bevor du ihn freigibst.</span>`;
+    who.innerHTML = `<span class="authorAvatar" aria-hidden="true">${esc((()=>{ const t = String(x.name || "?").trim(); try{ return [...new Intl.Segmenter().segment(t)][0]?.segment || "?"; }catch{ return Array.from(t)[0] || "?"; } })().toUpperCase())}</span><span>Vorschlag von <b>${esc(x.name)}</b> · ${new Date(x.created).toLocaleDateString("de-DE", { day:"numeric", month:"long" })}. Du kannst alles anpassen, bevor du ihn freigibst.</span>`;
     form.prepend(who);
     setupRowsUi();
     $("#titleIn").value = r.title || "";

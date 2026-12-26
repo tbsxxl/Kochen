@@ -1,7 +1,7 @@
 // Prüft Fehlerprotokoll (/api/log) und Ratenbegrenzung des Workers (Dez. 2026, 100er-Liste A2/A8).
 // Aufruf: node --import ./tools/cf-workers-stub.mjs tools/worker-check.mjs
 import assert from "node:assert/strict";
-import worker, { weeklyBackup, validateRecipe, buildMarkdown } from "../worker/index.js";
+import worker, { weeklyBackup, validateRecipe, buildMarkdown, berlinMs, dayKey } from "../worker/index.js";
 import { b64url } from "../worker/webauthn.js";
 
 const ORIGIN = "https://kochbuch.test", SECRET = "nur-fuer-den-test";
@@ -167,4 +167,13 @@ assert.match(vr({ vegetarian: false }), /^vegetarian: false$/m);
 assert.doesNotMatch(vr({}), /vegetarian/);
 assert.doesNotMatch(vr({ vegetarian: "nein" }), /vegetarian/);
 
-console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Ideen, Text-Import, Verlauf, Einkaufen-Meldung, vegetarian-Feld und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");
+// --- Stress-Runde: Erinnerungen in der Zeitzone des Geräts (Urlaub), ohne Angabe Berlin ---
+assert.equal(berlinMs("2026-07-01", 19 * 60), Date.UTC(2026, 6, 1, 17, 0), "Berlin im Sommer = UTC+2");
+assert.equal(berlinMs("2026-07-01", 19 * 60, "America/New_York"), Date.UTC(2026, 6, 1, 23, 0), "New York = UTC−4");
+assert.equal(dayKey(Date.UTC(2026, 6, 1, 23, 30), "Asia/Tokyo"), "2026-07-02", "Tag in Tokio");
+await call("POST", "/api/reminders", { uid: "chef", ip: "5.5.5.1", body: { tz: "Asia/Tokyo" } });
+assert.equal(JSON.parse(store.get("remind:chef")).tz, "Asia/Tokyo");
+await call("POST", "/api/reminders", { uid: "chef", ip: "5.5.5.2", body: { tz: "Quatsch/Zone" } });
+assert.equal(JSON.parse(store.get("remind:chef")).tz, "Europe/Berlin", "ungültige Zone → Berlin");
+
+console.log("worker-check: Fehlerprotokoll, Ratenbegrenzung, Sicherung, Ideen, Text-Import, Verlauf, Einkaufen-Meldung, vegetarian-Feld, Zeitzone und Claude-Helfer (Woche, Anpassen, Kühlschrank, Jahr) in Ordnung");

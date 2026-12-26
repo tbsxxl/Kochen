@@ -134,7 +134,7 @@ permalink: /wochenplan/
       <button type="button" class="segBtn" role="radio" aria-checked="false" data-mode="freezer">Kühltruhe</button>
     </div>
     <div class="searchRow searchRowCompact" style="margin-bottom:8px">
-      <input id="pickSearch" type="search" placeholder="Rezept suchen" autocomplete="off" />
+      <input id="pickSearch" type="search" placeholder="Rezept suchen" autocomplete="off" maxlength="80" />
     </div>
     <div id="pickList"></div>
   </div>

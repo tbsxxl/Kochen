@@ -480,6 +480,22 @@ zeigt sie nur mit `me.ai` (Secret `ANTHROPIC_API_KEY` gesetzt). Antworten werden
   Brigade-`.navCompact` mit `transform:none` (saß rechts außerhalb), Formlabor-Rezepttitel ohne Rand, Galerie-Initiale klein („m it …“ → „Mit …“),
   Bordeaux-Eingabefelder auf dem Creme-Blatt unsichtbar. Werkzeug für die Übersicht: je Skin Seitenfotos 390 × 844 und Raster per ffmpeg `xstack`.
 
+## Stress-Runde (Dez. 2026, Besitzer: „Standard-Probleme von Apps – haben wir die auch?“)
+
+- `node tools/stress.js [url]` (im GitHub-Check): Emoji-Namen (Familien-Emoji), Arabisch, ein Wort ohne Leerzeichen (300 Zeichen), Notizen/Listeneinträge mit
+  5.000 Wörtern; 280 px (Falt-Handy außen), 375 px, quer; Kochmodus gedreht; Kamera/Mikrofon abgelehnt (`permissions: []`). Fehler = JS-Fehler oder Text rechts
+  aus dem Bild. `ONLY=/seite/` prüft nur eine Seite.
+- Gefunden und behoben: Profilknopf zeigte bei Emoji-Namen „�“ (`firstChar()` in account.js, `Intl.Segmenter`); Namen im Worker nach Code-Punkten gekürzt;
+  lange Einträge sprengten Liste/Plan/Startseite → **Abschnitt 76 in `styles.css`**: Eingegebenes umbricht notfalls mitten im Wort (`overflow-wrap:anywhere`),
+  wird nach 3 (Name) bzw. 2 Zeilen (Unterzeile) gekürzt, Leserichtung aus dem Text (`unicode-bidi:plaintext`); Eingabefelder bekommen beim Fokus `dir="auto"`
+  (utils.js); Längen: Liste 400, Plan-Notiz 80, Notiz 4000 Zeichen; Kartenzeile schneidet am Kartenrand ab; Kochmodus-Kopf passt auf 280 px.
+  **Neue Stellen mit eingegebenem Text in die Liste in Abschnitt 76 aufnehmen.**
+- **Zeitzone:** das Gerät schickt `tz` (IANA) mit `/api/reminders`; Erinnerungen, Kalender-Abo und „Auftauen um 20 Uhr“ rechnen in dieser Zone (`validTz()`,
+  `berlinMs(day, min, tz)`, `dayKey(ms, tz)`; ohne Angabe Europe/Berlin). Wöchentliche Sicherung bleibt Berlin.
+- Mitglied entfernen löscht jetzt auch `remind:`, `icaltok:` und das Kalender-Geheimnis. Ein eigenes „Konto löschen“ für Mitglieder gibt es nicht (nur der Besitzer
+  entfernt); das Gerät des Entfernten meldet sich beim nächsten 401 ab und behält seine lokalen Daten.
+- Trifft nicht zu: Bezahlen, E-Mail/Passwort (nur Passkeys). Abgedeckt war schon: Offline-Hochladen (Warteschlange), 200 % Schrift, Dunkelmodus (Kontrast), langsames Netz.
+
 ## Worker (`worker/`): Anmeldung, Sync, Rezept-Upload
 
 Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind statische Dateien. Keine npm-Abhängigkeiten
