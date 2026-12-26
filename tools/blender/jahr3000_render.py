@@ -176,7 +176,7 @@ if ANIM:
     for o in [c[0] for c in CAPS] + [c[0] for c in CARS]:
         for fc in o.animation_data.action.fcurves:
             for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-    sc.render.fps = 24; sc.frame_start = int(os.environ.get("J3_ANIM_FROM", "1")); sc.frame_end = ANIM
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("J3_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("J3_ANIM_TO", ANIM))
     sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
 else:
     bpy.ops.render.render(write_still=True)

@@ -835,7 +835,7 @@ sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
 if os.environ.get("INSEL_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=OUT.replace(".png", ".blend"))
 ANIM = int(os.environ.get("INSEL_ANIM", "0"))   # > 0: so viele Einzelbilder (24/s) nach OUT-Ordner, Wellen + Wind in den Kronen
 if ANIM:
-    sc.render.fps = 24; sc.frame_start = int(os.environ.get("INSEL_ANIM_FROM", "1")); sc.frame_end = ANIM;   # INSEL_ANIM_FROM: nach einer Pause weiterrechnen sc.render.use_persistent_data = True
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("INSEL_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("INSEL_ANIM_TO", ANIM)); sc.render.use_persistent_data = True   # FROM/TO: Teilstück (z. B. je Rechner in GitHub Actions)
     for f in range(1, ANIM + 1):
         t = (f - 1) / 24
         om.time = 12 + t * .9; om.keyframe_insert("time", frame=f)

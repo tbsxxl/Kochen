@@ -217,7 +217,7 @@ if ANIM:
         for sock in (m1.inputs["Location"], m2.inputs["Location"], mix.inputs[0], ctr.inputs["From Max"]): sock.keyframe_insert("default_value", frame=f)
     for fc in steamM.node_tree.animation_data.action.fcurves:
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-    sc.render.fps = 24; sc.frame_start = int(os.environ.get("BG_ANIM_FROM", "1")); sc.frame_end = ANIM
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("BG_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("BG_ANIM_TO", ANIM))
     sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
 else:
     bpy.ops.render.render(write_still=True)

@@ -269,15 +269,25 @@ ANIM = int(os.environ.get("AKTE_ANIM", "0"))   # > 0: so viele Einzelbilder; Str
 if ANIM:
     piv = link(bpy.data.objects.new("beam_pivot", None)); piv.location = beam.location
     beam.parent = piv; beam.location = (0, 0, 0)
+    # Meer nahtlos: zweites Meer (gleiche Wellen, um eine Periode versetzt) als Verschiebung obendrauf; beide blenden über die Wellenhöhe ineinander
+    ob = sea.modifiers.new("ocean2", "OCEAN"); ob.geometry_mode = "DISPLACE"
+    for a_ in ("resolution", "spatial_size", "wind_velocity", "wave_alignment", "wave_direction", "random_seed", "depth", "damping"): setattr(ob, a_, getattr(om, a_))
+    ob.use_foam = True; ob.foam_layer_name = "foam2"; ob.foam_coverage = om.foam_coverage   # Schaum beider Meere, sonst springt er am Schleifenende
+    at2 = n.new("ShaderNodeAttribute"); at2.attribute_name = "foam2"; fmax = n.new("ShaderNodeMath"); fmax.operation = "MAXIMUM"
+    l.new(attr.outputs["Fac"], fmax.inputs[0]); l.new(at2.outputs["Fac"], fmax.inputs[1]); l.new(fmax.outputs[0], fr.inputs["Value"])
+    WS, CH = om.wave_scale, om.choppiness
     for f in range(1, ANIM + 2):
-        k = (f - 1) / ANIM
+        k = (f - 1) / ANIM; nrm = math.sqrt((1 - k) ** 2 + k ** 2)
         piv.rotation_euler = (0, 0, -k * math.tau); piv.keyframe_insert("rotation_euler", frame=f)
-        om.time = 20 + k * 6; om.keyframe_insert("time", frame=f)
+        om.time = 20 + k * 6; ob.time = 14 + k * 6
+        om.wave_scale = WS * (1 - k) / nrm; ob.wave_scale = WS * k / nrm; om.choppiness = CH * (1 - k) / nrm; ob.choppiness = CH * k / nrm
+        for m_ in (om, ob):
+            for a_ in ("time", "wave_scale", "choppiness"): m_.keyframe_insert(a_, frame=f)
     for o in (piv, sea):
         ad = o.animation_data
         for fc in (ad.action.fcurves if ad and ad.action else []):
             for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-    sc.render.fps = 12; sc.frame_start = int(os.environ.get("AKTE_ANIM_FROM", "1")); sc.frame_end = ANIM
+    sc.render.fps = 12; sc.frame_start = int(os.environ.get("AKTE_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("AKTE_ANIM_TO", ANIM))
     sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_")
     bpy.ops.render.render(animation=True)
 else:

@@ -209,7 +209,7 @@ if ANIM:
         ad = idb.animation_data
         for fc in (ad.action.fcurves if ad and ad.action else []):
             for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if fc.data_path.endswith("energy") or "Emission" in fc.data_path else "LINEAR"
-    sc.render.fps = 24; sc.frame_start = int(os.environ.get("ZW_ANIM_FROM", "1")); sc.frame_end = ANIM
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("ZW_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("ZW_ANIM_TO", ANIM))
     sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
 else:
     bpy.ops.render.render(write_still=True)
