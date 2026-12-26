@@ -305,9 +305,10 @@ const RECIPES = fs.readdirSync(path.join(__dirname, '..', '_recipes')).filter(f 
   for (const skin of ['terminal', 'diner', 'bauhaus', 'nordwall', 'zauberschule', 'jahr3000', 'zweistaedte', 'insel', 'akte', 'brigade', 'boxengasse', 'bildband', 'wortwelt', 'blauraum', 'glasklar', 'tiefsee', 'formlabor', 'galerie', 'brandbrief', 'farbenlehre', 'bordeaux', 'retro', 'standard']) {
     if (!(await page.evaluate(() => document.getElementById('sheet').classList.contains('open')))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); }
     await page.tap('#skinRow'); await page.waitForTimeout(300);
-    await page.tap(`[data-skin-opt="${skin}"]`); await page.waitForTimeout(100);
-    const ok = await page.evaluate(s => { const r = document.documentElement;
-      return s === 'standard' ? !r.classList.contains('skin') && !r.classList.contains('retro') : s === 'retro' ? r.classList.contains('retro') : r.classList.contains('skin-' + s); }, skin);
+    await page.tap(`[data-skin-opt="${skin}"]`);
+    // der Wechsel kann per Übergang bis zu 2,5 s auf die Skin-CSS warten (pixelSwap) – auf die Klasse warten statt fest 100 ms (WebKit war zu langsam)
+    const ok = await page.waitForFunction(s => { const r = document.documentElement;
+      return s === 'standard' ? !r.classList.contains('skin') && !r.classList.contains('retro') : s === 'retro' ? r.classList.contains('retro') : r.classList.contains('skin-' + s); }, skin, { timeout: 4000 }).then(() => true, () => false);
     check(ok, `Skin „${skin}“ wirkt nicht`);
     await page.tap('#skinClose'); await page.waitForTimeout(300);
   }
