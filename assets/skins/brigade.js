@@ -33,8 +33,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-brigade")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "brigade", scene: "brigade", cls: "bgHero" }); menu(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "brigade", scene: "brigade" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "brigade", render: "brigade", rpos: "30% 50%", cls: "bgHero", fx: "steam" }); menu(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "brigade", render: "brigade", rpos: "40% 50%" });
       });
     },
   };

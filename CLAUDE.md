@@ -786,6 +786,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     mit Bleiglas (Voronoi), vier Tafeln + hoher Tisch mit Scans (Kelche, Teller, Krug, Äpfel, Granatäpfel, Leuchter). zauberschule-3d.js, cx-pano.js, stained-glass.js,
     zauberschule-glass.js, `models/zauberschule.glb` und `pano/zauberschule.jpg` entfernt (`pano/zauberschule-rund.jpg` bleibt – Nordwall-Licht).
     **Render-Bilder im Hochformat:** `sizes="(orientation: portrait) 180vh, 100vw"` in `renderPic()` – sonst wählte das Handy die 1200er-Fassung und das gezoomte Bild war weich.
+    **Brigade, achte Fassung (Dez. 2026, Cycles-Render):** `tools/blender/brigade_render.py` (~29 Min): Pass aus gebürstetem Edelstahl (Rauheit längs gestreckt, Anisotropie),
+    Bonschiene mit Bons (erzeugte Bilder: Kopfzeile, Striche statt Schrift), Wärmelampen „Hanging Industrial Lamp“ + Spots, Linie mit Töpfen und Dampf vor Metro-Fliesen,
+    Tellerstapel, Quetschflaschen, vorn Brett mit Zitrone/Limette/Ingwer, Deli-Becher mit blauem Malerband; 2D-Dampf (`fx: "steam"`) darüber. brigade-3d.js,
+    `models/brigade.glb`, `models/ph-*.glb` und `pano/brigade-*` entfernt.
     **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
