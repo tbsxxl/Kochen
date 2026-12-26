@@ -52,12 +52,16 @@
   }
 
   // Seitenkopf auf den anderen Feld-Seiten (Rezepte, Kategorien, Plan, Liste, Mehr …): ein Ausschnitt derselben Szene hinter dem Titel
+  // Vorab gerenderte Bilder (Dez. 2026, Besitzer: „wie GTA 6 von der Optik“): Blender/Cycles-Render statt Live-3D, als AVIF (1200/2400 px)
+  // mit JPG-Rückfall aus assets/skins/render/<name>.*; `o.render` = Name, `o.rpos` = object-position.
+  const renderPic = (o)=> `<picture class="cxRender"><source type="image/avif" srcset="/assets/skins/render/${o.render}-1200.avif 1200w, /assets/skins/render/${o.render}-2400.avif 2400w" sizes="100vw"><img class="cxImg" src="/assets/skins/render/${o.render}.jpg?v=1" alt="" decoding="async" fetchpriority="high" style="object-position:${o.rpos || "50% 50%"}"></picture>`;
+
   window.KOCHBUCH_CX_HEAD = function(api, o){
     const tb = document.querySelector("body.fieldPage:not(.layout-home) .pageTitleBlock"); if(!tb || tb.querySelector(".cxHead")) return;
     const el = api.bit(`cxHead ${o.cls || ""}`, o.skin);
     el.setAttribute("aria-hidden", "true");
-    const use3d = o.scene && api.gpu() && !(navigator.connection && navigator.connection.saveData);
-    el.innerHTML = `<div class="cxImgWrap cxPoster"></div><div class="cxShade"></div>`;
+    const use3d = !o.render && o.scene && api.gpu() && !(navigator.connection && navigator.connection.saveData);
+    el.innerHTML = o.render ? `<div class="cxImgWrap">${renderPic(o)}</div><div class="cxShade"></div>` : `<div class="cxImgWrap cxPoster"></div><div class="cxShade"></div>`;
     tb.prepend(el); api.add(()=> el.remove());
     document.body.classList.add("cxHeaded"); api.add(()=> document.body.classList.remove("cxHeaded"));
     if(use3d) mount3d(api, el, el.querySelector(".cxImgWrap"), o.scene, { compact: true });
@@ -68,8 +72,8 @@
     const d = new Date(), a = document.getElementById("todayLink");
     const el = api.bit(`cxHero cxPhoto ${o.cls || ""}`, o.skin);
     const date = d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + (o.dateExtra || "");
-    const use3d = o.scene && api.gpu() && !(navigator.connection && navigator.connection.saveData);
-    const media = use3d ? `<div class="cxImgWrap cxPoster"></div>` : o.img ? `<div class="cxImgWrap"><img class="cxImg" src="/assets/skins/fotos/${o.img}.jpg?v=1" alt="" decoding="async" style="object-position:${o.pos || "50% 50%"}"></div>` : `<div class="cxImgWrap cxPoster"></div>`;
+    const use3d = !o.render && o.scene && api.gpu() && !(navigator.connection && navigator.connection.saveData);
+    const media = o.render ? `<div class="cxImgWrap">${renderPic(o)}</div>` : use3d ? `<div class="cxImgWrap cxPoster"></div>` : o.img ? `<div class="cxImgWrap"><img class="cxImg" src="/assets/skins/fotos/${o.img}.jpg?v=1" alt="" decoding="async" style="object-position:${o.pos || "50% 50%"}"></div>` : `<div class="cxImgWrap cxPoster"></div>`;
     el.innerHTML = `${media}
       <div class="cxShade" aria-hidden="true"></div>
       <div class="cxTitle"><span class="cxKick">Tobis</span><span class="cxBig">Kochbuch</span><span class="cxRule" aria-hidden="true"><i></i></span><span class="cxDate">${esc(date)}</span></div>
