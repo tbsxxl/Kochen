@@ -32,3 +32,6 @@ brigade.* – tools/blender/brigade_render.py
 
 jahr3000.* – tools/blender/jahr3000_render.py
 - Keine Fremd-Assets: Türme, Röhrenbahn, Autos, Wolken im Skript modelliert; Cartoon-Look aus flachen Farbstufen (Emission) und Freestyle-Konturen.
+
+zweistaedte.* – tools/blender/zweistaedte_render.py
+- Keine Fremd-Assets: Unterstadt, Rohre, Kabel, Neonschilder, Oberstadt und Kristall im Skript modelliert; gemalter Look aus Pinselstrich-Materialien und Kuwahara-Filter.

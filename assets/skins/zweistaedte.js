@@ -1,7 +1,7 @@
 // Skin „zweistaedte“ – Startseite (Dez. 2026, fünfte Fassung, Richtung A „Oben und unten“ aus bencium-innovative, vom Besitzer
 // gewählt; docs/skins/zweistaedte-a.md): Die obere Stadt fein gesetzt in Gold (Versalien, kursive Serife), die untere mit dem Marker
 // in Pink und Türkis hingeschrieben. Startseite .zwPage: oben Buch, Datum, Gericht des Tages; unten Kategorien und „Alle Rezepte“.
-// Dahinter die 3D-Szene (zweistaedte-3d.js: goldene Türme oben, Unterstadt unten) unter einem dunklen Schleier.
+// Dahinter die 3D-Szene (tools/blender/zweistaedte_render.py: goldene Türme oben, Unterstadt unten) unter einem dunklen Schleier.
 (()=>{
   "use strict";
   const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -33,8 +33,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-zweistaedte")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zweistaedte", scene: "zweistaedte", cls: "zwHero", fx: "haze" }); page(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "zweistaedte", scene: "zweistaedte" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zweistaedte", render: "zweistaedte", rpos: "50% 45%", cls: "zwHero", fx: "haze" }); page(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "zweistaedte", render: "zweistaedte", rpos: "50% 25%", fx: "haze" });
       });
     },
   };

@@ -303,3 +303,8 @@ html.skin-zweistaedte{--fontHead:"Skin Oben", sans-serif;--headWeight:700;--head
 /* Eigene 3D-Szene (Dez. 2026, siebte Fassung): Schleier nur oben und unten hinter der Schrift, die Mitte bleibt frei für Gasse und Kristall */
 html.skin-zweistaedte:not(#_x#_y#_z#_w#_v#_u) .zwHero .cxShade{background:linear-gradient(rgba(20,17,14,.78) 0%, rgba(20,17,14,.55) 34%, rgba(20,17,14,.05) 46%, rgba(20,17,14,.05) 56%, rgba(20,17,14,.62) 66%, rgba(20,17,14,.88) 100%) !important}
 html.skin-zweistaedte:not(#_x#_y#_z#_w#_v#_u) .zwPage{text-shadow:0 2px 14px rgba(10,8,6,.85)}
+
+/* Kopfbild als Cycles-Render im gemalten Stil (Dez. 2026, Besitzer: „ist Arcane – kein Farbfilter über einem Foto“): echte 3D-Szene, Pinselstrich-Materialien, Kuwahara */
+.cxRender{display:contents}
+.cxHead .cxImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.skin-zweistaedte .zwHero .cxImgWrap .cxImg{bottom:auto;height:100svh}
