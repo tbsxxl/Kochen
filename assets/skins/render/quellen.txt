@@ -18,3 +18,8 @@ akte.* – tools/blender/akte_render.py
 - Klippen (4K): „Coastal Cliff 01“, „Coastal Cliff 04“ – https://polyhaven.com/a/coastal_cliff_04, Felsen „Coast Rocks 03“
 - Gebäude (4K): „Red Brick 03“, „Roof Slates 02“, „Grey Plaster 02“, Leuchtturm „White Plaster Rough 01“, Hochebene „Aerial Grass Rock“
 - Meer (Blender-Ozean), Gischt, Regen, Lichtkegel, Anstalt, Leuchtturm und Bäume sind im Skript modelliert.
+
+zauberschule.* – tools/blender/zauberschule_render.py
+- Stein „Medieval Blocks 02“, Boden „Monastery Stone Floor“, Tafeln „Wood Table Large“, Bänke „Dark Wood“ (4K)
+- Scans (4K): „Brass Goblets“, „Carved Wooden Plate“, „Jug 01“, „Food Apple 01“, „Food Pomegranate 01“, „Brass Candleholders“
+- Halle, Bleiglas, Rosette, Sternendecke, schwebende Kerzen und Dunst sind im Skript modelliert.

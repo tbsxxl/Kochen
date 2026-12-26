@@ -781,6 +781,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Scans „Coastal Cliff 01/04“ (× 2,5), Hochebene, Backstein-Anstalt mit Mittelturm und wenigen erleuchteten Fenstern, Leuchtturm mit Lichtkegel (leuchtendes Volumen),
     schwere See (Ozean-Modifikator), Gischt, Regen als Striche, Dunst; Himmel „Kloppenheim 07“ (8K) dunkel/kalt gefärbt (Poly Haven hat keinen echten Sturmhimmel).
     Im Skin läuft der 2D-Regen (`fx: "rain"`) weiter über dem Bild. akte-3d.js und `pano/akte*` sind entfernt. Regler: `AKTE_EXP`, `AKTE_RAIN`, `AKTE_FILL`, `AKTE_BORDER`.
+    **Zauberschule, achte Fassung (Dez. 2026, Cycles-Render):** `tools/blender/zauberschule_render.py` (~40 Min bei 160 Samples, viele Kerzen + Dunst): Halle 26 × 70 m,
+    Sternendecke (Welt-Shader: Voronoi-Sterne + Schleierwolken), 420 schwebende Kerzen (Wachs mit Subsurface, Flammen als Emission), Spitzbogenfenster und Rosette
+    mit Bleiglas (Voronoi), vier Tafeln + hoher Tisch mit Scans (Kelche, Teller, Krug, Äpfel, Granatäpfel, Leuchter). zauberschule-3d.js, cx-pano.js, stained-glass.js,
+    zauberschule-glass.js, `models/zauberschule.glb` und `pano/zauberschule.jpg` entfernt (`pano/zauberschule-rund.jpg` bleibt – Nordwall-Licht).
+    **Render-Bilder im Hochformat:** `sizes="(orientation: portrait) 180vh, 100vw"` in `renderPic()` – sonst wählte das Handy die 1200er-Fassung und das gezoomte Bild war weich.
     **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
