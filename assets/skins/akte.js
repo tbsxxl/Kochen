@@ -1,7 +1,7 @@
 // Skin „akte“ (Shutter-Island-Welt: Insel-Anstalt 1954, Sturm, Leuchtturm) – Startseite (Dez. 2026, fünfte Fassung, Richtung D
 // „Lichtkegel“ aus bencium-innovative, vom Besitzer gewählt; docs/skins/akte-d.md): Jede Zeile rückt weiter ein, als streiche der
 // Strahl des Leuchtturms schräg über die Seite; was er trifft (Gericht, erste Kategorie, „Alle Rezepte“), leuchtet warm.
-// Dahinter die 3D-Felseninsel im Sturm (akte-3d.js) unter einem dunklen Schleier.
+// Dahinter die Insel im Sturm als Cycles-Render (tools/blender/akte_render.py), Regen animiert darüber.
 (()=>{
   "use strict";
   const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -39,8 +39,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-akte")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "akte", scene: "akte", cls: "akHero", fx: "rain" }); beam(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "akte", scene: "akte" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "akte", render: "akte", rpos: "40% 50%", cls: "akHero", fx: "rain" }); beam(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "akte", render: "akte", rpos: "45% 45%", fx: "rain" });
       });
     },
   };

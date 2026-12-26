@@ -12,3 +12,9 @@ insel.* – tools/blender/insel_render.py
   „Pachira Aquatica 01“ – https://polyhaven.com/a/pachira_aquatica_01
 - Treibgut (4K): „Stone 01“, „Lambis Shell“, „Dry Branches Medium 01“, „Dead Tree Trunk“, „Life Jacket“, „Plastic Jerrycan“, „Metal Jerrycan“ (polyhaven.com/a/<name>)
 - Meer (Blender-Ozean), Flugzeugwrack (Rumpf, Lackierung, Tragfläche, Triebwerk) und Kokospalmen (Stamm, Wedel, Fiedern) sind im Skript modelliert.
+
+akte.* – tools/blender/akte_render.py
+- Himmel: „Kloppenheim 07 (pure sky)“ (8K, dunkel und kalt gefärbt) – https://polyhaven.com/a/kloppenheim_07_puresky
+- Klippen (4K): „Coastal Cliff 01“, „Coastal Cliff 04“ – https://polyhaven.com/a/coastal_cliff_04, Felsen „Coast Rocks 03“
+- Gebäude (4K): „Red Brick 03“, „Roof Slates 02“, „Grey Plaster 02“, Leuchtturm „White Plaster Rough 01“, Hochebene „Aerial Grass Rock“
+- Meer (Blender-Ozean), Gischt, Regen, Lichtkegel, Anstalt, Leuchtturm und Bäume sind im Skript modelliert.
