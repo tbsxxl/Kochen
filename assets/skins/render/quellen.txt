@@ -1,0 +1,8 @@
+Vorab gerenderte Kopfbilder der Serien-Skins (Blender 4.2, Cycles), erzeugt mit tools/blender/<skin>_render.py.
+Alle eingesetzten Fremd-Assets sind von Poly Haven (https://polyhaven.com), Lizenz CC0.
+
+insel.* – tools/blender/insel_render.py
+- Himmel und Licht: „Belfast Sunset (pure sky)“ – https://polyhaven.com/a/belfast_sunset_puresky
+- Sand: „Aerial Beach 01“ (trocken) – https://polyhaven.com/a/aerial_beach_01, „Damp Beach Sand“ (nass) – https://polyhaven.com/a/damp_beach_sand
+- Koffer: „Vintage Suitcase“ – https://polyhaven.com/a/vintage_suitcase, Kiste: „Old Military Crate“ – https://polyhaven.com/a/old_military_crate
+- Meer (Blender-Ozean), Flugzeugwrack, Palmen und Unterholz sind im Skript modelliert.

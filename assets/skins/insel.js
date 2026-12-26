@@ -1,7 +1,7 @@
 // Skin „insel“ – Startseite (Dez. 2026, fünfte Fassung, Richtung F2 „Funkspruch“ + Countdown aus C2, bencium-innovative, vom Besitzer
 // gewählt; docs/skins/insel-f2.md): Ein Funkspruch, der seit Jahren in Schleife läuft – alles zentriert in Funk-Schrift, der Name des
 // Gerichts wiederholt sich und wird schwächer (Echos nur Schmuck, aria-hidden). Alles mit Zeit leuchtet in Bernstein wie der Rechner im
-// Bunker: die Kochdauer als riesiger Countdown oben. Dahinter die 3D-Insel (insel-3d.js) unter einem dunklen Schleier.
+// Bunker: die Kochdauer als riesiger Countdown oben. Dahinter ein vorab gerendertes Bild der Insel (Cycles, assets/skins/render/insel.*).
 (()=>{
   "use strict";
   const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -46,8 +46,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-insel")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "insel", scene: "insel", cls: "inHero" }); radio(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "insel", scene: "insel" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "insel", render: "insel", rpos: "53% 50%", cls: "inHero" }); radio(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "insel", render: "insel", rpos: "46% 42%" });
       });
     },
   };

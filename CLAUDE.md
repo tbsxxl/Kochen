@@ -761,6 +761,15 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Brigade behält den Blender-Pass, aber mit echten Fliesen-Texturen (`pano/brigade-fliese-*.jpg`), Licht aus einem echten Fotostudio-Panorama
     (`brigade-licht.jpg`) und eingescannten Stücken (Emailletopf mit Dampf, Messingtopf, Messingpfanne, Holzbrett mit Limetten). Nordwall bleibt die
     Pergament-Karte (Design), Messing spiegelt jetzt das Kreuzgang-Foto; echte Requisiten auf der Karte verdeckten Beschriftungen – verworfen.
+    **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
+    Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
+    venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
+    Probe-Render ermittelt), Sand = „Aerial Beach 01“ (Luftbild: Kachel ≈ 30 m, sonst Flecken) + „Damp Beach Sand“ am Saum, Blender-Ozean (beginnt erst
+    hinter der Wasserlinie, sonst stechen Wellenkämme durch den Strand), Schaumsaum, Palmen aus Geometrie (Fiederblätter einzeln, Stamm mit Taper),
+    bodennahe Palmstauden als Unterholz, Wrack mit weißem Lack, blauem Streifen, Schlieren, Sandstaub, Kratzern, gezackter Abrisskante und Spanten,
+    Koffer/Kiste als Scans. Der Felsen-Scan „Coast Rocks“ bringt 150 m Küste mit eigenem Boden mit – nicht verwenden. Ausgabe als AVIF 1200/2400 + JPG in
+    `assets/skins/render/` (Quellen dort), `KOCHBUCH_CX(api, { render: "insel", rpos })` bzw. `KOCHBUCH_CX_HEAD` (cx-hero.js `renderPic()`).
+    insel-3d.js, `pano/insel*` und die Insel-Scans sind entfernt.
     **Jahr 3000, siebte Fassung (Besitzer: „ist Futurama – muss nach der Serie aussehen“):** Cartoon statt Foto: `MeshToonMaterial` mit 3 harten
     Stufen (`steps`), Konturen aus eigenem Schritt (Szene in ein Ziel mit Tiefentextur, Shader `ink`: Kanten aus Tiefe = Umriss, aus Helligkeit = Knicke),
     knallblauer Himmel, Comic-Wolken, Skyline aus 46 Türmen (Kuppel/Kugel/Scheibe/Antenne/Ring) hinter den Blender-Bauten. Keine Figuren/Logos/Schriften.

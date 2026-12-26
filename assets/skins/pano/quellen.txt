@@ -4,7 +4,6 @@ wir nennen sie trotzdem). Vorbereitet mit tools/pano.sh (Ausschnitt + Farbstimmu
 Panoramen (Tonemapped JPG, 8192 × 4096):
 - akte.jpg, akte-rund.jpg ............ „Seal Point Lighthouse“ – https://polyhaven.com/a/seal_point_lighthouse (kalt und dunkel gefärbt)
 - zauberschule.jpg, -rund.jpg ......... „Historic Cloister Passage“ – https://polyhaven.com/a/historic_cloister_passage (zur Nacht gefärbt)
-- insel.jpg, insel-rund.jpg ........... „Ivy Beach Sunrise“ – https://polyhaven.com/a/ivy_beach_sunrise (etwas wärmer)
 - brigade-licht.jpg ................... „Studio Small 08“ – https://polyhaven.com/a/studio_small_08 (nur Licht/Spiegelungen, 1024 × 512)
 - nordwall nutzt zauberschule-rund.jpg als Licht für Messing und Stein
 
@@ -12,9 +11,6 @@ Texturen:
 - brigade-fliese-diff/nor_gl/rough.jpg  „Long White Tiles“ – https://polyhaven.com/a/long_white_tiles (512 px)
 
 Modelle (assets/skins/models/ph-*.glb):
-- ph-suitcase.glb ..................... „Vintage Suitcase“ – https://polyhaven.com/a/vintage_suitcase
-- ph-crate.glb ........................ „Old Military Crate“ – https://polyhaven.com/a/old_military_crate
-- ph-machete.glb ...................... „Machete“ – https://polyhaven.com/a/machete
 - ph-enamel.glb ........................ „Pot Enamel 01“ – https://polyhaven.com/a/pot_enamel_01
 - ph-pot.glb ........................... „Brass Pot 01“ – https://polyhaven.com/a/brass_pot_01
 - ph-pan.glb ........................... „Brass Pan 01“ – https://polyhaven.com/a/brass_pan_01
