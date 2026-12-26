@@ -1,6 +1,6 @@
 // Skin „zauberschule“ – Startseite (Dez. 2026, fünfte Fassung, Richtung C „Sternendecke“ aus bencium-innovative, vom Besitzer
 // festgelegt; docs/skins/zauberschule-c.md): Alles Kleine (Buchname, Datum, Kategorien, Zeit, „Alle Rezepte“) steht in Gold verstreut
-// wie Sterne über der Fläche, das Gericht des Tages ruht hell in der Mitte. Dahinter die 3D-Halle (zauberschule-3d.js über cx-hero.js)
+// wie Sterne über der Fläche, das Gericht des Tages ruht hell in der Mitte. Dahinter die Halle als Cycles-Render (tools/blender/zauberschule_render.py)
 // unter einem nachtblauen Schleier; ohne Grafikkarte flaches Nachtblau mit Lichtpunkten.
 (()=>{
   "use strict";
@@ -36,8 +36,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-zauberschule")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zauberschule", scene: "zauberschule", cls: "zsHero", fx: "motes" }); sky(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "zauberschule", scene: "zauberschule" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zauberschule", render: "zauberschule", rpos: "50% 45%", cls: "zsHero", fx: "motes" }); sky(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "zauberschule", render: "zauberschule", rpos: "50% 30%", fx: "motes" });
       });
     },
   };
