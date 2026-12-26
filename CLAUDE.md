@@ -794,6 +794,11 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     (Normale · Lichtrichtung → Farbrampe → Emission, `cel()`), schwarze Konturen per Freestyle, Bullaugen als **ein** Netz (Einzelobjekte per bpy.ops werden quadratisch
     langsam), Türme mit Untertassen/Kugeln/Ringen/Spitzen, niedrige Kuppelbauten, Röhrenbahnen mit Kapseln, fliegende Autos, Comic-Wolken. jahr3000-3d.js und
     `models/jahr3000.glb` entfernt.
+    **Zwei Städte, achte Fassung (Dez. 2026, Cycles-Render im gemalten Stil):** `tools/blender/zweistaedte_render.py` (~35 Min): Häuserschlucht der Unterstadt (gestapelte
+    Etagen, Balkone, warme/dunkle Fenster), Rohre quer und an den Wänden, durchhängende Kabel, 30 Neonschilder ohne Schrift (Ring/Balken/Raute) mit Punktlichtern,
+    Laternen, petrolfarbener Smog (Volumen, unten dicht) + Leuchten von unten; oben goldene Türme, Bogenbrücke, Kristall in Messingringen. Gemalt: `painted()` (Pinselstrich-
+    Lärm in zwei Tönen, konstante Farbrampe) + Compositor-Kuwahara (anisotrop). zweistaedte-3d.js und cx-paint.js entfernt.
+    **Damit sind alle sechs Serien-Köpfe außer Nordwall vorab gerenderte Bilder** (`assets/skins/render/<skin>*`, `KOCHBUCH_CX(api, { render })`); Live-3D nur noch Nordwall.
     **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per

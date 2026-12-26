@@ -342,3 +342,4 @@ html.skin-zauberschule:not(#_x#_y#_z#_w#_v#_u) .zsHero .cxShade{background:
 /* Kopfbild als Cycles-Render (Dez. 2026, Besitzer: „hochwertig wie die Insel“): Halle mit Kerzen, Sternendecke, Bleiglas */
 .cxRender{display:contents}
 .cxHead .cxImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.skin-zauberschule .zsHero .cxImgWrap .cxImg{bottom:auto;height:100svh}
