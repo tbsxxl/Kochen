@@ -1,7 +1,7 @@
 // Skin „jahr3000“ – Startseite (Dez. 2026, fünfte Fassung, Richtung D „Fünfziger-Zukunft“ aus bencium-innovative, vom Besitzer
 // gewählt; docs/skins/jahr3000-d.md): Die Zukunft, wie man sie sich früher vorgestellt hat – Creme, Tinte, Orange, Petrol, Lila,
 // fette geometrische Versalien und eine schwungvolle Schreibschrift für die Beschriftungen. Startseite .j3Block (Name, Datum,
-// Heute, Gericht, Kategorien mit großen Zahlen, Alle Rezepte); dahinter die 3D-Zukunftsstadt (jahr3000-3d.js) unter einem Creme-Schleier.
+// Heute, Gericht, Kategorien mit großen Zahlen, Alle Rezepte); dahinter die Cartoon-Zukunftsstadt als Render (tools/blender/jahr3000_render.py).
 (()=>{
   "use strict";
   const esc = (t)=> String(t || "").replace(/[&<>"]/g, (c)=> ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -40,8 +40,8 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-jahr3000")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "jahr3000", scene: "jahr3000", cls: "j3Hero" }); block(api); }
-        else window.KOCHBUCH_CX_HEAD(api, { skin: "jahr3000", scene: "jahr3000" });
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "jahr3000", render: "jahr3000", rpos: "50% 40%", cls: "j3Hero" }); block(api); }
+        else window.KOCHBUCH_CX_HEAD(api, { skin: "jahr3000", render: "jahr3000", rpos: "50% 30%" });
       });
     },
   };

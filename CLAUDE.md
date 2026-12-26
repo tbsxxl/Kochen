@@ -790,6 +790,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Bonschiene mit Bons (erzeugte Bilder: Kopfzeile, Striche statt Schrift), Wärmelampen „Hanging Industrial Lamp“ + Spots, Linie mit Töpfen und Dampf vor Metro-Fliesen,
     Tellerstapel, Quetschflaschen, vorn Brett mit Zitrone/Limette/Ingwer, Deli-Becher mit blauem Malerband; 2D-Dampf (`fx: "steam"`) darüber. brigade-3d.js,
     `models/brigade.glb`, `models/ph-*.glb` und `pano/brigade-*` entfernt.
+    **Jahr 3000, achte Fassung (Dez. 2026, Cycles-Render im Cartoon-Stil):** `tools/blender/jahr3000_render.py` (~2 Min): jede Fläche flach in drei harten Stufen
+    (Normale · Lichtrichtung → Farbrampe → Emission, `cel()`), schwarze Konturen per Freestyle, Bullaugen als **ein** Netz (Einzelobjekte per bpy.ops werden quadratisch
+    langsam), Türme mit Untertassen/Kugeln/Ringen/Spitzen, niedrige Kuppelbauten, Röhrenbahnen mit Kapseln, fliegende Autos, Comic-Wolken. jahr3000-3d.js und
+    `models/jahr3000.glb` entfernt.
     **Die Insel, achte Fassung (Dez. 2026, Besitzer: „Fotos mit Effekten sind komisch“, Live-3D „sieht aus wie Roblox – wie GTA 6 von der Optik“):**
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
