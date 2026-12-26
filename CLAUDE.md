@@ -765,9 +765,14 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Kopfbild ist ein **vorab gerenderter Cycles-Render** statt Live-3D: `tools/blender/insel_render.py <assets> <out.png> 2400 1350 160` (Blender 4.2 in der
     venv, CPU, OIDN, ~15 Min). Licht/Himmel = Poly-Haven-HDRI „Belfast Sunset (pure sky)“ (Weltdrehung 246,4° → Sonne vor der Kamera, ~29° rechts; per
     Probe-Render ermittelt), Sand = „Aerial Beach 01“ (Luftbild: Kachel ≈ 30 m, sonst Flecken) + „Damp Beach Sand“ am Saum, Blender-Ozean (beginnt erst
-    hinter der Wasserlinie, sonst stechen Wellenkämme durch den Strand), Schaumsaum, Palmen aus Geometrie (Fiederblätter einzeln, Stamm mit Taper),
-    bodennahe Palmstauden als Unterholz, Wrack mit weißem Lack, blauem Streifen, Schlieren, Sandstaub, Kratzern, gezackter Abrisskante und Spanten,
-    Koffer/Kiste als Scans. Der Felsen-Scan „Coast Rocks“ bringt 150 m Küste mit eigenem Boden mit – nicht verwenden. Ausgabe als AVIF 1200/2400 + JPG in
+    hinter der Wasserlinie, sonst stechen Wellenkämme durch den Strand), Schaumsaum, Kokospalmen aus Geometrie (Besitzer: „Bäume sehen weird aus“ → neu: Stamm mit UV und Rinde „Palm Tree Bark“, S-Kurve, Fuß verdickt; Krone als Spirale mit ~20 Wedeln, je ~70 V-gefalzten Fiedern pro Seite, die nach Länge durchhängen, braune Spitzen/Lücken, 2–3 vertrocknete Wedel; durchscheinend im Gegenlicht), Unterholz = Scans Farn/Calathea/Pachira; **alle Texturen 4K, Himmel 8K** (Besitzer),
+    junge Palmen am Saum. **Wrack und Strand neu (Besitzer: „Qualität an die Bäume anpassen“):** Rumpf als eigenes Netz mit UV, Lackierung/Blechstöße/Nietreihen/
+    Türen/Schmutzfahnen als erzeugte 8K-Bilder (numpy, `to_image()`), Mikro-Oberfläche „Blue Metal Plate“, abgeplatzter Lack, Fenster mit Gummirahmen (manche zerbrochen),
+    Abrisskante mit aufgebogenem Blech, Isolierung, Spanten, Stringern, Kabinenboden, Sitzen, Kabeln; Tragfläche mit NACA-2412-Profil und Holmstümpfen, Triebwerk mit
+    Fan-Schaufeln/Spinner/Rußdüse (keine Airline-Namen/Logos). Strand mit echter Verschiebung (`feature_set = EXPERIMENTAL`, adaptive Unterteilung):
+    „Coast Sand 01“ + Rippel „Aerial Sand“, nass „Damp Beach Sand 02“ mit Pfützen, angewehter Sand um die Teile (`mound()`), Treibgut an der Flutlinie
+    („Sand Rocks Small“ bringt eine Bodenscheibe mit – nicht nehmen). Neuere Poly-Haven-.blend-Dateien lädt bpy 4.2 nicht – dann die glTF-Fassung (`dlg`).
+    Prüfausschnitt: `INSEL_BORDER=x0,x1,y0,y1`. Koffer/Kiste als Scans. Der Felsen-Scan „Coast Rocks“ bringt 150 m Küste mit eigenem Boden mit – nicht verwenden. Ausgabe als AVIF 1200/2400 + JPG in
     `assets/skins/render/` (Quellen dort), `KOCHBUCH_CX(api, { render: "insel", rpos })` bzw. `KOCHBUCH_CX_HEAD` (cx-hero.js `renderPic()`).
     insel-3d.js, `pano/insel*` und die Insel-Scans sind entfernt.
     **Jahr 3000, siebte Fassung (Besitzer: „ist Futurama – muss nach der Serie aussehen“):** Cartoon statt Foto: `MeshToonMaterial` mit 3 harten
