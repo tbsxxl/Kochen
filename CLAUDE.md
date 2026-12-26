@@ -785,6 +785,17 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     Sternendecke (Welt-Shader: Voronoi-Sterne + Schleierwolken), 420 schwebende Kerzen (Wachs mit Subsurface, Flammen als Emission), Spitzbogenfenster und Rosette
     mit Bleiglas (Voronoi), vier Tafeln + hoher Tisch mit Scans (Kelche, Teller, Krug, Äpfel, Granatäpfel, Leuchter). zauberschule-3d.js, cx-pano.js, stained-glass.js,
     zauberschule-glass.js, `models/zauberschule.glb` und `pano/zauberschule.jpg` entfernt (`pano/zauberschule-rund.jpg` bleibt – Nordwall-Licht).
+    **Bewegte Köpfe (Dez. 2026, Besitzer: „Bekommt man das Bild nicht animiert?“ – „Jo“ für alle sechs):** über dem Standbild läuft eine nahtlose Schleife
+    `assets/skins/render/<skin>.webm` (AV1) bzw. `.mp4` (H.264), `KOCHBUCH_CX(api, { render, video })` → `renderVideo()` in cx-hero.js: erst sichtbar, wenn sie läuft
+    (`.cxVid.on`, gleiche Stelle der Heranfahrt wie das Bild), hält an, wenn der Kopf nicht zu sehen/die App im Hintergrund ist; nicht bei „Bewegung reduzieren“/
+    Datensparmodus; nur Startseite. Der Service Worker lässt `.mp4/.webm` durch (Safari holt Videos in Teilen, v208). Bewegung je Skin (Umgebungsvariable
+    `<PRÄFIX>_ANIM` = Einzelbilder, `_FROM`/`_TO` = Teilstück): Insel Wellen + Wind in den Kronen (Schleife per Überblenden), Akte Strahl einmal herum + zwei
+    überblendete Meere (nahtlos), Jahr 3000 Kapseln rücken einen Abstand weiter + Autos fliegen Runden, Zwei Städte Kristall/Ringe drehen, Smog im Kreis, 7 Schilder
+    flackern, Brigade Dampf aus zwei versetzten Rauschschichten, Zauberschule jede Kerze schwebt (Geometry Nodes je Insel) + Flammen flackern.
+    **Gerendert wird in GitHub Actions** (`.github/workflows/skin-anim.yml`, kostenlos fürs öffentliche Repo): eine Änderung an `tools/blender/anim-jobs.json` auf einem
+    `claude/`-Zweig verteilt die Bilder auf bis zu 20 Rechner (Assets aus Poly Haven nach `tools/blender/assets.json` über `fetch_assets.py`, zwischengespeichert),
+    `make_loop.sh` baut die Schleifen, der Workflow legt sie auf den Zweig. Im Cloud-Container geht das nicht: der wird abgeschaltet, wenn niemand arbeitet, und
+    nimmt laufende Renders mit. `"only": ["akte"]` in anim-jobs.json rendert nur diese Skins neu.
     **Render-Bilder im Hochformat:** `sizes="(orientation: portrait) 180vh, 100vw"` in `renderPic()` – sonst wählte das Handy die 1200er-Fassung und das gezoomte Bild war weich.
     **Brigade, achte Fassung (Dez. 2026, Cycles-Render):** `tools/blender/brigade_render.py` (~29 Min): Pass aus gebürstetem Edelstahl (Rauheit längs gestreckt, Anisotropie),
     Bonschiene mit Bons (erzeugte Bilder: Kopfzeile, Striche statt Schrift), Wärmelampen „Hanging Industrial Lamp“ + Spots, Linie mit Töpfen und Dampf vor Metro-Fliesen,

@@ -36,7 +36,7 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-zauberschule")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zauberschule", render: "zauberschule", rpos: "50% 45%", cls: "zsHero", fx: "motes" }); sky(api); }
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zauberschule", render: "zauberschule", video: "zauberschule", rpos: "50% 45%", cls: "zsHero", fx: "motes" }); sky(api); }
         else window.KOCHBUCH_CX_HEAD(api, { skin: "zauberschule", render: "zauberschule", rpos: "50% 30%", fx: "motes" });
       });
     },

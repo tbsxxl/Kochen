@@ -40,7 +40,7 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-jahr3000")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "jahr3000", render: "jahr3000", rpos: "50% 40%", cls: "j3Hero" }); block(api); }
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "jahr3000", render: "jahr3000", video: "jahr3000", rpos: "50% 40%", cls: "j3Hero" }); block(api); }
         else window.KOCHBUCH_CX_HEAD(api, { skin: "jahr3000", render: "jahr3000", rpos: "50% 30%" });
       });
     },
