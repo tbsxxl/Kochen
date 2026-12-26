@@ -2,7 +2,7 @@ Fotopanoramen und 3D-Modelle der Serien-Köpfe – alle von Poly Haven (https://
 wir nennen sie trotzdem). Vorbereitet mit tools/pano.sh (Ausschnitt + Farbstimmung) bzw. tools/ph-model.sh (Texturen verkleinert, WebP, quantisiert).
 
 Panoramen (Tonemapped JPG, 8192 × 4096):
-- zauberschule.jpg, -rund.jpg ......... „Historic Cloister Passage“ – https://polyhaven.com/a/historic_cloister_passage (zur Nacht gefärbt)
+- zauberschule-rund.jpg ................ „Historic Cloister Passage“ – https://polyhaven.com/a/historic_cloister_passage (zur Nacht gefärbt)
 - brigade-licht.jpg ................... „Studio Small 08“ – https://polyhaven.com/a/studio_small_08 (nur Licht/Spiegelungen, 1024 × 512)
 - nordwall nutzt zauberschule-rund.jpg als Licht für Messing und Stein
 

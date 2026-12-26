@@ -54,7 +54,7 @@
   // Seitenkopf auf den anderen Feld-Seiten (Rezepte, Kategorien, Plan, Liste, Mehr …): ein Ausschnitt derselben Szene hinter dem Titel
   // Vorab gerenderte Bilder (Dez. 2026, Besitzer: „wie GTA 6 von der Optik“): Blender/Cycles-Render statt Live-3D, als AVIF (1200/2400 px)
   // mit JPG-Rückfall aus assets/skins/render/<name>.*; `o.render` = Name, `o.rpos` = object-position.
-  const renderPic = (o)=> `<picture class="cxRender"><source type="image/avif" srcset="/assets/skins/render/${o.render}-1200.avif?v=2 1200w, /assets/skins/render/${o.render}-2400.avif?v=2 2400w" sizes="100vw"><img class="cxImg" src="/assets/skins/render/${o.render}.jpg?v=2" alt="" decoding="async" fetchpriority="high" style="object-position:${o.rpos || "50% 50%"}"></picture>`;
+  const renderPic = (o)=> `<picture class="cxRender"><source type="image/avif" srcset="/assets/skins/render/${o.render}-1200.avif?v=2 1200w, /assets/skins/render/${o.render}-2400.avif?v=2 2400w" sizes="(orientation: portrait) 180vh, 100vw"><img class="cxImg" src="/assets/skins/render/${o.render}.jpg?v=2" alt="" decoding="async" fetchpriority="high" style="object-position:${o.rpos || "50% 50%"}"></picture>`;
 
   window.KOCHBUCH_CX_HEAD = function(api, o){
     const tb = document.querySelector("body.fieldPage:not(.layout-home) .pageTitleBlock"); if(!tb || tb.querySelector(".cxHead")) return;

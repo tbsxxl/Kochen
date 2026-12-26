@@ -65,7 +65,7 @@ wl.new(a2.outputs["Result"], wn["Background"].inputs["Color"]); wn["Background"]
 
 # ---------- Halle ----------
 HW, HL, WH = 13.0, 70.0, 20.0           # halbe Breite, Länge, Wandhöhe
-stone = texmat("stone", "medieval_blocks_02", .28, (.78, .72, .64), 1.2)
+stone = texmat("stone", "medieval_blocks_02", .42, (.74, .69, .62), 1.2)
 floorM = texmat("floor", "monastery_stone_floor", .22, (.7, .66, .6), 1.0, .8)
 tableM = texmat("table", "wood_table_large", .5, (.75, .6, .48), .8, .7)
 benchM = texmat("bench", "dark_wood", .6, (.8, .7, .6), .8)
@@ -78,13 +78,13 @@ def arch(wd, ht, n=24):
     left = [(-x, z) for x, z in reversed(right[:-1])]
     return [(-wd / 2, 0), (wd / 2, 0)] + right + left
 glassM, ng, lg = mat("glass"); ng.remove(ng["Principled BSDF"])
-tcg = ng.new("ShaderNodeTexCoord"); vg = ng.new("ShaderNodeTexVoronoi"); vg.inputs["Scale"].default_value = 9; lg.new(tcg.outputs["Object"], vg.inputs["Vector"])
-vge = ng.new("ShaderNodeTexVoronoi"); vge.feature = "DISTANCE_TO_EDGE"; vge.inputs["Scale"].default_value = 9; lg.new(tcg.outputs["Object"], vge.inputs["Vector"])
+tcg = ng.new("ShaderNodeTexCoord"); vg = ng.new("ShaderNodeTexVoronoi"); vg.inputs["Scale"].default_value = 2.2; lg.new(tcg.outputs["Object"], vg.inputs["Vector"])
+vge = ng.new("ShaderNodeTexVoronoi"); vge.feature = "DISTANCE_TO_EDGE"; vge.inputs["Scale"].default_value = 2.2; lg.new(tcg.outputs["Object"], vge.inputs["Vector"])
 lead = ng.new("ShaderNodeMapRange"); lead.inputs["From Min"].default_value = .02; lead.inputs["From Max"].default_value = .05; lg.new(vge.outputs["Distance"], lead.inputs["Value"])
-pal = ng.new("ShaderNodeValToRGB"); e = pal.color_ramp.elements; e[0].color = (.05, .12, .5, 1); e[1].color = (.5, .1, .12, 1)
-e.new(.35).color = (.1, .35, .55, 1); e.new(.6).color = (.65, .5, .12, 1); e.new(.8).color = (.12, .4, .2, 1)
+pal = ng.new("ShaderNodeValToRGB"); e = pal.color_ramp.elements; e[0].color = (.02, .06, .55, 1); e[1].color = (.6, .03, .05, 1)
+e.new(.35).color = (.03, .25, .6, 1); e.new(.6).color = (.75, .45, .04, 1); e.new(.8).color = (.04, .38, .12, 1)
 lg.new(vg.outputs["Color"], pal.inputs["Fac"])
-emg = ng.new("ShaderNodeEmission"); emg.inputs["Strength"].default_value = 2.2; mul = ng.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1
+emg = ng.new("ShaderNodeEmission"); emg.inputs["Strength"].default_value = 3.5; mul = ng.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1
 lg.new(pal.outputs["Color"], mul.inputs["A"]); lcol = ng.new("ShaderNodeCombineColor"); [lg.new(lead.outputs["Result"], lcol.inputs[i]) for i in range(3)]; lg.new(lcol.outputs["Color"], mul.inputs["B"])
 lg.new(mul.outputs["Result"], emg.inputs["Color"]); lg.new(emg.outputs[0], ng["Material Output"].inputs["Surface"])
 def wall(side):
@@ -176,7 +176,7 @@ me = bpy.data.meshes.new("candles"); bmw.to_mesh(me); bmw.free(); cand = link(bp
 me = bpy.data.meshes.new("flames"); bmf.to_mesh(me); bmf.free(); fla = link(bpy.data.objects.new("flames", me)); fla.data.materials.append(flame)
 # Wärme der vielen Kerzen auf Tafeln und Wänden: breite, weiche Flächenlichter knapp unter der Kerzenwolke
 for yy in range(0, int(BACK), 10):
-    li = bpy.data.lights.new("warm", "AREA"); li.shape = "RECTANGLE"; li.size = HW * 1.8; li.size_y = 9; li.energy = 2200; li.color = (1, .66, .36)
+    li = bpy.data.lights.new("warm", "AREA"); li.shape = "RECTANGLE"; li.size = HW * 1.8; li.size_y = 9; li.energy = float(os.environ.get("ZS_WARM", "450")); li.color = (1, .66, .36)
     o = link(bpy.data.objects.new("warm", li)); o.location = (0, yy + 4, 5.0); o.rotation_euler = (0, 0, 0)
     o.visible_camera = False
 # Mondlicht durch die Fenster (kalt), von links oben
@@ -185,7 +185,7 @@ mo = link(bpy.data.objects.new("moon", moon)); mo.rotation_euler = (math.radians
 
 # ---------- Dunst (Lichthof um Kerzen, Strahlen der Fenster) ----------
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, HL / 2 - 4, WH / 2)); fog = bpy.context.object; fog.scale = (HW * 2, HL, WH)
-fm, nfg, lfg = mat("haze"); nfg.remove(nfg["Principled BSDF"]); pv = nfg.new("ShaderNodeVolumePrincipled"); pv.inputs["Density"].default_value = float(os.environ.get("ZS_HAZE", ".012"))
+fm, nfg, lfg = mat("haze"); nfg.remove(nfg["Principled BSDF"]); pv = nfg.new("ShaderNodeVolumePrincipled"); pv.inputs["Density"].default_value = float(os.environ.get("ZS_HAZE", ".0045"))
 pv.inputs["Color"].default_value = (.9, .85, .8, 1); pv.inputs["Anisotropy"].default_value = .45; lfg.new(pv.outputs[0], nfg["Material Output"].inputs["Volume"]); fog.data.materials.append(fm)
 
 # ---------- Kamera, Rendern ----------
@@ -199,7 +199,7 @@ sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPL
 sc.cycles.max_bounces = 6; sc.cycles.volume_bounces = 1; sc.cycles.volume_step_rate = 3; sc.cycles.use_adaptive_sampling = True; sc.cycles.use_light_tree = True
 sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 1024
 sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100
-sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(os.environ.get("ZS_EXP", "0"))
+sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(os.environ.get("ZS_EXP", "-0.3"))
 sc.use_nodes = True; nt = sc.node_tree; rl = nt.nodes["Render Layers"]; comp = nt.nodes["Composite"]
 gl_ = nt.nodes.new("CompositorNodeGlare"); gl_.glare_type = "FOG_GLOW"; gl_.quality = "HIGH"; gl_.threshold = 1.2; gl_.size = 7; gl_.mix = -.3
 nt.links.new(rl.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], comp.inputs["Image"])
