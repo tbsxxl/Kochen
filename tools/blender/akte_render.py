@@ -265,5 +265,21 @@ sc.use_nodes = True; nt = sc.node_tree; rl = nt.nodes["Render Layers"]; comp = n
 gl_ = nt.nodes.new("CompositorNodeGlare"); gl_.glare_type = "FOG_GLOW"; gl_.quality = "HIGH"; gl_.threshold = .9; gl_.size = 8; gl_.mix = -.2
 nt.links.new(rl.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], comp.inputs["Image"])
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("AKTE_ANIM", "0"))   # > 0: so viele Einzelbilder; Strahl dreht genau einmal herum (nahtlos), Meer läuft (Übergang per Überblenden)
+if ANIM:
+    piv = link(bpy.data.objects.new("beam_pivot", None)); piv.location = beam.location
+    beam.parent = piv; beam.location = (0, 0, 0)
+    for f in range(1, ANIM + 2):
+        k = (f - 1) / ANIM
+        piv.rotation_euler = (0, 0, -k * math.tau); piv.keyframe_insert("rotation_euler", frame=f)
+        om.time = 20 + k * 6; om.keyframe_insert("time", frame=f)
+    for o in (piv, sea):
+        ad = o.animation_data
+        for fc in (ad.action.fcurves if ad and ad.action else []):
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    sc.render.fps = 12; sc.frame_start = int(os.environ.get("AKTE_ANIM_FROM", "1")); sc.frame_end = ANIM
+    sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_")
+    bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

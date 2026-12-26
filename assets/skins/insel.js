@@ -46,7 +46,7 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-insel")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "insel", render: "insel", rpos: "53% 50%", cls: "inHero" }); radio(api); }
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "insel", render: "insel", video: "insel", rpos: "53% 50%", cls: "inHero" }); radio(api); }
         else window.KOCHBUCH_CX_HEAD(api, { skin: "insel", render: "insel", rpos: "46% 42%" });
       });
     },
