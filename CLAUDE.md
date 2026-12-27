@@ -795,7 +795,10 @@ Nur `/api/*` läuft durch den Worker (`run_worker_first`), alles andere sind sta
     **Gerendert wird in GitHub Actions** (`.github/workflows/skin-anim.yml`, kostenlos fürs öffentliche Repo): eine Änderung an `tools/blender/anim-jobs.json` auf einem
     `claude/`-Zweig verteilt die Bilder auf bis zu 20 Rechner (Assets aus Poly Haven nach `tools/blender/assets.json` über `fetch_assets.py`, zwischengespeichert),
     `make_loop.sh` baut die Schleifen, der Workflow legt sie auf den Zweig. Im Cloud-Container geht das nicht: der wird abgeschaltet, wenn niemand arbeitet, und
-    nimmt laufende Renders mit. `"only": ["akte"]` in anim-jobs.json rendert nur diese Skins neu.
+    nimmt laufende Renders mit. `"only": ["akte"]` in anim-jobs.json rendert nur diese Skins neu. Die Artefakte (Einzelbilder) sind von hier aus
+    nicht abrufbar (Blob-Speicher gesperrt). **Standbild = erstes Bild der Schleife** (sonst springt es beim Einblenden): Akte und Jahr 3000 sind darum mit
+    `<PRÄFIX>_ANIM=n _FROM=1 _TO=1` neu gerendert (Akte jetzt ohne eingerechneten Regen, der 2D-Regen liegt drüber), Render-Bilder `?v=3`. `make_loop.sh`: bei
+    Zwischenbildern (12 → 24/s) hängt es die ersten zwei Bilder hinten an und schneidet danach ab, sonst passt die Naht nicht (minterpolate braucht Vorlauf).
     **Render-Bilder im Hochformat:** `sizes="(orientation: portrait) 180vh, 100vw"` in `renderPic()` – sonst wählte das Handy die 1200er-Fassung und das gezoomte Bild war weich.
     **Brigade, achte Fassung (Dez. 2026, Cycles-Render):** `tools/blender/brigade_render.py` (~29 Min): Pass aus gebürstetem Edelstahl (Rauheit längs gestreckt, Anisotropie),
     Bonschiene mit Bons (erzeugte Bilder: Kopfzeile, Striche statt Schrift), Wärmelampen „Hanging Industrial Lamp“ + Spots, Linie mit Töpfen und Dampf vor Metro-Fliesen,
