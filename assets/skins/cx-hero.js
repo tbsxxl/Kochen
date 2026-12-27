@@ -54,7 +54,31 @@
   // Seitenkopf auf den anderen Feld-Seiten (Rezepte, Kategorien, Plan, Liste, Mehr …): ein Ausschnitt derselben Szene hinter dem Titel
   // Vorab gerenderte Bilder (Dez. 2026, Besitzer: „wie GTA 6 von der Optik“): Blender/Cycles-Render statt Live-3D, als AVIF (1200/2400 px)
   // mit JPG-Rückfall aus assets/skins/render/<name>.*; `o.render` = Name, `o.rpos` = object-position.
-  const renderPic = (o)=> `<picture class="cxRender"><source type="image/avif" srcset="/assets/skins/render/${o.render}-1200.avif?v=2 1200w, /assets/skins/render/${o.render}-2400.avif?v=2 2400w" sizes="(orientation: portrait) 180vh, 100vw"><img class="cxImg" src="/assets/skins/render/${o.render}.jpg?v=2" alt="" decoding="async" fetchpriority="high" style="object-position:${o.rpos || "50% 50%"}"></picture>`;
+  const renderPic = (o)=> `<picture class="cxRender"><source type="image/avif" srcset="/assets/skins/render/${o.render}-1200.avif?v=3 1200w, /assets/skins/render/${o.render}-2400.avif?v=3 2400w" sizes="(orientation: portrait) 180vh, 100vw"><img class="cxImg" src="/assets/skins/render/${o.render}.jpg?v=3" alt="" decoding="async" fetchpriority="high" style="object-position:${o.rpos || "50% 50%"}"></picture>`;
+
+  // Bewegter Kopf (Dez. 2026, Besitzer: „Bekommt man das Bild nicht animiert?“): nahtlose Schleife aus Blender (render/<name>.webm AV1 bzw. .mp4 H.264)
+  // über dem Standbild; erst sichtbar, wenn es läuft. Nicht bei „Bewegung reduzieren“/Datensparmodus, hält an, solange der Kopf nicht zu sehen ist.
+  function renderVideo(api, el, wrap, o){
+    if(api.reduce() || (navigator.connection && navigator.connection.saveData)) return;
+    const img = wrap.querySelector(".cxImg"); if(!img) return;
+    const v = document.createElement("video");
+    v.className = "cxImg cxVid"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.setAttribute("disablepictureinpicture", "");
+    v.style.objectPosition = img.style.objectPosition;
+    const t0 = performance.now(); v.style.animationDelay = "0s";
+    v.innerHTML = `<source src="/assets/skins/render/${o.video}.webm?v=1" type='video/webm; codecs="av01.0.08M.08"'><source src="/assets/skins/render/${o.video}.mp4?v=1" type="video/mp4">`;
+    v.addEventListener("playing", ()=>{
+      v.style.animationDelay = `-${((performance.now() - t0) / 1000).toFixed(2)}s`;   // gleiche Stelle der langsamen Heranfahrt wie das Standbild
+      v.classList.add("on");
+    }, { once: true });
+    wrap.appendChild(v); api.add(()=>{ v.pause(); v.removeAttribute("src"); v.load(); v.remove(); });
+    const go = ()=>{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); };
+    if("IntersectionObserver" in window){
+      const io = new IntersectionObserver((es)=>{ es[0].isIntersecting && !document.hidden ? go() : v.pause(); }, { threshold: .05 });
+      io.observe(el); api.add(()=> io.disconnect());
+    } else go();
+    api.on(document, "visibilitychange", ()=>{ document.hidden ? v.pause() : go(); });
+  }
 
   window.KOCHBUCH_CX_HEAD = function(api, o){
     const tb = document.querySelector("body.fieldPage:not(.layout-home) .pageTitleBlock"); if(!tb || tb.querySelector(".cxHead")) return;
@@ -89,6 +113,7 @@
       wrap.style.transform = `translate3d(0,${(Math.min(scrollY, innerHeight) * .25).toFixed(1)}px,0)`;
     }, { passive: true });
     if(use3d) mount3d(api, el, wrap, o.scene);
+    if(o.render && o.video) renderVideo(api, el, wrap, o);
     if(o.fx && !use3d){
       const c = api.canvas(el, "cxFx"), P = FX.snow(o.fx === "rain" ? 180 : o.fx === "motes" ? 40 : o.fx === "steam" ? 26 : 140), st = {};
       api.loop(c.cv, (t, dt)=>{ if(!c.w) return; c.g.clearRect(0, 0, c.w, c.h); FX.step[o.fx](c.g, P, c.w, c.h, t, dt || 16, api.reduce(), st); });

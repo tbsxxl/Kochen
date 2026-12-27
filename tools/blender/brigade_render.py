@@ -200,5 +200,25 @@ sc.use_nodes = True; nt = sc.node_tree; rl = nt.nodes["Render Layers"]; comp = n
 gl_ = nt.nodes.new("CompositorNodeGlare"); gl_.glare_type = "FOG_GLOW"; gl_.quality = "HIGH"; gl_.threshold = 1.5; gl_.size = 7; gl_.mix = -.4
 nt.links.new(rl.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], comp.inputs["Image"])
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("BG_ANIM", "0"))   # > 0: Einzelbilder; Dampf steigt auf – zwei Rauschschichten, um eine Periode versetzt und überblendet (nahtlos)
+if ANIM:
+    V = Vector((0, 0, -.7))                                   # Rauschen wandert nach unten = Dampf steigt
+    m1 = nst.new("ShaderNodeMapping"); m2 = nst.new("ShaderNodeMapping"); n2 = nst.new("ShaderNodeTexNoise")
+    for k_ in ("Scale", "Detail"): n2.inputs[k_].default_value = nv.inputs[k_].default_value
+    lst.new(tcv.outputs["Generated"], m1.inputs["Vector"]); lst.new(tcv.outputs["Generated"], m2.inputs["Vector"])
+    lst.new(m1.outputs["Vector"], nv.inputs["Vector"]); lst.new(m2.outputs["Vector"], n2.inputs["Vector"])
+    mix = nst.new("ShaderNodeMix"); mix.data_type = "FLOAT"
+    lst.new(nv.outputs["Fac"], mix.inputs[2]); lst.new(n2.outputs["Fac"], mix.inputs[3]); ctr = nst.new("ShaderNodeMapRange"); ctr.clamp = False; ctr.inputs["From Min"].default_value = .5; ctr.inputs["To Min"].default_value = .5   # Kontrast ausgleichen, sonst wird der Dampf in der Mitte dünner
+    lst.new(mix.outputs[0], ctr.inputs["Value"]); lst.new(ctr.outputs["Result"], nr.inputs["Value"]); ctr.inputs["To Max"].default_value = 1
+    for f in range(1, ANIM + 2):
+        k = (f - 1) / ANIM
+        m1.inputs["Location"].default_value = V * k; m2.inputs["Location"].default_value = V * (k - 1); mix.inputs[0].default_value = k
+        ctr.inputs["From Max"].default_value = .5 + .5 * math.sqrt((1 - k) ** 2 + k ** 2)      # Mischung zweier Rauschen hat um diesen Faktor weniger Streuung
+        for sock in (m1.inputs["Location"], m2.inputs["Location"], mix.inputs[0], ctr.inputs["From Max"]): sock.keyframe_insert("default_value", frame=f)
+    for fc in steamM.node_tree.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("BG_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("BG_ANIM_TO", ANIM))
+    sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

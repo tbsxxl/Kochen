@@ -1,0 +1,139 @@
+# Bewegte Skin-Köpfe (Dez. 2026): rendert die Blender-Animationen der Serien-Skins verteilt auf viele Rechner und legt die fertigen
+# Schleifen (assets/skins/render/<skin>.mp4 + .webm) auf den Zweig. Start: Änderung an tools/blender/anim-jobs.json auf einem claude/-Zweig
+# (optional "only": ["akte"] in der Datei = nur diese Skins). Im Cloud-Container ginge das nicht: der wird abgeschaltet, sobald niemand arbeitet.
+name: Skin-Animationen
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/blender/anim-jobs.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: skin-anim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      chunks: ${{ steps.p.outputs.chunks }}
+      skins: ${{ steps.p.outputs.skins }}
+      assets: ${{ steps.p.outputs.assets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          cfg = json.load(open("tools/blender/anim-jobs.json")); only = cfg.get("only")
+          jobs = [j for j in cfg["jobs"] if not only or j["skin"] in only]
+          chunks = [{"skin": j["skin"], "from": a, "to": min(j["frames"], a + j["chunk"] - 1)} for j in jobs for a in range(1, j["frames"] + 1, j["chunk"])]
+          print("chunks=" + json.dumps(chunks))
+          print("skins=" + json.dumps([j["skin"] for j in jobs]))
+          print("assets=" + json.dumps([j["skin"] for j in jobs if j["assets"]] or ["none"]))
+          EOF
+
+  assets:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        skin: ${{ fromJson(needs.plan.outputs.assets) }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.skin != 'none'
+      - uses: actions/cache@v4
+        if: matrix.skin != 'none'
+        with:
+          path: ph/${{ matrix.skin }}
+          key: ph-${{ matrix.skin }}-${{ hashFiles('tools/blender/assets.json') }}
+      - if: matrix.skin != 'none'
+        run: python3 tools/blender/fetch_assets.py ${{ matrix.skin }} ph/${{ matrix.skin }}
+
+  render:
+    needs: [plan, assets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tools/blender/anim-jobs.json
+      - name: Blender (bpy 4.2)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+          pip install -q bpy==4.2.0
+      - uses: actions/cache/restore@v4
+        with:
+          path: ph/${{ matrix.skin }}
+          key: ph-${{ matrix.skin }}-${{ hashFiles('tools/blender/assets.json') }}
+      - name: Rendern ${{ matrix.skin }} ${{ matrix.from }}–${{ matrix.to }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, subprocess, sys
+          j = next(x for x in json.load(open("tools/blender/anim-jobs.json"))["jobs"] if x["skin"] == "${{ matrix.skin }}")
+          p = j["prefix"]; env = dict(os.environ, **j["env"])
+          env.update({p + "_ANIM": str(j["frames"]), p + "_ANIM_FROM": "${{ matrix.from }}", p + "_ANIM_TO": "${{ matrix.to }}"})
+          if j["assets"] and not os.path.isdir("ph/" + j["skin"]):
+              subprocess.run([sys.executable, "tools/blender/fetch_assets.py", j["skin"], "ph/" + j["skin"]], check=True)
+          os.makedirs("frames", exist_ok=True)
+          args = [sys.executable, "tools/blender/" + j["script"]] + (["ph/" + j["skin"]] if j["assets"] else []) + ["frames/f.png"] + [str(v) for v in j["size"]]
+          r = subprocess.run(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          lines = r.stdout.splitlines()
+          print("\n".join(l for l in lines if "Error" in l or "Traceback" in l or "FERTIG" in l or l.startswith("  File"))[-6000:])
+          print("\n".join(lines[-15:]))
+          want = range(${{ matrix.from }}, ${{ matrix.to }} + 1)
+          missing = [f for f in want if not os.path.exists("frames/f_%04d.png" % f)]
+          if missing: sys.exit("fehlende Bilder: %s" % missing)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.skin }}-${{ matrix.from }}
+          path: frames/f_*.png
+          retention-days: 3
+          compression-level: 0
+
+  encode:
+    needs: [plan, render]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc > /dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: art
+      - name: Schleifen bauen
+        run: |
+          python3 - <<'EOF'
+          import json, glob, os, shutil, subprocess
+          cfg = json.load(open("tools/blender/anim-jobs.json"))
+          done = []
+          for j in cfg["jobs"]:
+              if j["skin"] not in json.loads('${{ needs.plan.outputs.skins }}'): continue
+              d = "fr/" + j["skin"]; os.makedirs(d, exist_ok=True)
+              for f in glob.glob("art/frames-%s-*/f_*.png" % j["skin"]): shutil.copy(f, d)
+              n = len(glob.glob(d + "/f_*.png"))
+              if n < j["frames"]: print("::warning::%s: nur %d von %d Bildern – übersprungen" % (j["skin"], n, j["frames"])); continue
+              fps, slow, xf = j["loop"]
+              subprocess.run(["bash", "tools/blender/make_loop.sh", d, j["skin"], str(fps), str(slow), str(xf)], check=True)
+              done.append(j["skin"])
+          open("done.txt", "w").write(" ".join(done))
+          EOF
+      - name: Auf den Zweig legen
+        run: |
+          [ -s done.txt ] || { echo "nichts fertig"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/skins/render/*.mp4 assets/skins/render/*.webm
+          git commit -m "Skin-Köpfe: Videos gerendert ($(cat done.txt))" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 10; done

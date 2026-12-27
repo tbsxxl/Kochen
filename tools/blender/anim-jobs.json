@@ -1,0 +1,125 @@
+{
+  "_": "Bewegte Skin-Köpfe: eine Änderung an dieser Datei (Push auf einen claude/-Zweig) startet .github/workflows/skin-anim.yml. Je Skin: Skript, Präfix der Umgebungsvariablen, Assets ja/nein, Einzelbilder, Bilder je Rechner, Breite/Höhe/Samples, zusätzliche Variablen, Schleife [fps, verlangsamen, überblenden s].",
+  "jobs": [
+    {
+      "skin": "insel",
+      "script": "insel_render.py",
+      "prefix": "INSEL",
+      "assets": true,
+      "frames": 72,
+      "chunk": 6,
+      "size": [
+        1920,
+        1080,
+        32
+      ],
+      "env": {},
+      "loop": [
+        24,
+        2,
+        1
+      ]
+    },
+    {
+      "skin": "akte",
+      "script": "akte_render.py",
+      "prefix": "AKTE",
+      "assets": true,
+      "frames": 96,
+      "chunk": 8,
+      "size": [
+        1920,
+        1080,
+        32
+      ],
+      "env": {
+        "AKTE_RAIN": "0",
+        "AKTE_EXP": "1"
+      },
+      "loop": [
+        12,
+        2,
+        0
+      ]
+    },
+    {
+      "skin": "jahr3000",
+      "script": "jahr3000_render.py",
+      "prefix": "J3",
+      "assets": false,
+      "frames": 120,
+      "chunk": 30,
+      "size": [
+        1920,
+        1080,
+        16
+      ],
+      "env": {},
+      "loop": [
+        24,
+        1,
+        0
+      ]
+    },
+    {
+      "skin": "zweistaedte",
+      "script": "zweistaedte_render.py",
+      "prefix": "ZW",
+      "assets": false,
+      "frames": 96,
+      "chunk": 12,
+      "size": [
+        1920,
+        1080,
+        20
+      ],
+      "env": {},
+      "loop": [
+        24,
+        1,
+        0
+      ]
+    },
+    {
+      "skin": "brigade",
+      "script": "brigade_render.py",
+      "prefix": "BG",
+      "assets": true,
+      "frames": 72,
+      "chunk": 9,
+      "size": [
+        1920,
+        1080,
+        24
+      ],
+      "env": {},
+      "loop": [
+        24,
+        1,
+        0
+      ]
+    },
+    {
+      "skin": "zauberschule",
+      "script": "zauberschule_render.py",
+      "prefix": "ZS",
+      "assets": true,
+      "frames": 96,
+      "chunk": 8,
+      "size": [
+        1920,
+        1080,
+        32
+      ],
+      "env": {},
+      "loop": [
+        24,
+        1,
+        0
+      ]
+    }
+  ],
+  "only": [
+    "akte"
+  ]
+}

@@ -108,22 +108,26 @@ def tube_path(pts, r, matl, sides=24):
         for k in range(sides): bm.faces.new((rr[j][k], rr[j][(k + 1) % sides], rr[j + 1][(k + 1) % sides], rr[j + 1][k]))
     me = bpy.data.meshes.new("tube"); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new("tube", me)); o.data.materials.append(matl); smooth(o); return o
 tglass = glassy("tubeglass", (.6, 1, .95), .18)
-capM = cel("capsule", (1, .5, .2))
+capM = cel("capsule", (1, .5, .2)); CAPS = []; CARS = []
 for (y0, z0, amp) in ((60, 38, 10), (120, 62, 16), (200, 50, 12)):
     pts = [Vector((-170 + 340 * t, y0 + 30 * math.sin(t * 5), z0 + amp * math.sin(t * 3.3))) for t in [k / 120 for k in range(121)]]
     tube_path(pts, 2.2, tglass)
     for c_ in range(6):
         p = pts[10 + c_ * 18]; q = pts[11 + c_ * 18]; d = (q - p).normalized()
-        o = sph(p, 1.5, capM, 1); o.scale = (2.2, 1, 1); o.rotation_euler = d.to_track_quat("X", "Z").to_euler()
+        o = sph(p, 1.5, capM, 1); o.scale = (2.2, 1, 1); o.rotation_euler = d.to_track_quat("X", "Z").to_euler(); CAPS.append((o, pts, 10 + c_ * 18))
 # ---------- Fliegende Autos ----------
 for i in range(14):
     p = Vector((random.uniform(-60, 60), random.uniform(30, 160), random.uniform(18, 70)))
     col = random.choice(PAL); body = cel("car%d" % i, col)
+    n0 = len(sc.collection.objects)
     b = sph(p, 2.2, body, .45); b.scale = (2.0, 1.0, .45)
     sph(p + Vector((0, 0, .9)), 1.2, glassy("bubble", (.75, .95, 1), .3), .7)
     for sgn in (-1, 1):
         bpy.ops.mesh.primitive_cube_add(size=1, location=p + Vector((-3.2, sgn * .9, .8))); f = bpy.context.object; f.scale = (1.4, .12, 1.0); f.rotation_euler = (sgn * .3, -.5, 0); f.data.materials.append(body)
     fl = cel("flame", (1, .8, .3)); bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=.7, radius2=0, depth=2.5, location=p + Vector((-5.4, 0, 0)), rotation=(0, -math.pi / 2, 0)); bpy.context.object.data.materials.append(fl)
+    parts = list(sc.collection.objects)[n0:]; hub = link(bpy.data.objects.new("car%d" % i, None)); hub.location = p
+    for o in parts: o.parent = hub; o.location = o.location - p
+    CARS.append((hub, p.copy(), random.uniform(0, math.tau), random.uniform(6, 14) * random.choice((-1, 1))))
 
 # ---------- Comic-Wolken ----------
 cloudM = cel("cloud", (1, 1, 1), .85, .72, 1.0)
@@ -156,5 +160,24 @@ ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_border = 
 if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("ink")
 ls.linestyle.color = (.06, .04, .1); ls.linestyle.thickness = 2.2
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("J3_ANIM", "0"))   # > 0: Einzelbilder; Kapseln rücken genau einen Abstand weiter, Autos fliegen eine Runde (nahtlos)
+if ANIM:
+    bpy.context.view_layer.update()
+    for f in range(1, ANIM + 2):
+        k = (f - 1) / ANIM
+        for o, pts, j0 in CAPS:
+            x = j0 + 18 * k; j = min(int(x), len(pts) - 2); u = x - j
+            o.location = pts[j].lerp(pts[j + 1], u); d = (pts[j + 1] - pts[j]).normalized()
+            o.rotation_euler = d.to_track_quat("X", "Z").to_euler(); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+        for hub, p0, ph, r in CARS:
+            a = ph + k * math.tau * (1 if r > 0 else -1); r_ = abs(r)
+            hub.location = p0 + Vector((math.cos(a) * r_, math.sin(a) * r_ * .6, math.sin(2 * a) * 1.5))
+            hub.rotation_euler = (0, 0, a + math.pi / 2 * (1 if r > 0 else -1)); hub.keyframe_insert("location", frame=f); hub.keyframe_insert("rotation_euler", frame=f)
+    for o in [c[0] for c in CAPS] + [c[0] for c in CARS]:
+        for fc in o.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("J3_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("J3_ANIM_TO", ANIM))
+    sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

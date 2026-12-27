@@ -105,6 +105,7 @@ for side in (-1, 1):
         y = random.uniform(0, 60); x = side * (5.6 + y * .03)
         tube([Vector((x, y, 0)), Vector((x, y, random.uniform(10, 30)))], random.uniform(.1, .22), pipeM, 12)
 # Neonschilder (Ring, Balken, Raute) – ohne Schrift, an Auslegern
+SIGNS = []
 for i in range(30):
     side = random.choice((-1, 1)); y = random.uniform(3, 80); z = random.uniform(3.5, 16); x = side * (4.8 + y * .03)
     m_ = random.choice(neon); kind = random.random()
@@ -114,9 +115,10 @@ for i in range(30):
         box((x, y, z), (.08, random.uniform(.12, .2), random.uniform(1.2, 2.6)), m_)
     else:
         box((x, y, z), (.08, .7, .7), m_, 0); bpy.context.object.rotation_euler = (math.radians(45), 0, 0)
+    sign = bpy.context.object
     box((x + side * .6, y, z), (1.2, .06, .06), rust)
     li = bpy.data.lights.new("neon", "POINT"); li.energy = 380; li.color = m_.node_tree.nodes["Emission"].inputs["Color"].default_value[:3]; li.shadow_soft_size = .5
-    link(bpy.data.objects.new("neon", li)).location = (x - side * .6, y, z)
+    link(bpy.data.objects.new("neon", li)).location = (x - side * .6, y, z); SIGNS.append((sign, m_, li))
 # Laternen in der Gasse
 for y in range(4, 60, 9):
     for side in (-1, 1):
@@ -145,6 +147,7 @@ CR = Vector((0, 70, TOPZ - 14))
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=2.2, location=CR); cry = bpy.context.object; cry.scale = (1, 1, 1.9); cry.data.materials.append(crystal)
 for k, rot in enumerate(((0, 0, 0), (math.radians(60), 0, 0), (0, math.radians(60), .5))):
     bpy.ops.mesh.primitive_torus_add(major_radius=4.2 + k * .7, minor_radius=.14, location=CR, rotation=rot); bpy.context.object.data.materials.append(gold)
+RINGS = list(sc.collection.objects)[-3:]
 li = bpy.data.lights.new("crystal", "POINT"); li.energy = 4000; li.color = (.3, .7, 1); link(bpy.data.objects.new("crystal", li)).location = CR
 
 # ---------- Licht, Dunst, Welt ----------
@@ -178,5 +181,36 @@ if "Size" not in kw.inputs: kw.size = max(4, W // 220)
 gl_ = nt.nodes.new("CompositorNodeGlare"); gl_.glare_type = "FOG_GLOW"; gl_.quality = "HIGH"; gl_.threshold = 1.0; gl_.size = 8; gl_.mix = -.2
 nt.links.new(rl.outputs["Image"], kw.inputs["Image"]); nt.links.new(kw.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], comp.inputs["Image"])
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("ZW_ANIM", "0"))   # > 0: Einzelbilder; Kristall dreht und schwebt, Ringe kreisen, Smog zieht im Kreis, einige Schilder flackern (alles nahtlos)
+if ANIM:
+    rr = random.Random(5); keys = []
+    mpf = nf.new("ShaderNodeMapping"); nzf = nf.new("ShaderNodeTexNoise"); nzf.inputs["Scale"].default_value = 3.5; nzf.inputs["Detail"].default_value = 3
+    lf.new(tcf.outputs["Generated"], mpf.inputs["Vector"]); lf.new(mpf.outputs["Vector"], nzf.inputs["Vector"])
+    mul = nf.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; rng = nf.new("ShaderNodeMapRange"); rng.inputs["To Min"].default_value = .45; rng.inputs["To Max"].default_value = 1.55
+    lf.new(nzf.outputs["Fac"], rng.inputs["Value"]); lf.new(dz.outputs["Result"], mul.inputs[0]); lf.new(rng.outputs["Result"], mul.inputs[1]); lf.new(mul.outputs["Value"], pv.inputs["Density"])
+    flick = []
+    for sign, m_, li_ in rr.sample(SIGNS, 7):
+        mc = m_.copy(); sign.data.materials[0] = mc; base = li_.energy
+        offs = set(); f = rr.randint(1, ANIM)
+        for _ in range(rr.randint(2, 4)):
+            f = rr.randint(1, ANIM); offs.update(range(f, f + rr.randint(1, 4)))
+        flick.append((mc.node_tree.nodes["Emission"].inputs["Strength"], mc.node_tree.nodes["Emission"].inputs["Strength"].default_value, li_, base, offs))
+    for f in range(1, ANIM + 2):
+        k = (f - 1) / ANIM; a = k * math.tau
+        cry.rotation_euler = (0, 0, a); cry.location = CR + Vector((0, 0, math.sin(a) * .6)); cry.keyframe_insert("rotation_euler", frame=f); cry.keyframe_insert("location", frame=f)
+        for j, rg in enumerate(RINGS):
+            rg.rotation_euler[2] = a * (1 if j % 2 == 0 else -1); rg.keyframe_insert("rotation_euler", index=2, frame=f)
+        mpf.inputs["Location"].default_value = (math.cos(a) * .12, math.sin(a) * .12, k * 0); mpf.inputs["Location"].keyframe_insert("default_value", frame=f)
+        ff = (f - 1) % ANIM + 1
+        for inp, s0, li_, e0, offs in flick:
+            on = ff not in offs; inp.default_value = s0 if on else s0 * .04; inp.keyframe_insert("default_value", frame=f)
+            li_.energy = e0 if on else e0 * .04; li_.keyframe_insert("energy", frame=f)
+    for idb in [cry] + RINGS + [fm.node_tree] + [inp.node.id_data for inp, *_ in flick] + [li_ for _, _, li_, _, _ in flick]:
+        ad = idb.animation_data
+        for fc in (ad.action.fcurves if ad and ad.action else []):
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if fc.data_path.endswith("energy") or "Emission" in fc.data_path else "LINEAR"
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("ZW_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("ZW_ANIM_TO", ANIM))
+    sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

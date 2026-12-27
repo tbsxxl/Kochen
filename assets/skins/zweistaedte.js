@@ -33,7 +33,7 @@
     start(api){
       load(api).then(()=>{
         if(!document.documentElement.classList.contains("skin-zweistaedte")) return;
-        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zweistaedte", render: "zweistaedte", rpos: "50% 45%", cls: "zwHero", fx: "haze" }); page(api); }
+        if(api.home()){ window.KOCHBUCH_CX(api, { skin: "zweistaedte", render: "zweistaedte", video: "zweistaedte", rpos: "50% 45%", cls: "zwHero", fx: "haze" }); page(api); }
         else window.KOCHBUCH_CX_HEAD(api, { skin: "zweistaedte", render: "zweistaedte", rpos: "50% 25%", fx: "haze" });
       });
     },

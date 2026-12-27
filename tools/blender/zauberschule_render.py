@@ -204,5 +204,45 @@ sc.use_nodes = True; nt = sc.node_tree; rl = nt.nodes["Render Layers"]; comp = n
 gl_ = nt.nodes.new("CompositorNodeGlare"); gl_.glare_type = "FOG_GLOW"; gl_.quality = "HIGH"; gl_.threshold = 1.2; gl_.size = 7; gl_.mix = -.3
 nt.links.new(rl.outputs["Image"], gl_.inputs["Image"]); nt.links.new(gl_.outputs["Image"], comp.inputs["Image"])
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
+ANIM = int(os.environ.get("ZS_ANIM", "0"))   # > 0: Einzelbilder; jede Kerze schwebt sanft auf und ab, Flammen flackern (Geometry Nodes je Kerze, nahtlos)
+if ANIM:
+    def bobber(name, flick):
+        ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry"); ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        N_ = ng.nodes; L_ = ng.links; gi = N_.new("NodeGroupInput"); go = N_.new("NodeGroupOutput")
+        isl = N_.new("GeometryNodeInputMeshIsland"); rnd = N_.new("FunctionNodeRandomValue"); rnd.data_type = "FLOAT"
+        L_.new(isl.outputs["Island Index"], rnd.inputs["ID"])
+        tv = N_.new("ShaderNodeValue"); tv.name = "T"
+        ph = N_.new("ShaderNodeMath"); ph.operation = "ADD"; L_.new(tv.outputs[0], ph.inputs[0]); L_.new(rnd.outputs["Value"], ph.inputs[1])
+        ang = N_.new("ShaderNodeMath"); ang.operation = "MULTIPLY"; ang.inputs[1].default_value = math.tau; L_.new(ph.outputs[0], ang.inputs[0])
+        sn = N_.new("ShaderNodeMath"); sn.operation = "SINE"; L_.new(ang.outputs[0], sn.inputs[0])
+        amp = N_.new("ShaderNodeMath"); amp.operation = "MULTIPLY"; amp.inputs[1].default_value = .07; L_.new(sn.outputs[0], amp.inputs[0])
+        cz = N_.new("ShaderNodeCombineXYZ"); L_.new(amp.outputs[0], cz.inputs["Z"])
+        sp_ = N_.new("GeometryNodeSetPosition"); L_.new(gi.outputs[0], sp_.inputs["Geometry"]); L_.new(cz.outputs[0], sp_.inputs["Offset"])
+        last = sp_
+        if flick:   # Flackern: zwei schnelle Sinus mit eigener Phase je Flamme, als Attribut fürs Material
+            f1 = N_.new("ShaderNodeMath"); f1.operation = "MULTIPLY"; f1.inputs[1].default_value = 7 * math.tau; L_.new(ph.outputs[0], f1.inputs[0])
+            f2 = N_.new("ShaderNodeMath"); f2.operation = "MULTIPLY"; f2.inputs[1].default_value = 13 * math.tau; L_.new(ph.outputs[0], f2.inputs[0])
+            s1 = N_.new("ShaderNodeMath"); s1.operation = "SINE"; L_.new(f1.outputs[0], s1.inputs[0])
+            s2 = N_.new("ShaderNodeMath"); s2.operation = "SINE"; L_.new(f2.outputs[0], s2.inputs[0])
+            ad_ = N_.new("ShaderNodeMath"); ad_.operation = "ADD"; L_.new(s1.outputs[0], ad_.inputs[0]); L_.new(s2.outputs[0], ad_.inputs[1])
+            mr = N_.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -2; mr.inputs["From Max"].default_value = 2; mr.inputs["To Min"].default_value = .7; mr.inputs["To Max"].default_value = 1.15
+            L_.new(ad_.outputs[0], mr.inputs["Value"])
+            st = N_.new("GeometryNodeStoreNamedAttribute"); st.data_type = "FLOAT"; st.domain = "POINT"; st.inputs["Name"].default_value = "flick"
+            L_.new(sp_.outputs[0], st.inputs["Geometry"]); L_.new(mr.outputs["Result"], st.inputs["Value"]); last = st
+        L_.new(last.outputs[0], go.inputs[0]); return ng, tv
+    ngc, tc_ = bobber("bobC", False); ngf, tf_ = bobber("bobF", True)
+    cand.modifiers.new("bob", "NODES").node_group = ngc; fla.modifiers.new("bob", "NODES").node_group = ngf
+    at = nfl.new("ShaderNodeAttribute"); at.attribute_name = "flick"; mm = nfl.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = efl.inputs["Strength"].default_value
+    lfl.new(at.outputs["Fac"], mm.inputs[0]); lfl.new(mm.outputs[0], efl.inputs["Strength"])
+    for f in range(1, ANIM + 2):
+        k = (f - 1) / ANIM
+        for tv in (tc_, tf_): tv.outputs[0].default_value = k; tv.outputs[0].keyframe_insert("default_value", frame=f)
+    for ng in (ngc, ngf):
+        for fc in ng.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    sc.render.fps = 24; sc.frame_start = int(os.environ.get("ZS_ANIM_FROM", "1")); sc.frame_end = int(os.environ.get("ZS_ANIM_TO", ANIM))
+    sc.render.use_persistent_data = True; sc.render.filepath = OUT.replace(".png", "_"); bpy.ops.render.render(animation=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("FERTIG", OUT)

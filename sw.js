@@ -1,7 +1,7 @@
 /* Tobis Kochbuch — Service Worker
    Offline: Seiten „netzwerk-zuerst“, aber nach 3 s Warten (schlechter Empfang im Supermarkt) aus dem Cache.
    CSS/JS/Bilder „Cache zuerst“, im Hintergrund aktualisieren. /api/ nie cachen. */
-const VERSION = 'kochbuch-v207';
+const VERSION = 'kochbuch-v208';
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
 const PAGE_CACHE = `${VERSION}-pages`;
@@ -81,6 +81,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/')) return;   // Anmeldung, Sync, Upload nie cachen
+  if (/\.(mp4|webm)$/.test(url.pathname)) return;   // Videos (Skin-Köpfe) direkt vom Netz: Safari holt sie in Teilen (Range), das kann der Speicher nicht
 
   // Bilder, CSS, JS, Schriften: Cache zuerst, im Hintergrund aktualisieren
   if (/\.(css|js|png|jpg|jpeg|webp|avif|svg|ico|woff2?)$/.test(url.pathname)) {
