@@ -1,11 +1,17 @@
 #!/bin/bash
-# make_loop.sh <frame-ordner> <name> <fps der Einzelbilder> <verlangsamen 1|2> <überblenden in s (0 = schon nahtlos)>
+# make_loop.sh <frame-ordner> <name> <fps der Einzelbilder> <Zwischenbilder 1|2> <überblenden in s (0 = schon nahtlos)>
 # → assets/skins/render/<name>.mp4 (H.264) und .webm (AV1), 1920 breit, ohne Ton
 set -e; D=$1; N=$2; FPS=$3; SLOW=$4; XF=$5; T=$(mktemp -d)
 OUTD=${OUTD:-assets/skins/render}
 ffmpeg -y -loglevel error -framerate $FPS -i $D/f_%04d.png -vf "scale=1920:-2:flags=lanczos" -c:v ffv1 $T/a.mkv
-if [ "$SLOW" = 2 ]; then
-  ffmpeg -y -loglevel error -i $T/a.mkv -vf "minterpolate=fps=$((FPS*2)):mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=2*PTS" -r $FPS -c:v ffv1 $T/b.mkv
+if [ "$SLOW" = 2 ] && [ "$XF" = 0 ]; then
+  # schon nahtlos: erste Bilder hinten anhängen, damit die Zwischenbilder über die Naht stimmen, dann das letzte (= erstes) wieder weglassen
+  NF=$(ls $D/f_*.png | wc -l); cp $D/f_0001.png $D/$(printf "f_%04d.png" $((NF+1))); cp $D/f_0002.png $D/$(printf "f_%04d.png" $((NF+2)))   # minterpolate braucht Vorlauf
+  ffmpeg -y -loglevel error -framerate $FPS -i $D/f_%04d.png -vf "scale=1920:-2:flags=lanczos" -c:v ffv1 $T/a.mkv
+  ffmpeg -y -loglevel error -i $T/a.mkv -vf "minterpolate=fps=$((FPS*2)):mi_mode=mci:mc_mode=aobmc:vsbmc=1,trim=end_frame=$((2*NF)),setpts=$(python3 -c "print(2*$FPS/24)")*PTS" -fps_mode passthrough -c:v ffv1 $T/b.mkv
+elif [ "$SLOW" = 2 ]; then
+  # Zwischenbilder errechnen: doppelt so viele Bilder, abgespielt mit 24/s (12 → 24/s flüssiger; 24 → doppelt so lang)
+  ffmpeg -y -loglevel error -i $T/a.mkv -vf "minterpolate=fps=$((FPS*2)):mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=$(python3 -c "print(2*$FPS/24)")*PTS" -r 24 -c:v ffv1 $T/b.mkv
 else cp $T/a.mkv $T/b.mkv; fi
 if [ "$XF" != 0 ]; then
   L=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $T/b.mkv); E=$(python3 -c "print(f'{$L-$XF:.4f}')")
