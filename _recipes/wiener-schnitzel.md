@@ -7,6 +7,7 @@ category: "Knusprig & Frittiert"
 categories: ["Rind", "Schnell"]
 tags: ["österreichisch", "klassiker", "pfanne"]
 time: "ca. 30 Min"
+image: /recipes/images/wiener-schnitzel-my6kvshd.jpg
 servings: 4
 sides: ["ofenkartoffeln", "pommes"]
 sides_at: 1
